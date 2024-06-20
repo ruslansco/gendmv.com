@@ -1,0 +1,33 @@
+from django.urls import include, path
+from django.contrib.auth.decorators import login_required
+from . import views
+
+app_name = "devdmv"
+
+urlpatterns = [
+    path('', views.index, name='index'),
+    
+    #Pages
+    path('support/', views.display_support, name='display_support'),
+    path('contact/', login_required(views.contact_us), name='contact_us'),
+        
+    #User
+    path('profile/', login_required(views.view_profile), name='view_profile'),
+    path('profile/<str:user_uuid>/', login_required(views.view_profile), name='view_profile'),
+    path('profile/details/update', login_required(views.update_user_profile), name='update_user_profile'),
+    path('profile/update/social/', login_required(views.update_user_social_media_profile), name='update_user_social_media_profile'),
+    
+    #Notifications
+    path('notifications/', login_required(views.display_notifications), name='display_notifications'),
+    path('notifications/update', login_required(views.update_notification_status), name='update_notification_status'),
+    
+    
+    #Authentication
+    path('sign-up/', views.auth_signup, name='auth_signup'),
+    path('login/', views.auth_signin, name='auth_signin'),
+    path('logout/', login_required(views.auth_signout), name='auth_signout'), 
+    
+    #Superuser
+    path('users/', login_required(views.display_users), name='display_users'),
+    path('users/<str:user_uuid>/assign-role/', login_required(views.assign_role), name='assign_role'), 
+]

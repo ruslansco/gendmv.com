@@ -1,0 +1,152 @@
+from django.db import models
+from django.contrib.auth.models import Group
+from django.contrib.auth.models import AbstractUser
+import uuid
+
+from .choices import COUNTRY_CHOICES, STATE_CHOICES, STATUS_CHOICES, OCCUPATION_CHOICES, JOB_CHOICES
+
+class TimestampAbstract(models.Model):
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+        
+def get_profile_pic_upload_path(instance, filename):
+    return f"profile_pics/{instance.user.username}/{filename}"
+
+def get_chat_pic_upload_path(instance, filename):
+    return f"chat_pics/{instance.chat.username}/{filename}"
+
+def get_image_upload_path(instance, filename):
+    return f"article_images/{instance.article.uuid}/{uuid.uuid4()}/{filename}"
+
+# Create your models here.
+class User(AbstractUser):
+    uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    full_name = models.CharField(max_length=255, blank=True)
+    phone_number = models.CharField(max_length=17, blank=True, null=True)
+    
+    profile_picture = models.ImageField(upload_to=get_profile_pic_upload_path, blank=True, default='ai-avatar.jpeg')
+    date_of_birth = models.DateField(blank=True, null=True)
+    
+    city = models.CharField(max_length=255, blank=True, null=True)
+    state = models.CharField(max_length=2, choices=STATE_CHOICES, blank=True, null=True)
+    country = models.CharField(max_length=2, choices=COUNTRY_CHOICES, blank=True, null=True)
+    zipcode = models.CharField(max_length=10, blank=True, null=True)
+    
+    website = models.URLField(blank=True, null=True)
+    preferred_contact_method = models.CharField(max_length=20, blank=True)
+    
+    is_email_verified = models.BooleanField(default=False)
+    is_phone_verified = models.BooleanField(default=False)
+    
+    updated_date = models.DateTimeField(auto_now=True)
+    
+    # New fields
+    job = models.CharField(max_length=255, choices=JOB_CHOICES, blank=True, null=True)
+    job_occupation = models.CharField(max_length=255, choices=OCCUPATION_CHOICES, blank=True, null=True)
+    other_job = models.CharField(max_length=255, blank=True, null=True)
+    other_job_occupation = models.CharField(max_length=255, blank=True, null=True)
+    work_place = models.CharField(max_length=255, blank=True, null=True)
+    
+    linkedin_url = models.URLField(blank=True, null=True)
+    twitter_url = models.URLField(blank=True, null=True)
+    facebook_url = models.URLField(blank=True, null=True)
+    github_url = models.URLField(blank=True, null=True)
+    bio = models.TextField(blank=True, null=True)
+    
+    def __str__(self):
+        return self.username
+    
+    class Meta:
+        db_table = 'auth_user'
+        managed = True
+
+    # Methods
+    def get_group_name(self):
+        """
+        Returns the name of the user's group.
+        """
+        groups = self.groups.all()
+        if groups.exists():
+            return groups.first().name
+        return 'No group'
+
+    def has_group(self, group_name):
+        """
+        Checks if the user belongs to a specific group.
+        """
+        return self.groups.filter(name=group_name).exists()
+
+    def address(self):
+        """
+        Returns the address composed of city, state, zipcode, and country.
+        """
+        parts = [self.city, self.state, self.zipcode, self.country]
+        return ", ".join(part for part in parts if part)
+
+    # Overrides
+    def save(self, *args, **kwargs):
+        # If the user selects 'other' job or job_occupation, store the user-defined values
+        if self.job != 'other_job_choice':
+            self.other_job = None
+        if self.job_occupation != 'other_job_occupation':
+            self.other_job_occupation = None
+            
+        super().save(*args, **kwargs)
+        # If user is not already assigned to a group
+        if not self.groups.exists():
+            # Get or create the 'free' group
+            free_group, created = Group.objects.get_or_create(name='free')
+            self.groups.add(free_group)
+
+            # Create a notification record for new user accounts
+            notification_message = f"Account with email address {self.email} has been created."
+            Notification.objects.create(user=self, message=notification_message, notification_type='system', sender='devdmv-system')
+
+class IPAddress(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    ip_address = models.GenericIPAddressField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+    
+    continent = models.CharField(max_length=1000, null=True, blank=True)
+    country = models.CharField(max_length=1000, null=True, blank=True)
+    country_short = models.CharField(max_length=50, null=True, blank=True)
+    state = models.CharField(max_length=1000, null=True, blank=True)
+    state_short = models.CharField(max_length=50, null=True, blank=True)
+    city = models.CharField(max_length=1000, null=True, blank=True)
+    zipcode = models.CharField(max_length=1000, null=True, blank=True)
+    network = models.CharField(max_length=1000, null=True, blank=True)
+
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.user.username
+
+    class Meta:
+        db_table = 'auth_iprecord'
+        managed = True
+        
+class Notification(TimestampAbstract):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    notification_type = models.CharField(max_length=50, null=True, blank=True)
+    sender = models.CharField(max_length=100, null=True)
+    message = models.TextField(max_length=2500)
+    
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new')
+
+    #Provide a way to associate a notification with a specific object in your system, such as a post, comment, or transaction. 
+    #This allows you to link notifications to relevant data and provide deeper context.
+    #related_object_id = models.PositiveIntegerField(null=True, blank=True)
+    #related_object_type = models.CharField(max_length=50, null=True, blank=True)
+    
+    def __str__(self):
+        return f"{self.sender}: {self.message}"
+
+    class Meta:
+        db_table = 'auth_notification'
+        managed = True

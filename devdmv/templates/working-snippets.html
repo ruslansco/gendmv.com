@@ -1,0 +1,91 @@
+{% for field in user_form %}
+<div class="Your boorstrap classes">
+    {{ field.errors }}
+    {{ field.label_tag }} {{ field }}
+
+</div>
+{% endfor %}
+
+<template x-if="notifications.length">
+    <li>
+    <div x-data="modal">
+        <!-- button -->
+        <div class="flex items-center justify-center">
+            <div class="p-4">
+                <button class="btn btn-primary block w-full btn-small" @click="toggle">Read All
+                    Notifications
+                </button>
+            </div>
+        </div>
+        <!-- Notifications modal -->
+        <div class="fixed inset-0 bg-[black]/60 z-[999] hidden overflow-y-auto" :class="open && '!block'">
+            <div class="flex items-start justify-center min-h-screen px-4" @click.self="open = false">
+                <div class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-xl my-8 animate__animated animate__slideInDown">
+                    <div class="flex bg-[#fbfbfb] dark:bg-[#121c2c] items-center justify-between px-5 py-3">
+                        <h5 class="font-bold text-lg">All Notifications</h5>
+                        <button type="button" class="text-white-dark hover:text-dark" @click="toggle">
+                        </button>
+                    </div>
+                    <!-- Notifications Table -->
+                    <div class="table-responsive">
+                        <table class="table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Message</th>
+                                    <th>Type</th>
+                                    <th>Date</th>
+                                    <th class="text-center">Status</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template x-for="notification in notifications">
+                                    <tr>
+                                        <td x-text="notification.id"></td>
+                                        <td x-text="notification.message"></td>
+                                        <td x-text="notification.notification_type" class="whitespace-nowrap"></td>
+                                        <td x-text="notification.created_date"></td>
+                                        <td class="text-center whitespace-nowrap" x-text="notification.sender"></td>
+                                        <td class="text-center whitespace-nowrap" :class="{'text-success': notification.status === 'Complete', 'text-secondary': notification.status === 'Pending', 'text-info': notification.status === 'In Progress', 'text-danger': notification.status === 'Canceled'}" x-text="notification.status"></td>
+                                        <td class="text-center">
+                                            <button type="button" x-tooltip="Delete">
+                                        
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="p-5 border-t border-[#ebe9f1] dark:border-white/10">
+                        <p class="text-center text-white-dark dark:text-white-dark/70">Looking to <a href="" class="text-[#515365] hover:underline dark:text-white-dark">create an account?</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</li>
+</template>
+
+
+<!-- Modal -->
+<div x-show="isModalOpen" class="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg p-6 w-1/2">
+        <h2 class="text-xl font-bold mb-4">Notification Message</h2>
+        <p x-text="modalMessage"></p>
+        <div class="mt-4 flex justify-end">
+            <button @click="closeModal" class="btn btn-primary">Close</button>
+        </div>
+    </div>
+</div>
+
+openModal(notification) {
+    this.modalMessage = notification.message;
+    this.isModalOpen = true;
+},
+
+closeModal() {
+    this.isModalOpen = false;
+    this.modalMessage = '';
+}

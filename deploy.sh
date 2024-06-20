@@ -1,0 +1,32 @@
+#!/bin/bash
+
+# Script to pull changes from Git and redeploy Django application
+# Move to the project directory
+cd /home/devdmv-dev/htdocs/devdmv.com
+#Since the --global flag only applies to the current user, I would suggest trying to use the --system flag with the '*' wildcard that will disable ownership verification for all the users and all the repositories : 
+git config --system --add safe.directory '*' 
+# Clear all changes
+#git checkout -- deploy.sh
+git reset --hard HEAD
+# Pull changes from Git repository (assuming origin is set to your remote)
+git pull origin main
+chmod +x deploy.sh
+sudo chown -R devdmv-dev /home/devdmv-dev/htdocs/devdmv.com/logs
+sudo chown -R devdmv-dev /home/devdmv-dev/htdocs/devdmv.com
+
+# Activate your virtual environment (modify the path as needed)
+source /home/devdmv-dev/htdocs/devdmv.com/devdmv_env/bin/activate
+
+# Install/update dependencies (if needed)
+pip3 install -r requirements.txt
+
+# Apply database migrations (if needed)
+python manage.py migrate
+#Run management command to create groups
+python manage.py create_groups 
+# Collect static files (if needed)
+#python manage.py collectstatic --noinput
+
+# Restart the uWSGI server (modify the command as needed)
+sudo systemctl restart uwsgi
+sudo systemctl restart nginx
