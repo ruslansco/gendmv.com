@@ -388,7 +388,7 @@
                                         </div>
                                     -->
                                     <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center">
-                                        <div class="g-recaptcha" data-sitekey="6Leb0mYpAAAAAOqF2o1F7m8p1oXEnVw-hr5sZmVt" data-callback="verifyCaptcha"></div>
+                                        <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="verifyCaptcha"></div>
                                     </div>
                                     <button id="signinButton" type="submit" class="btn btn-primary w-full" x-bind:disabled="!captchaVerified && !isLocalhost">SIGN IN</button>
                                     </form>
