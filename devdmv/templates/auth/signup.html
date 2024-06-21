@@ -269,12 +269,6 @@
     </div>
 </div>
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    let emailInput = document.getElementById('Email');
-    emailInput.addEventListener('focus', function() {
-        toggleCaptcha();
-    });
-});
 // Define verifyCaptcha function in the global scope
 function verifyCaptcha() {
     this.captchaVerified = true; // Simulate captcha verification success
