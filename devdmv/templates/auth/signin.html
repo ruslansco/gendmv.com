@@ -58,11 +58,11 @@
                         {% csrf_token %}
                         <div>
                             <label for="Email">Email</label>
-                            {{ form.email }}
+                            {{ sign_in_form.email }}
                         </div>
                         <div>
                             <label for="Password">Password</label>
-                            {{ form.password }}
+                            {{ sign_in_form.password }}
                         </div>
                         <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center">
                             <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="verifyCaptcha"></div>
@@ -235,8 +235,14 @@
     </div>
 </div>
 <script>
-        // Define verifyCaptcha function in the global scope
-        function verifyCaptcha() {
+document.addEventListener('DOMContentLoaded', function() {
+    let emailInput = document.getElementById('Email');
+    emailInput.addEventListener('focus', function() {
+        toggleCaptcha();
+    });
+});
+// Define verifyCaptcha function in the global scope
+function verifyCaptcha() {
     this.captchaVerified = true; // Simulate captcha verification success
     // Enable the button after captcha verification
     enableButton();

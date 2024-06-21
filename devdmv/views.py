@@ -50,8 +50,8 @@ def index(request):
             return redirect('devdmv:auth_signin')
     else:
         if request.user:
-            sign_in_form = HeaderSignInForm()
-            return render(request, 'index.html', {'header_sign_in_form': sign_in_form})
+            form = HeaderSignInForm()
+            return render(request, 'index.html', {'header_sign_in_form': form})
         else:
             return render(request, 'pages/coming-soon.html')
 
@@ -92,8 +92,7 @@ def auth_signup(request):
             return redirect('devdmv:auth_signup')
     else:
         form = SignUpForm()
-    
-    return render(request, 'auth/signup.html', {'form': form})
+    return render(request, 'auth/signup.html', {'sign_up_form': form})
 
 def auth_signin(request):
     if request.method == 'POST':
@@ -122,7 +121,7 @@ def auth_signin(request):
             return redirect('devdmv:auth_signin')
     else:
         form = SignInForm()
-    return render(request, 'auth/signin.html', {'form': form})
+    return render(request, 'auth/signin.html', {'sign_in_form': form})
 
 def auth_signout(request):
     logout(request)

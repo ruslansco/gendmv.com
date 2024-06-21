@@ -476,18 +476,24 @@
 </header>
 
 <script>
-       // Define verifyCaptcha function in the global scope
-       function verifyCaptcha() {
-        this.captchaVerified = true; // Simulate captcha verification success
-        // Enable the button after captcha verification
-        enableButton();
-    }
-  function enableButton() {
-        // Enable the button by setting its disabled attribute to false
-        document.getElementById('signinButton').disabled = false;
-    }
+document.addEventListener('DOMContentLoaded', function() {
+    let emailInput = document.getElementById('Email');
+    emailInput.addEventListener('focus', function() {
+        toggleCaptcha();
+    });
+});
+// Define verifyCaptcha function in the global scope
+function verifyCaptcha() {
+    this.captchaVerified = true; // Simulate captcha verification success
+    // Enable the button after captcha verification
+    enableButton();
+}
+function enableButton() {
+    // Enable the button by setting its disabled attribute to false
+    document.getElementById('signinButton').disabled = false;
+}
 
-    document.addEventListener("alpine:init", () => {
+document.addEventListener("alpine:init", () => {
     const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const userNotifications = JSON.parse('{{ user_notifications|escapejs }}');
 
@@ -505,8 +511,8 @@
             this.captchaVerified = true; // Assuming localhost, we're skipping captcha verification
         }
     },
-         // Reference the verifyCaptcha function here
-         verifyCaptcha: verifyCaptcha
+        // Reference the verifyCaptcha function here
+        verifyCaptcha: verifyCaptcha
     }));
 
         Alpine.data("header", () => ({

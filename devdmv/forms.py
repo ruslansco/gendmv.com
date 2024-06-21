@@ -62,7 +62,6 @@ class SignInForm(forms.Form):
             'class': 'form-input ps-10 placeholder:text-white-dark',
             'placeholder': 'Enter Email',
             'required': True,
-            '@focus': 'toggleCaptcha()',
         })
     )
     password = forms.CharField(
@@ -121,7 +120,6 @@ class SignUpForm(forms.Form):
             'class': 'form-input ps-10 placeholder:text-white-dark', 
             'placeholder': 'Email', 
             'required': True,
-            '@focus': 'toggleCaptcha()',
         })
     )
     password = forms.CharField(

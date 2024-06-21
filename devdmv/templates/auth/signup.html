@@ -82,20 +82,20 @@
                         <div class="flex space-x-4">
                             <div>
                                 <label for="FirstName">First Name</label>
-                                {{ form.first_name }}
+                                {{ sign_up_form.first_name }}
                             </div>
                             <div>
                                 <label for="LastName">Last Name</label>
-                                {{ form.last_name }}
+                                {{ sign_up_form.last_name }}
                             </div>
                         </div>
                         <div>
                             <label for="Email">Email</label>
-                            {{ form.email }}
+                            {{ sign_up_form.email }}
                         </div>
                         <div>
                             <label for="Password">Password</label>
-                            {{ form.password }}
+                            {{ sign_up_form.password }}
                         </div>
                         <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center">
                             <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="verifyCaptcha"></div>
@@ -269,6 +269,12 @@
     </div>
 </div>
 <script>
+document.addEventListener('DOMContentLoaded', function() {
+    let emailInput = document.getElementById('Email');
+    emailInput.addEventListener('focus', function() {
+        toggleCaptcha();
+    });
+});
 // Define verifyCaptcha function in the global scope
 function verifyCaptcha() {
     this.captchaVerified = true; // Simulate captcha verification success
