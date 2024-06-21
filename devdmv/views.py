@@ -14,7 +14,7 @@ from django.contrib.auth.models import Group
 from django.conf import settings
 
 from devdmv.models import User, IPAddress, Notification
-from devdmv.forms import LoginForm, EditUserForm, UserUsernameForm, UserSocialMediaForm
+from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm
 from devdmv.signals import user_signed_in
 import json
 import requests
@@ -25,125 +25,103 @@ from .decorators import group_required
 
 # Create your views here.
 def index(request):
-    if request.user:
-        return render(request, 'index.html')
-    else:
-        return render(request, 'pages/coming-soon.html')
-
-def contact_us(request):
-    return render(request, 'contact-us.html')
-    
-def auth_signup(request):
     if request.method == 'POST':
-        email = request.POST.get('email')   
-        first_name = request.POST.get('first_name')
-        last_name = request.POST.get('last_name')
-        password = request.POST.get('password')
-        
-        if not settings.DEBUG:
-            recaptcha_response = request.POST.get('g-recaptcha-response')
-            data = {
-                'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
-                'response': recaptcha_response
-            }
-            r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
-            result = r.json()
-
-            if not result.get('success'):
-                messages.error(request, 'Invalid reCAPTCHA. Please try again.')
-                return redirect('devdmv:auth_signup')
-                
-        # Validate email and password
-        if not email or not password:
-            messages.error(request, 'Missing an email address or a password.')
-            return redirect('devdmv:auth_signup')
-        
-        # Validate name and last name
-        if not first_name or not last_name:
-            messages.error(request, 'Missing first name or last name.')
-            return redirect('devdmv:auth_signup')
-
-        # Additional email validation
-        try:
-            validate_email(email)
-        except ValidationError:
-            messages.error(request, 'Invalid email format.')
-            return redirect('devdmv:auth_signup')
-
-        # Password validation
-        try:
-            validate_password(password)
-        except ValidationError as e:
-            messages.error(request, ' • '.join(e.messages))
-            return redirect('devdmv:auth_signup')
-
-        # Check if user with same email already exists
-        if User.objects.filter(email=email).exists():
-            messages.error(request, "A user with this email already exists!")
-            return redirect('devdmv:auth_signup')
-   
-        # Generate a username based on first and last name
-        generated_username = utils.generate_username(first_name, last_name)
-        
-        # Create the user
-        user = User.objects.create_user(
-            username=generated_username,
-            email=email,
-            password=password,
-            first_name=first_name.title(),
-            last_name=last_name.title(),
-            full_name=f"{first_name.title()} {last_name.title()}",
-        )
-
-        # Log the user in
-        authenticated_user = authenticate(username=generated_username, password=password)
-        login(request, authenticated_user)
-        
-        # Send a verification email
-        current_site = get_current_site(request)
-        #send_verification_email(current_site, str(user.userprofile.uuid))
-
-        messages.success(request, 'Your account has been successfully created.')
-        # Redirect to a success page
-        return redirect('devdmv:index')
-    return render(request, 'auth/signup.html')
-
-def auth_signin(request):
-    if request.method == 'POST':
-        form = LoginForm(request.POST)
+        form = HeaderSignInForm(request.POST)
         if form.is_valid():
             email = form.cleaned_data.get('email')
             password = form.cleaned_data.get('password')
-
-            if request.get_host() != 'localhost:8000':
-                recaptcha_response = request.POST.get('g-recaptcha-response')
-                data = {
-                    'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
-                    'response': recaptcha_response
-                }
-                r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
-                result = r.json()
-
-                if not result.get('success'):
-                    messages.error(request, 'Invalid reCAPTCHA. Please try again.')
-                    return redirect('devdmv:auth_signin')
             try:
                 user = User.objects.get(email=email)
                 user = authenticate(request, username=user.username, password=password)
                 if user is not None:
-                    # Authentication successful, proceed with further actions or redirect
                     login(request, user)
                     user_signed_in.send(sender=None, email=user.email)
                     messages.success(request, "Successfully signed in")
                     return redirect('devdmv:index')
                 else:
                     messages.error(request, "Invalid credentials")
-                    return redirect('devdmv:index')
+                    return redirect('devdmv:auth_signin')
             except User.DoesNotExist:
                 messages.error(request, "User doesn't exist")
-                return redirect('devdmv:index')
+                return redirect('devdmv:auth_signin')
+        else:
+            for error in form.errors.values():
+                messages.error(request, error)
+            return redirect('devdmv:auth_signin')
     else:
-        form = LoginForm()
+        if request.user:
+            sign_in_form = HeaderSignInForm()
+            return render(request, 'index.html', {'header_sign_in_form': sign_in_form})
+        else:
+            return render(request, 'pages/coming-soon.html')
+
+def contact_us(request):
+    return render(request, 'contact-us.html')
+
+def auth_signup(request):
+    if request.method == 'POST':
+        form = SignUpForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data.get('email')
+            first_name = form.cleaned_data.get('first_name')
+            last_name = form.cleaned_data.get('last_name')
+            password = form.cleaned_data.get('password')
+
+            generated_username = utils.generate_username(first_name, last_name)
+
+            user = User.objects.create_user(
+                username=generated_username,
+                email=email,
+                password=password,
+                first_name=first_name.title(),
+                last_name=last_name.title(),
+                full_name=f"{first_name.title()} {last_name.title()}"
+            )
+
+            authenticated_user = authenticate(username=generated_username, password=password)
+            login(request, authenticated_user)
+
+            current_site = get_current_site(request)
+            # send_verification_email(current_site, str(user.userprofile.uuid))
+
+            messages.success(request, 'Your account has been successfully created.')
+            return redirect('devdmv:index')
+        else:
+            for error in form.errors.values():
+                messages.error(request, error)
+            return redirect('devdmv:auth_signup')
+    else:
+        form = SignUpForm()
+    
+    return render(request, 'auth/signup.html', {'form': form})
+
+def auth_signin(request):
+    if request.method == 'POST':
+        form = SignInForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data.get('email')
+            password = form.cleaned_data.get('password')
+
+            try:
+                user = User.objects.get(email=email)
+                user = authenticate(request, username=user.username, password=password)
+                if user is not None:
+                    login(request, user)
+                    user_signed_in.send(sender=None, email=user.email)
+                    messages.success(request, "Successfully signed in")
+                    return redirect('devdmv:index')
+                else:
+                    messages.error(request, "Invalid credentials")
+                    return redirect('devdmv:auth_signin')
+            except User.DoesNotExist:
+                messages.error(request, "User doesn't exist")
+                return redirect('devdmv:auth_signin')
+        else:
+            for error in form.errors.values():
+                messages.error(request, error)
+            return redirect('devdmv:auth_signin')
+    else:
+        form = SignInForm()
     return render(request, 'auth/signin.html', {'form': form})
 
 def auth_signout(request):
