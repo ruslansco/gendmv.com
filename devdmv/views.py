@@ -349,7 +349,7 @@ def create_chat(request):
         new_chat = Chat.objects.create(user=request.user, name_ai = random_ai_name, pic_ai = random_ai_pic, job_ai = random_ai_job)
         #Create an introduction message by the new chat ID
         new_dialogue = ChatDialogue.objects.create(user_input_text=f"Connected with your Virtual AI Assistant - {random_ai_name}. Occupation: {random_ai_job.title()}.", gpt_response_text=f"Hello {request.user.full_name}. My name is {random_ai_name}, how can I help you today?")
-        chat.dialogue.add(new_dialogue)
+        new_chat.dialogue.add(new_dialogue)
         # Retrieve all chats and their dialogues for the user
         updated_user_chats = Chat.objects.filter(user=request.user).order_by('-created_date').prefetch_related('dialogue')
         user_chats_history = utils.generate_chat_history(request.user, updated_user_chats)
