@@ -175,16 +175,15 @@ def generate_ai_response(chat_obj, user_dialogue, user_input_text, token_limit):
     conversation.append({'role': 'user', 'content': user_input_text})
 
     # Make a POST request to the ChatGPT API
+    # Process the user input and get the GPT response
     client = OpenAI(api_key=settings.OPENAI_KEY)
     response = client.chat.completions.create(
             model='gpt-3.5-turbo',
             messages=conversation,
             max_tokens=token_limit,  # Adjust the max tokens as needed
     )
-    response_data = response.choices[0].message
-    # Process the user input and get the GPT response
-    model_response = response_data['content']
-    return model_response
+    response_data = response.choices[0].message.content
+    return response_data
 
 def generate_chat_history(user_obj, user_chats_obj):
     chat_list = []

@@ -307,7 +307,7 @@ def view_chat(request, chat_id=None):
         user_chats = Chat.objects.filter(user=request.user).order_by('-created_date').prefetch_related('dialogue')
         
         # Retrieve all chats and their dialogues for the user
-        user_chats_history = utils.generate_dialogue_history(request.user, user_chats)
+        user_chats_history = utils.generate_chat_history(request.user, user_chats)
 
         context = {
             'serialized_list': json.dumps(user_chats_history),
