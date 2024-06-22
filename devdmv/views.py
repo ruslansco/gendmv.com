@@ -13,7 +13,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.models import Group
 from django.conf import settings
 
-from devdmv.models import User, IPAddress, Notification
+from devdmv.models import User, IPAddress, Notification, Chat, ChatDialogue
 from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm
 from devdmv.signals import user_signed_in
 import json
@@ -223,7 +223,7 @@ def update_notification_status(request):
         return JsonResponse({'updated_notifications': updated_notifications_history})
     return redirect('devdmv:display_notifications')
 
-#@group_required('admin')
+@group_required('admin')
 def display_users(request):
     users = User.objects.all()
     users_list = []
@@ -275,6 +275,87 @@ def assign_role(request, user_uuid):
         messages.error(request, "Method not allowed.")
         return redirect('devdmv:display_users')
 
+def view_chat(request, chat_id=None):
+    if request.method == 'POST':
+        incoming_data = json.loads(request.body)
+        # Access the data fields
+        user_uuid = incoming_data.get('related_user')
+        chat_uuid = incoming_data.get('chat_uuid')
+        user_input = incoming_data.get('input_text')
+        timestamp = incoming_data.get('timestamp')
 
-
+        chat_obj = Chat.objects.get(uuid = chat_uuid)
+        token_limit, dialogue_limit = validator.determine_limits(request.user)
+            
+        if dialogue_limit > 0 and chat_obj.dialogue.count() >= dialogue_limit:
+            return JsonResponse({'error': f"You have exceeded the limit of {dialogue_limit} messages for free members.<br><br>Unlock <a href='/subscribe' premium features with a subscription</a> to continue enjoying AI conversations."}, status=402)
     
+        if len(user_input) > token_limit:
+            return JsonResponse({'error': f"You have exceeded the limit of {token_limit} characters for free members.<br><br>Unlock <a href='/subscribe' premium features with a subscription</a> to continue enjoying AI conversations."}, status=402)
+        
+        # Retrieve the session ID from Django's session
+        session_id = request.session.get('gpt_session_id')
+
+        # Get the chat history of user
+        user_dialogue = chat_obj.dialogue.all().order_by('created_date')
+        #Generate openai response
+        generated_ai_response = utils.generate_ai_response(chat_obj, user_dialogue, user_input, token_limit)
+        #Save new dialogue
+        new_dialogue = ChatDialogue.objects.create(user_input_text=user_input, gpt_response_text=generated_ai_response)
+        chat_obj.dialogue.add(new_dialogue)
+        #Get all use chats
+        user_chats = Chat.objects.filter(user=request.user).order_by('-created_date').prefetch_related('dialogue')
+        
+        # Retrieve all chats and their dialogues for the user
+        user_chats_history = utils.generate_dialogue_history(request.user, user_chats)
+
+        context = {
+            'serialized_list': json.dumps(user_chats_history),
+        }
+        return JsonResponse(context, status=200)
+
+    else:
+        user_chats = Chat.objects.filter(user=request.user).order_by('-created_date').prefetch_related('dialogue')
+        latest_chat = user_chats.order_by('-updated_date').first()
+        
+        # Retrieve all chats and their dialogues for the user
+        user_chats_history = utils.generate_chat_history(request.user, user_chats)
+
+        context = {
+            'latest_chat': latest_chat,
+            'serialized_list': json.dumps(user_chats_history),
+        }
+    return render(request, 'chat.html', context)
+
+
+def create_chat(request):
+    if request.method == 'POST':
+        # Check user group and get chat history
+        user_chats = Chat.objects.filter(user=request.user).order_by('-created_date').prefetch_related('dialogue')
+        token_limit, dialogue_limit = validator.determine_limits(request.user)
+        print(token_limit)
+        print(dialogue_limit)
+        if user_chats.count() >= dialogue_limit:
+            return JsonResponse({'error': f"You have exceeded the limit of {dialogue_limit} conversations for free members. \n Subscribe <a href='/subscribe' premium features with a subscription</a> to continue enjoying AI conversations."}, status=402)
+        
+        current_chat_pics = []
+        for chat in user_chats:
+            current_chat_pics.append(chat.pic_ai.url)
+                
+        random_ai_name, random_ai_pic= utils.random_face_picture(current_chat_pics)
+        random_ai_job = utils.generate_random_job()
+        
+        #Create a new chat for a user
+        new_chat = Chat.objects.create(user=request.user, name_ai = random_ai_name, pic_ai = random_ai_pic, job_ai = random_ai_job)
+        #Create an introduction message by the new chat ID
+        new_dialogue = ChatDialogue.objects.create(user_input_text=f"Connected with your Virtual AI Assistant - {random_ai_name}. Occupation: {random_ai_job.title()}.", gpt_response_text=f"Hello {request.user.full_name}. My name is {random_ai_name}, how can I help you today?")
+        chat.dialogue.add(new_dialogue)
+        # Retrieve all chats and their dialogues for the user
+        updated_user_chats = Chat.objects.filter(user=request.user).order_by('-created_date').prefetch_related('dialogue')
+        user_chats_history = utils.generate_chat_history(request.user, updated_user_chats)
+
+        context = {
+            'serialized_list': json.dumps(user_chats_history),
+        }
+        return JsonResponse(context, status=200)
+    return render(request, 'chat.html')

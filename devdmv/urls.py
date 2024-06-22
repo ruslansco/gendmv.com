@@ -21,7 +21,11 @@ urlpatterns = [
     path('notifications/', login_required(views.display_notifications), name='display_notifications'),
     path('notifications/update', login_required(views.update_notification_status), name='update_notification_status'),
     
-    
+    #Chat
+    path('chat/', login_required(views.view_chat), name='view_chat'),
+    path('chat/<uuid:chat_uuid>', login_required(views.view_chat), name='view_chat'),
+    path('chat/create', login_required(views.create_chat), name='create_chat'),
+
     #Authentication
     path('sign-up/', views.auth_signup, name='auth_signup'),
     path('login/', views.auth_signin, name='auth_signin'),

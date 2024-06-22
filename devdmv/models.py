@@ -136,7 +136,6 @@ class Notification(TimestampAbstract):
     notification_type = models.CharField(max_length=50, null=True, blank=True)
     sender = models.CharField(max_length=100, null=True)
     message = models.TextField(max_length=2500)
-    
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new')
 
     #Provide a way to associate a notification with a specific object in your system, such as a post, comment, or transaction. 
@@ -149,4 +148,42 @@ class Notification(TimestampAbstract):
 
     class Meta:
         db_table = 'auth_notification'
+        managed = True
+
+class ChatDialogue(TimestampAbstract):
+    uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    user_input_text = models.TextField()
+    gpt_response_text = models.TextField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new')
+
+    def __str__(self):
+        return f"Dialogue {self.uuid}"
+
+    class Meta:
+        db_table = 'chat_dialogue'
+        managed = True
+        
+class ChatDialogueRelationship(models.Model):
+    chat = models.ForeignKey('Chat', on_delete=models.CASCADE)
+    dialogue = models.ForeignKey('ChatDialogue', on_delete=models.CASCADE)
+    created_date = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'chat_dialogue_relationship'
+        managed = True
+
+class Chat(TimestampAbstract):
+    uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    dialogue = models.ManyToManyField(ChatDialogue, through=ChatDialogueRelationship, related_name='chats')
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    name_ai = models.CharField(max_length=255, blank=True)
+    pic_ai = models.ImageField(upload_to=get_chat_pic_upload_path, blank=True, default='chat_pics/placeholder.png')
+    job_ai = models.CharField(max_length=155, blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new')
+
+    def __str__(self):
+        return f"Chat {self.uuid} by {self.user}"
+
+    class Meta:
+        db_table = 'chat'
         managed = True
