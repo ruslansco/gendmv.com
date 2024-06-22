@@ -5,7 +5,7 @@ import string
 import random
 import geoip2.database
 import os
-import openai
+from openai import OpenAI
 from faker import Faker
 from . import validator
 
@@ -175,13 +175,12 @@ def generate_ai_response(chat_obj, user_dialogue, user_input_text, token_limit):
     conversation.append({'role': 'user', 'content': user_input_text})
 
     # Make a POST request to the ChatGPT API
-    openai.api_key = settings.OPENAI_KEY
-    response = openai.ChatCompletion.create(
-        model='gpt-3.5-turbo',
-        messages=conversation,
-        max_tokens=token_limit  # Specify the desired response length
+    client = OpenAI(api_key=settings.OPENAI_KEY)
+    response = client.chat.completions.create(
+            model='gpt-3.5-turbo',
+            messages=conversation,
+            max_tokens=token_limit,  # Adjust the max tokens as needed
     )
-
     response_data = response.choices[0].message
     # Process the user input and get the GPT response
     model_response = response_data['content']
