@@ -5207,6 +5207,14 @@ pre {
   white-space: pre;
 }
 
+.whitespace-pre-wrap {
+  white-space: pre-wrap;
+}
+
+.break-words {
+  overflow-wrap: break-word;
+}
+
 .rounded {
   border-radius: 0.25rem;
 }
@@ -7322,6 +7330,10 @@ pre {
 @media (min-width: 640px) {
   .sm\:absolute {
     position: absolute;
+  }
+
+  .sm\:order-1 {
+    order: 1;
   }
 
   .sm\:col-span-2 {

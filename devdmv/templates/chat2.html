@@ -153,14 +153,6 @@
                                 </svg>
                             </button>
 
-                            <button type="button">
-
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hover:text-primary">
-                                    <path d="M2 11.5C2 8.21252 2 6.56878 2.90796 5.46243C3.07418 5.25989 3.25989 5.07418 3.46243 4.90796C4.56878 4 6.21252 4 9.5 4C12.7875 4 14.4312 4 15.5376 4.90796C15.7401 5.07418 15.9258 5.25989 16.092 5.46243C17 6.56878 17 8.21252 17 11.5V12.5C17 15.7875 17 17.4312 16.092 18.5376C15.9258 18.7401 15.7401 18.9258 15.5376 19.092C14.4312 20 12.7875 20 9.5 20C6.21252 20 4.56878 20 3.46243 19.092C3.25989 18.9258 3.07418 18.7401 2.90796 18.5376C2 17.4312 2 15.7875 2 12.5V11.5Z" stroke="currentColor" stroke-width="1.5" />
-                                    <path opacity="0.5" d="M17 9.50019L17.6584 9.17101C19.6042 8.19807 20.5772 7.7116 21.2886 8.15127C22 8.59094 22 9.67872 22 11.8543V12.1461C22 14.3217 22 15.4094 21.2886 15.8491C20.5772 16.2888 19.6042 15.8023 17.6584 14.8294L17 14.5002V9.50019Z" stroke="currentColor" stroke-width="1.5" />
-                                </svg>
-                            </button>
-
                             <div x-data="dropdown" @click.outside="open = false" class="dropdown">
                                 <button type="button" class="bg-[#f4f4f4] dark:bg-[#1b2e4b] hover:bg-primary-light hover:text-primary w-8 h-8 rounded-full flex justify-center items-center" @click="toggle">
                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hover:text-primary rotate-90 opacity-70">
@@ -243,16 +235,7 @@
                                     </div>
                                     <div class="space-y-2">
                                         <div class="flex items-center gap-3">
-                                            <div class="dark:bg-gray-800 p-4 py-2 rounded-md bg-black/10" :class="message.fromUserId == selectedUser.userId ? 'ltr:rounded-br-none rtl:rounded-bl-none !bg-primary text-white' : 'ltr:rounded-bl-none rtl:rounded-br-none'" x-text="message.text"></div>
-                                            <div :class="{'hidden' : selectedUser.userId === message.fromUserId}">
-
-                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hover:text-primary">
-                                                    <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" />
-                                                    <path d="M9 16C9.85038 16.6303 10.8846 17 12 17C13.1154 17 14.1496 16.6303 15 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                                                    <path d="M16 10.5C16 11.3284 15.5523 12 15 12C14.4477 12 14 11.3284 14 10.5C14 9.67157 14.4477 9 15 9C15.5523 9 16 9.67157 16 10.5Z" fill="currentColor" />
-                                                    <ellipse cx="9" cy="10.5" rx="1" ry="1.5" fill="currentColor" />
-                                                </svg>
-                                            </div>
+                                            <div class=" sm:w-auto w-full dark:bg-gray-800 p-4 py-2 rounded-md bg-black/10" :class="message.fromUserId == selectedUser.userId ? 'ltr:rounded-br-none rtl:rounded-bl-none !bg-primary text-white' : 'ltr:rounded-bl-none rtl:rounded-br-none'" x-text="message.text"></div>
                                         </div>
                                         <div class="text-xs text-white-dark" :class="{'ltr:text-right rtl:text-left' : selectedUser.userId === message.fromUserId}" x-text="message.time ? message.time: '5h ago'"></div>
                                     </div>
@@ -264,21 +247,7 @@
                         <div class="sm:flex w-full space-x-3 rtl:space-x-reverse items-center">
                             <div x-data="emojiPicker" class="relative flex-1">
                                 <textarea id="chat" x-ref="chat" rows="1" class="form-input rounded-lg border border-gray-300 bg-white px-12 focus:outline-none py-2 w-full" placeholder="Type a message" x-model="textMessage" @keyup.enter="sendMessage()"></textarea>
-
-                                <button id="emoji-button" @click="toggleEmojiPicker" type="button" class="absolute ltr:left-4 rtl:right-4 top-1/2 -translate-y-1/2 hover:text-primary">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
-                                        <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" />
-                                        <path d="M9 16C9.85038 16.6303 10.8846 17 12 17C13.1154 17 14.1496 16.6303 15 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                                        <path d="M16 10.5C16 11.3284 15.5523 12 15 12C14.4477 12 14 11.3284 14 10.5C14 9.67157 14.4477 9 15 9C15.5523 9 16 9.67157 16 10.5Z" fill="currentColor" />
-                                        <ellipse cx="9" cy="10.5" rx="1" ry="1.5" fill="currentColor" />
-                                    </svg>
-                                </button>
-
-                                <div x-show="showEmojiPicker" class="flex flex-wrap bg-white border border-gray-300 rounded shadow-lg p-2 absolute z-10;" @click.outside="showEmojiPicker = false">
-                                    <template x-for="emoji in emojis" :key="emoji">
-                                        <button class="text-lg p-1 hover:bg-gray-200 rounded" @click="addEmoji(emoji)" x-text="emoji"></button>
-                                    </template>
-                                </div>
+                     
                             
                                 <button type="button" class="absolute ltr:right-4 rtl:left-4 top-1/2 -translate-y-1/2 hover:text-primary" @click="sendMessage()">
 
