@@ -359,3 +359,6 @@ def create_chat(request):
         }
         return JsonResponse(context, status=200)
     return render(request, 'chat.html')
+
+def temp(request):
+    return render(request, 'chat2.html')

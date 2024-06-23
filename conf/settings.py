@@ -54,6 +54,7 @@ MIDDLEWARE = [
     'django_browser_reload.middleware.BrowserReloadMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'devdmv.middleware.UpdateLastActivityMiddleware',
 ]
 
 ROOT_URLCONF = 'conf.urls'

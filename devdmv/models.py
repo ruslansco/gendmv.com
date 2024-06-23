@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import Group
 from django.contrib.auth.models import AbstractUser
+from django.utils import timezone
 import uuid
 
 from .choices import COUNTRY_CHOICES, STATE_CHOICES, STATUS_CHOICES, OCCUPATION_CHOICES, JOB_CHOICES
@@ -56,6 +57,8 @@ class User(AbstractUser):
     github_url = models.URLField(blank=True, null=True)
     bio = models.TextField(blank=True, null=True)
     
+    last_activity = models.DateTimeField(default=timezone.now)
+
     def __str__(self):
         return self.username
     
@@ -78,14 +81,23 @@ class User(AbstractUser):
         Checks if the user belongs to a specific group.
         """
         return self.groups.filter(name=group_name).exists()
-
+    
+    def update_activity(self):
+        """
+        Save last activity using middleware
+        """
+        self.last_activity = timezone.now()
+        self.save()
+        
     def address(self):
         """
         Returns the address composed of city, state, zipcode, and country.
         """
         parts = [self.city, self.state, self.zipcode, self.country]
         return ", ".join(part for part in parts if part)
+    
 
+        
     # Overrides
     def save(self, *args, **kwargs):
         # If the user selects 'other' job or job_occupation, store the user-defined values

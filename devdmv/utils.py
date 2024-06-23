@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.utils.timesince import timesince
 from django.utils import timezone
+from datetime import timedelta
 import string
 import random
 import geoip2.database
@@ -10,6 +11,12 @@ from faker import Faker
 from . import validator
 
 fake = Faker()
+
+def is_user_online(user):
+    if not user.is_authenticated:
+        return False
+    now = timezone.now()
+    return now - user.customuser.last_activity < timedelta(minutes=5)
 
 def generate_notifications_history(user_obj, user_notifications_obj):
     notifications_list = []

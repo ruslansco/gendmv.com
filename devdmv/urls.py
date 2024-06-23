@@ -34,4 +34,7 @@ urlpatterns = [
     #Superuser
     path('users/', login_required(views.display_users), name='display_users'),
     path('users/<str:user_uuid>/assign-role/', login_required(views.assign_role), name='assign_role'), 
+    
+    #Temp
+    path('temp/', login_required(views.temp), name='temp'),
 ]
