@@ -78,17 +78,15 @@
 
             <!-- Chat Window -->
             <div x-show="isSupportWindowOpen" class="fixed inset-0 z-[999] overflow-y-auto m-2 resizable">
-                <div class="flex items-center justify-center min-h-screen px-4">
-                    <div class="panel border border-[#e0e6ed] dark:border-[#1b2e4b] p-0 rounded-lg overflow-hidden w-full max-w-4xl my-8 animate__animated text-white-dark" :class="$store.app.rtlClass === 'rtl' ? 'animate__fadeInLeft' : 'animate__fadeInRight'">
-                        <div class="flex bg-[#fbfbfb] dark:bg-[#121c2c] items-center justify-between px-5 py-3 draggable" @mousedown="dragMouseDown">
-                            <h5 class="font-bold text-lg text-white-dark">Live Chat Support</h5>
+                <div class="flex items-center justify-center min-h-screen px-4 text-white-dark">
+                    <div class="panel border border-[#e0e6ed] dark:border-[#1b2e4b] p-0 rounded-lg overflow-hidden w-full max-w-4xl my-8 animate__animated" :class="$store.app.rtlClass === 'rtl' ? 'animate__fadeInLeft' : 'animate__fadeInRight'">
                             <button type="button" class="absolute top-4 text-white-dark hover:text-dark ltr:right-4 rtl:left-4" @click="closeSupportWindow">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
                                     <line x1="18" y1="6" x2="6" y2="18"></line>
                                     <line x1="6" y1="6" x2="18" y2="18"></line>
                                 </svg>
                             </button>
-                        </div>
+                            <div class="bg-[#fbfbfb] py-3 text-lg font-medium ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 dark:bg-[#121c2c]">Live Chat Support</div>
                         {% include 'chat2.html' %} 
                     </div>
                 </div>

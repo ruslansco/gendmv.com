@@ -8024,6 +8024,10 @@ pre {
   right: 0.5rem;
 }
 
+.ltr\:right-16:where([dir="ltr"], [dir="ltr"] *) {
+  right: 4rem;
+}
+
 .ltr\:-ml-1:where([dir="ltr"], [dir="ltr"] *) {
   margin-left: -0.25rem;
 }
@@ -8254,6 +8258,10 @@ pre {
 
 .rtl\:right-4:where([dir="rtl"], [dir="rtl"] *) {
   right: 1rem;
+}
+
+.rtl\:left-16:where([dir="rtl"], [dir="rtl"] *) {
+  left: 4rem;
 }
 
 .rtl\:-mr-1:where([dir="rtl"], [dir="rtl"] *) {
