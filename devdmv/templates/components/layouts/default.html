@@ -79,7 +79,7 @@
             <!-- Chat Window -->
             <div x-show="isSupportWindowOpen" class="fixed inset-0 z-[999] overflow-y-auto m-2 resizable">
                 <div class="flex items-center justify-center min-h-screen px-4 text-white-dark">
-                    <div class="panel border border-[#e0e6ed] dark:border-[#1b2e4b] p-0 rounded-lg overflow-hidden w-full max-w-4xl my-8 animate__animated" :class="$store.app.rtlClass === 'rtl' ? 'animate__fadeInLeft' : 'animate__fadeInRight'">
+                    <div class="panel border border-black dark:border-[#1b2e4b] p-0 rounded-lg overflow-hidden w-full max-w-4xl my-8 animate__animated" :class="$store.app.rtlClass === 'rtl' ? 'animate__fadeInLeft' : 'animate__fadeInRight'">
                             <button type="button" class="absolute top-4 text-white-dark hover:text-dark ltr:right-4 rtl:left-4" @click="closeSupportWindow">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
                                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -87,7 +87,7 @@
                                 </svg>
                             </button>
                             <div class="bg-[#fbfbfb] py-3 text-lg font-medium ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 dark:bg-[#121c2c]">Live Chat Support</div>
-                        {% include 'chat2.html' %} 
+                        {% include 'chat3.html' %} 
                     </div>
                 </div>
             </div>
@@ -110,68 +110,6 @@
             </template>
         </div>
     </div>
-    
-<script>
-    document.addEventListener("alpine:init", () => {
-        Alpine.data('supportWindow', () => ({
-            isSupportWindowOpen: false,
-            isMinimized: false,
-            dragMouseDown(event) {
-                event.preventDefault();
-                const chatWindow = event.target.closest('.fixed');
-                let shiftX = event.clientX - chatWindow.getBoundingClientRect().left;
-                let shiftY = event.clientY - chatWindow.getBoundingClientRect().top;
-
-                const moveAt = (pageX, pageY) => {
-                    chatWindow.style.left = pageX - shiftX + 'px';
-                    chatWindow.style.top = pageY - shiftY + 'px';
-                };
-
-                const onMouseMove = (event) => {
-                    moveAt(event.pageX, event.pageY);
-                };
-
-                document.addEventListener('mousemove', onMouseMove);
-
-                document.onmouseup = function() {
-                    document.removeEventListener('mousemove', onMouseMove);
-                    document.onmouseup = null;
-                };
-            },
-            minimize() {
-                this.isMinimized = !this.isMinimized;
-            },
-            openSupportWindow() {
-                this.isSupportWindowOpen = !this.isSupportWindowOpen;
-            },
-            closeSupportWindow() {
-                this.isSupportWindowOpen = false;
-            }
-        }));
-
-        Alpine.data("scrollToTop", () => ({
-            showTopButton: false,
-            init() {
-                window.onscroll = () => {
-                    this.scrollFunction();
-                };
-            },
-
-            scrollFunction() {
-                if (document.body.scrollTop > 50 || document.documentElement.scrollTop > 50) {
-                    this.showTopButton = true;
-                } else {
-                    this.showTopButton = false;
-                }
-            },
-
-            goToTop() {
-                document.body.scrollTop = 0;
-                document.documentElement.scrollTop = 0;
-            },
-        }));
-    });
-</script>
 <!-- 
     {% include 'components/common/theme-customiser.html' %}
 -->
@@ -183,7 +121,6 @@
                 {% block content %}
                 {% endblock %}
             </div>
-
             {% include 'components/common/footer.html' %}
         </div>
     </div>
@@ -202,78 +139,98 @@
         {% endfor %}
     </ul>
 {% endif %}
-<script>
-document.addEventListener("alpine:init", () => {
+
+<script>  
+    document.addEventListener("alpine:init", () => {
+        Alpine.data('supportWindow', () => ({
+        isSupportWindowOpen: false,
+        isMinimized: false,
+        dragMouseDown(event) {
+            event.preventDefault();
+            const chatWindow = event.target.closest('.fixed');
+            let shiftX = event.clientX - chatWindow.getBoundingClientRect().left;
+            let shiftY = event.clientY - chatWindow.getBoundingClientRect().top;
+
+            const moveAt = (pageX, pageY) => {
+                chatWindow.style.left = pageX - shiftX + 'px';
+                chatWindow.style.top = pageY - shiftY + 'px';
+            };
+
+            const onMouseMove = (event) => {
+                moveAt(event.pageX, event.pageY);
+            };
+
+            document.addEventListener('mousemove', onMouseMove);
+
+            document.onmouseup = function() {
+                document.removeEventListener('mousemove', onMouseMove);
+                document.onmouseup = null;
+            };
+        },
+        minimize() {
+            this.isMinimized = !this.isMinimized;
+        },
+        openSupportWindow() {
+            this.isSupportWindowOpen = !this.isSupportWindowOpen;
+        },
+        closeSupportWindow() {
+            this.isSupportWindowOpen = false;
+        }
+    }));
+
+    Alpine.data("scrollToTop", () => ({
+        showTopButton: false,
+        init() {
+            window.onscroll = () => {
+                this.scrollFunction();
+            };
+        },
+        scrollFunction() {
+            if (document.body.scrollTop > 50 || document.documentElement.scrollTop > 50) {
+                this.showTopButton = true;
+            } else {
+                this.showTopButton = false;
+            }
+        },
+        goToTop() {
+            document.body.scrollTop = 0;
+            document.documentElement.scrollTop = 0;
+        },
+    }));
+
     let djangoMessage = document.getElementById('message_container');
-    
     if (djangoMessage !== null) {
-        let classValue = djangoMessage.classList.item(0);;
+        let classValue = djangoMessage.classList.item(0);
         let innerHTMLValue = djangoMessage.innerHTML;
-    
-        if (classValue == 'success'){
-            if (innerHTMLValue == 'Profile picture uploaded successfully') {
-                // Rest of your code using innerHTMLValue
+
+        if (classValue === 'success') {
+            if (innerHTMLValue === 'Profile picture uploaded successfully' ||
+                innerHTMLValue === 'Your account has been successfully created' ||
+                innerHTMLValue === 'Your email has been successfully verified') {
+                showAlert("success", innerHTMLValue);
+            } else {
                 showAlert("success", innerHTMLValue);
             }
-            if (innerHTMLValue == 'Your account has been successfully created') {
-                // Rest of your code using innerHTMLValue
-                showAlert("success", innerHTMLValue);
-            }
-            if (innerHTMLValue == 'Your email has been successfully verified') {
-                // Rest of your code using innerHTMLValue
-                showAlert("success", innerHTMLValue);
-            } 
-            else {
-                // Rest of your code using innerHTMLValue
-                showAlert("success", innerHTMLValue);
-            }
-        }
-        if (classValue == 'error'){
+        } else if (classValue === 'error') {
             coloredToast("danger", innerHTMLValue);
-        }
-        if (classValue == 'warning'){
+        } else if (classValue === 'warning') {
             coloredToast('warning', innerHTMLValue);
         }
-
-    } 
-    async function showAutoAlert(message) {
-        let timerInterval;
-
-        new window.Swal({
-            title: message,
-            html: 'Closing in <b></b> milliseconds.',
-            timer: 5000,
-            timerProgressBar: true,
-            didOpen: () => {
-                window.Swal.showLoading();
-                const b = window.Swal.getHtmlContainer().querySelector('b');
-                timerInterval = setInterval(() => {
-                    b.textContent = window.Swal.getTimerLeft();
-                }, 100);
-            },
-            willClose: () => {
-                clearInterval(timerInterval);
-            },
-        }).then((result) => {
-            if (result.dismiss === window.Swal.DismissReason.timer) {
-                console.log('I was closed by the timer');
-            }
-        });
     }
+
     async function showAlert(type, message) {
         const toast = window.Swal.mixin({
             toast: true,
             position: 'top-end',
             showConfirmButton: false,
             timer: 3000,
-            padding: '2em',
         });
         toast.fire({
             icon: type,
             title: message,
-            padding: '2em',
         });
     }
+
     function coloredToast(color, message) {
         const toast = window.Swal.mixin({
             toast: true,
@@ -288,9 +245,9 @@ document.addEventListener("alpine:init", () => {
             target: document.getElementById(color + '-toast')
         });
         toast.fire({
-        title: message,
+            title: message,
         });
-    } 
+    }
 });
 </script>
 </body>

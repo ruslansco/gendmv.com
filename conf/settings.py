@@ -54,6 +54,7 @@ MIDDLEWARE = [
     'django_browser_reload.middleware.BrowserReloadMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'devdmv.middleware.ImpersonateMiddleware',
     'devdmv.middleware.UpdateLastActivityMiddleware',
 ]
 
@@ -72,7 +73,9 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 #Custom Context Processor
                 'devdmv.context_processors.notifications_context_processor',
-                'devdmv.context_processors.google_analytics',
+                'devdmv.context_processors.google_analytics_context_processor',
+                'devdmv.context_processors.chat_context_processor',
+                'devdmv.context_processors.chat_support_context_processor',
             ],
         },
     },

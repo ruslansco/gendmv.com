@@ -252,3 +252,15 @@ class UserUsernameForm(forms.Form):
     class Meta:
         model = User
         fields = ['username']
+        
+class NewMessageForm(forms.Form):
+    sender_input_text = forms.CharField(max_length=1000)
+    
+    def clean(self):
+        cleaned_data = super().clean()
+        sender_input_text = cleaned_data.get('sender_input_text')
+
+        # Validate sender_input_text is a string
+        if not isinstance(sender_input_text, str):
+            raise forms.ValidationError("sender_input_text must be a string.")
+        return cleaned_data

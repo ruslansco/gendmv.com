@@ -96,10 +96,10 @@
                                     <template x-if="notific.status === 'read'">
                                         <span class="badge bg-dark">Read</span>
                                     </template>
-                                    <template x-if="notific.status === 'dismissed'">
-                                        <span class="badge bg-warning">Dismissed</span>
+                                    <template x-if="notific.status === 'archived'">
+                                        <span class="badge bg-warning">Archived</span>
                                     </template>
-                                    <template x-if="!['new', 'read', 'dismissed'].includes(notific.status)">
+                                    <template x-if="!['new', 'read', 'archived'].includes(notific.status)">
                                         <span class="badge bg-danger">N/A</span>
                                     </template>
                                 </td>
@@ -261,7 +261,7 @@
                     },
                     body: JSON.stringify({
                         uuid: notification.uuid,
-                        status: 'dismissed'
+                        status: 'archived'
                     })
                 })
                 .then(response => {

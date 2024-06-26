@@ -7,14 +7,14 @@ from django.contrib.sites.shortcuts import get_current_site
 from django.contrib.admin.views.decorators import staff_member_required
 from django.views.decorators.http import require_POST
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, PermissionDenied
 from django.core.validators import validate_email
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.models import Group
 from django.conf import settings
 
-from devdmv.models import User, IPAddress, Notification, Chat, ChatDialogue
-from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm
+from devdmv.models import User, IPAddress, Notification, Chat, Message
+from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, NewMessageForm
 from devdmv.signals import user_signed_in
 import json
 import requests
@@ -132,20 +132,26 @@ def display_support(request):
     return render(request, 'support.html')    
 
 def view_profile(request, user_uuid=None):
+    if user_uuid:
+        user = get_object_or_404(User, uuid=user_uuid)
+    else:
+        user = request.user
+
     user_form = EditUserForm(initial={
-        'first_name': request.user.first_name if request.user.first_name else '',
-        'last_name': request.user.last_name if request.user.last_name else '',
-        'email': request.user.email if request.user.email else '',
-        'phone_number': request.user.phone_number if request.user.phone_number else '',
+        'first_name': user.first_name,
+        'last_name': user.last_name,
+        'email': user.email,
+        'phone_number': user.phone_number,
     })
     user_username_form = UserUsernameForm
     social_media_form = UserSocialMediaForm(initial={
-        'linkedin_url': request.user.linkedin_url if request.user.linkedin_url else '',
-        'facebook_url': request.user.facebook_url if request.user.facebook_url else '',
-        'twitter_url': request.user.twitter_url if request.user.twitter_url else '',
-        'github_url': request.user.github_url if request.user.github_url else '',
+        'linkedin_url': user.linkedin_url,
+        'facebook_url': user.facebook_url,
+        'twitter_url': user.twitter_url,
+        'github_url': user.github_url,
     })
     return render(request, 'profile.html', {
+        'user': user,
         'user_form': user_form,
         'user_username_form': user_username_form,
         'social_media_form': social_media_form
@@ -192,8 +198,8 @@ def update_user_social_media_profile(request):
         messages.error(request, 'Failed to update social media profile.')
     return render(request, 'profile.html', {'user_social_media_form': user_social_media_form})
 
-def display_notifications(request):
-    user_notifications = Notification.objects.filter(user=request.user).exclude(status='dismissed').order_by('-created_date') if request.user else []   
+def view_notifications(request):
+    user_notifications = Notification.objects.filter(user=request.user).exclude(status='archived').order_by('-created_date') if request.user else []   
     notifications_history = utils.generate_notifications_history(request.user, user_notifications)
 
     context = {
@@ -207,8 +213,7 @@ def update_notification_status(request):
         data = json.loads(request.body)
         uuid = data.get('uuid')
         status = data.get('status')
-        print(data)
-        print(request.user)
+
         try:
             notification = Notification.objects.get(uuid=uuid, user=request.user)
             notification.status = status
@@ -218,10 +223,10 @@ def update_notification_status(request):
             return JsonResponse({'error': 'Notification not found'}, status=404)
                     
         # Fetch the updated list of notifications
-        updated_notifications = Notification.objects.filter(user=request.user).exclude(status='dismissed').order_by('-created_date')
+        updated_notifications = Notification.objects.filter(user=request.user).exclude(status='archived').order_by('-created_date')
         updated_notifications_history = utils.generate_notifications_history(request.user, updated_notifications)
         return JsonResponse({'updated_notifications': updated_notifications_history})
-    return redirect('devdmv:display_notifications')
+    return redirect('devdmv:view_notifications')
 
 @group_required('admin')
 def display_users(request):
@@ -275,15 +280,79 @@ def assign_role(request, user_uuid):
         messages.error(request, "Method not allowed.")
         return redirect('devdmv:display_users')
 
+@require_POST
+def create_chat(request):
+    if request.method == 'POST':        
+        # Check user group and get chat history
+        token_limit, dialogue_limit = validator.determine_limits(request.user)
+        current_user_chats = request.user.chats.all().order_by('-created_date')
+        
+        if current_user_chats.count() >= dialogue_limit:
+            return JsonResponse({'error': f"You have exceeded the limit of {dialogue_limit} conversations for free members. \n Subscribe <a href='/subscribe' premium features with a subscription</a> to continue enjoying AI conversations."}, status=402)
+        
+        # Create a new chat for a user
+        new_chat = Chat.objects.create()
+        new_chat.participants.add(request.user)
+        
+        # Get a random support user
+        support_user = utils.get_random_support_user()
+        if support_user:
+            new_chat.participants.add(support_user)
+
+        # Create an introduction message for the new chat
+        intro_message = Message.objects.create(
+            chat=new_chat,
+            sender=request.user,
+            content=f"Connected with your Virtual Assistant - {support_user.full_name}",
+        )
+        opening_message = Message.objects.create(
+            chat=new_chat,
+            sender=support_user,
+            content=f"Hello {request.user.full_name}. My name is {support_user.full_name}, how can I assist you today?",
+        )
+        
+        chat_history = utils.get_user_chat_history(request.user)
+        context = {
+            'current_user_chat_history': json.dumps(chat_history),
+        }
+        return JsonResponse(context, status=200)
+    return render(request, 'chat.html')
+
+@require_POST
+def send_message(request, chat_uuid):
+    chat = get_object_or_404(Chat, uuid=chat_uuid)
+
+    try:
+        incoming_data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({'status': 'Invalid JSON format'}, status=400)
+
+    sender_input_text = incoming_data.get('sender_input_text')
+
+    # Create and save the message
+    message = Message.objects.create(
+        chat=chat,
+        sender=request.user,
+        content=str(sender_input_text)  # Ensure sender_input_text is converted to string
+    )
+    # Retrieve updated current user's chats
+    current_user_chat_history = utils.get_user_chat_history(request.user)
+    context = {
+        'current_user_chat_history': json.dumps(current_user_chat_history),
+    }
+    return JsonResponse(context, status=200)
+
+""" 
 def view_chat(request, chat_id=None):
     if request.method == 'POST':
         incoming_data = json.loads(request.body)
+        print(incoming_data)
         # Access the data fields
         user_uuid = incoming_data.get('related_user')
         chat_uuid = incoming_data.get('chat_uuid')
         user_input = incoming_data.get('input_text')
         timestamp = incoming_data.get('timestamp')
-
+        
         chat_obj = Chat.objects.get(uuid = chat_uuid)
         token_limit, dialogue_limit = validator.determine_limits(request.user)
             
@@ -362,3 +431,4 @@ def create_chat(request):
 
 def temp(request):
     return render(request, 'chat2.html')
+"""

@@ -115,7 +115,7 @@
             <div class="!mt-0">
                 <div class="chat-users perfect-scrollbar relative h-full min-h-[100px] sm:h-[calc(100vh_-_357px)] space-y-0.5 pr-3.5 -mr-3.5">
                     <template x-for="person in searchUsers">
-                        <button type="button" class="w-full flex justify-between items-center p-2 hover:bg-gray-100 dark:hover:bg-[#050b14] rounded-md dark:hover:text-primary hover:text-primary" :class="{'bg-gray-100 dark:bg-[#050b14] dark:text-primary text-primary': selectedUser.userId === person.userId}" @click="selectUser(person)">
+                        <button type="button" class="w-full flex justify-between items-center p-2 hover:bg-gray-100 dark:hover:bg-[#050b14] rounded-md dark:hover:text-primary hover:text-primary" :class="{'bg-gray-100 dark:bg-[#050b14] dark:text-primary text-primary': selectedAgent.userId === person.userId}" @click="selectUser(person)">
                             <div class="flex-1">
                             <div class="flex items-center">
                               <div class="flex-shrink-0 relative">
@@ -195,7 +195,7 @@
                     </div>
                 </div>
             </template>
-            <template x-if="isShowUserChat && selectedUser">
+            <template x-if="isShowUserChat && selectedAgent">
                 <div class="relative h-full">
                     <div class="flex justify-between items-center p-4">
                         <div class="flex items-center space-x-2 rtl:space-x-reverse">
@@ -208,15 +208,15 @@
                                 </svg>
                             </button>
                             <div class="relative flex-none">
-                                <img :src="`${selectedUser.path}`" class="rounded-full w-10 h-10 sm:h-12 sm:w-12 object-cover" />
+                                <img :src="`${selectedAgent.path}`" class="rounded-full w-10 h-10 sm:h-12 sm:w-12 object-cover" />
                                 <div class="absolute bottom-0 ltr:right-0 rtl:left-0">
 
                                     <div class="w-4 h-4 bg-success rounded-full"></div>
                                 </div>
                             </div>
                             <div class="mx-3">
-                                <p class="font-semibold" x-text="selectedUser.name"></p>
-                                <p class="text-white-dark text-xs" x-text="selectedUser.active ? 'Active now' : 'Last seen at '+selectedUser.time">
+                                <p class="font-semibold" x-text="selectedAgent.name"></p>
+                                <p class="text-white-dark text-xs" x-text="selectedAgent.active ? 'Active now' : 'Last seen at '+selectedAgent.time">
                                 </p>
                             </div>
                         </div>
@@ -533,77 +533,74 @@ selectUser(user, callback = null) {
 sendMessage() {
     if (this.textMessage.trim()) {
         // Set the loading state to true
-    this.isLoading = true;
-    this.scrollToBottom;
+        this.isLoading = true;
+        this.scrollToBottom;
 
-    const user = this.contactList.find((d) => d.userId === this.selectedUser.userId);
-    user.messages.push({
-        fromUserId: this.selectedUser.userId,
-        toUserId: 0,
-        text: this.textMessage,
-        time: 'Just now',
-    });
-    // Get the current timestamp
-    const currentTimestamp = Date.now();
-    // Create the data object to send to the Django endpoint
-    const raw_data = {
-        chat_uuid: this.selectedUser.userId,
-        related_user: this.selectedUser.related_user_Id,
-        input_text: this.textMessage,
-        timestamp: currentTimestamp,
-    };
-
-    // Send the data to the Django endpoint using fetch
-    fetch(chatURL, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': csrfToken,
-        },
-        body: JSON.stringify(raw_data),
-        })
-        .then(response => {
-        // Handle the response from the Django endpoint
-        if (response.status === 200) {
-            // Success
-            console.log('Data sent successfully');
-
-            // Update the chat list with the latest data
-            response.json().then(data => {
-            const updatedSerializedList = data.serialized_list;
-            const updatedContactList = JSON.parse(updatedSerializedList);
-            this.contactList = updatedContactList;
-
-            // Find the user in the updated contact list
-            const user = updatedContactList.find(d => d.userId === this.selectedUser.userId);
-                // Set the loading state back to false
-            this.isLoading = false;
-            // Trigger the selectUser method with the updated user data
-            this.selectUser(user);
-            //this.scrollToBottom;
-            });
-        } else {
-            this.isLoading = false; // Set the loading state back to false in case of an error
-            // Handle other responses if needed
-        if (response.status === 402) {
-            response.json().then(data => {
-                console.log("HEREEEEEE");
-                const errorMessage = data.error; // Assuming the error message is returned in the 'error' property
-                coloredToast('danger', errorMessage); // Pass the error message to the coloredToast function
-            });
-        } else {
-        // Error
-            console.log('Error sending data');
-        }
-        }
-        })
-        .catch(error => {
-        // Handle any network or other errors
-        console.log('Error:', error);
-        this.isLoading = false; // Set the loading state back to false in case of an errorisLoading
+        const user = this.contactList.find((d) => d.userId === this.selectedUser.userId);
+        user.messages.push({
+            fromUserId: this.selectedUser.userId,
+            toUserId: 0,
+            text: this.textMessage,
+            time: 'Just now',
         });
-    this.textMessage = '';
-    this.scrollToBottom;
+        // Get the current timestamp
+        const currentTimestamp = Date.now();
+        // Create the data object to send to the Django endpoint
+        const raw_data = {
+            chat_uuid: this.selectedUser.userId,
+            related_user: this.selectedUser.related_user_Id,
+            input_text: this.textMessage,
+            timestamp: currentTimestamp,
+        };
+
+        // Send the data to the Django endpoint using fetch
+        fetch(chatURL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+            },
+            body: JSON.stringify(raw_data),
+            })
+            .then(response => {
+                // Handle the response from the Django endpoint
+                if (response.status === 200) {
+                    // Success
+                    console.log('Data sent successfully');
+
+                    // Update the chat list with the latest data
+                    response.json().then(data => {
+                    const updatedSerializedList = data.serialized_list;
+                    const updatedContactList = JSON.parse(updatedSerializedList);
+                    this.contactList = updatedContactList;
+
+                    // Find the user in the updated contact list
+                    const user = updatedContactList.find(d => d.userId === this.selectedUser.userId);
+                        // Set the loading state back to false
+                    this.isLoading = false;
+                    // Trigger the selectUser method with the updated user data
+                    this.selectUser(user);
+                    //this.scrollToBottom;
+                    });
+                } else {
+                    this.isLoading = false; // Set the loading state back to false in case of an error
+                    // Handle other responses if needed
+                    if (response.status === 402) {
+                        response.json().then(data => {
+                            console.log("HEREEEEEE");
+                            const errorMessage = data.error; // Assuming the error message is returned in the 'error' property
+                            coloredToast('danger', errorMessage); // Pass the error message to the coloredToast function
+                        });
+                    } 
+                }   
+            })
+            .catch(error => {
+                // Handle any network or other errors
+                console.log('Error:', error);
+                this.isLoading = false; // Set the loading state back to false in case of an errorisLoading
+            });
+        this.textMessage = '';
+        this.scrollToBottom;
     }
 },
 

@@ -1,14 +1,18 @@
 from django.conf import settings
 from django.utils.timesince import timesince
 from django.utils import timezone
+from django.contrib.auth.models import Group
 from datetime import timedelta
+
+from openai import OpenAI
+from faker import Faker
 import string
 import random
 import geoip2.database
 import os
-from openai import OpenAI
-from faker import Faker
-from . import validator
+
+from .validator import limit_characters
+
 
 fake = Faker()
 
@@ -37,8 +41,8 @@ def generate_notifications_history(user_obj, user_notifications_obj):
             record['status'] = '<span class="badge bg-success">New</span>'
         elif notification.status == 'read':
             record['status'] = '<span class="badge bg-dark">Read</span>'
-        elif notification.status == 'dismissed':
-            record['status'] = '<span class="badge bg-warning">Dismissed</span>'
+        elif notification.status == 'archived':
+            record['status'] = '<span class="badge bg-warning">Archived</span>'
         else:
             record['status'] = '<span class="badge bg-danger">N/A</span>'
         """
@@ -164,13 +168,92 @@ def detect_location_by_ip(ip_address):
             print(f"An error occurred: {e}")
             return None
 
-def generate_ai_response(chat_obj, user_dialogue, user_input_text, token_limit):
+def get_random_support_user():
+    support_group = Group.objects.get(name='support')
+    support_users = support_group.user_set.all()
+    if support_users.exists():
+        return random.choice(support_users)
+    return None
+
+def get_user_chat_history(user):
+    current_user_history_list = []
+    chats = user.chats.all().prefetch_related('participants', 'messages')
+    
+    for chat in chats:
+        participants = chat.participants.exclude(id=user.id)
+        if not participants.exists():
+            continue
+        
+        other_user = participants.first()
+        messages = chat.messages.order_by('created_date')
+        last_message = messages.last()
+
+        chat_history = {
+            'chatId': str(chat.uuid),
+            'userId': str(other_user.uuid),
+            'name': other_user.full_name or other_user.username,
+            'path': other_user.profile_picture.url if other_user.profile_picture else 'default-profile.png',
+            'time': timezone.localtime(last_message.created_date).strftime('%I:%M %p') if last_message else '',
+            'preview': last_message.content if last_message else '',
+            'messages': [{
+                'fromUserId': str(user.uuid if message.sender.uuid != user.uuid else other_user.uuid),
+                'toUserId': str(message.sender.uuid),
+                'text': message.content,
+                'time': timezone.localtime(message.created_date).strftime('%I:%M%p') if message else '',
+            } for message in messages],
+            'active': True,  # Set the appropriate logic for active state if needed
+        }
+        current_user_history_list.append(chat_history)
+
+    return current_user_history_list
+
     """
+     for chat in user_chats_obj:
+        user = {}
+        user['relatedUserID'] = str(user_obj.uuid)
+        user['agentID'] = str(chat.uuid)
+        user['agentName'] = str(chat.name_ai)
+        user['agentImagePath'] =  str(chat.pic_ai.url)
+        user['time'] = str(chat.updated_date.strftime('%Y-%m-%d %H:%M:%S'))
+        
+        #Check if chat doesn't have any dialogues
+        if len(chat.dialogue.all()) > 0:
+            most_recent_dialogue = chat.dialogue.order_by('-created_date').first()
+            user['preview'] = validator.limit_characters(most_recent_dialogue.user_input_text, 25)
+        else:
+            user['preview'] = 'New Chat'
+            
+        messages = [] 
+        for dialogue in chat.dialogue.all():
+            message = {}
+            message['fromAgentID'] = str(chat.uuid)
+            message['toUserID'] = str(user_obj.uuid)
+            message['text'] = dialogue.user_input_text
+            #message['date'] = str(dialogue.created_at.strftime('%m-%d-%Y'))
+            message['time'] = str(dialogue.created_date.strftime('%Y-%m-%d %H:%M:%S'))
+            messages.append(message)
+
+            message = {}
+            message['fromUserID'] = str(user_obj.uuid)
+            message['toAgentID'] = str(chat.uuid)
+            message['userText'] = dialogue.gpt_response_text
+            #message['date'] = str(dialogue.created_at.strftime('%m-%d-%Y'))
+            message['time'] = str(dialogue.created_date.strftime('%Y-%m-%d %H:%M:%S'))
+            messages.append(message)
+            # Sort the messages based on the 'date' and 'time'
+            messages = sorted(messages, key=lambda m: ( m['time']))
+            
+        user['active'] = 1
+        user['messages'] = messages
+        chat_list.append(user)
+        
         The GPT family of models process text using tokens, which are common sequences of characters found in text. 
         The models understand the statistical relationships between these tokens, and excel at producing the next token in a sequence of tokens.
         A helpful rule of thumb is that one token generally corresponds to ~4 characters of text for common English text. 
         This translates to roughly ¾ of a word (so 100 tokens ~= 75 words).
-    """
+
+def generate_ai_response(chat_obj, user_dialogue, user_input_text, token_limit):
+
     #This ensures that the AI model receives the user's input as part of the conversation history and can generate a response based on that input.
     conversation = [{'role': 'system', 'content': f'You are an AI Assistant based in Washington DC, your nickname is {chat_obj.name_ai} and your occupation is {chat_obj.job_ai}'}]
     for dialogue in user_dialogue:
@@ -194,16 +277,14 @@ def generate_ai_response(chat_obj, user_dialogue, user_input_text, token_limit):
 
 def generate_chat_history(user_obj, user_chats_obj):
     chat_list = []
-    random_num = 0
     for chat in user_chats_obj:
-        user ={}
-    
-        user['related_user_Id'] = str(user_obj.uuid)
-        user['userId'] = str(chat.uuid)
-        random_num += 1
-        user['name'] = str(chat.name_ai)
-        user['path'] =  str(chat.pic_ai.url)
+        user = {}
+        user['relatedUserID'] = str(user_obj.uuid)
+        user['agentID'] = str(chat.uuid)
+        user['agentName'] = str(chat.name_ai)
+        user['agentImagePath'] =  str(chat.pic_ai.url)
         user['time'] = str(chat.updated_date.strftime('%Y-%m-%d %H:%M:%S'))
+        
         #Check if chat doesn't have any dialogues
         if len(chat.dialogue.all()) > 0:
             most_recent_dialogue = chat.dialogue.order_by('-created_date').first()
@@ -214,17 +295,17 @@ def generate_chat_history(user_obj, user_chats_obj):
         messages = [] 
         for dialogue in chat.dialogue.all():
             message = {}
-            message['fromUserId'] = str(chat.id)
-            message['toUserId'] = str(user_obj.uuid)
+            message['fromAgentID'] = str(chat.uuid)
+            message['toUserID'] = str(user_obj.uuid)
             message['text'] = dialogue.user_input_text
             #message['date'] = str(dialogue.created_at.strftime('%m-%d-%Y'))
             message['time'] = str(dialogue.created_date.strftime('%Y-%m-%d %H:%M:%S'))
-            
             messages.append(message)
+
             message = {}
-            message['fromUserId'] = str(user_obj.uuid)
-            message['toUserId'] = str(chat.id)
-            message['text'] = dialogue.gpt_response_text
+            message['fromUserID'] = str(user_obj.uuid)
+            message['toAgentID'] = str(chat.uuid)
+            message['userText'] = dialogue.gpt_response_text
             #message['date'] = str(dialogue.created_at.strftime('%m-%d-%Y'))
             message['time'] = str(dialogue.created_date.strftime('%Y-%m-%d %H:%M:%S'))
             messages.append(message)
@@ -234,4 +315,7 @@ def generate_chat_history(user_obj, user_chats_obj):
         user['active'] = 1
         user['messages'] = messages
         chat_list.append(user)
+        print(chat_list)
     return chat_list
+    
+    """

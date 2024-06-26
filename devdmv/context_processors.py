@@ -1,7 +1,8 @@
 from django.conf import settings
 from django.template.loader import render_to_string
-from .models import Notification
-from .utils import generate_notifications_history
+from .models import Notification, Chat
+from .utils import generate_notifications_history, get_user_chat_history
+from django.core import serializers
 import json
 
 def notifications_context_processor(request):
@@ -16,9 +17,33 @@ def notifications_context_processor(request):
         'user_notifications': json.dumps(notifications_history)
     }
 
-def google_analytics(request):
+def google_analytics_context_processor(request):
     """
     Returns analytics key.
     """
     return {'google_analytics_key': settings.GOOGLE_ANALYTICS_KEY if not settings.DEBUG and settings.GOOGLE_ANALYTICS_KEY else None,
             'google_captcha_site_key': settings.GOOGLE_RECAPTCHA_SITE_KEY if not settings.DEBUG and settings.GOOGLE_RECAPTCHA_SITE_KEY else None}
+
+def chat_context_processor(request):
+    if request.user.is_authenticated:
+        current_user_chat_history = get_user_chat_history(request.user)
+    else:
+        current_user_chat_history = []
+    return {'current_user_chat_history': json.dumps(current_user_chat_history)}
+
+def chat_support_context_processor(request):
+    if request.user.is_authenticated:
+        #user_chats = Chat.objects.filter(user=request.user).order_by('-created_date').prefetch_related('dialogue')
+        #latest_chat = user_chats.order_by('-updated_date').first()
+        
+        # Retrieve all chats and their dialogues for the user
+        #user_chats_history = generate_chat_history(request.user, user_chats)
+        latest_chat = {}
+        user_chats_history = {}
+    else: 
+        latest_chat = {}
+        user_chats_history = {}
+    return {
+        'latest_chat': latest_chat,
+        'user_chats_history': json.dumps(user_chats_history),
+    }

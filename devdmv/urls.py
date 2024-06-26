@@ -18,14 +18,19 @@ urlpatterns = [
     path('profile/update/social/', login_required(views.update_user_social_media_profile), name='update_user_social_media_profile'),
     
     #Notifications
-    path('notifications/', login_required(views.display_notifications), name='display_notifications'),
+    path('notifications/', login_required(views.view_notifications), name='view_notifications'),
     path('notifications/update', login_required(views.update_notification_status), name='update_notification_status'),
     
     #Chat
-    path('chat/', login_required(views.view_chat), name='view_chat'),
-    path('chat/<uuid:chat_uuid>', login_required(views.view_chat), name='view_chat'),
+    #path('chat/', login_required(views.view_chat), name='view_chat'),
+    #path('chat/<uuid:chat_uuid>', login_required(views.view_chat), name='view_chat'),
+    #path('chats/', views.view_chat, name='view_chat'),
+    #path('chats/<int:chat_uuid>/', views.chat_detail, name='chat_detail'),
+    path('chats/<str:chat_uuid>/send/', views.send_message, name='send_message'),
+    
     path('chat/create', login_required(views.create_chat), name='create_chat'),
-
+    #path('messages/<int:message_id>/mark-as-read/', views.mark_as_read, name='mark_as_read'),
+    
     #Authentication
     path('sign-up/', views.auth_signup, name='auth_signup'),
     path('login/', views.auth_signin, name='auth_signin'),
@@ -36,5 +41,5 @@ urlpatterns = [
     path('users/<str:user_uuid>/assign-role/', login_required(views.assign_role), name='assign_role'), 
     
     #Temp
-    path('temp/', login_required(views.temp), name='temp'),
+    #path('temp/', login_required(views.temp), name='temp'),
 ]

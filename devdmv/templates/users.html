@@ -118,6 +118,7 @@
                             <th>IP Address</th>
                             <th>Location</th>
                             <th>Role</th>
+                            <th class="text-center">Impersonate</th>
                             <th class="text-center">Actions</th>
                         </tr>
                     </thead>
@@ -127,7 +128,9 @@
                                 <td>
                                     <div class="flex items-center w-max">
                                         <div x-show="user.path" class="w-max">
-                                            <img :src="`${user.path}`" class="h-8 w-8 rounded-full object-cover ltr:mr-2 rtl:ml-2" alt="avatar" />
+                                            <a :href="`/profile/${user.id}`">
+                                                <img :src="`${user.path}`" class="h-8 w-8 rounded-full object-cover ltr:mr-2 rtl:ml-2" alt="avatar" />
+                                            </a>
                                         </div>
                                         <div x-show="!user.path && user.full_name" class="grid place-content-center h-8 w-8 ltr:mr-2 rtl:ml-2 rounded-full bg-primary text-white text-sm font-semibold" x-text="user.full_name.charAt(0) + '' + user.full_name.charAt(user.full_name.indexOf(' ') + 1)">
                                         </div>
@@ -146,6 +149,11 @@
                                 <td x-text="user.ip_address" class="whitespace-nowrap"></td>
                                 <td x-text="user.location" class="whitespace-nowrap"></td>
                                 <td x-text="user.role" class="whitespace-nowrap"></td>
+                                <td class="text-center">
+                                    <div class="flex gap-4 items-center justify-center">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" @click="impersonateUser(user)">Impersonate</button>
+                                    </div>
+                                </td>
                                 <td class="text-center">
                                     <div class="flex gap-4 items-center justify-center">
                                         <button type="button" class="btn btn-sm btn-outline-primary" @click="editUser(user)">Edit</button>
@@ -381,6 +389,10 @@ document.addEventListener("DOMContentLoaded", function(e) {
                     title: msg,
                     padding: '10px 20px',
                 });
+            },
+            impersonateUser(user) {
+                const impersonateUrl = `?__impersonate=${user.id}`;
+                window.location.href = impersonateUrl;
             },
         }));
     });

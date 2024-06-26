@@ -3,15 +3,8 @@ from django.contrib.auth.models import Group
 from django.contrib.auth.models import AbstractUser
 from django.utils import timezone
 import uuid
-
 from .choices import COUNTRY_CHOICES, STATE_CHOICES, STATUS_CHOICES, OCCUPATION_CHOICES, JOB_CHOICES
 
-class TimestampAbstract(models.Model):
-    created_date = models.DateTimeField(auto_now_add=True)
-    updated_date = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        abstract = True
         
 def get_profile_pic_upload_path(instance, filename):
     return f"profile_pics/{instance.user.username}/{filename}"
@@ -23,7 +16,15 @@ def get_image_upload_path(instance, filename):
     return f"article_images/{instance.article.uuid}/{uuid.uuid4()}/{filename}"
 
 # Create your models here.
+class TimestampAbstract(models.Model):
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
 class User(AbstractUser):
+    updated_date = models.DateTimeField(auto_now=True)
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     full_name = models.CharField(max_length=255, blank=True)
     phone_number = models.CharField(max_length=17, blank=True, null=True)
@@ -41,10 +42,7 @@ class User(AbstractUser):
     
     is_email_verified = models.BooleanField(default=False)
     is_phone_verified = models.BooleanField(default=False)
-    
-    updated_date = models.DateTimeField(auto_now=True)
-    
-    # New fields
+
     job = models.CharField(max_length=255, choices=JOB_CHOICES, blank=True, null=True)
     job_occupation = models.CharField(max_length=255, choices=OCCUPATION_CHOICES, blank=True, null=True)
     other_job = models.CharField(max_length=255, blank=True, null=True)
@@ -58,7 +56,8 @@ class User(AbstractUser):
     bio = models.TextField(blank=True, null=True)
     
     last_activity = models.DateTimeField(default=timezone.now)
-
+    last_seen = models.DateTimeField(blank=True, null=True)
+    
     def __str__(self):
         return self.username
     
@@ -96,8 +95,6 @@ class User(AbstractUser):
         parts = [self.city, self.state, self.zipcode, self.country]
         return ", ".join(part for part in parts if part)
     
-
-        
     # Overrides
     def save(self, *args, **kwargs):
         # If the user selects 'other' job or job_occupation, store the user-defined values
@@ -120,7 +117,6 @@ class User(AbstractUser):
 class IPAddress(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     ip_address = models.GenericIPAddressField()
-    timestamp = models.DateTimeField(auto_now_add=True)
     
     continent = models.CharField(max_length=1000, null=True, blank=True)
     country = models.CharField(max_length=1000, null=True, blank=True)
@@ -150,11 +146,6 @@ class Notification(TimestampAbstract):
     message = models.TextField(max_length=2500)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new')
 
-    #Provide a way to associate a notification with a specific object in your system, such as a post, comment, or transaction. 
-    #This allows you to link notifications to relevant data and provide deeper context.
-    #related_object_id = models.PositiveIntegerField(null=True, blank=True)
-    #related_object_type = models.CharField(max_length=50, null=True, blank=True)
-    
     def __str__(self):
         return f"{self.sender}: {self.message}"
 
@@ -162,6 +153,38 @@ class Notification(TimestampAbstract):
         db_table = 'auth_notification'
         managed = True
 
+class Chat(TimestampAbstract):
+    uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    participants = models.ManyToManyField(User, related_name='chats')
+    name = models.CharField(max_length=255, blank=True, null=True)
+    is_group_chat = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"Chat {self.uuid} by {self.user}"
+
+    class Meta:
+        db_table = 'chat'
+        managed = True
+        
+class Message(TimestampAbstract):
+    chat = models.ForeignKey(Chat, related_name='messages', on_delete=models.CASCADE)
+    sender = models.ForeignKey(User, related_name='messages', on_delete=models.CASCADE)
+    content = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+    is_read = models.BooleanField(default=False)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new')
+    is_edited = models.BooleanField(default=False)
+    attachment = models.FileField(upload_to='attachments/', blank=True, null=True)
+    reply_to = models.ForeignKey('self', related_name='replies', on_delete=models.SET_NULL, blank=True, null=True)
+    
+    def __str__(self):
+        return f"{self.sender.username}: {self.content[:20]}"
+    
+    class Meta:
+        db_table = 'message'
+        managed = True
+
+""" 
 class ChatDialogue(TimestampAbstract):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     user_input_text = models.TextField()
@@ -199,3 +222,4 @@ class Chat(TimestampAbstract):
     class Meta:
         db_table = 'chat'
         managed = True
+"""

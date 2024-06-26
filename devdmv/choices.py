@@ -2,7 +2,7 @@
 STATUS_CHOICES = [
     ('new', 'New'),
     ('read', 'Read'),
-    ('dismissed', 'Dismissed'),
+    ('archived', 'Archived'),
 ]
     
 COUNTRY_CHOICES = [
