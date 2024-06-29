@@ -115,7 +115,7 @@ class User(AbstractUser):
             Notification.objects.create(user=self, message=notification_message, notification_type='system', sender='devdmv-system')
 
 class IPAddress(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='ip_addresses')
     ip_address = models.GenericIPAddressField()
     
     continent = models.CharField(max_length=1000, null=True, blank=True)
@@ -139,7 +139,7 @@ class IPAddress(models.Model):
         managed = True
         
 class Notification(TimestampAbstract):
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     notification_type = models.CharField(max_length=50, null=True, blank=True)
     sender = models.CharField(max_length=100, null=True)
@@ -155,27 +155,29 @@ class Notification(TimestampAbstract):
 
 class Chat(TimestampAbstract):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='chats_created', null=True)
     participants = models.ManyToManyField(User, related_name='chats')
     name = models.CharField(max_length=255, blank=True, null=True)
     is_group_chat = models.BooleanField(default=False)
-
+    is_ai_mode_active = models.BooleanField(default=True)
+    
     def __str__(self):
-        return f"Chat {self.uuid} by {self.user}"
+        return f"Chat {self.uuid} by {self.creator}"
 
     class Meta:
         db_table = 'chat'
         managed = True
         
 class Message(TimestampAbstract):
-    chat = models.ForeignKey(Chat, related_name='messages', on_delete=models.CASCADE)
-    sender = models.ForeignKey(User, related_name='messages', on_delete=models.CASCADE)
+    chat = models.ForeignKey(Chat, on_delete=models.CASCADE, related_name='messages')
+    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='messages_sent')
     content = models.TextField()
     timestamp = models.DateTimeField(auto_now_add=True)
     is_read = models.BooleanField(default=False)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new')
     is_edited = models.BooleanField(default=False)
     attachment = models.FileField(upload_to='attachments/', blank=True, null=True)
-    reply_to = models.ForeignKey('self', related_name='replies', on_delete=models.SET_NULL, blank=True, null=True)
+    reply_to = models.ForeignKey('self', on_delete=models.SET_NULL, blank=True, null=True, related_name='replies')
     
     def __str__(self):
         return f"{self.sender.username}: {self.content[:20]}"
@@ -183,6 +185,7 @@ class Message(TimestampAbstract):
     class Meta:
         db_table = 'message'
         managed = True
+
 
 """ 
 class ChatDialogue(TimestampAbstract):

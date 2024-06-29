@@ -286,34 +286,47 @@ def create_chat(request):
         # Check user group and get chat history
         token_limit, dialogue_limit = validator.determine_limits(request.user)
         current_user_chats = request.user.chats.all().order_by('-created_date')
-        
+
         if current_user_chats.count() >= dialogue_limit:
             return JsonResponse({'error': f"You have exceeded the limit of {dialogue_limit} conversations for free members. \n Subscribe <a href='/subscribe' premium features with a subscription</a> to continue enjoying AI conversations."}, status=402)
         
+        # Check for existing chats with support users
+        support_group = Group.objects.get(name='support')
+        support_users = support_group.user_set.all()
+        exclude_users = []
+        
+        for chat in current_user_chats:
+            for participant in chat.participants.all():
+                if participant in support_users:
+                    exclude_users.append(participant.id)
+        # Get a random support user not in exclude_users
+        support_user = utils.get_random_support_user(exclude_users=exclude_users)
+        
         # Create a new chat for a user
-        new_chat = Chat.objects.create()
+        new_chat = Chat.objects.create(creator=request.user)
         new_chat.participants.add(request.user)
         
-        # Get a random support user
-        support_user = utils.get_random_support_user()
         if support_user:
             new_chat.participants.add(support_user)
 
-        # Create an introduction message for the new chat
-        intro_message = Message.objects.create(
-            chat=new_chat,
-            sender=request.user,
-            content=f"Connected with your Virtual Assistant - {support_user.full_name}",
-        )
-        opening_message = Message.objects.create(
-            chat=new_chat,
-            sender=support_user,
-            content=f"Hello {request.user.full_name}. My name is {support_user.full_name}, how can I assist you today?",
-        )
+            # Create an introduction message for the new chat
+            intro_message = Message.objects.create(
+                chat=new_chat,
+                sender=request.user,
+                content=f"Connected with your Virtual Assistant - {support_user.full_name}.",
+            )
+            opening_message = Message.objects.create(
+                chat=new_chat,
+                sender=support_user,
+                content=f"Hello {request.user.full_name}! My name is {support_user.full_name}. I'm a chat support representative from DevDMV.com. I'm here to assist you with any questions or issues related to our services.",
+            )
+        else:
+            return JsonResponse({'error': f"No more agents available at this time. Please continue with your previous conversations."}, status=402)
         
+        # Get updated chat history after creating the new chat
         chat_history = utils.get_user_chat_history(request.user)
         context = {
-            'current_user_chat_history': json.dumps(chat_history),
+            'user_updated_chat_history': json.dumps(chat_history),
         }
         return JsonResponse(context, status=200)
     return render(request, 'chat.html')
@@ -321,13 +334,15 @@ def create_chat(request):
 @require_POST
 def send_message(request, chat_uuid):
     chat = get_object_or_404(Chat, uuid=chat_uuid)
+    token_limit, dialogue_limit = validator.determine_limits(request.user)
 
+    if chat.messages.count() >= dialogue_limit:
+            return JsonResponse({'error': f"You have exceeded the limit of {dialogue_limit} conversations for free members. \n Subscribe <a href='/subscribe' premium features with a subscription</a> to continue enjoying AI conversations."}, status=402)
     try:
         incoming_data = json.loads(request.body)
+        sender_input_text = incoming_data.get('sender_input_text')
     except json.JSONDecodeError:
         return JsonResponse({'status': 'Invalid JSON format'}, status=400)
-
-    sender_input_text = incoming_data.get('sender_input_text')
 
     # Create and save the message
     message = Message.objects.create(
@@ -335,12 +350,32 @@ def send_message(request, chat_uuid):
         sender=request.user,
         content=str(sender_input_text)  # Ensure sender_input_text is converted to string
     )
+    
+    if chat.is_ai_mode_active:
+        generated_response = utils.generate_ai_response(request.user, chat, sender_input_text, token_limit)
+        if generated_response:
+            support_user = chat.participants.exclude(id=request.user.id).first()
+            print(support_user)
+            # Create and save the response message from openai
+            message = Message.objects.create(
+                chat=chat,
+                sender=support_user,
+                content=str(generated_response)  # Ensure sender_input_text is converted to string
+            )
     # Retrieve updated current user's chats
-    current_user_chat_history = utils.get_user_chat_history(request.user)
+    chat_history = utils.get_user_chat_history(request.user)
     context = {
-        'current_user_chat_history': json.dumps(current_user_chat_history),
+        'user_updated_chat_history': json.dumps(chat_history),
     }
     return JsonResponse(context, status=200)
+
+def get_messages(request):
+    chat_history = utils.get_user_chat_history(request.user)
+    context = {
+        'user_updated_chat_history': json.dumps(chat_history),
+    }
+    return JsonResponse(context, status=200)
+
 
 """ 
 def view_chat(request, chat_id=None):

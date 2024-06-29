@@ -77,17 +77,29 @@
             </button>
 
             <!-- Chat Window -->
-            <div x-show="isSupportWindowOpen" class="fixed inset-0 z-[999] overflow-y-auto m-2 resizable">
-                <div class="flex items-center justify-center min-h-screen px-4 text-white-dark">
-                    <div class="panel border border-black dark:border-[#1b2e4b] p-0 rounded-lg overflow-hidden w-full max-w-4xl my-8 animate__animated" :class="$store.app.rtlClass === 'rtl' ? 'animate__fadeInLeft' : 'animate__fadeInRight'">
-                            <button type="button" class="absolute top-4 text-white-dark hover:text-dark ltr:right-4 rtl:left-4" @click="closeSupportWindow">
+            <div x-show="isSupportWindowOpen" class="fixed inset-0 z-[999] overflow-y-auto m-2 resizable" id="supportWindow">
+                <div class="flex items-center justify-center min-h-screen px-4 text-white-dark" >
+                    <div class="panel border border-black dark:border-[#1b2e4b] p-0 rounded-lg overflow-hidden w-full max-w-5xl my-8 animate__animated" :class="$store.app.rtlClass === 'rtl' ? 'animate__fadeInLeft' : 'animate__fadeInRight'">
+                        <!-- Buttons Container -->
+                        <div class="absolute top-4 flex gap-4 ltr:right-4 rtl:left-4">
+                            <!-- Minimize Button -->
+                            <button type="button" class="text-white-dark hover:text-dark" @click="minimizeSupportWindow">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                            </button>
+                            <!-- Close Button -->
+                            <button type="button" class="text-white-dark hover:text-dark" @click="closeSupportWindow">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
                                     <line x1="18" y1="6" x2="6" y2="18"></line>
                                     <line x1="6" y1="6" x2="18" y2="18"></line>
                                 </svg>
                             </button>
-                            <div class="bg-[#fbfbfb] py-3 text-lg font-medium ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 dark:bg-[#121c2c]">Live Chat Support</div>
-                        {% include 'chat3.html' %} 
+                        </div>
+                        <div class="bg-[#fbfbfb] py-3 text-lg font-medium ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 dark:bg-[#121c2c]">
+                            Live Chat Support
+                        </div>
+                        {% include 'chat3.html' %}
                     </div>
                 </div>
             </div>
@@ -141,64 +153,7 @@
 {% endif %}
 
 <script>  
-    document.addEventListener("alpine:init", () => {
-        Alpine.data('supportWindow', () => ({
-        isSupportWindowOpen: false,
-        isMinimized: false,
-        dragMouseDown(event) {
-            event.preventDefault();
-            const chatWindow = event.target.closest('.fixed');
-            let shiftX = event.clientX - chatWindow.getBoundingClientRect().left;
-            let shiftY = event.clientY - chatWindow.getBoundingClientRect().top;
-
-            const moveAt = (pageX, pageY) => {
-                chatWindow.style.left = pageX - shiftX + 'px';
-                chatWindow.style.top = pageY - shiftY + 'px';
-            };
-
-            const onMouseMove = (event) => {
-                moveAt(event.pageX, event.pageY);
-            };
-
-            document.addEventListener('mousemove', onMouseMove);
-
-            document.onmouseup = function() {
-                document.removeEventListener('mousemove', onMouseMove);
-                document.onmouseup = null;
-            };
-        },
-        minimize() {
-            this.isMinimized = !this.isMinimized;
-        },
-        openSupportWindow() {
-            this.isSupportWindowOpen = !this.isSupportWindowOpen;
-        },
-        closeSupportWindow() {
-            this.isSupportWindowOpen = false;
-        }
-    }));
-
-    Alpine.data("scrollToTop", () => ({
-        showTopButton: false,
-        init() {
-            window.onscroll = () => {
-                this.scrollFunction();
-            };
-        },
-        scrollFunction() {
-            if (document.body.scrollTop > 50 || document.documentElement.scrollTop > 50) {
-                this.showTopButton = true;
-            } else {
-                this.showTopButton = false;
-            }
-        },
-        goToTop() {
-            document.body.scrollTop = 0;
-            document.documentElement.scrollTop = 0;
-        },
-    }));
-
-    let djangoMessage = document.getElementById('message_container');
+let djangoMessage = document.getElementById('message_container');
     if (djangoMessage !== null) {
         let classValue = djangoMessage.classList.item(0);
         let innerHTMLValue = djangoMessage.innerHTML;
@@ -248,6 +203,65 @@
             title: message,
         });
     }
+    document.addEventListener("alpine:init", () => {
+        Alpine.data('supportWindow', () => ({
+        isSupportWindowOpen: false,
+        dragMouseDown(event) {
+            event.preventDefault();
+            const chatWindow = event.target.closest('.fixed');
+            let shiftX = event.clientX - chatWindow.getBoundingClientRect().left;
+            let shiftY = event.clientY - chatWindow.getBoundingClientRect().top;
+
+            const moveAt = (pageX, pageY) => {
+                chatWindow.style.left = pageX - shiftX + 'px';
+                chatWindow.style.top = pageY - shiftY + 'px';
+            };
+
+            const onMouseMove = (event) => {
+                moveAt(event.pageX, event.pageY);
+            };
+
+            document.addEventListener('mousemove', onMouseMove);
+
+            document.onmouseup = function() {
+                document.removeEventListener('mousemove', onMouseMove);
+                document.onmouseup = null;
+            };
+        },
+        minimizeSupportWindow() {
+            this.isSupportWindowOpen = false;
+        },
+        openSupportWindow() {
+            this.isSupportWindowOpen = !this.isSupportWindowOpen;
+        },
+        closeSupportWindow() {
+            this.isSupportWindowOpen = false;
+            //const supportWindow = document.getElementById('supportWindow');
+            //if (supportWindow) {
+            //    supportWindow.remove();
+            //}
+        },
+    }));
+
+    Alpine.data("scrollToTop", () => ({
+        showTopButton: false,
+        init() {
+            window.onscroll = () => {
+                this.scrollFunction();
+            };
+        },
+        scrollFunction() {
+            if (document.body.scrollTop > 50 || document.documentElement.scrollTop > 50) {
+                this.showTopButton = true;
+            } else {
+                this.showTopButton = false;
+            }
+        },
+        goToTop() {
+            document.body.scrollTop = 0;
+            document.documentElement.scrollTop = 0;
+        },
+    }));
 });
 </script>
 </body>

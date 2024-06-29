@@ -4864,6 +4864,10 @@ pre {
   max-width: 100%;
 }
 
+.max-w-5xl {
+  max-width: 64rem;
+}
+
 .flex-1 {
   flex: 1 1 0%;
 }
@@ -5221,6 +5225,10 @@ pre {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.whitespace-normal {
+  white-space: normal;
 }
 
 .whitespace-nowrap {
@@ -8151,6 +8159,14 @@ pre {
   right: 11px;
 }
 
+.ltr\:right-12:where([dir="ltr"], [dir="ltr"] *) {
+  right: 3rem;
+}
+
+.ltr\:right-16:where([dir="ltr"], [dir="ltr"] *) {
+  right: 4rem;
+}
+
 .ltr\:-ml-1:where([dir="ltr"], [dir="ltr"] *) {
   margin-left: -0.25rem;
 }
@@ -8381,6 +8397,14 @@ pre {
 
 .rtl\:right-4:where([dir="rtl"], [dir="rtl"] *) {
   right: 1rem;
+}
+
+.rtl\:left-12:where([dir="rtl"], [dir="rtl"] *) {
+  left: 3rem;
+}
+
+.rtl\:left-16:where([dir="rtl"], [dir="rtl"] *) {
+  left: 4rem;
 }
 
 .rtl\:-mr-1:where([dir="rtl"], [dir="rtl"] *) {

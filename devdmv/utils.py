@@ -3,14 +3,15 @@ from django.utils.timesince import timesince
 from django.utils import timezone
 from django.contrib.auth.models import Group
 from datetime import timedelta
-
+import openai
 from openai import OpenAI
 from faker import Faker
 import string
+import json
 import random
 import geoip2.database
 import os
-
+from .token_helper import token_counter
 from .validator import limit_characters
 
 
@@ -168,16 +169,16 @@ def detect_location_by_ip(ip_address):
             print(f"An error occurred: {e}")
             return None
 
-def get_random_support_user():
+def get_random_support_user(exclude_users=[]):
     support_group = Group.objects.get(name='support')
-    support_users = support_group.user_set.all()
+    support_users = support_group.user_set.exclude(id__in=exclude_users)
     if support_users.exists():
         return random.choice(support_users)
     return None
 
 def get_user_chat_history(user):
     current_user_history_list = []
-    chats = user.chats.all().prefetch_related('participants', 'messages')
+    chats = user.chats.all().prefetch_related('participants', 'messages').order_by('-updated_date')
     
     for chat in chats:
         participants = chat.participants.exclude(id=user.id)
@@ -204,9 +205,63 @@ def get_user_chat_history(user):
             'active': True,  # Set the appropriate logic for active state if needed
         }
         current_user_history_list.append(chat_history)
-
     return current_user_history_list
 
+def load_initial_instructions():
+    if settings.DEBUG:
+        instructions_file = os.path.join(settings.BASE_DIR, 'openai_instructions.txt')
+    else:
+        base_dir = '/home/devdmv-dev/htdocs/devdmv.com/'
+        instructions_file = os.path.join(base_dir, 'openai_instructions.txt')
+        
+    with open(instructions_file, 'r') as file:
+        initial_instructions = file.read().strip()
+    return initial_instructions
+
+
+def generate_ai_response(user, chat_obj, user_input_text, max_tokens_limit):
+    # Load initial instructions
+    initial_instructions = load_initial_instructions()
+
+  # Get the chat history
+    messages = chat_obj.messages.all().order_by('timestamp')
+    chat_history = []
+    for msg in messages:
+        role = 'user' if msg.sender == user else 'assistant'
+        chat_history.append({'role': role, 'content': msg.content.replace('\n', ' ')})
+
+    # Add the user's current message
+    chat_history.append({'role': 'user', 'content': user_input_text})
+
+    # Combine initial instructions and chat history
+    conversation = [{'role': 'system', 'content': initial_instructions}] + chat_history
+    print(conversation)
+
+     # Count tokens in the current string
+    prompt = json.dumps(conversation)
+    counted_tokens = token_counter(prompt, "gpt-3.5-turbo")
+    print(f'COUNTED TOKENS: {counted_tokens}')
+    
+    if counted_tokens <= max_tokens_limit:
+        client = OpenAI(api_key=settings.OPENAI_KEY)
+        try:
+            response = client.chat.completions.create(
+            model='gpt-3.5-turbo',
+            messages=conversation,
+            max_tokens=max_tokens_limit,
+            )
+            response_data = response.choices[0].message.content
+            print(response_data)
+            return response_data
+        except openai.APIConnectionError as e:
+            print(f"Error generating AI response: {e}")
+        except openai.RateLimitError as e:
+            print(f"Error generating AI response: {e}")
+        except openai.APIStatusError as e:
+            print(f"Error generating AI response: {e}")
+        except:
+            print("uncaught")
+    return None
     """
      for chat in user_chats_obj:
         user = {}

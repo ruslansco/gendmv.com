@@ -29,7 +29,7 @@ def chat_context_processor(request):
         current_user_chat_history = get_user_chat_history(request.user)
     else:
         current_user_chat_history = []
-    return {'current_user_chat_history': json.dumps(current_user_chat_history)}
+    return {'user_all_chat_history': json.dumps(current_user_chat_history)}
 
 def chat_support_context_processor(request):
     if request.user.is_authenticated:
