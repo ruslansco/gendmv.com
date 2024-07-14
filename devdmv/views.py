@@ -36,6 +36,7 @@ class GoogleLoginRedirectApi(View):
         print(authorization_url)
         print(state)
         request.session["google_oauth2_state"] = state
+        print(request.session["google_oauth2_state"])
         return redirect(authorization_url)
 
 class GoogleLoginApi(View):
@@ -43,7 +44,7 @@ class GoogleLoginApi(View):
         code = forms.CharField(required=False)
         error = forms.CharField(required=False)
         state = forms.CharField(required=False)
-
+    print("HEREEEE")
     def get(self, request, *args, **kwargs):
         input_form = self.InputValidationForm(data=request.GET)
 
