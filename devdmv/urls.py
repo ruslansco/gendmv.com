@@ -37,7 +37,7 @@ urlpatterns = [
     path('login/', views.auth_signin, name='auth_signin'),
     path('logout/', login_required(views.auth_signout), name='auth_signout'), 
 
-    path("api/google-oauth2/login/raw/callback/", views.GoogleLoginApi.as_view(), name="callback-raw"),
+    path("oauth2callback/", views.GoogleLoginApi.as_view(), name="callback-raw"),
     path('redirect/', views.GoogleLoginRedirectApi.as_view(), name='redirect-raw'), 
 
     #Superuser
