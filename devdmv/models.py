@@ -23,8 +23,7 @@ class TimestampAbstract(models.Model):
     class Meta:
         abstract = True
 
-class User(AbstractUser):
-    updated_date = models.DateTimeField(auto_now=True)
+class User(AbstractUser, TimestampAbstract):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     full_name = models.CharField(max_length=255, blank=True)
     phone_number = models.CharField(max_length=17, blank=True, null=True)

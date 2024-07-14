@@ -667,32 +667,33 @@ document.addEventListener("alpine:init", () => {
                     value: 'ae',
                 },
             ],
-
-
             removeNotification(notification) {
                 console.log(notification);
-                this.notifications = this.notifications.filter((d) => d.uuid !== notification.uuid);
-                if (notification) {
-                    this.params = JSON.parse(JSON.stringify(notification));
-                    // Make a POST request to set the status of the notification to 'completed'
-                    fetch('/notifications/status/modify/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': '{{ csrf_token }}' // Include CSRF token if not already included
-                        },
-                        body: JSON.stringify({
-                            uuid: notification.uuid,
-                            status: 'read'
-                        })
+                fetch("{% url 'devdmv:update_notification_status' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}' // Include CSRF token if not already included
+                    },
+                    body: JSON.stringify({
+                        uuid: notification.uuid,
+                        status: 'archived'
                     })
-                    .catch(error => {
-                        console.error('Error completing notification:', error);
-                        this.showMessage('An error occurred while completing notification.', 'error');
-                    });
-                }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // If the request is successful, remove the notification from the list
+                        this.notifications = this.notifications.filter((d) => d.uuid !== notification.uuid);
+                        displayAlert('Notification has been deleted successfully.', 'success');
+                    } else {
+                        displayAlert('Failed to delete notification.', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error completing notification:', error);
+                    displayAlert('An error occurred while processing request.', 'error');
+                });
             },
-
             removeMessage(value) {
                 this.messages = this.messages.filter((d) => d.id !== value);
             },

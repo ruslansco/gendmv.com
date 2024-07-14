@@ -1,3 +1,4 @@
+from django import forms
 from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse, HttpResponseRedirect, HttpResponseServerError, StreamingHttpResponse, HttpResponseBadRequest
 from django.contrib import messages
@@ -12,6 +13,7 @@ from django.core.validators import validate_email
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.models import Group
 from django.conf import settings
+from django.views import View
 
 from devdmv.models import User, IPAddress, Notification, Chat, Message
 from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, NewMessageForm
@@ -21,9 +23,78 @@ import requests
 
 from . import utils
 from . import validator
+from . import selectors
+from .services import GoogleRawLoginCredentials, GoogleRawLoginFlowService
 from .decorators import group_required
 
+
 # Create your views here.
+class GoogleLoginRedirectApi(View):
+    def get(self, request, *args, **kwargs):
+        google_login_flow = GoogleRawLoginFlowService()
+        authorization_url, state = google_login_flow.get_authorization_url()
+        print(authorization_url)
+        print(state)
+        request.session["google_oauth2_state"] = state
+        return redirect(authorization_url)
+
+class GoogleLoginApi(View):
+    class InputValidationForm(forms.Form):
+        code = forms.CharField(required=False)
+        error = forms.CharField(required=False)
+        state = forms.CharField(required=False)
+
+    def get(self, request, *args, **kwargs):
+        input_form = self.InputValidationForm(data=request.GET)
+
+        if not input_form.is_valid():
+            return
+
+        validated_data = input_form.cleaned_data
+
+        code = validated_data["code"] if validated_data.get("code") != "" else None
+        error = validated_data["error"] if validated_data.get("error") != "" else None
+        state = validated_data["state"] if validated_data.get("state") != "" else None
+
+        if error is not None:
+            return JsonResponse({"error": error}, status=400)
+
+        if code is None or state is None:
+            return JsonResponse({"error": "Code and state are required."}, status=400)
+
+        session_state = request.session.get("google_oauth2_state")
+
+        if session_state is None:
+            return JsonResponse({"error": "CSRF check failed."}, status=400)
+
+        del request.session["google_oauth2_state"]
+
+        if state != session_state:
+            return JsonResponse({"error": "CSRF check failed."}, status=400)
+
+        google_login_flow = GoogleRawLoginFlowService()
+
+        google_tokens = google_login_flow.get_tokens(code=code)
+
+        id_token_decoded = google_tokens.decode_id_token()
+        user_info = google_login_flow.get_user_info(google_tokens=google_tokens)
+
+        user_email = id_token_decoded["email"]
+        request_user_list = selectors.user_list(filters={"email": user_email})
+        user = request_user_list.get() if request_user_list else None
+
+        if user is None:
+            return JsonResponse({"error": f"User with email {user_email} is not found."}, status=404)
+
+        login(request, user)
+
+        result = {
+            "id_token_decoded": id_token_decoded,
+            "user_info": user_info,
+        }
+
+        return JsonResponse(result, status=200)
+    
 def index(request):
     if request.method == 'POST':
         form = HeaderSignInForm(request.POST)
@@ -49,14 +120,14 @@ def index(request):
                 messages.error(request, error)
             return redirect('devdmv:auth_signin')
     else:
-        if request.user:
+        if request.user.is_authenticated:
             form = HeaderSignInForm()
             return render(request, 'index.html', {'header_sign_in_form': form})
         else:
             return render(request, 'pages/coming-soon.html')
 
 def contact_us(request):
-    return render(request, 'contact-us.html')
+    return render(request, 'pages/contact-us.html')
 
 def auth_signup(request):
     if request.method == 'POST':
@@ -129,7 +200,7 @@ def auth_signout(request):
     return redirect('devdmv:index')
 
 def display_support(request):
-    return render(request, 'support.html')    
+    return render(request, 'pages/support.html')    
 
 def view_profile(request, user_uuid=None):
     if user_uuid:
@@ -150,7 +221,7 @@ def view_profile(request, user_uuid=None):
         'twitter_url': user.twitter_url,
         'github_url': user.github_url,
     })
-    return render(request, 'profile.html', {
+    return render(request, 'pages/profile.html', {
         'user': user,
         'user_form': user_form,
         'user_username_form': user_username_form,
@@ -168,7 +239,7 @@ def update_user_profile(request):
             messages.error(request, 'Failed to update user profile.')
     else:
         user_form = EditUserForm(instance=request.user)
-    return render(request, 'profile.html', {'user_form': user_form})
+    return render(request, 'pages/profile.html', {'user_form': user_form})
 
 def update_user_social_media_profile(request):
     if request.method == 'POST':
@@ -196,7 +267,7 @@ def update_user_social_media_profile(request):
             'github_url': request.user.github_url if request.user.github_url else 'https://github.com/your-username',
         })
         messages.error(request, 'Failed to update social media profile.')
-    return render(request, 'profile.html', {'user_social_media_form': user_social_media_form})
+    return render(request, 'pages/profile.html', {'user_social_media_form': user_social_media_form})
 
 def view_notifications(request):
     user_notifications = Notification.objects.filter(user=request.user).exclude(status='archived').order_by('-created_date') if request.user else []   
@@ -205,7 +276,7 @@ def view_notifications(request):
     context = {
         'all_notifications': json.dumps(notifications_history)
     }
-    return render(request, 'notifications.html', context)
+    return render(request, 'pages/notifications.html', context)
 
 @require_POST
 def update_notification_status(request):
@@ -213,12 +284,10 @@ def update_notification_status(request):
         data = json.loads(request.body)
         uuid = data.get('uuid')
         status = data.get('status')
-
         try:
             notification = Notification.objects.get(uuid=uuid, user=request.user)
             notification.status = status
             notification.save()
-            print("Here")
         except Notification.DoesNotExist:
             return JsonResponse({'error': 'Notification not found'}, status=404)
                     
@@ -253,7 +322,7 @@ def display_users(request):
             'ip_address': ip_address,
             'location': location,
         })
-    return render(request, 'users.html', {'usersList': json.dumps(users_list)})
+    return render(request, 'pages/users.html', {'usersList': json.dumps(users_list)})
 
 @require_POST
 @group_required('admin')
@@ -337,7 +406,7 @@ def send_message(request, chat_uuid):
     token_limit, dialogue_limit = validator.determine_limits(request.user)
 
     if chat.messages.count() >= dialogue_limit:
-            return JsonResponse({'error': f"You have exceeded the limit of {dialogue_limit} conversations for free members. \n Subscribe <a href='/subscribe' premium features with a subscription</a> to continue enjoying AI conversations."}, status=402)
+            return JsonResponse({'error': f"You have exceeded the limit of {dialogue_limit} conversations for free members. \n Subscribe to continue enjoying AI conversations."}, status=402)
     try:
         incoming_data = json.loads(request.body)
         sender_input_text = incoming_data.get('sender_input_text')
@@ -362,6 +431,8 @@ def send_message(request, chat_uuid):
                 sender=support_user,
                 content=str(generated_response)  # Ensure sender_input_text is converted to string
             )
+        else:
+              return JsonResponse({'error': f"You have exceeded the limit of {token_limit} tokens per message for free members. Subscribe to continue enjoying AI conversations."}, status=402)
     # Retrieve updated current user's chats
     chat_history = utils.get_user_chat_history(request.user)
     context = {
@@ -376,7 +447,30 @@ def get_messages(request):
     }
     return JsonResponse(context, status=200)
 
+@require_POST
+def switch_mode(request, chat_uuid):
+    chat = get_object_or_404(Chat, uuid=chat_uuid)
+    try:
+        incoming_data = json.loads(request.body)
+        switch_action = incoming_data.get('switch_action')
+        if switch_action is None:
+            return JsonResponse({'status': 'Missing switch_action'}, status=400)
+    except json.JSONDecodeError:
+        return JsonResponse({'status': 'Invalid JSON format'}, status=400)
+    
+    # Update the is_ai_mode_active field based on the switch_action
+    chat.is_ai_mode_active = switch_action
+    chat.save()
+    
+    # Retrieve updated current user's chats
+    chat_history = utils.get_user_chat_history(request.user)
+    context = {
+        'user_updated_chat_history': json.dumps(chat_history),
+    }
+    return JsonResponse(context, status=200)
 
+def project_form(request):
+    return render(request, 'form.html')
 """ 
 def view_chat(request, chat_id=None):
     if request.method == 'POST':

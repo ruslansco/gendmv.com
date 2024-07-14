@@ -26,6 +26,7 @@ SECRET_KEY = config('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', default=False, cast=bool)
 
+BASE_BACKEND_URL = 'http://localhost:8000'
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='').split(',')
 INTERNAL_IPS = config('INTERNAL_IPS', default='').split(',')
 
@@ -217,6 +218,14 @@ AUTH_USER_MODEL = "devdmv.User"
 LOGIN_URL = "/login/"
 LOGIN_REDIRECT_URL = "/xxx/"
 
+# CORS settings
+CORS_ALLOW_CREDENTIALS = True
+#CORS_ORIGIN_WHITELIST = env.list(
+#    'DJANGO_CORS_ORIGIN_WHITELIST',
+#    default=[BASE_FRONTEND_URL]
+#)
+
+
 #Secret Keys
 if not DEBUG:
     GOOGLE_RECAPTCHA_SECRET_KEY = config('GOOGLE_RECAPTCHA_SECRET_KEY')
@@ -224,3 +233,6 @@ if not DEBUG:
     GOOGLE_ANALYTICS_KEY = config('GOOGLE_ANALYTICS_KEY')
 
 OPENAI_KEY = config('OPENAI_KEY')
+GOOGLE_OAUTH2_CLIENT_ID = config('GOOGLE_OAUTH2_CLIENT_ID')
+GOOGLE_OAUTH2_SECRET_ID = config('GOOGLE_OAUTH2_SECRET_ID')
+GOOGLE_OAUTH2_PROJECT_ID = config('GOOGLE_OAUTH2_PROJECT_ID')

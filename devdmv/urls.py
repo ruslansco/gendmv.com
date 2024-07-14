@@ -27,6 +27,7 @@ urlpatterns = [
     #path('chats/', views.view_chat, name='view_chat'),
     #path('chats/<int:chat_uuid>/', views.chat_detail, name='chat_detail'),
     path('chats/<str:chat_uuid>/send/', views.send_message, name='send_message'),
+    path('chats/<str:chat_uuid>/switch-mode/', views.switch_mode, name='switch_mode'),
     path('chat/create/', login_required(views.create_chat), name='create_chat'),
     path('chats/fetch/', views.get_messages, name='get_messages'),
     #path('messages/<int:message_id>/mark-as-read/', views.mark_as_read, name='mark_as_read'),
@@ -35,11 +36,16 @@ urlpatterns = [
     path('sign-up/', views.auth_signup, name='auth_signup'),
     path('login/', views.auth_signin, name='auth_signin'),
     path('logout/', login_required(views.auth_signout), name='auth_signout'), 
-    
+
+    path("api/google-oauth2/login/raw/callback/", views.GoogleLoginApi.as_view(), name="callback-raw"),
+    path('redirect/', views.GoogleLoginRedirectApi.as_view(), name='redirect-raw'), 
+
     #Superuser
     path('users/', login_required(views.display_users), name='display_users'),
     path('users/<str:user_uuid>/assign-role/', login_required(views.assign_role), name='assign_role'), 
     
+    path('projects/new', views.project_form, name='project_form'),
+        
     #Temp
     #path('temp/', login_required(views.temp), name='temp'),
 ]

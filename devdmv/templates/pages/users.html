@@ -305,12 +305,10 @@ document.addEventListener("DOMContentLoaded", function(e) {
             init() {
                 this.searchUsers();
             },
-
             searchUsers() {
                 this.filterdUsersList = this.usersList.filter((d) => d.full_name.toLowerCase()
                     .includes(this.searchUser.toLowerCase()));
             },
-
             editUser(user) {
                 this.params = this.defaultParams;
                 if (user) {
@@ -319,21 +317,19 @@ document.addEventListener("DOMContentLoaded", function(e) {
 
                 this.addUserModal = true;
             },
-
             saveUser() {
                 if (!this.params.first_name) {
-                    this.showMessage('First Name is required.', 'error');
+                    displayAlert('First Name is required.', 'error');
                     return true;
                 }
                 if (!this.params.last_name) {
-                    this.showMessage('Last Name is required.', 'error');
+                    displayAlert('Last Name is required.', 'error');
                     return true;
                 }
                 if (!this.params.email) {
-                    this.showMessage('Email is required.', 'error');
+                    displayAlert('Email is required.', 'error');
                     return true;
                 }
-
                 if (this.params.id) {
                     //update user
                     let user = this.usersList.find((d) => d.id === this.params.id);
@@ -347,7 +343,6 @@ document.addEventListener("DOMContentLoaded", function(e) {
                     let maxUserId = this.usersList.length ? this.usersList.reduce((max,
                             character) => (character.id > max ? character.id : max), this
                         .usersList[0].id) : 0;
-
                     let user = {
                         id: maxUserId + 1,
                         path: 'profile-35.png',
@@ -362,33 +357,16 @@ document.addEventListener("DOMContentLoaded", function(e) {
                     this.usersList.splice(0, 0, user);
                     this.searchUsers();
                 }
-
-                this.showMessage('User has been saved successfully.');
                 this.addUserModal = false;
+                displayAlert('User has been updated successfully.', 'success');
             },
-
             deleteUser(user) {
                 this.usersList = this.usersList.filter((d) => d.id != user.id);
                 this.searchUsers();
-                this.showMessage('User has been deleted successfully.');
+                displayAlert('User has been deleted successfully.', 'success');
             },
-
             setDisplayType(type) {
                 this.displayType = type;
-            },
-
-            showMessage(msg = '', type = 'success') {
-                const toast = window.Swal.mixin({
-                    toast: true,
-                    position: 'top',
-                    showConfirmButton: false,
-                    timer: 3000,
-                });
-                toast.fire({
-                    icon: type,
-                    title: msg,
-                    padding: '10px 20px',
-                });
             },
             impersonateUser(user) {
                 const impersonateUrl = `?__impersonate=${user.id}`;

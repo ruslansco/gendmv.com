@@ -21,7 +21,7 @@ def is_user_online(user):
     if not user.is_authenticated:
         return False
     now = timezone.now()
-    return now - user.customuser.last_activity < timedelta(minutes=5)
+    return now - user.last_activity < timedelta(minutes=5)
 
 def generate_notifications_history(user_obj, user_notifications_obj):
     notifications_list = []
@@ -91,7 +91,6 @@ def generate_random_job():
 def random_face_picture(current_pics):
     # Get the list of files in the face_pics folder
     folder_path = os.listdir(os.path.join(settings.MEDIA_ROOT, "face_pics"))
-
     # Extract the filenames from the current_pics list
     current_pics_list = [string.replace('/media/face_pics/', '') for string in current_pics]
 
@@ -104,14 +103,10 @@ def random_face_picture(current_pics):
 
     # Choose a random file from the updated_folder_path_list
     random_file = random.choice(updated_folder_path_list)
-
     # Determine the gender based on the filename
     gender = 'female' if 'female' in random_file else 'male'
-
     # Generate a random name based on the gender
     random_name = generate_random_name(gender)
-
-    # Return the random name and file path
     return random_name, f'face_pics/{random_file}'
 
 def detect_location_by_ip(ip_address):
@@ -128,7 +123,6 @@ def detect_location_by_ip(ip_address):
             
             # Open the GeoLite2 database
             reader = geoip2.database.Reader(mmdb_file)
-            
             # Get the location details
             response = reader.city(ip_address)
             continent = response.continent
@@ -159,7 +153,6 @@ def detect_location_by_ip(ip_address):
 
             # Close the reader
             reader.close()
-
             return location
 
         except geoip2.errors.AddressNotFoundError:
@@ -178,8 +171,11 @@ def get_random_support_user(exclude_users=[]):
 
 def get_user_chat_history(user):
     current_user_history_list = []
-    chats = user.chats.all().prefetch_related('participants', 'messages').order_by('-updated_date')
-    
+    # Calculate the datetime for 24 hours ago
+    last_24_hours = timezone.now() - timedelta(hours=24)
+    # Filter chats updated within the last 24 hours
+    chats = user.chats.filter(updated_date__gte=last_24_hours).prefetch_related('participants', 'messages').order_by('-updated_date')
+
     for chat in chats:
         participants = chat.participants.exclude(id=user.id)
         if not participants.exists():
@@ -188,7 +184,15 @@ def get_user_chat_history(user):
         other_user = participants.first()
         messages = chat.messages.order_by('created_date')
         last_message = messages.last()
-
+        # Determine the value for last_message_by
+        if last_message:
+            if last_message.sender == user:
+                last_message_by = str(user.uuid)
+            else:
+                last_message_by = str(chat.uuid)
+        else:
+            last_message_by = str(chat.uuid)
+            
         chat_history = {
             'chatId': str(chat.uuid),
             'userId': str(other_user.uuid),
@@ -202,9 +206,12 @@ def get_user_chat_history(user):
                 'text': message.content,
                 'time': timezone.localtime(message.created_date).strftime('%I:%M%p') if message else '',
             } for message in messages],
-            'active': True,  # Set the appropriate logic for active state if needed
+            'active': is_user_online(other_user),  # Set the appropriate logic for active state if needed
+            'is_ai_mode_active': chat.is_ai_mode_active,
+            'last_message_by': last_message_by
         }
         current_user_history_list.append(chat_history)
+
     return current_user_history_list
 
 def load_initial_instructions():
@@ -235,12 +242,10 @@ def generate_ai_response(user, chat_obj, user_input_text, max_tokens_limit):
 
     # Combine initial instructions and chat history
     conversation = [{'role': 'system', 'content': initial_instructions}] + chat_history
-    print(conversation)
 
-     # Count tokens in the current string
+    # Count tokens in the current string
     prompt = json.dumps(conversation)
     counted_tokens = token_counter(prompt, "gpt-3.5-turbo")
-    print(f'COUNTED TOKENS: {counted_tokens}')
     
     if counted_tokens <= max_tokens_limit:
         client = OpenAI(api_key=settings.OPENAI_KEY)
@@ -262,115 +267,120 @@ def generate_ai_response(user, chat_obj, user_input_text, max_tokens_limit):
         except:
             print("uncaught")
     return None
-    """
-     for chat in user_chats_obj:
-        user = {}
-        user['relatedUserID'] = str(user_obj.uuid)
-        user['agentID'] = str(chat.uuid)
-        user['agentName'] = str(chat.name_ai)
-        user['agentImagePath'] =  str(chat.pic_ai.url)
-        user['time'] = str(chat.updated_date.strftime('%Y-%m-%d %H:%M:%S'))
-        
-        #Check if chat doesn't have any dialogues
-        if len(chat.dialogue.all()) > 0:
-            most_recent_dialogue = chat.dialogue.order_by('-created_date').first()
-            user['preview'] = validator.limit_characters(most_recent_dialogue.user_input_text, 25)
-        else:
-            user['preview'] = 'New Chat'
-            
-        messages = [] 
-        for dialogue in chat.dialogue.all():
-            message = {}
-            message['fromAgentID'] = str(chat.uuid)
-            message['toUserID'] = str(user_obj.uuid)
-            message['text'] = dialogue.user_input_text
-            #message['date'] = str(dialogue.created_at.strftime('%m-%d-%Y'))
-            message['time'] = str(dialogue.created_date.strftime('%Y-%m-%d %H:%M:%S'))
-            messages.append(message)
 
-            message = {}
-            message['fromUserID'] = str(user_obj.uuid)
-            message['toAgentID'] = str(chat.uuid)
-            message['userText'] = dialogue.gpt_response_text
-            #message['date'] = str(dialogue.created_at.strftime('%m-%d-%Y'))
-            message['time'] = str(dialogue.created_date.strftime('%Y-%m-%d %H:%M:%S'))
-            messages.append(message)
-            # Sort the messages based on the 'date' and 'time'
-            messages = sorted(messages, key=lambda m: ( m['time']))
-            
-        user['active'] = 1
-        user['messages'] = messages
-        chat_list.append(user)
+
+
+
+######## Retired Codebase ##########
+"""
+    for chat in user_chats_obj:
+    user = {}
+    user['relatedUserID'] = str(user_obj.uuid)
+    user['agentID'] = str(chat.uuid)
+    user['agentName'] = str(chat.name_ai)
+    user['agentImagePath'] =  str(chat.pic_ai.url)
+    user['time'] = str(chat.updated_date.strftime('%Y-%m-%d %H:%M:%S'))
+    
+    #Check if chat doesn't have any dialogues
+    if len(chat.dialogue.all()) > 0:
+        most_recent_dialogue = chat.dialogue.order_by('-created_date').first()
+        user['preview'] = validator.limit_characters(most_recent_dialogue.user_input_text, 25)
+    else:
+        user['preview'] = 'New Chat'
         
-        The GPT family of models process text using tokens, which are common sequences of characters found in text. 
-        The models understand the statistical relationships between these tokens, and excel at producing the next token in a sequence of tokens.
-        A helpful rule of thumb is that one token generally corresponds to ~4 characters of text for common English text. 
-        This translates to roughly ¾ of a word (so 100 tokens ~= 75 words).
+    messages = [] 
+    for dialogue in chat.dialogue.all():
+        message = {}
+        message['fromAgentID'] = str(chat.uuid)
+        message['toUserID'] = str(user_obj.uuid)
+        message['text'] = dialogue.user_input_text
+        #message['date'] = str(dialogue.created_at.strftime('%m-%d-%Y'))
+        message['time'] = str(dialogue.created_date.strftime('%Y-%m-%d %H:%M:%S'))
+        messages.append(message)
+
+        message = {}
+        message['fromUserID'] = str(user_obj.uuid)
+        message['toAgentID'] = str(chat.uuid)
+        message['userText'] = dialogue.gpt_response_text
+        #message['date'] = str(dialogue.created_at.strftime('%m-%d-%Y'))
+        message['time'] = str(dialogue.created_date.strftime('%Y-%m-%d %H:%M:%S'))
+        messages.append(message)
+        # Sort the messages based on the 'date' and 'time'
+        messages = sorted(messages, key=lambda m: ( m['time']))
+        
+    user['active'] = 1
+    user['messages'] = messages
+    chat_list.append(user)
+    
+    The GPT family of models process text using tokens, which are common sequences of characters found in text. 
+    The models understand the statistical relationships between these tokens, and excel at producing the next token in a sequence of tokens.
+    A helpful rule of thumb is that one token generally corresponds to ~4 characters of text for common English text. 
+    This translates to roughly ¾ of a word (so 100 tokens ~= 75 words).
 
 def generate_ai_response(chat_obj, user_dialogue, user_input_text, token_limit):
 
-    #This ensures that the AI model receives the user's input as part of the conversation history and can generate a response based on that input.
-    conversation = [{'role': 'system', 'content': f'You are an AI Assistant based in Washington DC, your nickname is {chat_obj.name_ai} and your occupation is {chat_obj.job_ai}'}]
-    for dialogue in user_dialogue:
-        conversation.append({'role': 'user', 'content': dialogue.user_input_text})
-        conversation.append({'role': 'assistant', 'content': dialogue.gpt_response_text})
-    #The constructed conversation is used as input to the OpenAI API, providing the necessary context for the model to generate a response 
-        # based on the conversation history.
-    # Append the current user input to the conversation
-    conversation.append({'role': 'user', 'content': user_input_text})
+#This ensures that the AI model receives the user's input as part of the conversation history and can generate a response based on that input.
+conversation = [{'role': 'system', 'content': f'You are an AI Assistant based in Washington DC, your nickname is {chat_obj.name_ai} and your occupation is {chat_obj.job_ai}'}]
+for dialogue in user_dialogue:
+    conversation.append({'role': 'user', 'content': dialogue.user_input_text})
+    conversation.append({'role': 'assistant', 'content': dialogue.gpt_response_text})
+#The constructed conversation is used as input to the OpenAI API, providing the necessary context for the model to generate a response 
+    # based on the conversation history.
+# Append the current user input to the conversation
+conversation.append({'role': 'user', 'content': user_input_text})
 
-    # Make a POST request to the ChatGPT API
-    # Process the user input and get the GPT response
-    client = OpenAI(api_key=settings.OPENAI_KEY)
-    response = client.chat.completions.create(
-            model='gpt-3.5-turbo',
-            messages=conversation,
-            max_tokens=token_limit,  # Adjust the max tokens as needed
-    )
-    response_data = response.choices[0].message.content
-    return response_data
+# Make a POST request to the ChatGPT API
+# Process the user input and get the GPT response
+client = OpenAI(api_key=settings.OPENAI_KEY)
+response = client.chat.completions.create(
+        model='gpt-3.5-turbo',
+        messages=conversation,
+        max_tokens=token_limit,  # Adjust the max tokens as needed
+)
+response_data = response.choices[0].message.content
+return response_data
 
 def generate_chat_history(user_obj, user_chats_obj):
-    chat_list = []
-    for chat in user_chats_obj:
-        user = {}
-        user['relatedUserID'] = str(user_obj.uuid)
-        user['agentID'] = str(chat.uuid)
-        user['agentName'] = str(chat.name_ai)
-        user['agentImagePath'] =  str(chat.pic_ai.url)
-        user['time'] = str(chat.updated_date.strftime('%Y-%m-%d %H:%M:%S'))
-        
-        #Check if chat doesn't have any dialogues
-        if len(chat.dialogue.all()) > 0:
-            most_recent_dialogue = chat.dialogue.order_by('-created_date').first()
-            user['preview'] = validator.limit_characters(most_recent_dialogue.user_input_text, 25)
-        else:
-            user['preview'] = 'New Chat'
-            
-        messages = [] 
-        for dialogue in chat.dialogue.all():
-            message = {}
-            message['fromAgentID'] = str(chat.uuid)
-            message['toUserID'] = str(user_obj.uuid)
-            message['text'] = dialogue.user_input_text
-            #message['date'] = str(dialogue.created_at.strftime('%m-%d-%Y'))
-            message['time'] = str(dialogue.created_date.strftime('%Y-%m-%d %H:%M:%S'))
-            messages.append(message)
-
-            message = {}
-            message['fromUserID'] = str(user_obj.uuid)
-            message['toAgentID'] = str(chat.uuid)
-            message['userText'] = dialogue.gpt_response_text
-            #message['date'] = str(dialogue.created_at.strftime('%m-%d-%Y'))
-            message['time'] = str(dialogue.created_date.strftime('%Y-%m-%d %H:%M:%S'))
-            messages.append(message)
-            # Sort the messages based on the 'date' and 'time'
-            messages = sorted(messages, key=lambda m: ( m['time']))
-            
-        user['active'] = 1
-        user['messages'] = messages
-        chat_list.append(user)
-        print(chat_list)
-    return chat_list
+chat_list = []
+for chat in user_chats_obj:
+    user = {}
+    user['relatedUserID'] = str(user_obj.uuid)
+    user['agentID'] = str(chat.uuid)
+    user['agentName'] = str(chat.name_ai)
+    user['agentImagePath'] =  str(chat.pic_ai.url)
+    user['time'] = str(chat.updated_date.strftime('%Y-%m-%d %H:%M:%S'))
     
-    """
+    #Check if chat doesn't have any dialogues
+    if len(chat.dialogue.all()) > 0:
+        most_recent_dialogue = chat.dialogue.order_by('-created_date').first()
+        user['preview'] = validator.limit_characters(most_recent_dialogue.user_input_text, 25)
+    else:
+        user['preview'] = 'New Chat'
+        
+    messages = [] 
+    for dialogue in chat.dialogue.all():
+        message = {}
+        message['fromAgentID'] = str(chat.uuid)
+        message['toUserID'] = str(user_obj.uuid)
+        message['text'] = dialogue.user_input_text
+        #message['date'] = str(dialogue.created_at.strftime('%m-%d-%Y'))
+        message['time'] = str(dialogue.created_date.strftime('%Y-%m-%d %H:%M:%S'))
+        messages.append(message)
+
+        message = {}
+        message['fromUserID'] = str(user_obj.uuid)
+        message['toAgentID'] = str(chat.uuid)
+        message['userText'] = dialogue.gpt_response_text
+        #message['date'] = str(dialogue.created_at.strftime('%m-%d-%Y'))
+        message['time'] = str(dialogue.created_date.strftime('%Y-%m-%d %H:%M:%S'))
+        messages.append(message)
+        # Sort the messages based on the 'date' and 'time'
+        messages = sorted(messages, key=lambda m: ( m['time']))
+        
+    user['active'] = 1
+    user['messages'] = messages
+    chat_list.append(user)
+    print(chat_list)
+return chat_list
+
+"""

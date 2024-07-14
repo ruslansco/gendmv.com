@@ -1,5 +1,6 @@
 {% extends 'components/layouts/auth.html' %} 
 {% load static %} 
+{% load allauth i18n %}
 {% block content %}
 
 {% if not user.is_authenticated %}
@@ -206,7 +207,7 @@
                             </li>
                             <li>
                                 <a
-                                    href="javascript:"
+                                href=""
                                     class="inline-flex h-8 w-8 items-center justify-center rounded-full p-0 transition hover:scale-110"
                                     style="
                                         background: linear-gradient(

@@ -99,11 +99,12 @@
                         <div class="bg-[#fbfbfb] py-3 text-lg font-medium ltr:pl-5 ltr:pr-[50px] rtl:pl-[50px] rtl:pr-5 dark:bg-[#121c2c]">
                             Live Chat Support
                         </div>
-                        {% include 'chat3.html' %}
+                        {% include 'chat.html' %}
                     </div>
                 </div>
             </div>
         </div>
+
         <div x-data="scrollToTop">
             <template x-if="showTopButton">
                 <button type="button"
@@ -153,96 +154,45 @@
 {% endif %}
 
 <script>  
-let djangoMessage = document.getElementById('message_container');
-    if (djangoMessage !== null) {
-        let classValue = djangoMessage.classList.item(0);
-        let innerHTMLValue = djangoMessage.innerHTML;
+document.addEventListener("alpine:init", () => {
+    Alpine.data('supportWindow', () => ({
+    isSupportWindowOpen: false,
+    dragMouseDown(event) {
+        event.preventDefault();
+        const chatWindow = event.target.closest('.fixed');
+        let shiftX = event.clientX - chatWindow.getBoundingClientRect().left;
+        let shiftY = event.clientY - chatWindow.getBoundingClientRect().top;
 
-        if (classValue === 'success') {
-            if (innerHTMLValue === 'Profile picture uploaded successfully' ||
-                innerHTMLValue === 'Your account has been successfully created' ||
-                innerHTMLValue === 'Your email has been successfully verified') {
-                showAlert("success", innerHTMLValue);
-            } else {
-                showAlert("success", innerHTMLValue);
-            }
-        } else if (classValue === 'error') {
-            coloredToast("danger", innerHTMLValue);
-        } else if (classValue === 'warning') {
-            coloredToast('warning', innerHTMLValue);
-        }
-    }
+        const moveAt = (pageX, pageY) => {
+            chatWindow.style.left = pageX - shiftX + 'px';
+            chatWindow.style.top = pageY - shiftY + 'px';
+        };
 
-    async function showAlert(type, message) {
-        const toast = window.Swal.mixin({
-            toast: true,
-            position: 'top-end',
-            showConfirmButton: false,
-            timer: 3000,
-        });
-        toast.fire({
-            icon: type,
-            title: message,
-        });
-    }
+        const onMouseMove = (event) => {
+            moveAt(event.pageX, event.pageY);
+        };
 
-    function coloredToast(color, message) {
-        const toast = window.Swal.mixin({
-            toast: true,
-            position: 'bottom-start',
-            showConfirmButton: false,
-            timer: 3000,
-            showCloseButton: true,
-            animation: false,
-            customClass: {
-                popup: `color-${color}`
-            },
-            target: document.getElementById(color + '-toast')
-        });
-        toast.fire({
-            title: message,
-        });
-    }
-    document.addEventListener("alpine:init", () => {
-        Alpine.data('supportWindow', () => ({
-        isSupportWindowOpen: false,
-        dragMouseDown(event) {
-            event.preventDefault();
-            const chatWindow = event.target.closest('.fixed');
-            let shiftX = event.clientX - chatWindow.getBoundingClientRect().left;
-            let shiftY = event.clientY - chatWindow.getBoundingClientRect().top;
+        document.addEventListener('mousemove', onMouseMove);
 
-            const moveAt = (pageX, pageY) => {
-                chatWindow.style.left = pageX - shiftX + 'px';
-                chatWindow.style.top = pageY - shiftY + 'px';
-            };
-
-            const onMouseMove = (event) => {
-                moveAt(event.pageX, event.pageY);
-            };
-
-            document.addEventListener('mousemove', onMouseMove);
-
-            document.onmouseup = function() {
-                document.removeEventListener('mousemove', onMouseMove);
-                document.onmouseup = null;
-            };
-        },
-        minimizeSupportWindow() {
-            this.isSupportWindowOpen = false;
-        },
-        openSupportWindow() {
-            this.isSupportWindowOpen = !this.isSupportWindowOpen;
-        },
-        closeSupportWindow() {
-            this.isSupportWindowOpen = false;
-            //const supportWindow = document.getElementById('supportWindow');
-            //if (supportWindow) {
-            //    supportWindow.remove();
-            //}
-        },
+        document.onmouseup = function() {
+            document.removeEventListener('mousemove', onMouseMove);
+            document.onmouseup = null;
+        };
+    },
+    minimizeSupportWindow() {
+        this.isSupportWindowOpen = false;
+    },
+    openSupportWindow() {
+        this.isSupportWindowOpen = !this.isSupportWindowOpen;
+    },
+    closeSupportWindow() {
+        this.isSupportWindowOpen = false;
+        //const supportWindow = document.getElementById('supportWindow');
+        //if (supportWindow) {
+        //    supportWindow.remove();
+        //}
+    },
     }));
-
     Alpine.data("scrollToTop", () => ({
         showTopButton: false,
         init() {
@@ -263,6 +213,76 @@ let djangoMessage = document.getElementById('message_container');
         },
     }));
 });
+</script>
+<script>
+const djangoMessage = document.getElementById('message_container');
+if (djangoMessage) {
+    let classValue = djangoMessage.classList.item(0);
+    let innerHTMLValue = djangoMessage.innerHTML;
+    if (classValue === 'success') {
+        showAlert("success", innerHTMLValue);
+    } else if (classValue === 'error') {
+        coloredToast("danger", innerHTMLValue);
+    } else if (classValue === 'warning') {
+        coloredToast('warning', innerHTMLValue);
+    }
+}
+function showAlert(type, message) {
+    const toast = window.Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+    });
+    toast.fire({
+        icon: type,
+        title: message,
+    });
+}
+function coloredToast(color, message) {
+    const toast = window.Swal.mixin({
+        toast: true,
+        position: 'bottom-start',
+        showConfirmButton: false,
+        timer: 3000,
+        showCloseButton: true,
+        animation: false,
+        customClass: {
+            popup: `color-${color}`
+        },
+        target: document.getElementById(color + '-toast')
+    });
+    toast.fire({
+        title: message,
+    });
+}
+function displayAlert(msg = '', type = 'success') {
+    const toast = window.Swal.mixin({
+        toast: true,
+        position: 'top',
+        showConfirmButton: false,
+        timer: 3000,
+    });
+    toast.fire({
+        icon: type,
+        title: msg,
+        padding: '10px 20px',
+        // Other possible options for the 'type' variable:
+        // icon: 'success', // Success icon
+        // icon: 'error', // Error icon
+        // icon: 'warning', // Warning icon
+        // icon: 'info', // Info icon
+        // icon: 'question', // Question icon
+    });
+}
+function showSuccessAlertWithPrompt(title = '', msg = '', type = 'success') {
+    new window.Swal({
+        icon: type,
+        title: title,
+        text: msg,
+        padding: '2em',
+    });
+}
 </script>
 </body>
 
