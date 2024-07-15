@@ -27,16 +27,12 @@ from . import selectors
 from .services import GoogleRawLoginCredentials, GoogleRawLoginFlowService
 from .decorators import group_required
 
-
 # Create your views here.
 class GoogleLoginRedirectApi(View):
     def get(self, request, *args, **kwargs):
         google_login_flow = GoogleRawLoginFlowService()
         authorization_url, state = google_login_flow.get_authorization_url()
-        print(authorization_url)
-        print(state)
         request.session["google_oauth2_state"] = state
-        print(request.session["google_oauth2_state"])
         return redirect(authorization_url)
 
 class GoogleLoginApi(View):
@@ -44,7 +40,7 @@ class GoogleLoginApi(View):
         code = forms.CharField(required=False)
         error = forms.CharField(required=False)
         state = forms.CharField(required=False)
-    print("HEREEEE")
+
     def get(self, request, *args, **kwargs):
         input_form = self.InputValidationForm(data=request.GET)
 
@@ -61,40 +57,44 @@ class GoogleLoginApi(View):
             return JsonResponse({"error": error}, status=400)
 
         if code is None or state is None:
-            return JsonResponse({"error": "Code and state are required."}, status=400)
-
+            #return JsonResponse({"error": "Code and state are required."}, status=400)
+            messages.error(request, "Code and state are required.")
+            return redirect("devdmv:auth_signin")
+        
         session_state = request.session.get("google_oauth2_state")
-
         if session_state is None:
-            return JsonResponse({"error": "CSRF check failed."}, status=400)
+            #return JsonResponse({"error": "CSRF check failed."}, status=400)
+            messages.error(request, "CSRF check failed.")
+            return redirect("devdmv:auth_signin")
 
         del request.session["google_oauth2_state"]
 
-        if state != session_state:
-            return JsonResponse({"error": "CSRF check failed."}, status=400)
-
+        if state != session_state:   
+            #return JsonResponse({"error": "CSRF check failed."}, status=400)
+            messages.error(request, "CSRF check failed.")
+            return redirect("devdmv:auth_signin")
+        
         google_login_flow = GoogleRawLoginFlowService()
-
         google_tokens = google_login_flow.get_tokens(code=code)
 
         id_token_decoded = google_tokens.decode_id_token()
         user_info = google_login_flow.get_user_info(google_tokens=google_tokens)
-
         user_email = id_token_decoded["email"]
-        request_user_list = selectors.user_list(filters={"email": user_email})
-        user = request_user_list.get() if request_user_list else None
-
-        if user is None:
-            return JsonResponse({"error": f"User with email {user_email} is not found."}, status=404)
-
-        login(request, user)
-
-        result = {
-            "id_token_decoded": id_token_decoded,
-            "user_info": user_info,
-        }
-
-        return JsonResponse(result, status=200)
+        
+        user, created = User.objects.get_or_create(email=user_email)
+        if created:
+            user.first_name = user_info['given_name']
+            user.last_name = user_info['family_name']
+            user.full_name = user_info['name']
+            user.is_email_verified = user_info['email_verified']
+            user.username = utils.generate_username(user_info['given_name'], user_info['family_name'])
+            user.save()
+            messages.success(request, "Account created successfully")  
+        if user is not None:
+            login(request, user)
+            user_signed_in.send(sender=None, email=user.email)
+            messages.success(request, "Successfully signed in")
+            return redirect('devdmv:index')
     
 def index(request):
     if request.method == 'POST':
@@ -126,9 +126,6 @@ def index(request):
             return render(request, 'index.html', {'header_sign_in_form': form})
         else:
             return render(request, 'pages/coming-soon.html')
-
-def contact_us(request):
-    return render(request, 'pages/contact-us.html')
 
 def auth_signup(request):
     if request.method == 'POST':
@@ -203,6 +200,9 @@ def auth_signout(request):
 def display_support(request):
     return render(request, 'pages/support.html')    
 
+def contact_us(request):
+    return render(request, 'pages/contact-us.html')
+
 def view_profile(request, user_uuid=None):
     if user_uuid:
         user = get_object_or_404(User, uuid=user_uuid)
@@ -228,6 +228,8 @@ def view_profile(request, user_uuid=None):
         'user_username_form': user_username_form,
         'social_media_form': social_media_form
         })
+    
+    
 @require_POST   
 def update_user_profile(request):
     if request.method == 'POST':
@@ -241,6 +243,7 @@ def update_user_profile(request):
     else:
         user_form = EditUserForm(instance=request.user)
     return render(request, 'pages/profile.html', {'user_form': user_form})
+
 
 def update_user_social_media_profile(request):
     if request.method == 'POST':
@@ -270,6 +273,7 @@ def update_user_social_media_profile(request):
         messages.error(request, 'Failed to update social media profile.')
     return render(request, 'pages/profile.html', {'user_social_media_form': user_social_media_form})
 
+
 def view_notifications(request):
     user_notifications = Notification.objects.filter(user=request.user).exclude(status='archived').order_by('-created_date') if request.user else []   
     notifications_history = utils.generate_notifications_history(request.user, user_notifications)
@@ -278,6 +282,7 @@ def view_notifications(request):
         'all_notifications': json.dumps(notifications_history)
     }
     return render(request, 'pages/notifications.html', context)
+
 
 @require_POST
 def update_notification_status(request):
@@ -297,6 +302,7 @@ def update_notification_status(request):
         updated_notifications_history = utils.generate_notifications_history(request.user, updated_notifications)
         return JsonResponse({'updated_notifications': updated_notifications_history})
     return redirect('devdmv:view_notifications')
+
 
 @group_required('admin')
 def display_users(request):
@@ -325,6 +331,7 @@ def display_users(request):
         })
     return render(request, 'pages/users.html', {'usersList': json.dumps(users_list)})
 
+
 @require_POST
 @group_required('admin')
 def assign_role(request, user_uuid):
@@ -349,6 +356,7 @@ def assign_role(request, user_uuid):
     else:
         messages.error(request, "Method not allowed.")
         return redirect('devdmv:display_users')
+
 
 @require_POST
 def create_chat(request):
@@ -401,6 +409,7 @@ def create_chat(request):
         return JsonResponse(context, status=200)
     return render(request, 'chat.html')
 
+
 @require_POST
 def send_message(request, chat_uuid):
     chat = get_object_or_404(Chat, uuid=chat_uuid)
@@ -441,12 +450,14 @@ def send_message(request, chat_uuid):
     }
     return JsonResponse(context, status=200)
 
+
 def get_messages(request):
     chat_history = utils.get_user_chat_history(request.user)
     context = {
         'user_updated_chat_history': json.dumps(chat_history),
     }
     return JsonResponse(context, status=200)
+
 
 @require_POST
 def switch_mode(request, chat_uuid):
