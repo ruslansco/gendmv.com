@@ -9,7 +9,8 @@ urlpatterns = [
     
     #Pages
     path('support/', views.display_support, name='display_support'),
-    path('contact/', login_required(views.contact_us), name='contact_us'),
+    path('contact/', login_required(views.display_contact), name='display_contact'),
+    path('about/', views.display_about, name='display_about'),
         
     #User
     path('profile/', login_required(views.view_profile), name='view_profile'),
@@ -26,6 +27,8 @@ urlpatterns = [
     #path('chat/<uuid:chat_uuid>', login_required(views.view_chat), name='view_chat'),
     #path('chats/', views.view_chat, name='view_chat'),
     #path('chats/<int:chat_uuid>/', views.chat_detail, name='chat_detail'),
+    path('chat/', views.display_chat, name='display_chat'),
+    path('chats/', views.view_chats, name='view_chats'),
     path('chats/<str:chat_uuid>/send/', views.send_message, name='send_message'),
     path('chats/<str:chat_uuid>/switch-mode/', views.switch_mode, name='switch_mode'),
     path('chat/create/', login_required(views.create_chat), name='create_chat'),
@@ -47,5 +50,5 @@ urlpatterns = [
     path('projects/new', views.project_form, name='project_form'),
         
     #Temp
-    #path('temp/', login_required(views.temp), name='temp'),
+    path('temp/', login_required(views.temp), name='temp'),
 ]

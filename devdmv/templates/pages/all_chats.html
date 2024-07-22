@@ -1,0 +1,225 @@
+{% extends 'components/layouts/default.html' %}
+{% load static %}
+
+{% block content %}
+<div x-data="chats" x-init="init">
+    <div class="flex items-center justify-between flex-wrap gap-4">
+        <h2 class="text-xl">Chat Conversations</h2>
+        <div class="flex sm:flex-row flex-col sm:items-center sm:gap-3 gap-4 w-full sm:w-auto">
+            <div class="flex gap-3">
+                <div>
+                    <button type="button" class="btn btn-outline-primary p-2" :class="{ 'bg-primary text-white': displayType === 'list' }" @click="setDisplayType('list')">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
+                            <path d="M2 5.5L3.21429 7L7.5 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path opacity="0.5" d="M2 12.5L3.21429 14L7.5 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M2 19.5L3.21429 21L7.5 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M22 19L12 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                            <path opacity="0.5" d="M22 12L12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                            <path d="M22 5L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="relative">
+                <input type="text" placeholder="Search Notifications" class="form-input py-2 ltr:pr-11 rtl:pl-11 peer" x-model="searchNotification" @input="searchNotifications" />
+                <div class="absolute ltr:right-[11px] rtl:left-[11px] top-1/2 -translate-y-1/2 peer-focus:text-primary">
+                    <svg class="mx-auto" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="11.5" cy="11.5" r="9.5" stroke="currentColor" stroke-width="1.5" opacity="0.5"></circle>
+                        <path d="M18.5 18.5L22 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-5 panel p-0 border-0 overflow-hidden">
+        <template x-if="displayType === 'list'">
+            <div class="table-responsive">
+                <table id="chatsTable" class="table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Type</th>
+                            <th class="text-center">Date</th>
+                            <th class="text-center">Time</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template x-for="(notific, index) in filteredNotificationsList" :key="notific.uuid">
+                            <tr x-data="{ hover: false }" @click="openModal(notific)" @mouseover="hover = true" @mouseout="hover = false" :class="{'border border-primary cursor-pointer': hover}">
+                                <td x-text="index + 1"></td>
+                                <td x-text="notific.notification_type" class="whitespace-nowrap"></td>
+                                <td class="text-center" x-text="notific.created_date"></td>
+                                <td class="text-center" x-text="notific.time"></td>
+                                <td class="text-center whitespace-nowrap">
+                                    <template x-if="notific.status === 'new'">
+                                        <span class="badge bg-success">New</span>
+                                    </template>
+                                    <template x-if="notific.status === 'read'">
+                                        <span class="badge bg-dark">Read</span>
+                                    </template>
+                                    <template x-if="notific.status === 'archived'">
+                                        <span class="badge bg-warning">Archived</span>
+                                    </template>
+                                    <template x-if="!['new', 'read', 'archived'].includes(notific.status)">
+                                        <span class="badge bg-danger">N/A</span>
+                                    </template>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </template>
+        <div x-show="isModalOpen" class="fixed inset-0 bg-[black]/60 z-[999] overflow-y-auto">
+            <div class="flex items-start justify-center min-h-screen px-4">
+                <div class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-xl my-8 animate__animated animate__slideInDown">
+                    <div class="flex bg-[#fbfbfb] dark:bg-[#121c2c] items-center justify-between px-5 py-3">
+                        <h5 class="font-bold text-lg">Notification Message</h5>
+                        <button type="button" class="text-white-dark hover:text-dark" @click="closeModal">
+                            Close
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-12 gap-4 mx-5">
+                        <div class="col-span-10">
+                            <div class="mb-5 flex items-center justify-center">
+                                <blockquote class="p-5 ltr:pl-3.5 rtl:pr-3.5 ">
+                                    <h4 class="font-semibold text-lg mb-2 px-3 text-primary">New Message</h4>
+                                    <div class="flex items-start">
+                                        <p x-text="`${modalData.message}`" class="m-0 px-3 text-sm not-italic text-[#515365] dark:text-white-light">
+                                        </p>
+                                    </div>
+                                    <small x-text="`Date: ${modalData.created_date}`" class="block w-full text-xs not-italic text-[#777] before:relative before:-top-1 before:inline-block before:h-[1px] before:w-2 before:bg-[#777] before:opacity-50 ltr:before:mr-1 rtl:before:ml-1"><cite class="italic">Source Title</cite></small>
+                                </blockquote>
+                            </div>
+                        </div>
+                        <!-- Image column -->
+                        <div class="col-span-2 flex items-center justify-center">
+                            <img :src="modalData.image" alt="image" class="w-14 h-14 rounded" />
+                        </div>
+                    </div>
+                    <div class="border-t border-[#ebe9f1] p-5 dark:border-white/10">
+                        <ul class="flex space-x-4 rtl:space-x-reverse font-bold items-center justify-center text-center">
+                            <li><button @click="setAsRead(modalData)" class="flex items-center hover:text-primary">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 ltr:mr-1 rtl:ml-1">
+                                    <path d="M15.2869 3.15178L14.3601 4.07866L5.83882 12.5999L5.83881 12.5999C5.26166 13.1771 4.97308 13.4656 4.7249 13.7838C4.43213 14.1592 4.18114 14.5653 3.97634 14.995C3.80273 15.3593 3.67368 15.7465 3.41556 16.5208L2.32181 19.8021L2.05445 20.6042C1.92743 20.9852 2.0266 21.4053 2.31063 21.6894C2.59466 21.9734 3.01478 22.0726 3.39584 21.9456L4.19792 21.6782L7.47918 20.5844L7.47919 20.5844C8.25353 20.3263 8.6407 20.1973 9.00498 20.0237C9.43469 19.8189 9.84082 19.5679 10.2162 19.2751C10.5344 19.0269 10.8229 18.7383 11.4001 18.1612L11.4001 18.1612L19.9213 9.63993L20.8482 8.71306C22.3839 7.17735 22.3839 4.68748 20.8482 3.15178C19.3125 1.61607 16.8226 1.61607 15.2869 3.15178Z" stroke="currentColor" stroke-width="1.5"></path>
+                                    <path opacity="0.5" d="M14.36 4.07812C14.36 4.07812 14.4759 6.04774 16.2138 7.78564C17.9517 9.52354 19.9213 9.6394 19.9213 9.6394M4.19789 21.6777L2.32178 19.8015" stroke="currentColor" stroke-width="1.5"></path>
+                                </svg>
+                                Mark as read
+                                </button>
+                            </li>
+                            <li><button @click="deleteNotification(modalData)" class="flex items-center hover:text-primary">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ltr:mr-1 rtl:ml-1">
+                                    <path opacity="0.5" d="M9.17065 4C9.58249 2.83481 10.6937 2 11.9999 2C13.3062 2 14.4174 2.83481 14.8292 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                    <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                    <path d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                    <path opacity="0.5" d="M9.5 11L10 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                    <path opacity="0.5" d="M14.5 11L14 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                </svg>
+                            Delete
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const currentUserChatHistory = JSON.parse('{{ user_all_chat_history|escapejs }}');
+console.log(currentUserChatHistory);
+document.addEventListener("alpine:init", () => {
+    Alpine.data("chats", () => ({
+        defaultParams: {
+            uuid: null,
+            created_date: '',
+            time: '',
+            sender: '',
+            notification_type: '',
+            message: '',
+            status: '',
+            image: '',
+            
+            active: '',
+
+            messages: currentUserChatHistory.messages.map(message => ({
+                fromUserId: message.fromUserId,
+                toUserId: message.toUserId,
+                text: message.text,
+                time: message.time
+            }))
+
+        },
+        displayType: 'list',
+        params: {
+            uuid: null,
+            created_date: '',
+            time: '',
+            sender: '',
+            notification_type: '',
+            message: '',
+            status: '',
+            image: '',
+        },
+        filteredNotificationsList: [],
+        searchNotification: '',
+        notificationsList: notificationsArray,
+        isModalOpen: false,
+        modalData: {},
+
+        init() {
+            this.searchNotifications();
+        },
+        searchNotifications() {
+            this.filteredNotificationsList = this.notificationsList.filter((d) => d.notification_type.toLowerCase()
+                .includes(this.searchNotification.toLowerCase()));
+        },
+
+        deleteNotification(notification) {
+            fetch("{% url 'devdmv:update_notification_status' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}' // Include CSRF token if not already included
+                },
+                body: JSON.stringify({
+                    uuid: notification.uuid,
+                    status: 'archived'
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    this.isModalOpen = false;
+                    this.modalData = [];
+                    // If the request is successful, remove the notification from the list
+                    this.notificationsList = this.notificationsList.filter((d) => d.uuid !== notification.uuid);
+                    this.searchNotifications();
+                    displayAlert('Notification has been deleted successfully.');
+                } else {
+                    displayAlert('Failed to delete notification.', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error completing notification:', error);
+                displayAlert('An error occurred while completing notification.', 'error');
+            });
+        },
+
+        setDisplayType(type) {
+            this.displayType = type;
+        },
+        openModal(notification) {
+            this.modalData = notification;
+            this.isModalOpen = true;
+        }, 
+        closeModal() {
+            this.isModalOpen = false;
+            this.modalData = [];
+        }
+    }));
+});
+</script>
+{% endblock %}

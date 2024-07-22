@@ -1,17 +1,17 @@
 from django import forms
 from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse, HttpResponseRedirect, HttpResponseServerError, StreamingHttpResponse, HttpResponseBadRequest
-from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.sites.shortcuts import get_current_site
-from django.contrib.admin.views.decorators import staff_member_required
 from django.views.decorators.http import require_POST
 
 from django.core.exceptions import ValidationError, PermissionDenied
 from django.core.validators import validate_email
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.models import Group
+from django.contrib.sites.shortcuts import get_current_site
+from django.contrib.admin.views.decorators import staff_member_required
 from django.conf import settings
 from django.views import View
 
@@ -197,11 +197,14 @@ def auth_signout(request):
     messages.success(request, 'Successfully logged out')
     return redirect('devdmv:index')
 
+def display_chat(request):
+    return render(request, 'pages/chat.html')
+
 def display_support(request):
     return render(request, 'pages/support.html')    
 
-def contact_us(request):
-    return render(request, 'pages/contact-us.html')
+def display_contact(request):
+    return render(request, 'pages/contact.html')
 
 def view_profile(request, user_uuid=None):
     if user_uuid:
@@ -481,8 +484,16 @@ def switch_mode(request, chat_uuid):
     }
     return JsonResponse(context, status=200)
 
+def view_chats(request):
+    return render(request, 'pages/all_chats.html')
+
 def project_form(request):
     return render(request, 'form.html')
+
+
+def display_about(request):
+    return render(request, 'pages/about.html')
+                  
 """ 
 def view_chat(request, chat_id=None):
     if request.method == 'POST':
@@ -570,6 +581,7 @@ def create_chat(request):
         return JsonResponse(context, status=200)
     return render(request, 'chat.html')
 
-def temp(request):
-    return render(request, 'chat2.html')
+
 """
+def temp(request):
+    return render(request, 'pages/test.html')
