@@ -538,7 +538,7 @@ def view_subscription(request):
     user = request.user
     subscription = UserSubscription.objects.get(user=user)
     return render(request, 'pages/subscription.html', {'subscription': subscription})
-       
+    """ 
 def handle_subscription(request):
     user = request.user
     subscription, created = UserSubscription.objects.get_or_create(user=user)
@@ -573,7 +573,8 @@ def handle_subscription(request):
         # Add user to the selected group
         user.groups.add(group)
 
-        return JsonResponse({'message': 'Subscription successfully updated!'})        
+        return JsonResponse({'message': 'Subscription successfully updated!'})       
+        """
 ################### End Subscription Views ##########################  
 
 

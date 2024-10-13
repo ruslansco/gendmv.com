@@ -7,7 +7,6 @@ import openai
 from openai import OpenAI
 from faker import Faker
 import os
-import cloudflare
 import requests
 import string
 import json
@@ -310,7 +309,7 @@ def check_domain_availability(provided_domain, tld_offset):
     domain_checker = DomainChecker(available_domains, starting_index = tld_offset + 1)
     checked_domains = domain_checker.process_domains()
     return checked_domains
-    
+"""
 def create_stripe_customer_and_subscription(user, subscription_obj):
     # Update the subscription with the selected plan and Stripe subscription ID
     subscription.subscription_plan = plan
@@ -334,6 +333,7 @@ def create_stripe_customer_and_subscription(user, subscription_obj):
         user.subscription = subscription_obj
         user.save()
         return True, 'Your subscription has been activated successfully'
+"""  
 ######## Retired Codebase ##########
 """
     for chat in user_chats_obj:
