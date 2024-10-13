@@ -10,8 +10,8 @@ __pycache__/
 *node_modules
 #*face_images
 *media/profile_pics
-*media/default_images
 *media/template_files
 *media/template_images
 *media/templates
 *.mmdb
+*.DS_Store
