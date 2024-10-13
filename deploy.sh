@@ -24,6 +24,7 @@ pip3 install -r requirements.txt
 python manage.py migrate
 #Run management command to create groups
 python manage.py create_groups 
+python manage.py create_categories
 # Collect static files (if needed)
 #python manage.py collectstatic --noinput
 
