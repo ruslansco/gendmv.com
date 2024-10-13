@@ -18,6 +18,7 @@
 
     <link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/perfect-scrollbar.min.css' %}" />
     <link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/animate.css' %}" />
+    <link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/sweetalert.css' %}">
     <link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/styles.css' %}">
 
     <script src="{% static 'assets/js/perfect-scrollbar.min.js' %}"></script>
@@ -25,15 +26,15 @@
     <script defer src="{% static 'assets/js/tippy-bundle.umd.min.js' %}"></script>
     <script defer src="{% static 'assets/js/sweetalert.min.js' %}"></script>
 
-    {% if google_analytics_code %}
+    {% if google_analytics_key %}
     <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id={{google_analytics_code}}"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{google_analytics_key}}"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
 
-        gtag('config', '{{google_analytics_code}}');
+        gtag('config', '{{google_analytics_key}}');
     </script>
     {% endif %}
 
@@ -142,6 +143,7 @@
     <script src="{% static 'assets/js/alpine-persist.min.js' %}"></script>
     <script defer src="{% static 'assets/js/alpine.min.js' %}"></script>
     <script src="{% static 'assets/js/custom.js' %}"></script>
+    <script src="{% static 'assets/js/local-alerts.js' %}"></script>
     <script defer src="{% static 'assets/js/alpine-ui.min.js' %}"></script>
     <script defer src="{% static 'assets/js/alpine-focus.min.js' %}"></script>
 
@@ -156,42 +158,42 @@
 <script>  
 document.addEventListener("alpine:init", () => {
     Alpine.data('supportWindow', () => ({
-    isSupportWindowOpen: false,
-    dragMouseDown(event) {
-        event.preventDefault();
-        const chatWindow = event.target.closest('.fixed');
-        let shiftX = event.clientX - chatWindow.getBoundingClientRect().left;
-        let shiftY = event.clientY - chatWindow.getBoundingClientRect().top;
+        isSupportWindowOpen: false,
+        dragMouseDown(event) {
+            event.preventDefault();
+            const chatWindow = event.target.closest('.fixed');
+            let shiftX = event.clientX - chatWindow.getBoundingClientRect().left;
+            let shiftY = event.clientY - chatWindow.getBoundingClientRect().top;
 
-        const moveAt = (pageX, pageY) => {
-            chatWindow.style.left = pageX - shiftX + 'px';
-            chatWindow.style.top = pageY - shiftY + 'px';
-        };
+            const moveAt = (pageX, pageY) => {
+                chatWindow.style.left = pageX - shiftX + 'px';
+                chatWindow.style.top = pageY - shiftY + 'px';
+            };
 
-        const onMouseMove = (event) => {
-            moveAt(event.pageX, event.pageY);
-        };
+            const onMouseMove = (event) => {
+                moveAt(event.pageX, event.pageY);
+            };
 
-        document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mousemove', onMouseMove);
 
-        document.onmouseup = function() {
-            document.removeEventListener('mousemove', onMouseMove);
-            document.onmouseup = null;
-        };
-    },
-    minimizeSupportWindow() {
-        this.isSupportWindowOpen = false;
-    },
-    openSupportWindow() {
-        this.isSupportWindowOpen = !this.isSupportWindowOpen;
-    },
-    closeSupportWindow() {
-        this.isSupportWindowOpen = false;
-        //const supportWindow = document.getElementById('supportWindow');
-        //if (supportWindow) {
-        //    supportWindow.remove();
-        //}
-    },
+            document.onmouseup = function() {
+                document.removeEventListener('mousemove', onMouseMove);
+                document.onmouseup = null;
+            };
+        },
+        minimizeSupportWindow() {
+            this.isSupportWindowOpen = false;
+        },
+        openSupportWindow() {
+            this.isSupportWindowOpen = !this.isSupportWindowOpen;
+        },
+        closeSupportWindow() {
+            this.isSupportWindowOpen = false;
+            //const supportWindow = document.getElementById('supportWindow');
+            //if (supportWindow) {
+            //    supportWindow.remove();
+            //}
+        },
     }));
     Alpine.data("scrollToTop", () => ({
         showTopButton: false,
@@ -214,76 +216,7 @@ document.addEventListener("alpine:init", () => {
     }));
 });
 </script>
-<script>
-const djangoMessage = document.getElementById('message_container');
-if (djangoMessage) {
-    let classValue = djangoMessage.classList.item(0);
-    let innerHTMLValue = djangoMessage.innerHTML;
-    if (classValue === 'success') {
-        showAlert("success", innerHTMLValue);
-    } else if (classValue === 'error') {
-        coloredToast("danger", innerHTMLValue);
-    } else if (classValue === 'warning') {
-        coloredToast('warning', innerHTMLValue);
-    }
-}
-function showAlert(type, message) {
-    const toast = window.Swal.mixin({
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-    });
-    toast.fire({
-        icon: type,
-        title: message,
-    });
-}
-function coloredToast(color, message) {
-    const toast = window.Swal.mixin({
-        toast: true,
-        position: 'bottom-start',
-        showConfirmButton: false,
-        timer: 3000,
-        showCloseButton: true,
-        animation: false,
-        customClass: {
-            popup: `color-${color}`
-        },
-        target: document.getElementById(color + '-toast')
-    });
-    toast.fire({
-        title: message,
-    });
-}
-function displayAlert(msg = '', type = 'success') {
-    const toast = window.Swal.mixin({
-        toast: true,
-        position: 'top',
-        showConfirmButton: false,
-        timer: 3000,
-    });
-    toast.fire({
-        icon: type,
-        title: msg,
-        padding: '10px 20px',
-        // Other possible options for the 'type' variable:
-        // icon: 'success', // Success icon
-        // icon: 'error', // Error icon
-        // icon: 'warning', // Warning icon
-        // icon: 'info', // Info icon
-        // icon: 'question', // Question icon
-    });
-}
-function showSuccessAlertWithPrompt(title = '', msg = '', type = 'success') {
-    new window.Swal({
-        icon: type,
-        title: title,
-        text: msg,
-        padding: '2em',
-    });
-}
-</script>
+
 </body>
 
 </html>

@@ -421,6 +421,7 @@
                 });
             },
             selectUser(user, callback = null) {
+                console.log('selected user', user);
                 this.selectedUser = user;
                 this.isShowUserChat = true;
                 this.scrollToBottom();
@@ -549,8 +550,12 @@
                 .then(data => {
                     const updatedUserHistoryList = JSON.parse(data.user_updated_chat_history);
                         this.currentUserHistoryList = updatedUserHistoryList;
+                        console.log(updatedUserHistoryList);
+                        console.log('here');
                         // Find the latest chatId in the updatedUserHistoryList
                         const latestUser = updatedUserHistoryList.reduce((prevUser, currentUser) => {
+                            console.log(prevUser);
+                            console.log('here2');
                             const prevTimestamp = new Date(prevUser.time);
                             const currentTimestamp = new Date(currentUser.time);
                             return currentTimestamp > prevTimestamp ? currentUser : prevUser;

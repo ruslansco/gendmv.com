@@ -57,6 +57,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'devdmv.middleware.ImpersonateMiddleware',
     'devdmv.middleware.UpdateLastActivityMiddleware',
+    'devdmv.middleware.UserActivityLogMiddleware',
 ]
 
 ROOT_URLCONF = 'conf.urls'

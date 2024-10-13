@@ -4,12 +4,13 @@ from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.contrib.auth.password_validation import validate_password
 from django.core.validators import RegexValidator, validate_email
 from django.db import transaction
-from .models import User
-from .choices import JOB_CHOICES, OCCUPATION_CHOICES
+from django.utils import timezone
+from .models import User, Category, Project, Template, Category, TemplateImage, UserSubscription
+from .choices import CATEGORY_CHOICES, PROJECT_STATUS_CHOICES, WEB_PLATFORM_CHOICES
 import re
 from django.conf import settings
 import requests
-
+import stripe
 
 """
     def clean_email(self):
@@ -264,3 +265,246 @@ class NewMessageForm(forms.Form):
         if not isinstance(sender_input_text, str):
             raise forms.ValidationError("sender_input_text must be a string.")
         return cleaned_data
+    
+    
+    
+############ Project Forms ############
+class CategorySearchForm(forms.Form):
+    query = forms.CharField(
+        max_length=100,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Search Categories...',
+            'class': 'form-control',
+            'autocomplete': 'off'
+        })
+    )
+
+    def filter_queryset(self):
+        query = self.cleaned_data.get('query', '')
+        if query:
+            return Category.objects.filter(name__icontains=query)
+        return Category.objects.all()
+    
+    
+class NewProjectStep1(forms.Form):
+    selected_category = forms.CharField()
+
+    def clean_selected_category(self):
+        selected_category = self.cleaned_data.get('selected_category')
+        if not Category.objects.filter(slug=selected_category).exists():
+            raise forms.ValidationError('Invalid category selected.')
+        return selected_category
+
+
+class NewProjectStep2(forms.Form):
+    address = forms.CharField(max_length=200)
+    city = forms.CharField(max_length=100)
+
+
+class NewProjectStep3(forms.Form):
+    confirm = forms.BooleanField()
+
+
+class ProjectForm(forms.ModelForm):
+    class Meta:
+        model = Project
+        fields = [
+            'category', 'template', 'custom_domain', 'platform', 'status'
+        ]
+
+    def __init__(self, *args, **kwargs):
+        # The `owner` should be passed as an additional parameter
+        self.owner = kwargs.pop('owner', None)
+        super().__init__(*args, **kwargs)
+
+        # Automatically set the published date and default status
+        self.initial['published_date'] = timezone.now()
+        self.initial['status'] = 'draft'
+
+    # Validation for category
+    def clean_category(self):
+        category = self.cleaned_data.get('category')
+        if not Category.objects.filter(slug=category.slug).exists():
+            raise forms.ValidationError('Invalid category selected.')
+        return category
+
+    # Validation for template
+    def clean_template(self):
+        template = self.cleaned_data.get('template')
+        if not Template.objects.filter(uuid=template.uuid).exists():
+            raise forms.ValidationError('Invalid template selected.')
+        return template
+
+    # Validation for custom domain
+    def clean_custom_domain(self):
+        custom_domain = self.cleaned_data.get('custom_domain')
+        if custom_domain:
+            # Basic domain validation using a regex
+            domain_regex = re.compile(
+                r'^(?:[a-zA-Z0-9]'  # First character of the domain
+                r'(?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+'  # Subdomain + Domain name
+                r'[a-zA-Z]{2,6}$'  # Top-level domain (like .com, .net)
+            )
+            if not domain_regex.match(custom_domain):
+                raise forms.ValidationError("Enter a valid domain name (e.g., example.com).")
+
+            # Ensure custom_domain is unique
+            if Project.objects.filter(custom_domain=custom_domain).exists():
+                raise forms.ValidationError('Custom domain must be unique.')
+        return custom_domain
+
+    # Validation for platform
+    def clean_platform(self):
+        platform = self.cleaned_data.get('platform')
+        valid_platforms = [choice[0] for choice in WEB_PLATFORM_CHOICES]
+        if platform and platform not in valid_platforms:
+            raise forms.ValidationError(f"Invalid platform: {platform}. Must be one of {valid_platforms}.")
+        return platform
+
+    # Override clean method to ensure published date isn't in the past
+    def clean(self):
+        cleaned_data = super().clean()
+
+        published_date = cleaned_data.get('published_date')
+        if published_date and published_date < timezone.now():
+            self.add_error('published_date', 'Published date cannot be in the past.')
+
+        return cleaned_data
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+
+        # Automatically set the published date if not already set
+        if not instance.published_date:
+            instance.published_date = timezone.now()
+
+        # Automatically assign the owner
+        if self.owner:
+            instance.owner = self.owner
+
+        # Automatically generate a project name if it's not provided
+        if not instance.project_name:
+            instance.project_name = self.generate_project_name()
+
+        # Set default project status if not provided
+        if not instance.status:
+            instance.status = 'draft'
+
+        if commit:
+            instance.save()
+        return instance
+
+    def generate_project_name(self):
+        """
+        Generate the project name based on the owner's previous projects.
+        It will generate a name like 'Untitled App 1', 'Untitled App 2', etc.
+        """
+        project_count = Project.objects.filter(
+            owner=self.owner,
+            status__in=['draft', 'published']
+        ).count()
+        return f"Untitled App {project_count + 1}"
+
+    
+##################  Stripe Payment Form ##################
+class SubscriptionForm(forms.ModelForm):
+    class Meta:
+        model = UserSubscription
+        fields = ['subscription_plan', 'price']
+
+    def clean_price(self):
+        price = self.cleaned_data['price']
+        if price <= 0:
+            raise forms.ValidationError("The price must be a positive number.")
+        return price
+
+    def save(self, commit=True):
+        # First, retrieve the user from the session or context
+        user = self.data.get('user')  # Update this according to how you pass the user
+
+        if not user:
+            raise ValidationError("User must be specified.")
+
+        # Create or retrieve a Stripe customer
+        stripe.api_key = settings.STRIPE_SECRET_KEY
+        try:
+            customer = stripe.Customer.create(
+                email=user.email,
+                name=user.username,
+            )
+        except Exception as e:
+            raise ValidationError(f"Error creating Stripe customer: {e}")
+
+        # Create a subscription for the customer
+        subscription_data = {
+            'customer': customer.id,
+            'items': [{'price': self.cleaned_data['price']}],  # Replace with your Stripe price ID
+            'expand': ['latest_invoice.payment_intent'],
+        }
+        
+        try:
+            stripe_subscription = stripe.Subscription.create(**subscription_data)
+        except Exception as e:
+            raise ValidationError(f"Error creating Stripe subscription: {e}")
+
+        # Create the UserSubscription instance
+        subscription = super().save(commit=False)
+        subscription.stripe_subscription_id = stripe_subscription.id
+        subscription.user = user  # Assign the user to the subscription
+        subscription.subscription_start_date = timezone.now()
+        subscription.subscription_end_date = timezone.now() + timezone.timedelta(days=30)  # Adjust as necessary
+        subscription.payment_status = 'active'
+
+        if commit:
+            subscription.save()
+
+        return subscription
+
+
+    
+    
+    
+    
+    ################## Temp Code ##################
+    """
+        def clean_status(self):
+        status = self.cleaned_data.get('selected_project_status')
+        valid_statuses = [choice[0] for choice in PROJECT_STATUS_CHOICES]
+
+        if status not in valid_statuses:
+            raise forms.ValidationError(f"Invalid status: {status}. Must be one of {valid_statuses}.")
+        return status
+        
+    name = forms.CharField(
+        label='Project Name',
+        widget=forms.TextInput(attrs={'id':'project_name', 'class': 'form-input', 'placeholder': 'Enter project name'})
+    )
+    description = forms.CharField(
+        label='Description',
+        required=False,
+        widget=forms.Textarea(attrs={'id':'project_description', 'class': 'form-input rounded-lg border border-gray-300 bg-white px-3 focus:outline-none py-2 w-full', 'placeholder': 'Enter project description', 'rows': '5'})
+    )
+    category = forms.ModelChoiceField(
+        queryset=Category.objects.all(),
+        required=False,
+        widget=forms.Select(attrs={'id':'project_category', 'class': 'form-input'})
+    )
+    template = forms.ModelChoiceField(
+        queryset=Template.objects.all(),
+        required=False,
+        widget=forms.Select(attrs={'id':'project_template','class': 'form-input'})
+    )
+    
+    platform = forms.ChoiceField(
+        label='Platform',
+        choices=WEB_PLATFORM_CHOICES,
+        required=False,
+        widget=forms.Select(attrs={'id':'project_platform', 'class': 'form-input'})
+    )
+    custom_domain = forms.URLField(
+        label='Custom Domain',
+        required=False,
+        widget=forms.URLInput(attrs={'id':'project_custom_domain', 'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none', 'placeholder': 'Ex: yourwebsite.com'})
+    )
+    """

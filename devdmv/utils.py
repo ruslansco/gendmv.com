@@ -6,13 +6,18 @@ from datetime import timedelta
 import openai
 from openai import OpenAI
 from faker import Faker
+import os
+import cloudflare
+import requests
 import string
 import json
 import random
 import geoip2.database
 import os
+from .choices import DOMAIN_TLD_CHOICES
 from .token_helper import token_counter
 from .validator import limit_characters
+from .api_calls import DomainChecker
 
 
 fake = Faker()
@@ -29,7 +34,7 @@ def generate_notifications_history(user_obj, user_notifications_obj):
     for notification in user_notifications_obj:
         record = {}
         record['uuid'] = str(notification.uuid)
-        record['image'] = '/media/system-logo.png'
+        record['image'] = '/media/default_images/default-notification-image.png'
     
         record['created_date'] = str(notification.created_date.strftime("%B %d, %Y"))
         record['time'] =  str(notification.created_date.strftime("%I:%M %p"))
@@ -90,9 +95,9 @@ def generate_random_job():
 
 def random_face_picture(current_pics):
     # Get the list of files in the face_pics folder
-    folder_path = os.listdir(os.path.join(settings.MEDIA_ROOT, "face_pics"))
+    folder_path = os.listdir(os.path.join(settings.MEDIA_ROOT, "face_images"))
     # Extract the filenames from the current_pics list
-    current_pics_list = [string.replace('/media/face_pics/', '') for string in current_pics]
+    current_pics_list = [string.replace('/media/face_images/', '') for string in current_pics]
 
     if len(current_pics_list) < 1:
         # If current_pics_list is empty, choose a random file from the folder
@@ -107,7 +112,7 @@ def random_face_picture(current_pics):
     gender = 'female' if 'female' in random_file else 'male'
     # Generate a random name based on the gender
     random_name = generate_random_name(gender)
-    return random_name, f'face_pics/{random_file}'
+    return random_name, f'face_images/{random_file}'
 
 def detect_location_by_ip(ip_address):
     if settings.DEBUG == 0:
@@ -214,6 +219,34 @@ def get_user_chat_history(user):
 
     return current_user_history_list
 
+def get_existing_categories(categories_obj):
+    categories_list = []
+
+    for category in categories_obj:
+        categories_list.append({
+            'slug': category.slug,
+            'name': category.name,
+            'description': category.description,
+            'use_case': category.use_case,
+            'featured_image': category.featured_image.url if category.featured_image else 'default-category.png',
+        })
+    return categories_list
+
+def get_existing_templates(templates_obj):
+    templates_list = []
+    
+    for template in templates_obj:
+        templates_list.append({
+            'uuid': str(template.uuid),
+            'name': template.name,
+            'description': template.description,
+            'featured_image': template.featured_image.url if template.featured_image else 'default-template.png',
+            'web_platform': template.web_platform,
+            'is_premium': template.is_premium,
+            'additional_images': [image.image_path.url for image in template.additional_images.all()],
+        })
+    return templates_list
+
 def load_initial_instructions():
     if settings.DEBUG:
         instructions_file = os.path.join(settings.BASE_DIR, 'openai_instructions.txt')
@@ -231,7 +264,7 @@ def generate_ai_response(user, chat_obj, user_input_text, max_tokens_limit):
     initial_instructions = load_initial_instructions()
 
   # Get the chat history
-    messages = chat_obj.messages.all().order_by('timestamp')
+    messages = chat_obj.messages.all().order_by('created_date')
     chat_history = []
     for msg in messages:
         role = 'user' if msg.sender == user else 'assistant'
@@ -268,9 +301,39 @@ def generate_ai_response(user, chat_obj, user_input_text, max_tokens_limit):
             print("uncaught")
     return None
 
+def check_domain_availability(provided_domain, tld_offset):
+    # Get the corresponding TLDs based on the offset
+    available_domains = []
+    for tld in DOMAIN_TLD_CHOICES[tld_offset:tld_offset + 3]:
+        available_domains.append(f"{provided_domain}{tld['tld']}")
 
+    domain_checker = DomainChecker(available_domains, starting_index = tld_offset + 1)
+    checked_domains = domain_checker.process_domains()
+    return checked_domains
+    
+def create_stripe_customer_and_subscription(user, subscription_obj):
+    # Update the subscription with the selected plan and Stripe subscription ID
+    subscription.subscription_plan = plan
+    subscription.stripe_subscription_id = stripe_subscription_id
+    subscription.subscription_start_date = timezone.now()
 
-
+    # Get the user's current subscription
+    current_subscription = user.subscription
+    if current_subscription:
+        # Check if the user is already subscribed to the same plan
+        if current_subscription.plan == subscription_obj.plan:
+            return False, 'You are already subscribed to this plan'
+        # Check if the user is subscribed to a different plan
+        if current_subscription.plan != subscription_obj.plan:
+            # Update the subscription plan
+            current_subscription.plan = subscription_obj.plan
+            current_subscription.save()
+            return True, 'Your subscription plan has been updated successfully'
+    else:
+        # Create a new subscription record
+        user.subscription = subscription_obj
+        user.save()
+        return True, 'Your subscription has been activated successfully'
 ######## Retired Codebase ##########
 """
     for chat in user_chats_obj:

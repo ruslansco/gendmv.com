@@ -5,15 +5,21 @@ def determine_limits(user_obj):
     if user_group == 'free':
         token_limit = 100
         dialogue_limit = 10
-    elif user_group == 'premium':
+    elif user_group == 'basic':
         token_limit = 500
         dialogue_limit = 30
+    elif user_group == 'pro':
+        token_limit = 500
+        dialogue_limit = 30
+    elif user_group == 'enterprise':
+        token_limit = 2000
+        dialogue_limit = 2000
     elif user_group == 'support':
-        token_limit = 2000
-        dialogue_limit = 2000
+        token_limit = 10000
+        dialogue_limit = 10000
     elif user_group == 'admin':
-        token_limit = 2000
-        dialogue_limit = 2000
+        token_limit = 10000
+        dialogue_limit = 10000
     else:
         token_limit = 0
         dialogue_limit = 0

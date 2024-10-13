@@ -15,6 +15,7 @@
 
     <link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/perfect-scrollbar.min.css' %}">
     <link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/animate.css' %}">
+    <link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/sweetalert.css' %}">
     <link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/styles.css' %}">
 
     <script src="{% static 'assets/js/perfect-scrollbar.min.js' %}"></script>
@@ -97,107 +98,16 @@
     <script src="{% static 'assets/js/alpine-persist.min.js' %}"></script>
     <script defer src="{% static 'assets/js/alpine.min.js' %}"></script>
     <script src="{% static 'assets/js/custom.js' %}"></script>
+    <script src="{% static 'assets/js/local-alerts.js' %}"></script>
     <script defer src="{% static 'assets/js/alpine-ui.min.js' %}"></script>
     <script defer src="{% static 'assets/js/alpine-focus.min.js' %}"></script>
 
-{% if messages %}
-<ul style="display:none;" class="messages">
-    {% for message in messages %}
-    <li style="display:none;" id="message_container" class="{{ message.tags }}">{{ message }}</li>
-    {% endfor %}
-</ul>
-{% endif %}
-<script>
-    document.addEventListener("alpine:init", () => {
-        let djangoMessage = document.getElementById('message_container');
-        if (djangoMessage !== null) {
-        let classValue = djangoMessage.classList.item(0);;
-        let innerHTMLValue = djangoMessage.innerHTML;
-        
-        if (classValue == 'success'){
-            if (innerHTMLValue == 'Profile picture uploaded successfully') {
-                // Rest of your code using innerHTMLValue
-                showAlert("success", innerHTMLValue);
-            }
-            if (innerHTMLValue == 'Your account has been successfully created') {
-                // Rest of your code using innerHTMLValue
-                showAlert("success", innerHTMLValue);
-            }
-            if (innerHTMLValue == 'Your email has been successfully verified') {
-                // Rest of your code using innerHTMLValue
-                showAlert("success", innerHTMLValue);
-            } 
-            else {
-                // Rest of your code using innerHTMLValue
-                showAlert("success", innerHTMLValue);
-            }
-        }
-        if (classValue == 'error'){
-            coloredToast("danger", innerHTMLValue);
-        }
-        if (classValue == 'warning'){
-            coloredToast('warning', innerHTMLValue);
-        }
-
-        } 
-        async function showAutoAlert(message) {
-                let timerInterval;
-
-                new window.Swal({
-                    title: message,
-                    html: 'Closing in <b></b> milliseconds.',
-                    timer: 5000,
-                    timerProgressBar: true,
-                    didOpen: () => {
-                        window.Swal.showLoading();
-                        const b = window.Swal.getHtmlContainer().querySelector('b');
-                        timerInterval = setInterval(() => {
-                            b.textContent = window.Swal.getTimerLeft();
-                        }, 100);
-                    },
-                    willClose: () => {
-                        clearInterval(timerInterval);
-                    },
-                }).then((result) => {
-                    if (result.dismiss === window.Swal.DismissReason.timer) {
-                        console.log('I was closed by the timer');
-                    }
-                });
-          }
-        async function showAlert(type, message) {
-                const toast = window.Swal.mixin({
-                    toast: true,
-                    position: 'top-end',
-                    showConfirmButton: false,
-                    timer: 3000,
-                    padding: '2em',
-                });
-                toast.fire({
-                    icon: type,
-                    title: message,
-                    padding: '2em',
-                });
-            }
-     function coloredToast(color, message) {
-           const toast = window.Swal.mixin({
-               toast: true,
-               position: 'bottom-start',
-               showConfirmButton: false,
-               timer: 3000,
-               showCloseButton: true,
-               animation: false,
-               customClass: {
-                   popup: `color-${color}`
-               },
-               target: document.getElementById(color + '-toast')
-           });
-           toast.fire({
-               title: message,
-           });
-       } 
-   
-       });
-   </script>
+    {% if messages %}
+    <ul style="display:none;" class="messages">
+        {% for message in messages %}
+        <li style="display:none;" id="message_container" class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
 </body>
-
 </html>

@@ -8,6 +8,10 @@ __pycache__/
 *$py.class
 *venv
 *node_modules
-#*face_pics
-*profile_pics
+#*face_images
+*media/profile_pics
+*media/default_images
+*media/template_files
+*media/template_images
+*media/templates
 *.mmdb

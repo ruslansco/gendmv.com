@@ -1,371 +1,868 @@
 {% extends 'components/layouts/auth.html' %} 
-{% load static %}
-
-{% load custom_filters %}
+{% load static %} 
 
 {% block content %}
-{% if request.user.is_authenticated %}
-<div x-data="app()" x-cloak>
-    <div class="absolute inset-0">
-        <img
-            src="{% static 'assets/images/auth/bg-gradient.png' %}"
-            alt="image"
-            class="h-full w-full object-cover"
-        />
-    </div>
-    <div
-        class="relative flex min-h-screen items-center justify-center bg-[url(../images/auth/map.png)] bg-cover bg-center bg-no-repeat px-6 py-10 dark:bg-[#060818] sm:px-16"
-    >
-        <img
-            src="{% static 'assets/images/auth/coming-soon-object1.png' %}"
-            alt="image"
-            class="absolute left-0 top-1/2 h-full max-h-[893px] -translate-y-1/2"
-        />
-        <img
-            src="{% static 'assets/images/auth/coming-soon-object2.png' %}"
-            alt="image"
-            class="absolute left-24 top-0 h-40 md:left-[30%]"
-        />
-        <img
-            src="{% static 'assets/images/auth/coming-soon-object3.png' %}"
-            alt="image"
-            class="absolute right-0 top-0 h-[300px]"
-        />
-        <img
-            src="{% static 'assets/images/auth/polygon-object.svg' %}"
-            alt="image"
-            class="absolute bottom-0 end-[28%]"
-        />
-        <div
-            class="relative flex w-full max-w-[1502px] flex-col justify-between overflow-hidden rounded-md bg-white/60 backdrop-blur-lg dark:bg-black/50 lg:min-h-[758px] lg:flex-row lg:gap-10 xl:gap-0"
-        >
-            <div
-                class="relative hidden w-full items-center justify-center bg-[linear-gradient(225deg,rgba(239,18,98,1)_0%,rgba(67,97,238,1)_100%)] p-5 lg:inline-flex lg:max-w-[835px] xl:-ms-28 ltr:xl:skew-x-[14deg] rtl:xl:skew-x-[-14deg]"
-            >
-                <div
-                    class="absolute inset-y-0 w-8 from-primary/10 via-transparent to-transparent ltr:-right-10 ltr:bg-gradient-to-r rtl:-left-10 rtl:bg-gradient-to-l xl:w-16 ltr:xl:-right-20 rtl:xl:-left-20"
-                ></div>
-                <div class="ltr:xl:-skew-x-[14deg] rtl:xl:skew-x-[14deg]">
-                    <a href="/" class="w-48 block lg:w-72 ms-10">
-                        <img
-                            src="{% static 'assets/images/auth/logo-white.svg' %}"
-                            alt="Logo"
-                            class="w-full"
-                        />
-                    </a>
-                    <div
-                        class="mt-24 hidden w-full max-w-[430px] lg:block"
-                    >
-                        <img
-                            src="{% static 'assets/images/auth/register.svg' %}"
-                            alt="Cover Image"
-                            class="w-full"
-                        />
+<link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/swiper-bundle.min.css' %}">
+<div x-data>
+    <form @submit.prevent="submitForm4()">
+        {% if project_form.errors %}
+                <div class="relative flex items-center border p-3.5 rounded before:absolute before:top-1/2 ltr:before:left-0 rtl:before:right-0 rtl:before:rotate-180 before:-mt-2 before:border-l-8 before:border-t-8 before:border-b-8 before:border-t-transparent before:border-b-transparent before:border-l-inherit text-danger bg-danger-light border-danger ltr:border-l-[64px] rtl:border-r-[64px] dark:bg-primary-dark-light">
+                    <span class="absolute ltr:-left-11 rtl:-right-11 inset-y-0 text-white w-6 h-6 m-auto">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6">
+                            <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"></circle>
+                            <path d="M12 7V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                            <circle cx="12" cy="16" r="1" fill="currentColor"></circle>
+                        </svg>
+                    </span>
+                    <span class="ltr:pr-1 rtl:pl-1"><strong class="ltr:mr-1 rtl:ml-1">Warning! Failed to create a new project. See details: </strong></span>
+
+                    {% for field, errors in project_form.errors.items %}
+                    <ul class="space-y-4 text-left">
+                        {% for error in errors %}
+                        <li class="flex items-center space-x-1 rtl:space-x-reverse">
+                            <svg class="flex-shrink-0 w-3.5 h-3.5 text-red-500 dark:text-red-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 9-6 6m0-6 6 6m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                            </svg>
+                            
+                            <span><span class="font-semibold">{{error}}</span></span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endfor %}
+
+                    <button type="button" class="ltr:ml-auto rtl:mr-auto hover:opacity-80">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            {% endif %}
+            
+        <!-- Step 1 -->
+        <section x-show="$store.formStore.step === 1" x-data="searchCategory">
+            <div class="absolute inset-0">
+                <img src="{% static 'assets/images/auth/bg-gradient.png' %}" alt="image" class="h-full w-full object-cover" />
+            </div>
+            <div class="relative flex min-h-screen items-center justify-center bg-[url(../images/auth/map.png)] bg-cover bg-center bg-no-repeat px-3 py-10 dark:bg-[#060818] sm:px-8">
+                <img src="{% static 'assets/images/auth/coming-soon-object1.png' %}" alt="image" class="absolute left-0 top-1/2 h-full max-h-[893px] -translate-y-1/2" />
+                <img src="{% static 'assets/images/auth/coming-soon-object2.png' %}" alt="image" class="absolute left-24 top-0 h-40 md:left-[30%]" />
+                <img src="{% static 'assets/images/auth/coming-soon-object3.png' %}" alt="image" class="absolute right-0 top-0 h-[300px]" />
+                <img src="{% static 'assets/images/auth/polygon-object.svg' %}" alt="image" class="absolute bottom-0 end-[28%]" />
+                <div class="relative flex w-full max-w-[1502px] flex-col justify-between overflow-hidden rounded-md bg-white/60 backdrop-blur-lg dark:bg-black/50 lg:min-h-[758px] lg:flex-row lg:gap-10 xl:gap-0">
+                    <div class="relative hidden w-full items-center justify-center bg-[linear-gradient(225deg,rgba(239,18,98,1)_0%,rgba(67,97,238,1)_100%)] p-5 lg:inline-flex lg:max-w-[835px] xl:-ms-28 ltr:xl:skew-x-[14deg] rtl:xl:skew-x-[-14deg]"  x-show="selectedCategoryDetails">
+                        <div class="absolute inset-y-0 w-8 from-primary/10 via-transparent to-transparent ltr:-right-10 ltr:bg-gradient-to-r rtl:-left-10 rtl:bg-gradient-to-l xl:w-16 ltr:xl:-right-20 rtl:xl:-left-20"></div>
+                        <div class="ltr:xl:-skew-x-[14deg] rtl:xl:skew-x-[14deg]">
+                            <div class="hidden w-full max-w-[430px] lg:block">      
+                                <div class="text-center text-2xl font-bold text-white dark:text-white-light md:text-5xl mb-2">
+                                    <h2 class="mb-2" x-text="selectedCategoryDetails.name ? selectedCategoryDetails.name : 'Choose Category'"></h2>
+                                    <p class="text-center text-base font-semibold"  x-text="selectedCategoryDetails.description ? selectedCategoryDetails.description : 'No description available'">
+                                    </p>
+                                    <p class="text-center text-base font-semibold" x-text="selectedCategoryDetails.use_case ? selectedCategoryDetails.use_case : 'No use case information available'">
+                                    </p>   
+                                </div> 
+                            </div>
+                            <div class="mt-14 hidden w-full max-w-[430px] lg:block">
+                                <img :src="selectedCategoryDetails.featured_image ? selectedCategoryDetails.featured_image : '{% static 'assets/images/auth/register.svg' %}'" alt="Cover Image" class="w-full" />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="relative w-full max-w-[870px] rounded-md bg-[linear-gradient(45deg,#fff9f9_0%,rgba(255,255,255,0)_25%,rgba(255,255,255,0)_75%,_#fff9f9_100%)] p-2 dark:bg-[linear-gradient(52.22deg,#0E1726_0%,rgba(14,23,38,0)_18.66%,rgba(14,23,38,0)_51.04%,rgba(14,23,38,0)_80.07%,#0E1726_100%)]">
+                        <div class="relative flex flex-col justify-center rounded-md px-6 lg:min-h-[758px] py-10">
+                            <div class="mb-5 space-y-5">
+                                <div class="flex flex-col items-center justify-center sm:-ms-32 sm:flex-row xl:-ms-60">
+                                    <div class="mb-2 flex gap-1 text-end text-base leading-5 sm:flex-col xl:text-xl">
+                                        <span>It's free </span>
+                                        <span>Try it</span>
+                                    </div>
+                                    <div
+                                        class="me-4 ms-2 hidden sm:block text-[#0E1726] dark:text-white rtl:rotate-y-180">
+                                        <svg
+                                            width="111"
+                                            height="22"
+                                            viewBox="0 0 116 22"
+                                            fill="none"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            class="w-16 xl:w-28">
+                                            <path d="M0.645796 11.44C0.215273 11.6829 0.0631375 12.2287 0.305991 12.6593C0.548845 13.0898 1.09472 13.2419 1.52525 12.9991L0.645796 11.44ZM49.0622 20.4639L48.9765 19.5731L48.9765 19.5731L49.0622 20.4639ZM115.315 2.33429L105.013 3.14964L110.87 11.6641L115.315 2.33429ZM1.52525 12.9991C10.3971 7.99452 17.8696 10.3011 25.3913 13.8345C29.1125 15.5825 32.9505 17.6894 36.8117 19.2153C40.7121 20.7566 44.7862 21.7747 49.148 21.3548L48.9765 19.5731C45.0058 19.9553 41.2324 19.0375 37.4695 17.5505C33.6675 16.0481 30.0265 14.0342 26.1524 12.2143C18.4834 8.61181 10.3 5.99417 0.645796 11.44L1.52525 12.9991ZM49.148 21.3548C52.4593 21.0362 54.7308 19.6545 56.4362 17.7498C58.1039 15.8872 59.2195 13.5306 60.2695 11.3266C61.3434 9.07217 62.3508 6.97234 63.8065 5.35233C65.2231 3.77575 67.0736 2.6484 69.8869 2.40495L69.7326 0.62162C66.4361 0.906877 64.1742 2.26491 62.475 4.15595C60.8148 6.00356 59.703 8.35359 58.6534 10.5568C57.5799 12.8105 56.5678 14.9194 55.1027 16.5557C53.6753 18.1499 51.809 19.3005 48.9765 19.5731L49.148 21.3548ZM69.8869 2.40495C72.2392 2.2014 75.0889 2.61953 78.2858 3.35001C81.4816 4.08027 84.9116 5.09374 88.4614 6.04603C91.9873 6.99189 95.6026 7.86868 99.0694 8.28693C102.533 8.70483 105.908 8.67299 108.936 7.75734L108.418 6.04396C105.72 6.85988 102.621 6.91239 99.2838 6.50981C95.9496 6.10757 92.4363 5.25904 88.9252 4.31715C85.4382 3.38169 81.9229 2.34497 78.6845 1.60499C75.4471 0.865243 72.3735 0.393097 69.7326 0.62162L69.8869 2.40495Z" fill="currentColor">
+                                        </svg>
+                                    </div>
+                                    <div class="mb-2 text-center text-2xl font-bold dark:text-white md:text-5xl">
+                                        Choose Category
+                                    </div>
+                                </div>
+                                <p class="mb-9 text-center text-base font-semibold">
+                                    Search instant answers & questions asked by popular users
+                                </p>
+                                <div class="mb-6">
+                                    <div class="relative mx-auto max-w-[580px]">
+                                        <input
+                                            id="search" 
+                                            type="text"
+                                            placeholder="Type in your category"
+                                            class="form-input py-3 ltr:pr-[100px] rtl:pl-[100px]"
+                                            x-model="searchCategory" 
+                                            list="category-options"
+                                            autocomplete="off"
+                                            required
+                                        />
+                                        <datalist id="category-options">
+                                            <!-- Options will be dynamically added here -->
+                                        </datalist>
+                                        <button
+                                            type="button"
+                                            class="btn btn-primary absolute top-1 shadow-none ltr:right-1 rtl:left-1">
+                                            Search
+                                        </button>
+                                    </div>
+                                </div>
+                                <div
+                                    class="flex flex-wrap items-center justify-center gap-2 font-semibold text-[#2196F3] sm:gap-5">
+                                    <div class="whitespace-nowrap font-medium text-black dark:text-white">
+                                        Popular choices :
+                                    </div>
+                                    <div class="flex items-center justify-center gap-2 sm:gap-5">
+                                        <div @click="selectCategory('law_firm')" class="cursor-pointer duration-300 hover:underline">Law Firm</div>
+                                        <div @click="selectCategory('accountant')" class="cursor-pointer duration-300 hover:underline">Accountant</div>
+                                        <div @click="selectCategory('restaurant')" class="cursor-pointer duration-300 hover:underline">Restaurant</div>
+                                        <div @click="selectCategory('real_estate_agent')" class="cursor-pointer duration-300 hover:underline">Real Estate Agent</div>
+                                    </div>
+                                </div>
+                                <div class="block w-full space-y-4 rounded-lg">
+                                    <div class="overflow-y-auto" style="max-height: 20rem;">
+                                        <template x-for="item in searchResults" :key="item.value">
+                                            <div 
+                                                @click=selectCategory(item.value)
+                                                :class="{'border border-green-500 text-green-500': selectedCategory === item.value }"
+                                                class="m-2 flex min-w-[625px] items-center justify-between rounded-xl bg-white p-3 font-semibold text-gray-500 shadow-[0_0_4px_2px_rgb(31_45_61_/_10%)] transition-all duration-300 hover:scale-[1.01] hover:text-green-500 hover:border-green-500 dark:bg-[#1b2e4b] cursor-pointer"
+                                            >
+                                                <div class="user-profile">
+                                                    <img :src="`https://images.unsplash.com/photo-1501196354995-cbb51c65aaea?ixlib=rb-1.2.1&amp;ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&amp;auto=format&amp;fit=facearea&amp;facepad=4&amp;w=256&amp;h=256&amp;q=80`" alt="image" class="h-8 w-8 rounded-md object-cover shadow-lg">
+                                                </div>
+                                                <h5 class="text-center text-l font-bold ltr:sm:text-left rtl:sm:text-right" x-text="item.text">ACCOUNTANT</h5>
+                                                <div class="flex space-x-1 rtl:space-x-reverse">
+                                                    <img :src="item.featured_image" alt="image" class="relative top-0 h-10 w-10 rounded-full shadow-[0_4px_9px_0_rgba(31,45,61,0.31)] transition-all duration-300 hover:-top-0.5 hover:shadow-none" src="/media/ai-avatar.jpeg">
+                                                    <img :src="item.featured_image" alt="image" class="relative top-0 h-10 w-10 rounded-full shadow-[0_4px_9px_0_rgba(31,45,61,0.31)] transition-all duration-300 hover:-top-0.5 hover:shadow-none" src="/media/ai-avatar.jpeg">
+                                                    <img :src="item.featured_image" alt="image" class="relative top-0 h-10 w-10 rounded-full shadow-[0_4px_9px_0_rgba(31,45,61,0.31)] transition-all duration-300 hover:-top-0.5 hover:shadow-none" src="/media/ai-avatar.jpeg">
+                                                    <img :src="item.featured_image" alt="image" class="relative top-0 h-10 w-10 rounded-full shadow-[0_4px_9px_0_rgba(31,45,61,0.31)] transition-all duration-300 hover:-top-0.5 hover:shadow-none" src="/media/ai-avatar.jpeg">
+                                                    <img :src="item.featured_image" alt="image" class="relative top-0 h-10 w-10 rounded-full shadow-[0_4px_9px_0_rgba(31,45,61,0.31)] transition-all duration-300 hover:-top-0.5 hover:shadow-none" src="/media/ai-avatar.jpeg">
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                                
+
+                            <div class="mx-auto w-full max-w-1/2">
+                                <div class="relative my-7 text-center md:mb-9">
+                                    <span class="absolute inset-x-0 top-1/2 h-px w-full -translate-y-1/2 bg-white-light dark:bg-white-dark"></span>
+                                    <span class="relative bg-white px-2 font-bold uppercase text-white-dark dark:bg-dark dark:text-white-light">STEP 2</span>
+                                </div>
+                                <div class="mb-10 md:mb-[60px]">
+                                    <div class="grid grid-cols-2 gap-4 dark:text-white">
+                                        <button type="button"
+                                            class="w-full bg-gradient-to-br hover:bg-[#3b5998]/90 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center focus:ring-4 focus:outline-none focus:ring-[#3b5998]/50 dark:focus:ring-[#3b5998]/55"
+                                            @click="$store.formStore.previousStep()" disabled>
+                                            Previous
+                                            <svg class="w-4 h-4 ms-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 15.311c0 .864-.933 1.406-1.683.977l-7.108-4.061a1.125 1.125 0 0 1 0-1.954l7.108-4.061A1.125 1.125 0 0 1 21 7.189v7.121ZM11.25 15.311c0 .864-.933 1.406-1.683.977l-7.108-4.061a1.125 1.125 0 0 1 0-1.954l7.108-4.061a1.125 1.125 0 0 1 1.683.977v7.121Z" />
+                                            </svg>
+                                        </button>
+                                        <button type="button"
+                                            class="w-full text-white dark:text-white-light bg-[#3b5998] hover:bg-[#3b5998]/90 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center focus:ring-4 focus:outline-none focus:ring-[#3b5998]/50 dark:focus:ring-[#3b5998]/55"
+                                            @click="$store.formStore.nextStep()">
+                                            Next
+                                            <svg class="w-4 h-4 ms-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8.689c0-.864.933-1.406 1.683-.977l7.108 4.061a1.125 1.125 0 0 1 0 1.954l-7.108 4.061A1.125 1.125 0 0 1 3 16.811V8.69ZM12.75 8.689c0-.864.933-1.406 1.683-.977l7.108 4.061a1.125 1.125 0 0 1 0 1.954l-7.108 4.061a1.125 1.125 0 0 1-1.683-.977V8.69Z" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <p class="absolute bottom-6 w-full text-center dark:text-white">
+                            © <span id="footer-year">2024</span>. DevDMV All Rights
+                            Reserved.
+                        </p>
+                    </div>    
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2 -->
+        <section x-show="$store.formStore.step === 2"  x-data="chooseTemplate" class="animate__animated animate__slideinLeft">
+            <div class="absolute inset-0">
+                <img src="{% static 'assets/images/auth/bg-gradient.png' %}" alt="image" class="h-full w-full object-cover" />
+            </div>
+            <div class="relative flex min-h-screen items-center justify-center bg-[url(../images/auth/map.png)] bg-cover bg-center bg-no-repeat px-3 py-10 dark:bg-[#060818] sm:px-8">
+                <img src="{% static 'assets/images/auth/coming-soon-object1.png' %}" alt="image" class="absolute left-0 top-1/2 h-full max-h-[893px] -translate-y-1/2" />
+                <img src="{% static 'assets/images/auth/coming-soon-object2.png' %}" alt="image" class="absolute left-24 top-0 h-40 md:left-[30%]" />
+                <img src="{% static 'assets/images/auth/coming-soon-object3.png' %}" alt="image" class="absolute right-0 top-0 h-[300px]" />
+                <img src="{% static 'assets/images/auth/polygon-object.svg' %}" alt="image" class="absolute bottom-0 end-[28%]" />
+                <div class="relative flex w-full max-w-[1502px] flex-col justify-between overflow-hidden rounded-md bg-white/60 backdrop-blur-lg dark:bg-black/50 lg:min-h-[758px] lg:flex-row lg:gap-10 xl:gap-0">
+                    <div class="relative hidden w-full items-center justify-center bg-[linear-gradient(225deg,rgba(239,18,98,1)_0%,rgba(67,97,238,1)_100%)] p-5 lg:inline-flex lg:max-w-[835px] xl:-ms-28 ltr:xl:skew-x-[14deg] rtl:xl:skew-x-[-14deg]"  x-show="selectedTemplateDetails">
+                        <div class="absolute inset-y-0 w-8 from-primary/10 via-transparent to-transparent ltr:-right-10 ltr:bg-gradient-to-r rtl:-left-10 rtl:bg-gradient-to-l xl:w-16 ltr:xl:-right-20 rtl:xl:-left-20"></div>
+                        <div class="ltr:xl:-skew-x-[14deg] rtl:xl:skew-x-[14deg]">
+                            <div class="hidden w-full max-w-[430px] lg:block">      
+                                <div class="text-center text-2xl font-bold text-white dark:text-white-light md:text-5xl mb-2">
+                                    <h2 class="mb-2" x-text="selectedTemplateDetails.name ? selectedTemplateDetails.name : 'Choose Template'"></h2>
+                                    <p class="text-center text-base font-semibold"  x-text="selectedTemplateDetails.description ? selectedTemplateDetails.description : 'No description available'">
+                                    </p> 
+                                </div> 
+                            </div>
+                            <div class="mt-14 hidden w-full max-w-[430px] lg:block">
+                                 <!-- autopaly -->
+                                 <div class="swiper max-w-3xl mx-auto mb-5" id="templatesSlider">
+                                    <div class="swiper-wrapper">
+                                        <template x-for="item in items">
+                                            <div class="swiper-slide">
+                                                <img :src="selectedTemplateDetails.featured_image ? selectedTemplateDetails.featured_image : '{% static 'assets/images/auth/register.svg' %}'" class="w-full max-h-80 object-cover" alt="image" />
+                                                <div class="absolute top-1/4 z-[999] text-white ltr:left-12 rtl:right-12">
+                                                <div class="text-base font-bold sm:text-3xl">This is blog Image</div>
+                                                    <div class="mt-1 hidden w-4/5 text-base font-medium sm:mt-5 sm:block">
+                                                        Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the
+                                                        industry's standard.
+                                                    </div>
+                                                    <button type="button" class="mt-4 btn btn-primary">Learn more</button>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                    <a href="javascript:;" class="swiper-button-prev-ex2 grid place-content-center ltr:left-2 rtl:right-2 p-1 transition text-primary hover:text-white border border-primary  hover:border-primary hover:bg-primary rounded-full absolute z-[999] top-1/2 -translate-y-1/2">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 rtl:rotate-180">
+                                            <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        </svg>
+                                    </a>
+                                    <a href="javascript:;" class="swiper-button-next-ex2 grid place-content-center ltr:right-2 rtl:left-2 p-1 transition text-primary hover:text-white border border-primary  hover:border-primary hover:bg-primary rounded-full absolute z-[999] top-1/2 -translate-y-1/2">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ltr:rotate-180">
+                                            <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        </svg>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="relative w-full max-w-[870px] rounded-md bg-[linear-gradient(45deg,#fff9f9_0%,rgba(255,255,255,0)_25%,rgba(255,255,255,0)_75%,_#fff9f9_100%)] p-2 dark:bg-[linear-gradient(52.22deg,#0E1726_0%,rgba(14,23,38,0)_18.66%,rgba(14,23,38,0)_51.04%,rgba(14,23,38,0)_80.07%,#0E1726_100%)]">
+                        <div class="relative flex flex-col justify-center rounded-md px-6 lg:min-h-[758px] py-10">
+                            <div class="mb-5 space-y-5">
+                                <div class="flex flex-col items-center justify-center sm:-ms-32 sm:flex-row xl:-ms-60">
+                                    <div class="mb-2 flex gap-1 text-end text-base leading-5 sm:flex-col xl:text-xl">
+                                        <span>From our list</span>
+                                        <span>Or pick any template online</span>
+                                    </div>
+                                    <div
+                                        class="me-4 ms-2 hidden sm:block text-[#0E1726] dark:text-white rtl:rotate-y-180">
+                                        <svg
+                                            width="111"
+                                            height="22"
+                                            viewBox="0 0 116 22"
+                                            fill="none"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            class="w-16 xl:w-28">
+                                            <path d="M0.645796 11.44C0.215273 11.6829 0.0631375 12.2287 0.305991 12.6593C0.548845 13.0898 1.09472 13.2419 1.52525 12.9991L0.645796 11.44ZM49.0622 20.4639L48.9765 19.5731L48.9765 19.5731L49.0622 20.4639ZM115.315 2.33429L105.013 3.14964L110.87 11.6641L115.315 2.33429ZM1.52525 12.9991C10.3971 7.99452 17.8696 10.3011 25.3913 13.8345C29.1125 15.5825 32.9505 17.6894 36.8117 19.2153C40.7121 20.7566 44.7862 21.7747 49.148 21.3548L48.9765 19.5731C45.0058 19.9553 41.2324 19.0375 37.4695 17.5505C33.6675 16.0481 30.0265 14.0342 26.1524 12.2143C18.4834 8.61181 10.3 5.99417 0.645796 11.44L1.52525 12.9991ZM49.148 21.3548C52.4593 21.0362 54.7308 19.6545 56.4362 17.7498C58.1039 15.8872 59.2195 13.5306 60.2695 11.3266C61.3434 9.07217 62.3508 6.97234 63.8065 5.35233C65.2231 3.77575 67.0736 2.6484 69.8869 2.40495L69.7326 0.62162C66.4361 0.906877 64.1742 2.26491 62.475 4.15595C60.8148 6.00356 59.703 8.35359 58.6534 10.5568C57.5799 12.8105 56.5678 14.9194 55.1027 16.5557C53.6753 18.1499 51.809 19.3005 48.9765 19.5731L49.148 21.3548ZM69.8869 2.40495C72.2392 2.2014 75.0889 2.61953 78.2858 3.35001C81.4816 4.08027 84.9116 5.09374 88.4614 6.04603C91.9873 6.99189 95.6026 7.86868 99.0694 8.28693C102.533 8.70483 105.908 8.67299 108.936 7.75734L108.418 6.04396C105.72 6.85988 102.621 6.91239 99.2838 6.50981C95.9496 6.10757 92.4363 5.25904 88.9252 4.31715C85.4382 3.38169 81.9229 2.34497 78.6845 1.60499C75.4471 0.865243 72.3735 0.393097 69.7326 0.62162L69.8869 2.40495Z" fill="currentColor">
+                                        </svg>
+                                    </div>
+                                    <div class="mb-2 text-center text-2xl font-bold dark:text-white md:text-5xl">
+                                        Choose Template
+                                    </div>
+                                </div>
+                                <p class="mb-9 text-center text-base font-semibold">
+                                    Search instant answers & questions asked by popular users
+                                </p>
+
+                                <div class="mb-6">
+                                    <div class="relative mx-auto max-w-[580px]">
+                                        <input
+                                            id="search" 
+                                            type="text"
+                                            placeholder="Search for a template"
+                                            class="form-input py-3 ltr:pr-[100px] rtl:pl-[100px]"
+                                            x-model="searchTemplate" 
+                                            list="template-options"
+                                            autocomplete="off"
+                                            required
+                                        />
+                                        <datalist id="template-options">
+                                            <!-- Options will be dynamically added here -->
+                                        </datalist>
+                                        <button
+                                            type="button"
+                                            class="btn btn-primary absolute top-1 shadow-none ltr:right-1 rtl:left-1">
+                                            Search
+                                        </button>
+                                    </div>
+                                </div>
+                                <div
+                                    class="flex flex-wrap items-center justify-center gap-2 font-semibold text-[#2196F3] sm:gap-5">
+                                    <div class="whitespace-nowrap font-medium text-black dark:text-white">
+                                        Popular choices :
+                                    </div>
+                                    <div class="flex items-center justify-center gap-2 sm:gap-5">
+                                        <div @click="selectTemplate('law_firm')" class="cursor-pointer duration-300 hover:underline">Template 1</div>
+                                        <div @click="selectTemplate('accountant')" class="cursor-pointer duration-300 hover:underline">Template 2</div>
+                                        <div @click="selectTemplate('restaurant')" class="cursor-pointer duration-300 hover:underline">Template 3</div>
+                                        <div @click="selectTemplate('real_estate_agent')" class="cursor-pointer duration-300 hover:underline">Template 4</div>
+                                    </div>
+                                </div>
+                                <div class="block w-full space-y-4 rounded-lg">
+                                    <div class="overflow-y-auto" style="max-height: 20rem;">
+                                        <template x-for="item in searchResults" :key="item.uuid">
+                                            <div 
+                                                @click=selectTemplate(item.uuid)
+                                                :class="{'border border-green-500 text-green-500': selectedTemplate === item.uuid }"
+                                                class="m-2 flex min-w-[625px] items-center justify-between rounded-xl bg-white p-3 font-semibold text-gray-500 shadow-[0_0_4px_2px_rgb(31_45_61_/_10%)] transition-all duration-300 hover:scale-[1.01] hover:text-green-500 hover:border-green-500 dark:bg-[#1b2e4b] cursor-pointer"
+                                            >
+                                                <div class="user-profile">
+                                                    <img :src="item.featured_image" alt="image" class="h-8 w-8 rounded-md object-cover shadow-lg">
+                                                </div>
+                                                <h5 class="text-center text-l font-bold ltr:sm:text-left rtl:sm:text-right" x-text="item.name"></h5>
+                                                <h5 class="text-center text-l font-bold ltr:sm:text-left rtl:sm:text-right" x-text="item.platform"></h5>
+                                                <div class="flex space-x-1 rtl:space-x-reverse">
+                                                    <img :src="item.featured_image" alt="image" class="relative top-0 h-10 w-10 rounded-full shadow-[0_4px_9px_0_rgba(31,45,61,0.31)] transition-all duration-300 hover:-top-0.5 hover:shadow-none" src="/media/ai-avatar.jpeg">
+                                                    <img :src="item.featured_image" alt="image" class="relative top-0 h-10 w-10 rounded-full shadow-[0_4px_9px_0_rgba(31,45,61,0.31)] transition-all duration-300 hover:-top-0.5 hover:shadow-none" src="/media/ai-avatar.jpeg">
+                                                    <img :src="item.featured_image" alt="image" class="relative top-0 h-10 w-10 rounded-full shadow-[0_4px_9px_0_rgba(31,45,61,0.31)] transition-all duration-300 hover:-top-0.5 hover:shadow-none" src="/media/ai-avatar.jpeg">
+                                                    <img :src="item.featured_image" alt="image" class="relative top-0 h-10 w-10 rounded-full shadow-[0_4px_9px_0_rgba(31,45,61,0.31)] transition-all duration-300 hover:-top-0.5 hover:shadow-none" src="/media/ai-avatar.jpeg">
+                                                    <img :src="item.featured_image" alt="image" class="relative top-0 h-10 w-10 rounded-full shadow-[0_4px_9px_0_rgba(31,45,61,0.31)] transition-all duration-300 hover:-top-0.5 hover:shadow-none" src="/media/ai-avatar.jpeg">
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>   
+                            <div class="mx-auto w-full max-w-1/2">
+                                <div class="relative my-7 text-center md:mb-9">
+                                    <span class="absolute inset-x-0 top-1/2 h-px w-full -translate-y-1/2 bg-white-light dark:bg-white-dark"></span>
+                                    <span class="relative bg-white px-2 font-bold uppercase text-white-dark dark:bg-dark dark:text-white-light">STEP 1</span>
+                                </div>
+                                <div class="mb-10 md:mb-[60px]">
+                                    <div class="grid grid-cols-2 gap-4 dark:text-white">
+                                        <button type="button"
+                                            class="w-full bg-[#3b5998] text-white dark:text-white-light hover:bg-[#3b5998]/90 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center focus:ring-4 focus:outline-none focus:ring-[#3b5998]/50 dark:focus:ring-[#3b5998]/55"
+                                            @click="$store.formStore.previousStep()">
+                                            Previous
+                                            <svg class="w-4 h-4 ms-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 15.311c0 .864-.933 1.406-1.683.977l-7.108-4.061a1.125 1.125 0 0 1 0-1.954l7.108-4.061A1.125 1.125 0 0 1 21 7.189v7.121ZM11.25 15.311c0 .864-.933 1.406-1.683.977l-7.108-4.061a1.125 1.125 0 0 1 0-1.954l7.108-4.061a1.125 1.125 0 0 1 1.683.977v7.121Z" />
+                                            </svg>
+                                        </button>
+                                        <button type="button"
+                                            class="w-full bg-[#3b5998] text-white dark:text-white-light hover:bg-[#3b5998]/90 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center focus:ring-4 focus:outline-none focus:ring-[#3b5998]/50 dark:focus:ring-[#3b5998]/55"
+                                            @click="$store.formStore.nextStep()">
+                                            Next
+                                            <svg class="w-4 h-4 ms-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8.689c0-.864.933-1.406 1.683-.977l7.108 4.061a1.125 1.125 0 0 1 0 1.954l-7.108 4.061A1.125 1.125 0 0 1 3 16.811V8.69ZM12.75 8.689c0-.864.933-1.406 1.683-.977l7.108 4.061a1.125 1.125 0 0 1 0 1.954l-7.108 4.061a1.125 1.125 0 0 1-1.683-.977V8.69Z" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="absolute bottom-6 w-full text-center dark:text-white">
+                            © <span id="footer-year">2024</span>. DevDMV All Rights
+                            Reserved.
+                        </p>
+                    </div>    
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 3 -->
+        <section x-show="$store.formStore.step === 3"  x-data="chooseDomain" class="animate__animated animate__fadeInRight">
+                <div class="absolute inset-0">
+                    <img
+                        src="{% static 'assets/images/auth/bg-gradient.png' %}"
+                        alt="image"
+                        class="h-full w-full object-cover"
+                    />
+                </div>
+                <div class="relative flex min-h-screen items-center justify-center bg-[url(../images/auth/map.png)] bg-cover bg-center bg-no-repeat px-6 py-10 dark:bg-[#060818] sm:px-16">
+                    <img
+                        src="{% static 'assets/images/auth/coming-soon-object1.png' %}"
+                        alt="image"
+                        class="absolute left-0 top-1/2 h-full max-h-[893px] -translate-y-1/2"
+                    />
+                    <img
+                        src="{% static 'assets/images/auth/coming-soon-object2.png' %}"
+                        alt="image"
+                        class="absolute left-24 top-0 h-40 md:left-[30%]"
+                    />
+                    <img
+                        src="{% static 'assets/images/auth/coming-soon-object3.png' %}"
+                        alt="image"
+                        class="absolute right-0 top-0 h-[300px]"
+                    />
+                    <img
+                        src="{% static 'assets/images/auth/polygon-object.svg' %}"
+                        alt="image"
+                        class="absolute bottom-0 end-[28%]"
+                    />
+                    <div class="relative  w-full rounded-md bg-white/60 backdrop-blur-lg dark:bg-black/50 lg:min-h-[758px] lg:flex-row lg:gap-10 xl:gap-0">
+                        <div class="relative flex flex-col justify-center rounded-md px-6 lg:min-h-[758px] py-10">
+                            <div class="mb-5 space-y-5">
+                                <div class="flex flex-col items-center justify-center sm:-ms-32 sm:flex-row xl:-ms-60">
+                                    <div class="mb-2 flex gap-1 text-end text-base leading-5 sm:flex-col xl:text-xl">
+                                        <span>It's free </span>
+                                        <span>Try it</span>
+                                    </div>
+                                    <div
+                                        class="me-4 ms-2 hidden sm:block text-[#0E1726] dark:text-white rtl:rotate-y-180">
+                                        <svg
+                                            width="111"
+                                            height="22"
+                                            viewBox="0 0 116 22"
+                                            fill="none"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            class="w-16 xl:w-28">
+                                            <path d="M0.645796 11.44C0.215273 11.6829 0.0631375 12.2287 0.305991 12.6593C0.548845 13.0898 1.09472 13.2419 1.52525 12.9991L0.645796 11.44ZM49.0622 20.4639L48.9765 19.5731L48.9765 19.5731L49.0622 20.4639ZM115.315 2.33429L105.013 3.14964L110.87 11.6641L115.315 2.33429ZM1.52525 12.9991C10.3971 7.99452 17.8696 10.3011 25.3913 13.8345C29.1125 15.5825 32.9505 17.6894 36.8117 19.2153C40.7121 20.7566 44.7862 21.7747 49.148 21.3548L48.9765 19.5731C45.0058 19.9553 41.2324 19.0375 37.4695 17.5505C33.6675 16.0481 30.0265 14.0342 26.1524 12.2143C18.4834 8.61181 10.3 5.99417 0.645796 11.44L1.52525 12.9991ZM49.148 21.3548C52.4593 21.0362 54.7308 19.6545 56.4362 17.7498C58.1039 15.8872 59.2195 13.5306 60.2695 11.3266C61.3434 9.07217 62.3508 6.97234 63.8065 5.35233C65.2231 3.77575 67.0736 2.6484 69.8869 2.40495L69.7326 0.62162C66.4361 0.906877 64.1742 2.26491 62.475 4.15595C60.8148 6.00356 59.703 8.35359 58.6534 10.5568C57.5799 12.8105 56.5678 14.9194 55.1027 16.5557C53.6753 18.1499 51.809 19.3005 48.9765 19.5731L49.148 21.3548ZM69.8869 2.40495C72.2392 2.2014 75.0889 2.61953 78.2858 3.35001C81.4816 4.08027 84.9116 5.09374 88.4614 6.04603C91.9873 6.99189 95.6026 7.86868 99.0694 8.28693C102.533 8.70483 105.908 8.67299 108.936 7.75734L108.418 6.04396C105.72 6.85988 102.621 6.91239 99.2838 6.50981C95.9496 6.10757 92.4363 5.25904 88.9252 4.31715C85.4382 3.38169 81.9229 2.34497 78.6845 1.60499C75.4471 0.865243 72.3735 0.393097 69.7326 0.62162L69.8869 2.40495Z" fill="currentColor">
+                                        </svg>
+                                    </div>
+                                    <div class="mb-2 text-center text-2xl font-bold dark:text-white md:text-5xl">
+                                        Choose Domain
+                                    </div>
+                                </div>
+                                <p class="mb-9 text-center text-base font-semibold">
+                                    Search instant answers & questions asked by popular users
+                                </p>
+
+                                <div class="mb-6">
+                                    <div class="relative mx-auto max-w-[580px]">
+                                        <input
+                                            type="text"
+                                            placeholder="Search for a template"
+                                            class="form-input py-3 ltr:pr-[100px] rtl:pl-[100px]"
+                                            x-model="searchQuery" 
+                                            autocomplete="off"
+                                            @change="handleInputChange"
+                                            required
+                                        />
+                                        <div x-data="{ isLoading: false }">
+                                            <button
+                                                type="button"
+                                                @click="submitDomainValue"
+                                                x-show="!isLoading"
+                                                :disabled="searchQuery.length < 2" 
+                                                class="btn btn-primary absolute top-1 shadow-none ltr:right-1 rtl:left-1">
+                                                Search
+                                            </button>
+                                            <button x-show="isLoading" type="button" class="btn btn-outline-primary absolute top-1 shadow-none ltr:right-1 rtl:left-1">
+                                                Searching
+                                                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
+                                                    <line x1="12" y1="2" x2="12" y2="6"></line>
+                                                    <line x1="12" y1="18" x2="12" y2="22"></line>
+                                                    <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                                    <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                                    <line x1="2" y1="12" x2="6" y2="12"></line>
+                                                    <line x1="18" y1="12" x2="22" y2="12"></line>
+                                                    <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                                    <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div
+                                    class="flex flex-wrap items-center justify-center gap-2 font-semibold text-[#2196F3] sm:gap-5">
+                                    <div class="whitespace-nowrap font-medium text-black dark:text-white">
+                                        Popular choices :
+                                    </div>
+                                    <div class="flex items-center justify-center gap-2 sm:gap-5">
+                                        <div @click="selectTemplate('law_firm')" class="cursor-pointer duration-300 hover:underline">Template 1</div>
+                                        <div @click="selectTemplate('accountant')" class="cursor-pointer duration-300 hover:underline">Template 2</div>
+                                        <div @click="selectTemplate('restaurant')" class="cursor-pointer duration-300 hover:underline">Template 3</div>
+                                        <div @click="selectTemplate('real_estate_agent')" class="cursor-pointer duration-300 hover:underline">Template 4</div>
+                                    </div>
+                                </div>
+                               
+                                <!-- Results div (hidden on page load) -->
+                                <div class="block w-full space-y-4 rounded-lg" x-show="showResults">
+                                    <div class="overflow-y-auto">
+                                        <div class="panel h-full w-full">
+                                            <div class="mb-5 flex items-center justify-center">
+                                                <h5 class="text-lg font-semibold dark:text-white-light">Available Domains</h5>
+                                            </div>
+                                            <div class="table-responsive">
+                                                 <!-- Domain Table -->
+                                                <table>
+                                                    <thead>
+                                                        <tr class="border-b-0">
+                                                            <th class="ltr:rounded-l-md rtl:rounded-r-md">#</th>
+                                                            <th class="ltr:rounded-l-md rtl:rounded-r-md">Domain</th>
+                                                            <th>Price</th>
+                                                            <th>Discount</th>
+                                                            <th>Status</th>
+                                                            <th class="ltr:rounded-r-md rtl:rounded-l-md">Buy</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <!-- Loop through the domain list of dictionaries and render the table rows -->
+                                                        <template x-for="item in domainList" :key="item.index">
+                                                            <tr 
+                                                            class="group text-white-dark shadow-[0_0_4px_2px_rgb(31_45_61_/_10%)] transition-all duration-300 hover:scale-[1.01] hover:text-green-500 hover:border-green-500 cursor-pointer"
+                                                            :class="{'border border-green-500 text-green-500': selectedDomain === item.domain }"
+                                                            @click=selectDomain(item.domain)
+                                                            >
+                                                                
+                                                                <td>  
+                                                                    <p class="whitespace-nowrap text-transform: uppercase;">
+                                                                        <span class="block " x-text="item.index"></span>
+                                                                    </p>
+                                                                </td>
+                                                                <td>
+                                                                    <div class="flex">
+                                                                        <p class="whitespace-nowrap">
+                                                                            <span class="block" x-text="item.domain"></span>
+                                                                        </p>
+                                                                    </div>
+                                                                </td>
+                                                                <td>$10/year</td>
+                                                                <td>10% off</td>
+                                                                <td>
+                                                                    <span 
+                                                                        class="badge shadow-md dark:group-hover:bg-transparent"
+                                                                        :class="item.status === 'active' ? 'bg-success' : 'bg-danger'"
+                                                                        x-text="item.status === 'active' ? 'Available' : 'Not Available'">
+                                                                    </span>
+                                                                </td>
+                                                                <td>
+                                                                    <a class="flex items-center text-danger" href="javascript:;">
+                                                                        <svg class="h-3.5 w-3.5 ltr:mr-1 rtl:ml-1 rtl:rotate-180" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                            <path d="M12.6644 5.47875L16.6367 9.00968C18.2053 10.404 18.9896 11.1012 18.9896 11.9993C18.9896 12.8975 18.2053 13.5946 16.6367 14.989L12.6644 18.5199C11.9484 19.1563 11.5903 19.4746 11.2952 19.342C11 19.2095 11 18.7305 11 17.7725V15.4279C7.4 15.4279 3.5 17.1422 2 19.9993C2 10.8565 7.33333 8.57075 11 8.57075V6.22616C11 5.26817 11 4.78917 11.2952 4.65662C11.5903 4.52407 11.9484 4.8423 12.6644 5.47875Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                                            <path opacity="0.5" d="M15.5386 4.5L20.7548 9.34362C21.5489 10.081 22.0001 11.1158 22.0001 12.1994C22.0001 13.3418 21.4989 14.4266 20.629 15.1671L15.5386 19.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                                                        </svg>
+                                                                        Buy
+                                                                    </a>
+                                                                </td>
+                                                            </tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                                <div class="mt-5 flex items-center justify-center" x-data="{ isLoading: false }">
+                                                    <button type="button" class="btn btn-info" @click="loadMoreDomains" x-show="!isLoading" :disabled="searchQuery.length < 2" >
+                                                        Load more
+                                                    </button>
+                                                    <button type="button" class="btn btn-info" x-show="isLoading">
+                                                        <span class="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-white border-l-transparent align-middle ltr:mr-4 rtl:ml-4"></span>Loading
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>   
+                            <div class="mx-auto w-full max-w-1/2">
+                                <div class="relative my-7 text-center md:mb-9">
+                                    <span class="absolute inset-x-0 top-1/2 h-px w-full -translate-y-1/2 bg-white-light dark:bg-white-dark"></span>
+                                    <span class="relative bg-white px-2 font-bold uppercase text-white-dark dark:bg-dark dark:text-white-light">STEP 3</span>
+                                </div>
+                                <div class="mb-10 md:mb-[60px]">
+                                    <div class="grid grid-cols-2 gap-4 dark:text-white">
+                                        <button type="button"
+                                            class="w-full bg-[#3b5998] text-white dark:text-white-light hover:bg-[#3b5998]/90 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center focus:ring-4 focus:outline-none focus:ring-[#3b5998]/50 dark:focus:ring-[#3b5998]/55"
+                                            @click="$store.formStore.previousStep()">
+                                            Previous
+                                            <svg class="w-4 h-4 ms-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 15.311c0 .864-.933 1.406-1.683.977l-7.108-4.061a1.125 1.125 0 0 1 0-1.954l7.108-4.061A1.125 1.125 0 0 1 21 7.189v7.121ZM11.25 15.311c0 .864-.933 1.406-1.683.977l-7.108-4.061a1.125 1.125 0 0 1 0-1.954l7.108-4.061a1.125 1.125 0 0 1 1.683.977v7.121Z" />
+                                            </svg>
+                                        </button>
+                                        <button type="button"
+                                            class="w-full bg-[#3b5998] text-white dark:text-white-light hover:bg-[#3b5998]/90 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center focus:ring-4 focus:outline-none focus:ring-[#3b5998]/50 dark:focus:ring-[#3b5998]/55"
+                                            @click="$store.formStore.submitStep()">
+                                            Submit
+                                            <svg class="w-4 h-4 ms-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8.689c0-.864.933-1.406 1.683-.977l7.108 4.061a1.125 1.125 0 0 1 0 1.954l-7.108 4.061A1.125 1.125 0 0 1 3 16.811V8.69ZM12.75 8.689c0-.864.933-1.406 1.683-.977l7.108 4.061a1.125 1.125 0 0 1 0 1.954l-7.108 4.061a1.125 1.125 0 0 1-1.683-.977V8.69Z" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="relative flex w-full flex-col items-center justify-center gap-6 px-4 pb-16 pt-6 sm:px-6 lg:max-w-[667px]">
-				<!-- Step 1 -->
-				<div  x-show.transition.in="step === 1">
-					<div class="w-full max-w-[440px] lg:mt-16">
-						<!-- Top Navigation -->
-						<div class="border-b-2 py-4">
-							<div class="uppercase tracking-wide text-xs font-bold text-gray-500 mb-1 leading-tight" x-text="`Step: ${step} of 3`"></div>
-							<div class="flex flex-col md:flex-row md:items-center md:justify-between">
-								<div class="flex-1">
-									<div x-show="step === 1">
-										<div class="text-lg font-bold text-gray-700 leading-tight">Your Profile</div>
-									</div>
-									
-									<div x-show="step === 2">
-										<div class="text-lg font-bold text-gray-700 leading-tight">Your Password</div>
-									</div>
-		
-									<div x-show="step === 3">
-										<div class="text-lg font-bold text-gray-700 leading-tight">Tell me about yourself</div>
-									</div>
-								</div>
-		
-								<div class="flex items-center md:w-64">
-									<div class="w-full bg-white rounded-full mr-2">
-										<div class="rounded-full bg-green-500 text-xs leading-none h-2 text-center text-white" :style="'width: '+ parseInt(step / 3 * 100) +'%'"></div>
-									</div>
-									<div class="text-xs w-10 text-gray-600" x-text="parseInt(step / 3 * 100) +'%'"></div>
-								</div>
-							</div>
-						</div>
-						<!-- /Top Navigation -->
-						<div class="mb-10">
-							<h1
-								class="text-3xl font-extrabold uppercase !leading-snug text-primary md:text-4xl"
-							>
-								Sign Up
-							</h1>
-							<p
-								class="text-base font-bold leading-normal text-white-dark"
-							>
-								Enter your name, email and password to register
-							</p>
-						</div>
-						<form class="space-y-5" method="POST" action="{% url 'devdmv:auth_signup' %}" x-data="captcha()">
-							{% csrf_token %}
-							<div class="flex space-x-4">
-								<div>
-									<label for="FirstName">First Name</label>
-									{{ sign_up_form.first_name }}
-								</div>
-								<div>
-									<label for="LastName">Last Name</label>
-									{{ sign_up_form.last_name }}
-								</div>
-							</div>
-							<div>
-								<label for="Email">Email</label>
-								{{ sign_up_form.email }}
-							</div>
-							<div>
-								<label for="Password">Password</label>
-								{{ sign_up_form.password }}
-							</div>
-							<div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center">
-								<div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="verifyCaptcha"></div>
-							</div>
-							<button
-								id="signUpButton"
-								type="submit"
-								class="btn btn-gradient !mt-6 w-full border-0 uppercase shadow-[0_10px_20px_-10px_rgba(67,97,238,0.44)]"
-								x-bind:disabled="!captchaVerified && !isLocalhost"
-							>
-								Sign Up
-							</button>
-						</form>
-
-						<div class="relative my-7 text-center md:mb-9">
-							<span
-								class="absolute inset-x-0 top-1/2 h-px w-full -translate-y-1/2 bg-white-light dark:bg-white-dark"
-							></span>
-							<span
-								class="relative bg-white px-2 font-bold uppercase text-white-dark dark:bg-dark dark:text-white-light"
-								>or</span
-							>
-						</div>
-						<div class="mb-10 md:mb-[60px]">
-							<div class="space-y-5 dark:text-white">
-								<a href="{% url 'devdmv:redirect-raw' %}" class="btn w-full focus:ring-4 focus:outline-none focus:ring-[#4285F4]/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center dark:focus:ring-[#4285F4]/55 me-2 mb-2 border border-gray-300">
-									<svg class="w-4 h-4 me-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 18 19">
-										<path fill-rule="evenodd" d="M8.842 18.083a8.8 8.8 0 0 1-8.65-8.948 8.841 8.841 0 0 1 8.8-8.652h.153a8.464 8.464 0 0 1 5.7 2.257l-2.193 2.038A5.27 5.27 0 0 0 9.09 3.4a5.882 5.882 0 0 0-.2 11.76h.124a5.091 5.091 0 0 0 5.248-4.057L14.3 11H9V8h8.34c.066.543.095 1.09.088 1.636-.086 5.053-3.463 8.449-8.4 8.449l-.186-.002Z" clip-rule="evenodd"/>
-									</svg>
-									&nbsp;&nbsp;Sign up with Google
-								</a>
-							</div>
-						</div>
-						<div class="text-center dark:text-white">
-							Already have an account ?
-							<a
-								href="{% url 'devdmv:auth_signin' %}"
-								class="uppercase text-primary underline transition hover:text-black dark:hover:text-white"
-								>SIGN IN</a
-							>
-						</div>
-					</div>
-				<!-- Step 2 -->
-                <p class="absolute bottom-6 w-full text-center dark:text-white">
-                    © <span id="footer-year">2024</span>. DevDMV All Rights
-                    Reserved.
-                </p>
-            </div>
-        </div>
-    </div>
+        </section>
+    </form>
 </div>
 
-	<div x-data="app()" x-cloak>
-		<div class="max-w-3xl mx-auto px-4 py-10">
-			<div x-show.transition="step === 'complete'">
-				<div class="bg-white rounded-lg p-10 flex items-center shadow justify-between">
-					<div>
-						<svg class="mb-4 h-20 w-20 text-green-500 mx-auto" viewBox="0 0 20 20" fill="currentColor">  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-						<h2 class="text-2xl mb-4 text-gray-800 text-center font-bold">Registration Success</h2>
-						<div class="text-gray-600 mb-8">
-							Thank you. We have sent you an email to demo@demo.test. Please click the link in the message to activate your account.
-						</div>
-						<button
-							@click="step = 1"
-							class="w-40 block mx-auto focus:outline-none py-2 px-5 rounded-lg shadow-sm text-center text-gray-600 bg-white hover:bg-gray-100 font-medium border" 
-						>Back to home</button>
-					</div>
-				</div>
-			</div>
+<script defer src="{% static 'assets/js/swiper-bundle.min.js' %}"></script>
+<script>
+document.addEventListener('alpine:init', () => {    
+    const webPlatformChoices = JSON.parse('{{ selectable_webplatform_choices|escapejs }}');
+    const categoryChoices = JSON.parse('{{ selectable_category_choices|escapejs }}');
+    const templateChoices = JSON.parse('{{ selectable_templates_choices|escapejs }}');
+    
+    const templatesSlider = new Swiper("#templatesSlider", {
+        navigation: {
+            nextEl: '.swiper-button-next-ex2',
+            prevEl: '.swiper-button-prev-ex2',
+        },
+        autoplay: {
+            delay: 2000,
+        },
+    });
+    Alpine.data('searchCategory', () => ({
+        searchCategory: '',
+        selectedCategory: '',
+        selectedCategoryDetails: {}, // Initialize as an empty object
+        items: categoryChoices.map(category => ({
+            value: category.slug, 
+            text: category.name.toUpperCase(),
+            use_case: category.use_case,
+            description: category.description,
+            featured_image: category.featured_image,
+        })),
 
-			<div x-show.transition="step != 'complete'">	
+        init() {
+            this.updateDatalist(this.items); // Load initial data into datalist
+        },
+
+        get searchResults() {
+            const search = this.searchCategory.toLowerCase();
+            const results = this.items.filter(item => item.text.toLowerCase().includes(search));
+
+            // Add default option if no results are found
+            if (results.length === 0 && this.searchCategory.length > 0) {
+                return [{ value: 'other', text: 'OTHER CATEGORY' }];
+            }
+            return results;
+        },
+
+        selectCategory(value) {
+            this.selectedCategory = value;
+            this.selectedCategoryDetails = categoryChoices.find(category => category.slug === value) || {};
+            Alpine.store('formStore').formData.selected_category = value; // Update the form store with the selected category
+        },
+
+        updateDatalist(items) {
+            const datalist = document.getElementById('category-options');
+            datalist.innerHTML = ''; // Clear existing options
+
+            items.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.text; // Internal value
+                option.textContent = item.text; // Display text
+                datalist.appendChild(option);
+            });
+        }
+    }));
+
+    document.addEventListener('click', function(event) {
+        if (event.target.matches('option')) {
+            const value = event.target.getAttribute('data-value');
+            Alpine.store('searchCategory').selectCategory(value); // Trigger selection when clicking an option
+        }
+    });
+
+    Alpine.data('chooseTemplate', () => ({ 
+        searchTemplate: '',
+        selectedTemplate: '',
+        selectedTemplateDetails: {}, // Initialize as an empty object
+        items: templateChoices.map(template => ({
+            uuid: template.uuid,
+            name: template.name.toUpperCase(),
+            description: template.description,
+            featured_image: template.featured_image,
+            additional_images: template.additional_images,
+        })),
+
+        init() {
+            this.updateDatalist(this.items); // Load initial data into datalist
+        },
+
+        get searchResults() {
+            const search = this.searchTemplate.toLowerCase();
+            const results = this.items.filter(item => item.name.toLowerCase().includes(search));
+            console.log('Search results:', JSON.stringify(results));
+            // Add default option if no results are found
+            if (results.length === 0 && this.searchTemplate.length > 0) {
+                return [{ value: 'other', text: 'OTHER TEMPLATE' }];
+            }
+            return results;
+        },
+
+        selectTemplate(uuid) {
+            this.selectedTemplate = uuid;
+            this.selectedTemplateDetails = templateChoices.find(template => template.text === uuid) || {};
+            Alpine.store('formStore').formData.selected_template = uuid; // Update the form store with the selected template
+        },
+
+        updateDatalist(items) {
+            const datalist = document.getElementById('template-options');
+            datalist.innerHTML = ''; // Clear existing options
+
+            items.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.name; // Internal value
+                option.textContent = item.name; // Display text
+                datalist.appendChild(option);
+            });
+        }
+    }));
 
 
-				<!-- Step Content -->
-				<div class="py-10">	
-					<div x-show.transition.in="step === 1">
-						<div class="mb-5 text-center">
-							<div class="mx-auto w-32 h-32 mb-2 border rounded-full relative bg-gray-100 mb-4 shadow-inset">
-								<img id="image" class="object-cover w-full h-32 rounded-full" :src="image" />
-							</div>
-							
-							<label 
-								for="fileInput"
-								type="button"
-								class="cursor-pointer inine-flex justify-between items-center focus:outline-none border py-2 px-4 rounded-lg shadow-sm text-left text-gray-600 bg-white hover:bg-gray-100 font-medium"
-							>
-								<svg xmlns="http://www.w3.org/2000/svg" class="inline-flex flex-shrink-0 w-6 h-6 -mt-1 mr-1" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-									<rect x="0" y="0" width="24" height="24" stroke="none"></rect>
-									<path d="M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2" />
-									<circle cx="12" cy="13" r="3" />
-								</svg>						
-								Browse Photo
-							</label>
+    Alpine.data('chooseDomain', () => ({
+        searchQuery: '', // Bound to the input field
+        previousSearch: '', // Store the search results
+        tldOffset: 0, // Offset for the TLD
+        domainList: [], // Store the list of domains
+        showResults: false,  // Initially hidden
+        selectedDomain: '', // Selected domain
 
-							<div class="mx-auto w-48 text-gray-500 text-xs text-center mt-1">Click to add profile picture</div>
+        handleInputChange() {
+            if (this.searchQuery != this.previousSearch) {
+                this.tldOffset = 0; // Reset TLD offset for new search
+                this.domainList = []; // Clear previous results
+                this.showResults = false; // Hide the results div
+            }
+        },
 
-							<input name="photo" id="fileInput" accept="image/*" class="hidden" type="file" @change="let file = document.getElementById('fileInput').files[0]; 
-								var reader = new FileReader();
-								reader.onload = (e) => image = e.target.result;
-								reader.readAsDataURL(file);">
-						</div>
+        async submitDomainValue() {
+            //this.domainList = []; // Clear previous results
+            this.isLoading = true;  // Show loading button and hide search button
 
-						<div class="mb-5">
-							<label for="firstname" class="font-bold mb-1 text-gray-700 block">Firstname</label>
-							<input type="text"
-								class="w-full px-4 py-3 rounded-lg shadow-sm focus:outline-none focus:shadow-outline text-gray-600 font-medium"
-								placeholder="Enter your firstname...">
-						</div>
+            this.handleInputChange(); // Reset the search results
 
-						<div class="mb-5">
-							<label for="email" class="font-bold mb-1 text-gray-700 block">Email</label>
-							<input type="email"
-								class="w-full px-4 py-3 rounded-lg shadow-sm focus:outline-none focus:shadow-outline text-gray-600 font-medium"
-								placeholder="Enter your email address...">
-						</div>
+            // If valid, strip the TLD and store the result
+            this.strippedDomain = this.stripTLD(this.searchQuery.trim());
 
-					</div>
-					<div x-show.transition.in="step === 2">
+            // First, validate the domain input
+            const validation = this.validateDomain(this.strippedDomain.trim());
+            if (!validation.valid) {
+                displayAlert('error','Failed to search for a domain. Please remove any special characters and try again.');
+                return;
+            }
 
-						<div class="mb-5">
-							<label for="password" class="font-bold mb-1 text-gray-700 block">Set up password</label>
-							<div class="text-gray-600 mt-2 mb-4">
-								Please create a secure password including the following criteria below.
+            try {
+                this.previousSearch = this.searchQuery; // Store the previous search query
+                const response = await fetch('/api/search-domain/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}',
+                    },
+                    body: JSON.stringify({ 
+                        keyword_domain_value: this.strippedDomain,
+                        tld_offset: this.tldOffset,
+                     })
+                });
+                if (response.ok) {
+                    const results = await response.json();
+                    this.domainList = [...this.domainList, ...results.domain_results]; // Store domain list from the response
+                    this.tldOffset += 3; // Increase offset for next call
+                    this.showResults = true; // Show the results div
+                } else {
+                    const errorData = await response.json();
+                    displayAlert('Something went wrong. Please try again later.', 'error');
+                    //this.errorMessage = errorData.error || 'Something went wrong'; // Display error message
+                }
+            } catch (error) {
+                displayAlert('Network error or server is down', 'error');
+                //this.errorMessage = 'Network error or server is down'; // Catch and display network errors
+            } finally {
+                this.isLoading = false;  // Hide loading button and show search button
+            }
+        },
+        // Method to validate the domain
+        validateDomain(domain) {
+            const domainRegex = /^[a-zA-Z0-9-]+$/;
 
-								<ul class="list-disc text-sm ml-4 mt-2">
-									<li>lowercase letters</li>
-									<li>numbers</li>
-									<li>capital letters</li>
-									<li>special characters</li>
-								</ul>	
-							</div>
+            if (domain.length === 0) {
+                return { valid: false, error: 'Domain cannot be empty' };
+            }
+            if (!domainRegex.test(domain)) {
+                return { valid: false, error: 'Domain contains illegal characters' };
+            }
+            if (domain.startsWith('-') || domain.endsWith('-')) {
+                return { valid: false, error: 'Domain cannot start or end with a hyphen' };
+            }
+            if (domain.length > 63) {
+                return { valid: false, error: 'Domain name exceeds 63 characters' };
+            }
+            return { valid: true };
+        },
 
-							<div class="relative">
-								<input
-									:type="togglePassword ? 'text' : 'password'"
-									@keydown="checkPasswordStrength()"
-									x-model="password"
-									class="w-full px-4 py-3 rounded-lg shadow-sm focus:outline-none focus:shadow-outline text-gray-600 font-medium"
-									placeholder="Your strong password...">
+        // Method to strip the TLD from the domain
+        stripTLD(domain) {
+            const tldRegex = /\.[a-z]{2,}$/i;
+            return domain.replace(tldRegex, '');
+        },
 
-								<div class="absolute right-0 bottom-0 top-0 px-3 py-3 cursor-pointer" 
-									@click="togglePassword = !togglePassword"
-								>	
-									<svg :class="{'hidden': !togglePassword, 'block': togglePassword }" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 fill-current text-gray-500" viewBox="0 0 24 24"><path d="M12 19c.946 0 1.81-.103 2.598-.281l-1.757-1.757C12.568 16.983 12.291 17 12 17c-5.351 0-7.424-3.846-7.926-5 .204-.47.674-1.381 1.508-2.297L4.184 8.305c-1.538 1.667-2.121 3.346-2.132 3.379-.069.205-.069.428 0 .633C2.073 12.383 4.367 19 12 19zM12 5c-1.837 0-3.346.396-4.604.981L3.707 2.293 2.293 3.707l18 18 1.414-1.414-3.319-3.319c2.614-1.951 3.547-4.615 3.561-4.657.069-.205.069-.428 0-.633C21.927 11.617 19.633 5 12 5zM16.972 15.558l-2.28-2.28C14.882 12.888 15 12.459 15 12c0-1.641-1.359-3-3-3-.459 0-.888.118-1.277.309L8.915 7.501C9.796 7.193 10.814 7 12 7c5.351 0 7.424 3.846 7.926 5C19.624 12.692 18.76 14.342 16.972 15.558z"/></svg>
+        async loadMoreDomains() {
+            //this.tldOffset = 0; // Reset TLD offset for new search
+            await this.submitDomainValue(); // Load initial domains
+            //showAutoAlert('Searching domains. Please hang tight...');
+        },
 
-									<svg :class="{'hidden': togglePassword, 'block': !togglePassword }" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 fill-current text-gray-500" viewBox="0 0 24 24"><path d="M12,9c-1.642,0-3,1.359-3,3c0,1.642,1.358,3,3,3c1.641,0,3-1.358,3-3C15,10.359,13.641,9,12,9z"/><path d="M12,5c-7.633,0-9.927,6.617-9.948,6.684L1.946,12l0.105,0.316C2.073,12.383,4.367,19,12,19s9.927-6.617,9.948-6.684 L22.054,12l-0.105-0.316C21.927,11.617,19.633,5,12,5z M12,17c-5.351,0-7.424-3.846-7.926-5C4.578,10.842,6.652,7,12,7 c5.351,0,7.424,3.846,7.926,5C19.422,13.158,17.348,17,12,17z"/></svg>
-								</div>
-							</div>
-							
-							<div class="flex items-center mt-4 h-3">
-								<div class="w-2/3 flex justify-between h-2">	
-									<div :class="{ 'bg-red-400': passwordStrengthText == 'Too weak' ||  passwordStrengthText == 'Could be stronger' || passwordStrengthText == 'Strong password' }" class="h-2 rounded-full mr-1 w-1/3 bg-gray-300"></div>
-									<div :class="{ 'bg-orange-400': passwordStrengthText == 'Could be stronger' || passwordStrengthText == 'Strong password' }" class="h-2 rounded-full mr-1 w-1/3 bg-gray-300"></div>
-									<div :class="{ 'bg-green-400': passwordStrengthText == 'Strong password' }" class="h-2 rounded-full w-1/3 bg-gray-300"></div>
-								</div>
-								<div x-text="passwordStrengthText" class="text-gray-500 font-medium text-sm ml-3 leading-none"></div>
-							</div>
+        selectDomain(domainName) {
+            this.selectedDomain = domainName;
+            console.log('Selected domain:', domainName);
+            Alpine.store('formStore').formData.selected_domain = domainName; // Update the form store with the selected domain
+        },
+    }));
 
-							<p class="mt-5 text-gray-600">Inspired from dribbble shot: Exploration for a password strength meter by <a href="https://dribbble.com/OvertonGraphics" class="text-blue-500">Josh Overton</a>.</p>
-						</div>
+    Alpine.store('formStore', {
+        step: 1,
+        formData: {
+            selected_category: '',
+            selected_template: '',
+            selected_domain: '',
+        },
+        nextStep() {
+            // Perform validation before moving to the next step
+            if (this.step === 1 && !this.formData.selected_category) {
+                showAutoCloseAlert('Category is required. Please select a category.');
+                return; // Stop here if validation fails
+            }
+            showCofirmationAlert('Great choice!', 'Your category has been selected.');
+            if (this.step === 2 && !this.formData.selected_template) {
+                showAutoCloseAlert('Template is required. Please select a template.');
+                return; // Stop here if validation fails
+            }
+            showCofirmationAlert('Nice choice!', 'Your template has been selected.');
+            if (this.step === 3 && !this.formData.selected_domain) {
+                showAutoCloseAlert('Template is required. Please select a template.');
+                return; // Stop here if validation fails
+            }
+            this.step++;
+        },
+        previousStep() {
+            // Move to the previous step
+            if (this.step > 1) {
+                this.step--;
+            }
+        },
+        submitStep() {
+            // Adjust the URL depending on the step
+            let endpoint = "{% url 'devdmv:create_project' %}";
+                        
+            if (!this.formData.selected_category || !this.formData.selected_template || !this.formData.selected_domain) {
+                showAutoCloseAlert('Please select all required fields on the page before creating the app.');
+                return
+            }
 
-					</div>
-					<div x-show.transition.in="step === 3">
-						<div class="mb-5">
-							<label for="email" class="font-bold mb-1 text-gray-700 block">Gender</label>
-							
-							<div class="flex">
-								<label
-									class="flex justify-start items-center text-truncate rounded-lg bg-white pl-4 pr-6 py-3 shadow-sm mr-4">
-									<div class="text-teal-600 mr-3">
-										<input type="radio" x-model="gender" value="Male" class="form-radio focus:outline-none focus:shadow-outline" />
-									</div>
-									<div class="select-none text-gray-700">Male</div>
-								</label>
+            fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}',  // Include CSRF token for Django
+                },
+                body: JSON.stringify(this.formData),
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showCofirmationAlert('Awesome', 'Project details have been submitted successfully');
+                    // Redirect to the project page
+                    window.location.href = '/apps' + '/' + data.project_result_uuid;
+                } else {
+                    // Handle errors
+                    showAutoCloseAlert('Error occured, please try again later.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+    });
+});
+</script>
 
-								<label
-									class="flex justify-start items-center text-truncate rounded-lg bg-white pl-4 pr-6 py-3 shadow-sm">
-									<div class="text-teal-600 mr-3">
-										<input type="radio" x-model="gender" value="Female" class="form-radio focus:outline-none focus:shadow-outline" />
-									</div>
-									<div class="select-none text-gray-700">Female</div>
-								</label>
-							</div>
-						</div>
-
-						<div class="mb-5">
-							<label for="profession" class="font-bold mb-1 text-gray-700 block">Profession</label>
-							<input type="profession"
-								class="w-full px-4 py-3 rounded-lg shadow-sm focus:outline-none focus:shadow-outline text-gray-600 font-medium"
-								placeholder="eg. Web Developer">
-						</div>
-					</div>
-				</div>
-				<!-- / Step Content -->
-			</div>
-		</div>
-        <div class="">
-            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div class="flex">
-                    <div class="w-1/2">
-						<button
-							x-show="step > 1"
-							@click="step--"
-							class="w-32 focus:outline-none py-2 px-5 rounded-lg shadow-sm text-center text-gray-600 bg-white hover:bg-gray-100 font-medium border" 
-						>Previous</button>
-					</div>
-                </div>
-                <div class="flex">
-                    <div class="w-1/2 text-right">
-						<button
-							x-show="step < 3"
-							@click="step++"
-							class="w-32 focus:outline-none border border-transparent py-2 px-5 rounded-lg shadow-sm text-center text-white bg-blue-500 hover:bg-blue-600 font-medium" 
-						>Next</button>
-
-						<button
-							@click="step = 'complete'"
-							x-show="step === 3"
-							class="w-32 focus:outline-none border border-transparent py-2 px-5 rounded-lg shadow-sm text-center text-white bg-blue-500 hover:bg-blue-600 font-medium" 
-						>Complete</button>
-					</div>
-                </div>
-            </div>
-        </div>
-
-	</div>
-
-	<script>
-		function app() {
-			return {
-				step: 1, 
-				passwordStrengthText: '',
-				togglePassword: false,
-
-				image: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAAAAAAAD/4QBCRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAkAAAAMAAAABAAAAAEABAAEAAAABAAAAAAAAAAAAAP/bAEMACwkJBwkJBwkJCQkLCQkJCQkJCwkLCwwLCwsMDRAMEQ4NDgwSGRIlGh0lHRkfHCkpFiU3NTYaKjI+LSkwGTshE//bAEMBBwgICwkLFQsLFSwdGR0sLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLP/AABEIAdoB2gMBIgACEQEDEQH/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/2gAMAwEAAhEDEQA/APTmZsnmk3N60N1NJTELub1o3N60lFAC7m9aNzetJRQAu5vWjc3rSUUALub1o3N60lFAC7m9aNzetJRQAu5vWjc3rSUUALub1o3N60lFAC7m9aNzetJRQAu5vWjc3rSUUALub1o3N60lFAC7m9aNzetJRQAu5vWjc3rSUUALub1o3N60lFAC7m9aNzetJRQAu5vWjc3rSUUALub1o3N60lFAC7m9aNzetJRQAu5vWjc3rSUUALub1o3N60lFAC7m9aNzetJRQAu5vWjc3rSUUALub1o3N60lJQA7c3rSbm9aSigBdzetG4+tJRQAZPrRuPrSUUALub1/lRub1pKSgBdzUbm9aSigBdzetG5vX+VJSUALub1/lUu5qhqXj1oAG6mkpW6mkoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooASiiigAooooAKSiigAooo+lACUZoooAKKKSgAo/rRSUALUlRVJz60AObqaSlbqaSgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACkoooAKKKKACiikoAKSlooASiiigA+lHpRQaACkoooATmilpPegBP/ANdS5HrUdSfL7UAObqaSlbqaSgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKSiigAooooAKKKKAEooooASij60UAFFFHpQAUmaKPxoAKSlpPWgA/wAmk/pS/Sk47dqADpUvPvUXrUn4H8qAHt1NJSt1NJQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFISFBJIAHUk4FAC0VTlv4EyEBc+3C/nVSS9uX6MEHonX8zQBrEqvLEAe5A/nUTXVqvWVfwyf5VjFmY5Ykn3JP86SmBrG/tB3c/RTTf7QtvST8hWXRQBqi/te+8f8AAc09by0b/loB/vAiseigDeV43+66t9CDTq5/p04+lTJdXMfSQkej/MP1oA2qKoR6gpwJUK/7Scj8utXEkjkG5GDD2P8AMUgH0UUUAFFFJQAUUUUAFFFJQAtJRRQAUlFFABR2oo+lAB1pKKP60AFFFFACUHjNH/66KAEpaSj/APVQAc0/I9KZUufpQA5uppKVuppKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACimsyopZiAo5JNZlxePLlI8rH0J/ib60AWp72KLKph3/wDHR9TWdLNNMcuxPoOij6Co6KYBRRRQAUUUUAFFFFABRRRQAUUUUAFKruhDIxUjuDikooA0IL/os4/4Gv8AUVfBVgCpBB6Ecg1gVLBcSwH5eUP3lPQ/SgDaoqOKaOZdyH/eB6qfepKQBRRRQAlFFFABSUUUAFFFFABRRSf5NABxR6e1FJQAcUUUnP6UALSf5/GjvRz+FAB06d6KT6UGgA96kyf8mo//ANdP59P1oAlbqaSlbqaSgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACmu6RqzucKvJNKSACScADJJ7Csi6uDO2BkRqflHr7mgBLi5edu4QH5V/qagoopgFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFACUUUUAPjkkiYOhwR+RHoa14J0nTI4YffX0NYtPileJ1dDyOoPQj0NAG7SUyKVJkDr36juD6U+kAUhoooAKKKKACij/JpKACj/PNFFABScUelFACUdqP8mj+dABn9KMjij60d+tACf5FH5Uf59qOOlACfhUn40zmn4oAlbqaSlbqaSgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKhuJhDEz/xfdQerGgCpfXGT5CHgf6w+/8AdqhQSSSScknJPqTRTAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACkoooAKKKKACiiigCe2nMEnP+rbhx6e9bHoQevT3zXP1p2M+9DE33k5X/AHf/AK1AF2koNFIAoopKAFpKKPSgApPX0pf8mkoAKKTPP1paAE+lFFIT/ntQAelHAoz0oz/hQAd6T155oooAKk2+wqLPt/8AWqTj1P5GgCZuppKVuppKACiiigAooooAKKKKACiiigAooooAKKKKACiiigArJvpd8uwH5Y+P+BHrWnK4jjkc/wAKkj69qwiSSSepJJ+ppgFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABSUUUAFFFFABRRSUAFFFFABT4pDFIkg/hPPuO4plFAG8CGAYchgCD7HmlqpYy74dp6xnH4HkVapALSUUUAH+NFFJQAc0f5+tHFJQAUUUepoAP/r0nP/1sUH1ozQAUnOaPwo9OlAAcd6T60tJQAHn+lSZPotR/55qTJ/yKAJm6mkpW6mkoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAKWoPiNE/vtk/RazKt6g2Zgv9xB+Z5qpTAKKKKACiiigAooooAKKKKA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',
-				password: '',
-				gender: 'Male',
-
-			}
-		}
-	</script>
-{% endif %}
 {% endblock %}

@@ -47,9 +47,9 @@
                                             <!-- Dropdown List -->
                                             <label for="roleSelect">Role</label>
                                             <select id="roleSelect" class="selectize" name="selected_role">
-                                                <option value="free" {% if params.role == "free" %}selected{% endif %}>Free</option>
-                                                <option value="premium" {% if params.role == "premium" %}selected{% endif %}>Premium</option>
-                                                <option value="admin" {% if params.role == "admin" %}selected{% endif %}>Admin</option> 
+                                                <option value="basic" {% if params.role == "basic" %}selected{% endif %}>Basic</option>
+                                                <option value="pro" {% if params.role == "pro" %}selected{% endif %}>Pro</option> 
+                                                <option value="enterprise" {% if params.role == "enterprise" %}selected{% endif %}>Enterprise</option>
                                             </select>
                                        </div>
                                         <div class="mb-5">
