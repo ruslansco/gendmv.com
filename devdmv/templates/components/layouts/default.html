@@ -10,6 +10,16 @@
 
     <meta name='viewport' content='width=device-width, initial-scale=1' />
     <link rel="icon" type="image/svg" href="{% static 'assets/favicon.png' %}" />
+    
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-J80XRRJSRK"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-J80XRRJSRK');
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,22 +36,10 @@
     <script defer src="{% static 'assets/js/tippy-bundle.umd.min.js' %}"></script>
     <script defer src="{% static 'assets/js/sweetalert.min.js' %}"></script>
 
-    {% if google_analytics_key %}
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id={{google_analytics_key}}"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-
-        gtag('config', '{{google_analytics_key}}');
-    </script>
-    {% endif %}
-
     <!-- Include reCAPTCHA script -->
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
-
+    
 <body x-data="main" class="antialiased relative font-nunito text-sm font-normal overflow-x-hidden"
     :class="[ $store.app.sidebar ? 'toggle-sidebar' : '', $store.app.theme === 'dark' || $store.app.isDarkMode ?  'dark' : '', $store.app.menu, $store.app.layout,$store.app.rtlClass]">
 

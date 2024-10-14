@@ -392,8 +392,6 @@ def index(request):
         if request.user.is_authenticated or ('localhost' in request.get_host() or '127.0.0.1' in request.get_host()):
             form = HeaderSignInForm()
             return render(request, 'index.html', {'header_sign_in_form': form})
-        elif 'localhost' in request.session.get('host'):
-            return render(request, 'index.html')
         else:
             return render(request, 'pages/coming-soon.html')
         
