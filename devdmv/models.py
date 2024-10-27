@@ -8,11 +8,11 @@ import uuid
 import os
 from datetime import datetime, timedelta
 from .choices import COUNTRY_CHOICES, STATE_CHOICES, OCCUPATION_CHOICES, JOB_CHOICES, MESSAGE_STATUS_CHOICES, PROJECT_STATUS_CHOICES, CATEGORY_CHOICES, NOTIFICATION_STATUS_CHOICES, WEB_PLATFORM_CHOICES
-
+from .utils import compress_image
 
 def get_profile_image_upload_path(instance, filename):
     now = timezone.now()
-    return f'profile_images/{instance.user.username}/{now.year}/{now.month:02d}/{filename}'
+    return f'user_images/{instance.username}/{now.year}/{now.month:02d}/{filename}'
 
 def get_project_image_upload_path(instance, filename):
     return f'project_images/{instance.project.uuid}/{filename}'
@@ -42,7 +42,7 @@ class User(AbstractUser, TimestampAbstract):
     full_name = models.CharField(max_length=255, blank=True, help_text="User's full name.")
     phone_number = models.CharField(max_length=17, blank=True, null=True, help_text="User's phone number.")
     
-    profile_picture = models.ImageField(upload_to=get_profile_image_upload_path, blank=True, default='default_images/default-user-image.png', help_text="User's profile picture.")
+    profile_picture = models.ImageField(upload_to=get_profile_image_upload_path, blank=True, default='default_images/face_images/default-user-image.png', help_text="User's profile picture.")
     date_of_birth = models.DateField(blank=True, null=True, help_text="User's date of birth.")
     
     city = models.CharField(max_length=255, blank=True, null=True, help_text="User's city of residence.")
@@ -103,7 +103,6 @@ class User(AbstractUser, TimestampAbstract):
             self.groups.add(free_group)
             notification_message = f"Account with email address {self.email} has been created."
             Notification.objects.create(user=self, message=notification_message, notification_type='system', sender='DevDMV.com')
-
         
 class IPAddress(TimestampAbstract):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='ip_addresses', help_text="User associated with this IP address.")
@@ -303,6 +302,25 @@ class Category(TimestampAbstract):
             models.Index(fields=['slug']),
         ]
 
+class ProjectFeature(models.Model):
+    name = models.CharField(max_length=255, unique=True, help_text="Name of the feature or add-on.")
+    description = models.TextField(help_text="Brief description of what the feature does.")
+    price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, help_text="Price of the feature (if applicable).")
+    category = models.CharField(max_length=255, blank=True, null=True, help_text="Category of the feature (e.g., design, functionality).")
+    order = models.PositiveIntegerField(default=0, help_text="Order of this feature in the list.")
+    is_enabled = models.BooleanField(default=False, help_text="Is this feature enabled for the project?")
+    is_active = models.BooleanField(default=True, help_text="Indicates if the features is currently available for sale.")
+
+    def __str__(self):
+        return self.name
+    
+    class Meta:
+        db_table = 'project_feature'
+        managed = True
+        verbose_name = 'Project Feature'
+        verbose_name_plural = 'Project Features'
+
+
         
 class Project(TimestampAbstract):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True, help_text="Unique identifier for the project.")
@@ -316,17 +334,26 @@ class Project(TimestampAbstract):
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True, related_name='projects', help_text="Category of the project.")
     template = models.ForeignKey(Template, on_delete=models.SET_NULL, null=True, blank=True, related_name='projects_using_template', help_text="Template used for the project.")
     platform = models.CharField(max_length=255, choices=WEB_PLATFORM_CHOICES, null=True, blank=True, help_text="Platform used for this project.")
+    domain = models.CharField(max_length=255, blank=True, null=True, help_text="Domain used for the project, if any.")
+    
+    features = models.ManyToManyField(ProjectFeature, blank=True, help_text="Features selected for the website.")
+    custom_features = models.TextField(blank=True, null=True, help_text="Any custom features specified by the user.")
+    
+    business_name = models.CharField(max_length=255, blank=True, null=True, help_text="Name of the business (if applicable).")
+    contact_email = models.EmailField(max_length=255, help_text="Email address for project contact.")
+    contact_phone = models.CharField(max_length=20, blank=True, null=True, help_text="Phone number for project contact (optional).")
+    
     published_date = models.DateTimeField(blank=True, null=True, help_text="Date the project was published.")
-
     featured_image = models.ImageField(upload_to=get_project_image_upload_path, blank=True, null=True, default='default_images/default-project-image.png', help_text="Featured image for the project.")
-    subdomain = models.CharField(max_length=255, blank=True, null=True, help_text="Subdomain used for the project, if any.")
-    custom_domain = models.CharField(max_length=255, blank=True, null=True, help_text="Custom domain used for the project, if any.")
 
     views = models.PositiveIntegerField(default=0, help_text="Number of views this project has received.")
     likes = models.PositiveIntegerField(default=0, help_text="Number of likes this project has received.")
     share_count = models.PositiveIntegerField(default=0, help_text="Number of times this project has been shared.")
     is_active = models.BooleanField(default=True, help_text="Is the project active?")
 
+    has_current_project = models.BooleanField(default=False, help_text="Has current active project outside of this app")
+    current_project_domain = models.CharField(max_length=255, blank=True, null=True, help_text="Current domain used for current project outside of this app, if any.")
+    
     def __str__(self):
         return self.project_name
 
@@ -375,7 +402,6 @@ class ProjectImage(TimestampAbstract):
         managed = True
         verbose_name = 'Project Image'
         verbose_name_plural = 'Project Images'
-
 
 
 ### User Subscription Models ###

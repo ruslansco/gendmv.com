@@ -3,7 +3,7 @@ from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse, HttpResponseRedirect, HttpResponseServerError, StreamingHttpResponse, HttpResponseBadRequest
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
-
+from django.core.serializers.json import DjangoJSONEncoder  
 from django.core.exceptions import ValidationError, PermissionDenied
 from django.core.validators import validate_email
 from django.contrib import messages
@@ -16,8 +16,8 @@ from django.conf import settings
 from django.views import View
 
 from devdmv.choices import CATEGORY_CHOICES, WEB_PLATFORM_CHOICES
-from devdmv.models import User, IPAddress, Notification, Chat, Message, UserSubscription, Category, Project, Template
-from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, NewMessageForm, CategorySearchForm,NewProjectStep1, NewProjectStep2, NewProjectStep3, ProjectForm
+from devdmv.models import User, IPAddress, Notification, Chat, Message, UserSubscription, Category, Project, Template, ProjectFeature
+from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, ProjectForm, UserProfileImageForm
 from devdmv.signals import user_signed_in
 import json
 import requests
@@ -414,7 +414,6 @@ def display_about(request):
 
 
 #################### Project Views ########################             
-@group_required('admin', 'support', 'enterpise', 'pro', 'basic', 'free')
 def create_project(request):
     if request.method == 'POST':
         try:
@@ -432,7 +431,7 @@ def create_project(request):
             form_data = {
                 'category': category.id,  # Use the Category object's ID
                 'template': template.id,  # Use the Template object's ID
-                'custom_domain': selected_domain_name,
+                'domain': selected_domain_name,
                 'platform': incoming_data.get('selected_platform', 'static'),
                 'status': 'draft',
             }
@@ -461,22 +460,27 @@ def create_project(request):
             return JsonResponse({'success': False, 'error': 'Invalid template selected.'}, status=400)
 
     else:
+        is_user_authenticated = request.user.is_authenticated
         # Handle the GET request for rendering the form
         categories = Category.objects.filter(is_active=True)
         templates = Template.objects.filter(is_active=True)
+        features = ProjectFeature.objects.filter(is_active=True)
 
         # Fetch selectable choices via utility functions
         existing_categories = utils.get_existing_categories(categories)
         existing_templates = utils.get_existing_templates(templates)
-
+        existing_features = utils.get_existing_features(features)
+        print(existing_features)
         # Pass the selectable choices to the template as context
         context = {
+            'is_user_authenticated': is_user_authenticated,
             'selectable_category_choices': json.dumps(existing_categories),
             'selectable_webplatform_choices': json.dumps(WEB_PLATFORM_CHOICES),
-            'selectable_templates_choices': json.dumps(existing_templates),
+            'selectable_template_choices': json.dumps(existing_templates),
+            'selectable_feature_choices': json.dumps(existing_features, cls=DjangoJSONEncoder),
         }
 
-        return render(request, 'form.html', context)
+        return render(request, 'project_form.html', context)
 
 
 @group_required('admin', 'support', 'enterpise', 'pro', 'basic', 'free')
@@ -619,6 +623,20 @@ def update_user_profile(request):
     return render(request, 'pages/profile.html', {'user_form': user_form})
 
 
+def update_user_profile_image(request):
+    if request.method == 'POST':
+        user_profile_image_form = UserProfileImageForm(request.POST, request.FILES)
+        if user_profile_image_form.is_valid():
+            request.user.profile_picture = user_profile_image_form.cleaned_data['profile_picture']
+            request.user.save()
+            messages.success(request, 'Profile image updated successfully!')
+            return redirect('devdmv:view_profile')
+        else:
+            messages.error(request, 'Failed to upload the image. Please try again.')
+    user_profile_image_form = UserProfileImageForm()
+    return render(request, 'pages/profile.html', {'user_profile_image_form': user_profile_image_form})
+
+
 def update_user_social_media_profile(request):
     if request.method == 'POST':
         user_social_media_form = UserSocialMediaForm(request.POST)
@@ -691,11 +709,23 @@ def update_notification_status(request):
 
 ################### Test Views ###################   
 def view_test(request):
-    apps_list = Project.objects.all().order_by('-created_date')
+    is_user_authenticated = request.user.is_authenticated
+    # Handle the GET request for rendering the form
+    categories = Category.objects.filter(is_active=True)
+    templates = Template.objects.filter(is_active=True)
+
+    # Fetch selectable choices via utility functions
+    existing_categories = utils.get_existing_categories(categories)
+    existing_templates = utils.get_existing_templates(templates)
+
+    # Pass the selectable choices to the template as context
     context = {
-        'apps_list': apps_list,
+        'is_user_authenticated': is_user_authenticated,
+        'selectable_category_choices': json.dumps(existing_categories),
+        'selectable_webplatform_choices': json.dumps(WEB_PLATFORM_CHOICES),
+        'selectable_templates_choices': json.dumps(existing_templates),
     }
-    return render(request, 'pages/apps.html', context)
+    return render(request, 'project_form_old.html', context)
 
 ################### Archived Code ###################     
 """ 

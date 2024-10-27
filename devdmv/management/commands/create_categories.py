@@ -91,15 +91,15 @@ class Command(BaseCommand):
         ]
 
         for category_data in categories:
-                    category, created = Category.objects.get_or_create(
-                        slug=category_data['slug'],
-                        defaults={
-                            'name': category_data['name'],
-                            'description': category_data['description'],
-                            'use_case': category_data['use_case'],
-                        }
-                    )
-                    if created:
-                        self.stdout.write(self.style.SUCCESS(f'Category "{category.name}" created successfully.'))
-                    else:
-                        self.stdout.write(self.style.SUCCESS(f'Category "{category.name}" already exists.'))
+            category, created = Category.objects.get_or_create(
+                slug=category_data['slug'],
+                defaults={
+                    'name': category_data['name'],
+                    'description': category_data['description'],
+                    'use_case': category_data['use_case'],
+                }
+            )
+            if created:
+                self.stdout.write(self.style.SUCCESS(f'Category "{category.name}" created successfully.'))
+            else:
+                self.stdout.write(self.style.SUCCESS(f'Category "{category.name}" already exists.'))

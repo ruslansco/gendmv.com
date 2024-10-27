@@ -2,17 +2,19 @@ from django.conf import settings
 from django.utils.timesince import timesince
 from django.utils import timezone
 from django.contrib.auth.models import Group
+from django.core.files.base import ContentFile
 from datetime import timedelta
-import openai
 from openai import OpenAI
 from faker import Faker
+from PIL import Image, ImageDraw, ImageFont
+from io import BytesIO
 import os
 import requests
+import openai
 import string
 import json
 import random
 import geoip2.database
-import os
 from .choices import DOMAIN_TLD_CHOICES
 from .token_helper import token_counter
 from .validator import limit_characters
@@ -96,7 +98,7 @@ def random_face_picture(current_pics):
     # Get the list of files in the face_pics folder
     folder_path = os.listdir(os.path.join(settings.MEDIA_ROOT, "face_images"))
     # Extract the filenames from the current_pics list
-    current_pics_list = [string.replace('/media/face_images/', '') for string in current_pics]
+    current_pics_list = [string.replace('/media/default_images/face_images/', '') for string in current_pics]
 
     if len(current_pics_list) < 1:
         # If current_pics_list is empty, choose a random file from the folder
@@ -111,7 +113,7 @@ def random_face_picture(current_pics):
     gender = 'female' if 'female' in random_file else 'male'
     # Generate a random name based on the gender
     random_name = generate_random_name(gender)
-    return random_name, f'face_images/{random_file}'
+    return random_name, f'default_images/face_images/{random_file}'
 
 def detect_location_by_ip(ip_address):
     if settings.DEBUG == 0:
@@ -227,7 +229,8 @@ def get_existing_categories(categories_obj):
             'name': category.name,
             'description': category.description,
             'use_case': category.use_case,
-            'featured_image': category.featured_image.url if category.featured_image else 'default-category.png',
+            'featured_image': category.featured_image.url if category.featured_image else None,
+            'recommended_templates': [template.name for template in category.recommended_templates.all()],
         })
     return categories_list
 
@@ -245,6 +248,20 @@ def get_existing_templates(templates_obj):
             'additional_images': [image.image_path.url for image in template.additional_images.all()],
         })
     return templates_list
+
+def get_existing_features(features_obj):
+    features_list = []
+    
+    for feature in features_obj:
+        features_list.append({
+            'feature_category': feature.category,
+            'name': feature.name,
+            'description': feature.description,
+            'price': feature.price,
+            'order': feature.order,
+            'is_enabled': feature.is_enabled,
+        })
+    return features_list
 
 def load_initial_instructions():
     if settings.DEBUG:
@@ -309,6 +326,62 @@ def check_domain_availability(provided_domain, tld_offset):
     domain_checker = DomainChecker(available_domains, starting_index = tld_offset + 1)
     checked_domains = domain_checker.process_domains()
     return checked_domains
+
+
+def convert_image_to_png(image_path):
+    # Open the image using Pillow
+    image = Image.open(image_path)
+
+    # Convert the image to RGBA (if it is not already)
+    image = image.convert("RGBA")
+
+    # Define the new path for the PNG file
+    png_image_path = os.path.splitext(image_path)[0] + '.png'
+
+    # Save the image as PNG, replacing the original file
+    image.save(png_image_path, format='PNG')
+    return png_image_path
+
+
+
+def compress_image(image_file):
+    # Open the uploaded image file
+    image = Image.open(image_file)
+
+    # Resize image using LANCZOS
+    width, height = image.size
+    image = image.resize((width, height), Image.Resampling.LANCZOS)
+    
+    # Create a background canvas with desired color
+    background_color = (40, 40, 43)
+    canvas = Image.new('RGBA', (width, height), background_color)
+    
+    # Paste the resized image onto the center of the canvas
+    canvas.paste(image, (0, 0))
+
+    # Add watermark
+    draw = ImageDraw.Draw(canvas)
+    watermark_text = "DevDMV"
+    font_size = 35
+
+    custom_font_path = os.path.join(settings.BASE_DIR, 'theme/static/assets/fonts/Montserrat-SemiBold.ttf')
+    font = ImageFont.truetype(custom_font_path, font_size) if custom_font_path else ImageFont.load_default()
+
+    bbox = draw.textbbox((5, 5), watermark_text, font=font)
+    text_width = bbox[2] - bbox[0]
+    text_height = bbox[3] - bbox[1]
+    watermark_position = (canvas.width - text_width - 50, canvas.height - text_height - 50)
+    watermark_color = (255, 255, 255)
+
+    draw.text(watermark_position, watermark_text, fill=watermark_color, font=font, stroke_width=2, stroke_fill=(0, 0, 0))
+
+    # Save the image to an in-memory BytesIO object without saving it to disk
+    compressed_image_io = BytesIO()
+
+    # Prepare the output without saving it directly
+    return compressed_image_io, canvas
+
+
 """
 def create_stripe_customer_and_subscription(user, subscription_obj):
     # Update the subscription with the selected plan and Stripe subscription ID

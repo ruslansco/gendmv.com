@@ -3,21 +3,11 @@ from django.dispatch import receiver
 from django.contrib.auth import get_user_model
 from django.dispatch import Signal
 from django.db.models.signals import post_migrate
-
+from django.core.files.base import ContentFile
 from django.contrib.auth.models import Group
 from .models import User, IPAddress, Notification
-from devdmv.utils import detect_location_by_ip
+from devdmv.utils import detect_location_by_ip, compress_image
 from django.db.models.signals import post_save
-
-import logging
-
-logger = logging.getLogger(__name__)
-
-#logger.debug('This is a debug message')
-#logger.info('This is an info message')
-#logger.warning('This is a warning message')
-#logger.error('This is an error message')
-#logger.critical('This is a critical message')
 
 @receiver(user_logged_in, sender=get_user_model())
 def log_user_ip(sender, user, request, **kwargs):
@@ -59,4 +49,12 @@ def log_user_ip(sender, user, request, **kwargs):
 # Define a custom signal
 user_signed_in = Signal()
 
- 
+@receiver(post_save, sender=get_user_model)
+def compress_image_signal(sender, instance, created, **kwargs):
+    if created and instance.profile_picture:  # Assuming profile_picture is the field
+        print("SINGAL CALLED")
+        compressed_image_io = compress_image(instance.profile_picture)
+        
+        # Save the compressed image back to the instance
+        instance.profile_picture.save(instance.profile_picture.name, ContentFile(compressed_image_io.read()), save=False)
+        instance.save()  # Save the instance to commit the changes

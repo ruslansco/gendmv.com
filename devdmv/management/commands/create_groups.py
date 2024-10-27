@@ -14,7 +14,7 @@ class Command(BaseCommand):
                 "email": "david.roberts@devdmv.com",
                 "full_name": "David Roberts",
                 "phone_number": "2028886634",
-                "profile_picture": "face_images/profile-3.jpeg",
+                "profile_picture": "default_images/face_images/profile-3.jpeg",
                 "date_of_birth": "1985-05-15",
                 "city": "Takoma Park",
                 "state": "MD",
@@ -36,7 +36,7 @@ class Command(BaseCommand):
                 "email": "emma.davis@devdmv.com",
                 "full_name": "Emma Davis",
                 "phone_number": "2028886634",
-                "profile_picture": "face_images/female-4.jpeg",
+                "profile_picture": "default_images/face_images/female-4.jpeg",
                 "date_of_birth": "1996-08-25",
                 "city": "Washington",
                 "state": "DC",
@@ -58,7 +58,7 @@ class Command(BaseCommand):
                 "email": "olivia.brown@devdmv.com",
                 "full_name": "Olivia Brown",
                 "phone_number": "2028886634",
-                "profile_picture": "face_images/female-9.jpeg",
+                "profile_picture": "default_images/face_images/female-9.jpeg",
                 "date_of_birth": "1998-08-25",
                 "city": "Washington",
                 "state": "DC",
@@ -80,7 +80,7 @@ class Command(BaseCommand):
                 "email": "aliya.williams@devdmv.com",
                 "full_name": "Aliya Williams",
                 "phone_number": "2028886634",
-                "profile_picture": "face_images/female-16.jpeg",
+                "profile_picture": "default_images/face_images/female-16.jpeg",
                 "date_of_birth": "1994-02-23",
                 "city": "Silver Spring",
                 "state": "MD",
@@ -102,7 +102,7 @@ class Command(BaseCommand):
                 "email": "chris.knight@devdmv.com",
                 "full_name": "Chris Knight",
                 "phone_number": "2028886634",
-                "profile_picture": "face_images/profile-21.jpeg",
+                "profile_picture": "default_images/face_images/profile-21.jpeg",
                 "date_of_birth": "2004-02-12",
                 "city": "Washington",
                 "state": "DC",
@@ -130,10 +130,22 @@ class Command(BaseCommand):
                 
         #Assign super_admin to 'admin'
         try:
-            super_admin = User.objects.get(email='rshak0001@gmail.com')
-            admin = Group.objects.get(name='admin')
+            super_admin, created = User.objects.get_or_create(
+                email='rshak0001@gmail.com',
+                defaults= {
+                    'first_name': 'Russ',
+                    'last_name': 'Admin',
+                    'username': 'rshak0001',
+                }
+            )
+            if created:
+                self.stdout.write(self.style.SUCCESS(f'User "{super_admin}" created successfully.'))
+            else:
+                self.stdout.write(self.style.SUCCESS(f'Feature "{super_admin}" already exists.'))
+
+            admin_group = Group.objects.get(name='admin')
             super_admin.groups.clear() 
-            super_admin.groups.add(admin)
+            super_admin.groups.add(admin_group)
             super_admin.is_superuser = True
             super_admin.is_staff = True
             super_admin.save()

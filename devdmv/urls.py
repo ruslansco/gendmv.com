@@ -16,7 +16,8 @@ urlpatterns = [
     path('profile/', login_required(views.view_profile), name='view_profile'),
     path('profile/<str:user_uuid>/', login_required(views.view_profile), name='view_profile'),
     path('profile/details/update/', login_required(views.update_user_profile), name='update_user_profile'),
-    path('profile/update/social/', login_required(views.update_user_social_media_profile), name='update_user_social_media_profile'),
+    path('profile/details/update/social/', login_required(views.update_user_social_media_profile), name='update_user_social_media_profile'),
+    path('profile/details/update/profile-image/', login_required(views.update_user_profile_image), name='update_user_profile_image'),
     
     #Notifications
     path('notifications/', login_required(views.view_notifications), name='view_notifications'),

@@ -69,13 +69,13 @@ async function showAutoCloseAlert(title) {
     });
 }
 
-async function showCofirmationAlert(title, text, icon = 'success') {
+async function showAlert(icon, title, text, footer = null) {
     new window.Swal({
         icon: icon,
         title: title,
         text: text,
+        footer: footer,
         padding: '2em',
-        margin: '2em',
     });
 }
 

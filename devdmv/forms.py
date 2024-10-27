@@ -254,6 +254,17 @@ class UserUsernameForm(forms.Form):
         model = User
         fields = ['username']
         
+class UserProfileImageForm(forms.Form):
+    profile_picture = forms.ImageField(required=True, error_messages={'required': 'Please upload an image.'})
+    def clean_profile_picture(self):
+        image = self.cleaned_data.get('profile_picture')
+        if image:
+            if not image.content_type in ['image/jpeg', 'image/png', 'image/jpg']:
+                raise forms.ValidationError('File type is not supported. Please upload a JPEG, PNG, or JPG image.')
+            if image.size > 5 * 1024 * 1024:  # 5MB limit
+                raise forms.ValidationError('Image file too large ( > 5MB ).')
+        return image
+        
 class NewMessageForm(forms.Form):
     sender_input_text = forms.CharField(max_length=1000)
     
@@ -310,7 +321,7 @@ class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
         fields = [
-            'category', 'template', 'custom_domain', 'platform', 'status'
+            'category', 'template', 'domain', 'platform', 'status'
         ]
 
     def __init__(self, *args, **kwargs):
@@ -337,22 +348,22 @@ class ProjectForm(forms.ModelForm):
         return template
 
     # Validation for custom domain
-    def clean_custom_domain(self):
-        custom_domain = self.cleaned_data.get('custom_domain')
-        if custom_domain:
+    def clean_domain(self):
+        domain = self.cleaned_data.get('domain')
+        if domain:
             # Basic domain validation using a regex
             domain_regex = re.compile(
                 r'^(?:[a-zA-Z0-9]'  # First character of the domain
                 r'(?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+'  # Subdomain + Domain name
                 r'[a-zA-Z]{2,6}$'  # Top-level domain (like .com, .net)
             )
-            if not domain_regex.match(custom_domain):
+            if not domain_regex.match(domain):
                 raise forms.ValidationError("Enter a valid domain name (e.g., example.com).")
 
-            # Ensure custom_domain is unique
-            if Project.objects.filter(custom_domain=custom_domain).exists():
+            # Ensure domain is unique
+            if Project.objects.filter(domain=domain).exists():
                 raise forms.ValidationError('Custom domain must be unique.')
-        return custom_domain
+        return domain
 
     # Validation for platform
     def clean_platform(self):
