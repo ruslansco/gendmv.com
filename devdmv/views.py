@@ -245,10 +245,16 @@ def auth_reset_password(request):
                 user = User.objects.get(email=email)
                 current_site = get_current_site(request)
                 token = utils.generate_user_token(user)
-                uid = utils.generate_user_uid(user.uuid)
-                send_password_reset_email.delay(user.email, user.full_name, uid, token, current_site.domain)
-                messages.success(request, 'A password reset link has been sent to your email address.')
-                return redirect('devdmv:auth_signin')
+                uid = utils.generate_user_uid(user.uuid)     
+                if user.is_active:  
+                    send_password_reset_email.delay(user.email, user.full_name, uid, token, current_site.domain)
+                    messages.success(request, 'A password reset link has been sent to your email address.')
+                    return redirect('devdmv:auth_signin')
+                else:
+                    send_verification_email.delay(user.email, user.full_name, uid, token, current_site.domain)
+                    password_reset_form = PasswordResetForm()
+                    messages.success(request, 'Account recovery failed. Please confirm your email by clicking the verification link sent to your inbox.')
+                    return redirect('devdmv:auth_signin')
                 
             except User.DoesNotExist:
                 messages.error(request, 'Unable to recover account. Please check your email and try again.')
