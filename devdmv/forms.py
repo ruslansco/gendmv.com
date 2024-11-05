@@ -216,6 +216,7 @@ class NewPasswordForm(forms.Form):
             'class': 'form-input placeholder:text-white-dark',
             'placeholder': 'Enter new password',
             'required': True,
+            '@focus': 'toggleCaptcha()',
         }),
         max_length=50,
     )
