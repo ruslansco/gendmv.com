@@ -331,7 +331,7 @@
                                     <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center">
                                         <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="verifyCaptcha"></div>
                                     </div>
-                                    <button id="signinButton" type="submit" class="btn btn-primary w-full" x-bind:disabled="!captchaVerified">SIGN IN</button>
+                                    <button id="signinButton" type="submit" class="btn btn-primary w-full" x-bind:disabled="captchaVerified && !isLocalHost">SIGN IN</button>
                                     </form>
 
                                 <div class="my-4 text-center text-xs text-white-dark dark:text-white-dark/70">OR</div>
@@ -386,17 +386,6 @@
 </div>
 {% endif %}
 <script>
-// Define verifyCaptcha function in the global scope
-function verifyCaptcha() {
-    this.captchaVerified = true; // Simulate captcha verification success
-    // Enable the button after captcha verification
-    enableButton();
-}
-function enableButton() {
-    // Enable the button by setting its disabled attribute to false
-    document.getElementById('signinButton').disabled = false;
-}
-
 document.addEventListener("alpine:init", () => {
     const userNotifications = JSON.parse('{{ user_notifications|escapejs }}');
         Alpine.data("header", () => ({

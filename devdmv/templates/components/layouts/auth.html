@@ -103,7 +103,11 @@
                 },
             }));
         });
-    </script>
+
+function invalidSignInMethod(signInMethod) {
+    showNotificationlert('warning', `${signInMethod} sign-up method is currently under maintenance. Please try other methods.`, 'top', false, 5000);
+}
+</script>
 
     <div class="main-container text-black dark:text-white-dark min-h-screen">
         {% block content %}
