@@ -64,11 +64,12 @@
     </div>
 
     <script>
+        const isLocalHost = '{{ is_localhost|escapejs }}';
+        console.log(isLocalHost);
         document.addEventListener("alpine:init", () => {
             Alpine.data('captcha', () => ({
-                showCaptcha: !'{{ is_localhost|yesno:"false,true" }}',
-                captchaVerified: '{{ is_localhost|yesno:"true,false" }}',
-                
+                showCaptcha: !isLocalHost,
+                captchaVerified: isLocalHost,
                 toggleCaptcha() {
                     if (!this.showCaptcha) {
                         this.captchaVerified = true;
@@ -78,7 +79,7 @@
                     this.captchaVerified = true;
                 },
             }));
-            
+           
             Alpine.data("scrollToTop", () => ({
                 showTopButton: false,
                 init() {
