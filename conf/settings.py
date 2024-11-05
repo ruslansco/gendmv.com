@@ -260,8 +260,8 @@ EMAIL_USE_TLS = True
 DEFAULT_FROM_EMAIL = "DevDMV <no-reply@devdmv.com>"
 
 # Celery Configuration
-CELERY_BROKER_URL = 'redis://localhost:6379/0' if DEBUG else os.getenv('REDIS_URL')
-CELERY_RESULT_BACKEND = 'redis://localhost:6379/0' if DEBUG else os.getenv('REDIS_URL')
+CELERY_BROKER_URL = 'redis://localhost:6379/0' if DEBUG else config('REDIS_URL')
+CELERY_RESULT_BACKEND = 'redis://localhost:6379/0' if DEBUG else config('REDIS_URL')
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
