@@ -67,11 +67,11 @@
         document.addEventListener("alpine:init", () => {
             Alpine.data('captcha', () => ({
                 isLocalHost: '{{ is_localhost|escapejs }}',
-                showCaptcha: false,
-                captchaVerified: false,
+                showCaptcha: !'{{ is_localhost|escapejs }}',
+                captchaVerified: '{{ is_localhost|escapejs }}',
                 toggleCaptcha() {
-                    if (!this.showCaptcha && !this.isLocalHost) {
-                        this.showCaptcha = true;
+                    if (!this.showCaptcha) {
+                        this.captchaVerified = true;
                     }
                 },
                 verifyCaptcha() {
