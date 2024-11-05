@@ -70,8 +70,11 @@
                 showCaptcha: !'{{ is_localhost|escapejs }}',
                 captchaVerified: '{{ is_localhost|escapejs }}',
                 toggleCaptcha() {
-                    if (!this.showCaptcha) {
-                        this.captchaVerified = true;
+                    if (!this.isLocalhost) {
+                        this.showCaptcha = true;
+                    } else {
+                        this.showCaptcha = false;
+                        this.captchaVerified = true; // Skipping CAPTCHA for localhost
                     }
                 },
                 verifyCaptcha() {
