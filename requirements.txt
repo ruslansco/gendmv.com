@@ -78,3 +78,5 @@ urllib3==2.2.1
 yarl==1.9.4
 stripe==11.1.0
 python-whois==0.9.4
+celery==5.4.0
+redis==5.2.0
