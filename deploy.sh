@@ -32,3 +32,4 @@ python manage.py run_command create_groups create_categories create_features
 sudo systemctl restart uwsgi
 sudo systemctl restart nginx
 sudo systemctl restart celery
+sudo systemctl restart celery-beat
