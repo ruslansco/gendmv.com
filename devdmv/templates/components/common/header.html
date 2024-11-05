@@ -310,7 +310,7 @@
                                     </button>
                                 </div>
                                 <div class="p-5">
-                                    <form id="signin-form" method=POST action="{% url 'devdmv:index' %}" class="space-y-5" x-data="captcha()">
+                                    <form id="signin-form" method=POST action="{% url 'devdmv:index' %}" class="space-y-5" x-data="captcha">
                                         {% csrf_token %}
                                         <div>
                                             <label for="Email">Email</label>
@@ -329,9 +329,9 @@
                                         </div>
                                     -->
                                     <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center">
-                                        <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}"></div>
+                                        <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="verifyCaptcha()"></div>
                                     </div>
-                                    <button id="signinButton" type="submit" class="btn btn-primary w-full" x-bind:disabled="!captchaVerified && !isLocalhost">SIGN IN</button>
+                                    <button id="signinButton" type="submit" class="btn btn-primary w-full" x-bind:disabled="!captchaVerified && !isLocalHost">SIGN IN</button>
                                     </form>
 
                                 <div class="my-4 text-center text-xs text-white-dark dark:text-white-dark/70">OR</div>
