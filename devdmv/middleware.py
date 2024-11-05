@@ -2,7 +2,7 @@ from django.utils import timezone
 from django.conf import settings
 from devdmv.models import User, UserActivityLog, IPAddress
 from django.utils.deprecation import MiddlewareMixin
-from .utils import detect_location_by_ip  # Import the location detection utility
+from .tasks import detect_location_by_ip  # Import the location detection utility
 
 
 

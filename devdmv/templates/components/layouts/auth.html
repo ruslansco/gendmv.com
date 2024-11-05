@@ -65,6 +65,20 @@
 
     <script>
         document.addEventListener("alpine:init", () => {
+            Alpine.data('captcha', () => ({
+                showCaptcha: !'{{ is_localhost|yesno:"false,true" }}',
+                captchaVerified: '{{ is_localhost|yesno:"true,false" }}',
+                
+                toggleCaptcha() {
+                    if (!this.showCaptcha) {
+                        this.captchaVerified = true;
+                    }
+                },
+                verifyCaptcha() {
+                    this.captchaVerified = true;
+                },
+            }));
+            
             Alpine.data("scrollToTop", () => ({
                 showTopButton: false,
                 init() {

@@ -43,7 +43,8 @@ INSTALLED_APPS = [
     'tailwind',
     'theme',
     'django_browser_reload',
-    'devdmv'
+    'devdmv',
+    #'anymail'
 ]
 
 MIDDLEWARE = [
@@ -76,8 +77,8 @@ TEMPLATES = [
                 #Custom Context Processor
                 'devdmv.context_processors.notifications_context_processor',
                 'devdmv.context_processors.google_analytics_context_processor',
-                'devdmv.context_processors.chat_context_processor',
-                'devdmv.context_processors.chat_support_context_processor',
+                #'devdmv.context_processors.chat_context_processor',
+                #'devdmv.context_processors.chat_support_context_processor',
             ],
         },
     },
@@ -237,3 +238,32 @@ OPENAI_KEY = config('OPENAI_KEY')
 GOOGLE_OAUTH2_CLIENT_ID = config('GOOGLE_OAUTH2_CLIENT_ID')
 GOOGLE_OAUTH2_SECRET_ID = config('GOOGLE_OAUTH2_SECRET_ID')
 GOOGLE_OAUTH2_PROJECT_ID = config('GOOGLE_OAUTH2_PROJECT_ID')
+SENDGRID_API_KEY = config('SENDGRID_API_KEY')
+TELEGRAM_BOT_TOKEN = config('TELEGRAM_BOT_TOKEN')
+
+# Email backend configuration
+#EMAIL_BACKEND = 'anymail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'mail.smtp2go.com'
+EMAIL_HOST_USER = config('SMTP2GO_USERNAME')
+EMAIL_HOST_PASSWORD = config('SMTP2GO_PASSWORD')
+EMAIL_PORT = 2525
+EMAIL_USE_TLS = True
+
+# Anymail settings
+#ANYMAIL = {
+#    "SMTP": {
+#        "SEND_DEFAULT_FROM_EMAIL": True,
+#        "DEBUG_API_REQUESTS": DEBUG,  # Optional: debug mode
+#    }
+#}
+
+# Default 'from' email for your application
+DEFAULT_FROM_EMAIL = "DevDMV <no-reply@devdmv.com>"
+
+# Celery Configuration
+CELERY_BROKER_URL = 'redis://localhost:6379/0' if DEBUG else os.getenv('REDIS_URL')
+CELERY_RESULT_BACKEND = 'redis://localhost:6379/0' if DEBUG else os.getenv('REDIS_URL')
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = 'UTC'

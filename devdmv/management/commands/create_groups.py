@@ -27,7 +27,8 @@ class Command(BaseCommand):
                 "job": "Software Developers, Application",
                 "job_occupation": "Architecture and Engineering",
                 "work_place": "DevDMV",
-                "bio": "Software engineer with 10 years of experience."
+                "bio": "Software engineer with 10 years of experience.",
+                "telegram_url": '-4556976181'
             },
             {
                 "first_name": "Emma",
@@ -49,7 +50,8 @@ class Command(BaseCommand):
                 "job": "Computer and Information Systems Managers",
                 "job_occupation": "Management",
                 "work_place": "DevDMV",
-                "bio": "Project manager with 5 years of experience."
+                "bio": "Project manager with 5 years of experience.",
+                "telegram_url": ""
             },
             {
                 "first_name": "Olivia",
@@ -71,7 +73,8 @@ class Command(BaseCommand):
                 "job": "Business Operations Specialists, All Other",
                 "job_occupation": "Office and Administrative Support",
                 "work_place": "DevDMV",
-                "bio": ""
+                "bio": "",
+                "telegram_url": ""
             },
             {
                 "first_name": "Aliya",
@@ -93,7 +96,8 @@ class Command(BaseCommand):
                 "job": "Business Operations Specialists, All Other",
                 "job_occupation": "Office and Administrative Support",
                 "work_place": "DevDMV",
-                "bio": ""
+                "bio": "",
+                "telegram_url": ""
             },
             {
                 "first_name": "Chris",
@@ -115,7 +119,8 @@ class Command(BaseCommand):
                 "job": "Business Operations Specialists, All Other",
                 "job_occupation": "Office and Administrative Support",
                 "work_place": "DevDMV",
-                "bio": ""
+                "bio": "",
+                "telegram_url": ""
             }
         ]
         group_names = ['admin', 'support', 'enterprise', 'pro', 'basic', 'free']  # Specify the names of the groups
@@ -131,7 +136,7 @@ class Command(BaseCommand):
         #Assign super_admin to 'admin'
         try:
             super_admin, created = User.objects.get_or_create(
-                email='rshak0001@gmail.com',
+                email='rshak0007@gmail.com',
                 defaults= {
                     'first_name': 'Russ',
                     'last_name': 'Admin',
@@ -180,6 +185,7 @@ class Command(BaseCommand):
                     job_occupation=user_data.get('job_occupation', ''),
                     work_place=user_data.get('work_place', ''),
                     bio=user_data.get('bio', ''),
+                    telegram_url=user_data.get('telegram_url', ''),
                 )
                 user.groups.add(support_group)
                 self.stdout.write(self.style.SUCCESS(f"Support user '{username}' created successfully."))

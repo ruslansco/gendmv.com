@@ -1,24 +1,18 @@
 from django.conf import settings
 from django.utils.timesince import timesince
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 from django.utils import timezone
 from django.contrib.auth.models import Group
+from django.contrib.auth.tokens import default_token_generator
 from django.core.files.base import ContentFile
 from datetime import timedelta
-from openai import OpenAI
 from faker import Faker
 from PIL import Image, ImageDraw, ImageFont
 from io import BytesIO
 import os
-import requests
-import openai
 import string
-import json
 import random
-import geoip2.database
-from .choices import DOMAIN_TLD_CHOICES
-from .token_helper import token_counter
-from .validator import limit_characters
-from .api_calls import DomainChecker
 
 
 fake = Faker()
@@ -115,58 +109,6 @@ def random_face_picture(current_pics):
     random_name = generate_random_name(gender)
     return random_name, f'default_images/face_images/{random_file}'
 
-def detect_location_by_ip(ip_address):
-    if settings.DEBUG == 0:
-        try:
-            # Get the absolute path to the GeoLite2-City.mmdb file
-            base_dir = '/home/devdmv-dev/htdocs/devdmv.com/'
-            mmdb_file = os.path.join(base_dir, 'GeoLite2-City.mmdb')
-            
-            # Check if the file exists
-            if not os.path.exists(mmdb_file):
-                print(f"Error: File '{mmdb_file}' not found")
-                return None
-            
-            # Open the GeoLite2 database
-            reader = geoip2.database.Reader(mmdb_file)
-            # Get the location details
-            response = reader.city(ip_address)
-            continent = response.continent
-            country = response.country.name
-            country_short = response.country.iso_code 
-            state = response.subdivisions.most_specific.name
-            state_short = response.subdivisions.most_specific.iso_code
-            city = response.city.name
-            zipcode = response.postal.code
-            network = response.traits.network
-            
-            latitude = response.location.latitude
-            longitude = response.location.longitude
-
-            location = {
-                "ip_address": ip_address,
-                "continent": continent,
-                "country": country,
-                "country_short": country_short,
-                "state": state,
-                "state_short": state_short,
-                "city": city,
-                "zipcode": zipcode,
-                "latitude": float(latitude) if latitude else None,  # Ensure it's a float
-                "longitude": float(longitude) if longitude else None,  # Ensure it's a float
-                "network": network,
-            }
-
-            # Close the reader
-            reader.close()
-            return location
-
-        except geoip2.errors.AddressNotFoundError:
-            print("Location not found for the provided IP address")
-            return None
-        except Exception as e:
-            print(f"An error occurred: {e}")
-            return None
 
 def get_random_support_user(exclude_users=[]):
     support_group = Group.objects.get(name='support')
@@ -200,15 +142,15 @@ def get_user_chat_history(user):
             last_message_by = str(chat.uuid)
             
         chat_history = {
-            'chatId': str(chat.uuid),
-            'userId': str(other_user.uuid),
+            'chatUUID': str(chat.uuid),
+            'userUUID': str(other_user.uuid),
             'name': other_user.full_name or other_user.username,
             'path': other_user.profile_picture.url if other_user.profile_picture else 'default-profile.png',
             'time': timezone.localtime(last_message.created_date).strftime('%I:%M %p') if last_message else '',
             'preview': last_message.content if last_message else '',
             'messages': [{
-                'fromUserId': str(user.uuid if message.sender.uuid != user.uuid else other_user.uuid),
-                'toUserId': str(message.sender.uuid),
+                'fromUserUUID': str(user.uuid if message.sender.uuid != user.uuid else other_user.uuid),
+                'toUserUUID': str(message.sender.uuid),
                 'text': message.content,
                 'time': timezone.localtime(message.created_date).strftime('%I:%M%p') if message else '',
             } for message in messages],
@@ -217,7 +159,6 @@ def get_user_chat_history(user):
             'last_message_by': last_message_by
         }
         current_user_history_list.append(chat_history)
-
     return current_user_history_list
 
 def get_existing_categories(categories_obj):
@@ -262,70 +203,6 @@ def get_existing_features(features_obj):
             'is_enabled': feature.is_enabled,
         })
     return features_list
-
-def load_initial_instructions():
-    if settings.DEBUG:
-        instructions_file = os.path.join(settings.BASE_DIR, 'openai_instructions.txt')
-    else:
-        base_dir = '/home/devdmv-dev/htdocs/devdmv.com/'
-        instructions_file = os.path.join(base_dir, 'openai_instructions.txt')
-        
-    with open(instructions_file, 'r') as file:
-        initial_instructions = file.read().strip()
-    return initial_instructions
-
-
-def generate_ai_response(user, chat_obj, user_input_text, max_tokens_limit):
-    # Load initial instructions
-    initial_instructions = load_initial_instructions()
-
-  # Get the chat history
-    messages = chat_obj.messages.all().order_by('created_date')
-    chat_history = []
-    for msg in messages:
-        role = 'user' if msg.sender == user else 'assistant'
-        chat_history.append({'role': role, 'content': msg.content.replace('\n', ' ')})
-
-    # Add the user's current message
-    chat_history.append({'role': 'user', 'content': user_input_text})
-
-    # Combine initial instructions and chat history
-    conversation = [{'role': 'system', 'content': initial_instructions}] + chat_history
-
-    # Count tokens in the current string
-    prompt = json.dumps(conversation)
-    counted_tokens = token_counter(prompt, "gpt-3.5-turbo")
-    
-    if counted_tokens <= max_tokens_limit:
-        client = OpenAI(api_key=settings.OPENAI_KEY)
-        try:
-            response = client.chat.completions.create(
-            model='gpt-3.5-turbo',
-            messages=conversation,
-            max_tokens=max_tokens_limit,
-            )
-            response_data = response.choices[0].message.content
-            print(response_data)
-            return response_data
-        except openai.APIConnectionError as e:
-            print(f"Error generating AI response: {e}")
-        except openai.RateLimitError as e:
-            print(f"Error generating AI response: {e}")
-        except openai.APIStatusError as e:
-            print(f"Error generating AI response: {e}")
-        except:
-            print("uncaught")
-    return None
-
-def check_domain_availability(provided_domain, tld_offset):
-    # Get the corresponding TLDs based on the offset
-    available_domains = []
-    for tld in DOMAIN_TLD_CHOICES[tld_offset:tld_offset + 3]:
-        available_domains.append(f"{provided_domain}{tld['tld']}")
-
-    domain_checker = DomainChecker(available_domains, starting_index = tld_offset + 1)
-    checked_domains = domain_checker.process_domains()
-    return checked_domains
 
 
 def convert_image_to_png(image_path):
@@ -381,6 +258,11 @@ def compress_image(image_file):
     # Prepare the output without saving it directly
     return compressed_image_io, canvas
 
+def generate_user_token(user):
+    return default_token_generator.make_token(user)  # Generate token
+
+def generate_user_uid(user_uuid):
+    return urlsafe_base64_encode(force_bytes(user_uuid)),
 
 """
 def create_stripe_customer_and_subscription(user, subscription_obj):

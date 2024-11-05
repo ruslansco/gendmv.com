@@ -65,7 +65,7 @@
                             {{ sign_in_form.password }}
                         </div>
                         <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center">
-                            <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="verifyCaptcha"></div>
+                            <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}"></div>
                         </div>
                         <button
                             id="signInButton"
@@ -127,39 +127,9 @@
     </div>
 </div>
 <script>
-// Define verifyCaptcha function in the global scope
-function verifyCaptcha() {
-    this.captchaVerified = true; // Simulate captcha verification success
-    // Enable the button after captcha verification
-    enableButton();
-}
-function enableButton() {
-    // Enable the button by setting its disabled attribute to false
-    document.getElementById('signInButton').disabled = false;
-}
 function invalidSignInMethod(signInMethod) {
     showNotificationlert('warning', `${signInMethod} sign-in method is currently under maintenance. Please try other methods.`, 'top', false, 5000);
 }
 
-document.addEventListener("alpine:init", () => {
-    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-
-    Alpine.data('captcha', () => ({
-        showCaptcha: !isLocalhost,
-        captchaVerified: false,
-        isLocalhost: isLocalhost,
-
-        toggleCaptcha() {
-        if (!this.isLocalhost) {
-                this.showCaptcha = true;
-            } else {
-                this.showCaptcha = false;
-                this.captchaVerified = true; // Assuming localhost, we're skipping captcha verification
-            }
-        },
-        // Reference the verifyCaptcha function here
-        verifyCaptcha: verifyCaptcha
-    }));
-});
 </script>
 {% endblock %}

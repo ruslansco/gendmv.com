@@ -4850,6 +4850,10 @@ pre {
   top: 15rem;
 }
 
+.start-4 {
+  inset-inline-start: 1rem;
+}
+
 .isolate {
   isolation: isolate;
 }
@@ -5269,6 +5273,10 @@ pre {
 
 .mt-\[60px\] {
   margin-top: 60px;
+}
+
+.ml-5 {
+  margin-left: 1.25rem;
 }
 
 .line-clamp-1 {
@@ -7356,6 +7364,18 @@ pre {
   padding-top: 2.25rem;
 }
 
+.ps-10 {
+  padding-inline-start: 2.5rem;
+}
+
+.pl-2 {
+  padding-left: 0.5rem;
+}
+
+.pl-5 {
+  padding-left: 1.25rem;
+}
+
 .text-left {
   text-align: left;
 }
@@ -7950,6 +7970,11 @@ pre {
 .shadow-success {
   --tw-shadow-color: #00ab55;
   --tw-shadow: var(--tw-shadow-colored);
+}
+
+.outline-none {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
 }
 
 .outline {
@@ -10335,6 +10360,11 @@ pre {
   .md\:px-12 {
     padding-left: 3rem;
     padding-right: 3rem;
+  }
+
+  .md\:px-6 {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
   }
 
   .md\:py-0 {

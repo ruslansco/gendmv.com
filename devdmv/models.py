@@ -55,7 +55,7 @@ class User(AbstractUser, TimestampAbstract):
     
     is_email_verified = models.BooleanField(default=False, help_text="Indicates if the user's email has been verified.")
     is_phone_verified = models.BooleanField(default=False, help_text="Indicates if the user's phone number has been verified.")
-
+    
     job = models.CharField(max_length=255, choices=JOB_CHOICES, blank=True, null=True, help_text="User's job title.")
     job_occupation = models.CharField(max_length=255, choices=OCCUPATION_CHOICES, blank=True, null=True, help_text="User's occupation.")
     other_job = models.CharField(max_length=255, blank=True, null=True, help_text="User's job title if not in predefined choices.")
@@ -66,6 +66,7 @@ class User(AbstractUser, TimestampAbstract):
     twitter_url = models.URLField(blank=True, null=True, help_text="User's Twitter profile URL.")
     facebook_url = models.URLField(blank=True, null=True, help_text="User's Facebook profile URL.")
     github_url = models.URLField(blank=True, null=True, help_text="User's GitHub profile URL.")
+    telegram_url = models.CharField(max_length=255, blank=True, null=True, help_text="User's Telegram profile URL.")
     bio = models.TextField(blank=True, null=True, help_text="User's biography.")
     
     last_activity = models.DateTimeField(default=timezone.now, help_text="Date and time of the user's last activity.")

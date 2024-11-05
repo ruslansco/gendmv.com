@@ -329,7 +329,7 @@
                                         </div>
                                     -->
                                     <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center">
-                                        <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="verifyCaptcha"></div>
+                                        <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}"></div>
                                     </div>
                                     <button id="signinButton" type="submit" class="btn btn-primary w-full" x-bind:disabled="!captchaVerified && !isLocalhost">SIGN IN</button>
                                     </form>
@@ -398,27 +398,7 @@ function enableButton() {
 }
 
 document.addEventListener("alpine:init", () => {
-    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const userNotifications = JSON.parse('{{ user_notifications|escapejs }}');
-
-    Alpine.data('captcha', () => ({
-        showCaptcha: !isLocalhost,
-        captchaVerified: false,
-        isLocalhost: isLocalhost,
-
-        toggleCaptcha() {
-
-        if (!this.isLocalhost) {
-            this.showCaptcha = true;
-        } else {
-            this.showCaptcha = false;
-            this.captchaVerified = true; // Assuming localhost, we're skipping captcha verification
-        }
-    },
-        // Reference the verifyCaptcha function here
-        verifyCaptcha: verifyCaptcha
-    }));
-
         Alpine.data("header", () => ({
             init() {
                 const selector = document.querySelector('ul.horizontal-menu a[href="' + window
@@ -437,7 +417,6 @@ document.addEventListener("alpine:init", () => {
                     }
                 }
             },
-
             notifications: userNotifications,
 
             messages: [{

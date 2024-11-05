@@ -31,7 +31,8 @@ class HeaderSignInForm(forms.Form):
             'placeholder': 'Enter Email',
             'required': True,
             '@focus': 'toggleCaptcha()',
-        })
+        }),
+    max_length=50,
     )
     password = forms.CharField(
         label='Password',
@@ -40,7 +41,8 @@ class HeaderSignInForm(forms.Form):
             'class': 'form-input',
             'placeholder': 'Enter Password',
             'required': True
-        })
+        }),
+    max_length=50,
     )
     def clean(self):
         cleaned_data = super().clean()
@@ -65,7 +67,8 @@ class SignInForm(forms.Form):
             'placeholder': 'Enter Email',
             'required': True,
             '@focus': 'toggleCaptcha()',
-        })
+        }),
+        max_length=50,
     )
     password = forms.CharField(
         label='Password',
@@ -74,7 +77,8 @@ class SignInForm(forms.Form):
             'class': 'form-input ps-10 placeholder:text-white-dark',
             'placeholder': 'Enter Password',
             'required': True
-        })
+        }),
+        max_length=50,
     )
 
     def clean(self):
@@ -101,7 +105,7 @@ class SignUpForm(forms.Form):
             'class': 'form-input ps-10 placeholder:text-white-dark', 
             'placeholder': 'First Name', 
             'required': True
-        })
+        }),
     )
     last_name = forms.CharField(
         label='Last Name', 
@@ -112,7 +116,7 @@ class SignUpForm(forms.Form):
             'class': 'form-input ps-10 placeholder:text-white-dark', 
             'placeholder': 'Last Name', 
             'required': True
-        })
+        }),
     )
     email = forms.EmailField(
         label='Email', 
@@ -124,7 +128,7 @@ class SignUpForm(forms.Form):
             'placeholder': 'Email', 
             'required': True,
             '@focus': 'toggleCaptcha()',
-        })
+        }),
     )
     password = forms.CharField(
         label='Password', 
@@ -133,7 +137,8 @@ class SignUpForm(forms.Form):
             'class': 'form-input ps-10 placeholder:text-white-dark', 
             'placeholder': 'Enter Password', 
             'required': True
-        })
+        }),
+    max_length=50,
     )
 
     def clean_email(self):
@@ -167,6 +172,105 @@ class SignUpForm(forms.Form):
             if not result.get('success'):
                 self.add_error(None, 'Invalid reCAPTCHA. Please try again.')
         return cleaned_data
+
+
+class PasswordResetForm(forms.Form):
+    email = forms.EmailField(
+    label='Email',
+    widget=forms.EmailInput(attrs={
+        'id': 'Email',
+        'class': 'form-input ps-10 placeholder:text-white-dark',
+        'placeholder': 'Enter Email',
+        'required': True,
+        '@focus': 'toggleCaptcha()',
+    }),
+    max_length=50,
+    )
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if not User.objects.filter(email=email).exists():
+            raise forms.ValidationError("No user is associated with this email address.")
+        return email
+    
+    def clean(self):
+        cleaned_data = super().clean()
+        if not settings.DEBUG:
+            recaptcha_response = self.data.get('g-recaptcha-response')
+            data = {
+                'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
+                'response': recaptcha_response
+            }
+            r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
+            result = r.json()
+            if not result.get('success'):
+                self.add_error(None, 'Invalid reCAPTCHA. Please try again.')
+        return cleaned_data
+
+
+class NewPasswordForm(forms.Form):
+    new_password = forms.CharField(
+        label='New Password',
+        widget=forms.PasswordInput(attrs={
+            'id': 'new_password', 
+            'class': 'form-input placeholder:text-white-dark',
+            'placeholder': 'Enter new password',
+            'required': True,
+        }),
+        max_length=50,
+    )
+    confirm_password = forms.CharField(
+        label='Confirm Password',
+        widget=forms.PasswordInput(attrs={
+            'id': 'confirm_password', 
+            'class': 'form-input placeholder:text-white-dark', 
+            'placeholder': 'Confirm new password',
+            'required': True,
+        }),
+        max_length=50,
+    )
+
+    def clean_new_password(self):
+        new_password = self.cleaned_data.get('new_password')
+        try:
+            validate_password(new_password)
+        except ValidationError as e:
+            raise forms.ValidationError(e.messages)
+        return new_password
+
+    def clean(self):
+        cleaned_data = super().clean()
+        new_password = cleaned_data.get("new_password")
+        confirm_password = cleaned_data.get("confirm_password")
+
+        if new_password and confirm_password and new_password != confirm_password:
+            self.add_error('confirm_password', "Passwords do not match.")
+        
+        if not settings.DEBUG:
+            recaptcha_response = self.data.get('g-recaptcha-response')
+            data = {
+                'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
+                'response': recaptcha_response
+            }
+            r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
+            result = r.json()
+            if not result.get('success'):
+                self.add_error(None, 'Invalid reCAPTCHA. Please try again.')
+        
+        return cleaned_data
+
+
+class VerificationForm(forms.Form):
+    token = forms.CharField(
+        label='Verification Token',
+        widget=forms.TextInput(attrs={
+            'class': 'form-input',
+            'placeholder': 'Enter your verification token',
+            'required': True
+        }),
+        max_length=64,  # Adjust the length based on your token's length
+    )
+    
 
 class EditUserForm(forms.ModelForm):
     first_name = forms.CharField(label='First Name', min_length=2, max_length=30, required=False, widget=forms.TextInput(attrs={'id': 'userFirstName', 'class': 'form-input', 'placeholder': 'Enter First Name', 'required': ''}))

@@ -16,14 +16,20 @@ def notifications_context_processor(request):
     return {
         'user_notifications': json.dumps(notifications_history)
     }
-
+    
 def google_analytics_context_processor(request):
     """
-    Returns analytics key.
+    Returns analytics and CAPTCHA keys, and checks if the environment is localhost.
     """
-    return {'google_captcha_site_key': settings.GOOGLE_RECAPTCHA_SITE_KEY if not settings.DEBUG and settings.GOOGLE_RECAPTCHA_SITE_KEY else None}
-            #'google_analytics_key': settings.GOOGLE_ANALYTICS_KEY if not settings.DEBUG and settings.GOOGLE_ANALYTICS_KEY else None}
-
+    hostname = request.get_host().split(':')[0]
+    is_localhost = hostname in ['localhost', '127.0.0.1']
+    
+    return {
+        'google_captcha_site_key': settings.GOOGLE_RECAPTCHA_SITE_KEY if not settings.DEBUG and settings.GOOGLE_RECAPTCHA_SITE_KEY else None,
+        'is_localhost': is_localhost,
+    }
+    
+################ RETIRED CODE #################
 def chat_context_processor(request):
     if request.user.is_authenticated:
         current_user_chat_history = get_user_chat_history(request.user)
