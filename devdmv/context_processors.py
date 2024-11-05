@@ -22,7 +22,7 @@ def google_analytics_context_processor(request):
     Returns analytics and CAPTCHA keys, and checks if the environment is localhost.
     """
     hostname = request.get_host().split(':')[0]
-    is_localhost = False
+    is_localhost = hostname in ['localhost', '127.0.0.1']
     
     return {
         'google_captcha_site_key': settings.GOOGLE_RECAPTCHA_SITE_KEY if not settings.DEBUG and settings.GOOGLE_RECAPTCHA_SITE_KEY else None,
