@@ -31,3 +31,4 @@ python manage.py run_command create_groups create_categories create_features
 # Restart the uWSGI server (modify the command as needed)
 sudo systemctl restart uwsgi
 sudo systemctl restart nginx
+sudo systemctl restart celery
