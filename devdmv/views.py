@@ -176,7 +176,6 @@ def auth_signup(request):
                 first_name=first_name.title(),
                 last_name=last_name.title(),
                 full_name=f"{first_name.title()} {last_name.title()}",
-                is_active=False
             )
             if user:
                 user.set_password(password)  # Set the new password
@@ -246,14 +245,14 @@ def auth_reset_password(request):
                 current_site = get_current_site(request)
                 token = utils.generate_user_token(user)
                 uid = utils.generate_user_uid(user.uuid)     
-                if user.is_active:  
+                if user.is_email_verified:  
                     send_password_reset_email.delay(user.email, user.full_name, uid, token, current_site.domain)
                     messages.success(request, 'A password reset link has been sent to your email address.')
                     return redirect('devdmv:auth_signin')
                 else:
                     send_verification_email.delay(user.email, user.full_name, uid, token, current_site.domain)
                     password_reset_form = PasswordResetForm()
-                    messages.success(request, 'Account recovery failed. Please confirm your email by clicking the verification link sent to your inbox.')
+                    messages.error(request, 'Account recovery failed. Please confirm your email by clicking the verification link sent to your inbox.')
                     return redirect('devdmv:auth_signin')
                 
             except User.DoesNotExist:
@@ -278,7 +277,7 @@ def auth_email_verification(request, uidb64, token):
 
     if user is not None and default_token_generator.check_token(user, token):
         # If the token is valid, activate the user account
-        user.is_active = True
+        user.is_email_verified = True
         user.save()
         messages.success(request, 'Your email has been verified. You can now log in.')
         return redirect('devdmv:auth_signin') 
@@ -303,47 +302,7 @@ def auth_password_reset_verification(request, uidb64, token):
     else:
         messages.error(request, 'The verification link is invalid or has expired.')
         return redirect('devdmv:auth_reset_password')
-""" 
-def auth_email_verification(request):
-    if request.method == 'POST':
-        form = VerificationForm(request.POST)
-        if form.is_valid():
-            token = form.cleaned_data['token']
-            email = request.GET.get('email')  # Get email from query parameters
 
-            try:
-                user = User.objects.get(email=email)
-                if user.userprofile.verification_token == token:  # Check if the token matches
-                    user.is_active = True  # Activate the user
-                    user.save()
-                    messages.success(request, 'Your account has been verified successfully! You can now log in.')
-                    return redirect('devdmv:login')  # Redirect to your login page
-                else:
-                    messages.error(request, 'Invalid verification token.')
-            except User.DoesNotExist:
-                messages.error(request, 'No user found with that email address.')
-            return redirect('devdmv:auth_email_verification')  # Redirect back to the verification page
-    else:
-        form = VerificationForm()
-
-    return render(request, 'auth/email_verification.html', {'form': form})
-    
-def auth_password_reset(request):
-    if request.method == 'POST':
-        email = request.POST.get('email')
-        try:
-            user = User.objects.get(email=email)
-            current_site = get_current_site(request)
-            # Trigger the email sending asynchronously
-            send_password_reset_email.delay(user.uuid, current_site.domain)
-            messages.success(request, 'Password reset email has been sent.')
-            return redirect('devdmv:login')  # Redirect to your login page
-        except User.DoesNotExist:
-            messages.error(request, 'No user is associated with this email address.')
-            return redirect('devdmv:password_reset')  # Redirect to your password reset page
-    return render(request, 'auth/password_reset.html')
-
-"""
 #################### End Authentication Views ##################
 
 
@@ -762,7 +721,6 @@ def update_user_password(request, user_uuid, token):
             new_password_form = NewPasswordForm(request.POST)
             if new_password_form.is_valid():
                 new_password = new_password_form.cleaned_data['new_password']
-                print(new_password)
                 user.set_password(new_password)  # Set the new password
                 user.save()
                 # Optional: Automatically log the user in after password reset
@@ -892,7 +850,7 @@ def view_test(request):
         'selectable_webplatform_choices': json.dumps(WEB_PLATFORM_CHOICES),
         'selectable_templates_choices': json.dumps(existing_templates),
     }
-    return render(request, 'project_form_old.html', context)
+    return render(request, 'index2.html', context)
 
 ################### Archived Code ###################     
 """ 

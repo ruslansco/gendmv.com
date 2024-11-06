@@ -144,14 +144,22 @@
                         </div>
                         -->
                     </div>
-                    <div class="text-center dark:text-white">
-                        Already have an account ?
+                    <p class="mt-10 text-center dark:text-white text-gray-500">
+                        Already a member?
                         <a
-                            href="{% url 'devdmv:auth_signin' %}"
-                            class="uppercase text-primary underline transition hover:text-black dark:hover:text-white"
-                            >SIGN IN</a
-                        >
-                    </div>
+                        href="{% url 'devdmv:auth_signin' %}"
+                        class="text-primary underline transition hover:text-black dark:hover:text-white"
+                        >Sign In</a
+                    >
+                    </p>
+                    <p class="mt-1 text-center dark:text-white text-gray-500">
+                        Forgot your password?
+                        <a
+                        href="{% url 'devdmv:auth_reset_password' %}"
+                        class="text-primary underline transition hover:text-black dark:hover:text-white"
+                        >Recover Account</a
+                    >
+                    </p>
                 </div>
                 <p class="absolute bottom-6 w-full text-center dark:text-white">
                     © <span id="footer-year">2024</span>. DevDMV All Rights

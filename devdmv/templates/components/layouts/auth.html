@@ -70,7 +70,7 @@
                 showCaptcha: !'{{ is_localhost|escapejs }}',
                 captchaVerified: '{{ is_localhost|escapejs }}',
                 toggleCaptcha() {
-                    if (!this.isLocalhost) {
+                    if (!this.isLocalHost) {
                         this.showCaptcha = true;
                     } else {
                         this.showCaptcha = false;
