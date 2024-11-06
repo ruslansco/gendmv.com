@@ -67,19 +67,19 @@
         document.addEventListener("alpine:init", () => {
             Alpine.data('captcha', () => ({
                 isLocalHost: '{{ is_localhost|escapejs }}',
-                showCaptcha: !'{{ is_localhost|escapejs }}',
-                captchaVerified: '{{ is_localhost|escapejs }}',
-                toggleCaptcha() {
-                    if (!this.isLocalHost) {
-                        this.showCaptcha = true;
-                    } else {
-                        this.showCaptcha = false;
-                        this.captchaVerified = true; // Skipping CAPTCHA for localhost
+                showCaptcha: false,
+                captchaVerified: false,
+
+                 // Initializes the CAPTCHA visibility based on the environment
+                    toggleCaptcha() {
+                        this.showCaptcha = !this.isLocalHost;
+                        this.captchaVerified = this.isLocalHost; // Automatically verify if on localhost
+                    },
+
+                    // Marks CAPTCHA as verified
+                    markCaptchaVerified() {
+                        this.captchaVerified = true;
                     }
-                },
-                verifyCaptcha() {
-                    this.captchaVerified = true;
-                },
             }));
             Alpine.data("scrollToTop", () => ({
                 showTopButton: false,
