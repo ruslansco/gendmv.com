@@ -76,7 +76,8 @@
                 
                 isCustomText(value) {
                     if (value === 'user_email') {
-                        this.emailValidate(value);
+                        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        return emailPattern.test(this.email);  // Validate email format
                     }
                     if (value === 'user_password') {
                         return this.password.length > 0;
