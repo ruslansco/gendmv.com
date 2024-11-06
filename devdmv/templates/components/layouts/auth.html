@@ -66,21 +66,16 @@
     <script>
         document.addEventListener("alpine:init", () => {
             Alpine.data('captcha', () => ({
-                isLocalHost: '{{ is_localhost|escapejs }}',
-                isProduction: '{{ is_production|escapejs }}',
+                isLocalHost: '{{ is_localhost }}',
+                isProduction: '{{ is_production }}',
                 showCaptcha: false,
-                captchaVerified: false,
-
+                captchaVerified: this.isLocalHost ? true : false,
                 toggleCaptcha() {
-                    if (!this.showCaptcha) {
-                        if (this.isLocalHost) {
-                            this.showCaptcha = false;
-                            this.captchaVerified = true; // Skip CAPTCHA for localhost
-                        } else if (this.isProduction) {
-                            this.showCaptcha = true; // Enable CAPTCHA on production
-                        } else {
-                            this.showCaptcha = false; // Optionally handle other environments if necessary
-                        }
+                    if (!this.showCaptcha && this.isProduction) {
+                        this.showCaptcha = true;
+                    }
+                    else {
+                        this.showCaptcha = false;
                     }
                 },
                 markCaptchaVerified() {
