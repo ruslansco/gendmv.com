@@ -3,6 +3,7 @@ from django.template.loader import render_to_string
 from .models import Notification, Chat
 from .utils import generate_notifications_history, get_user_chat_history
 from django.core import serializers
+from django.contrib.sites.shortcuts import get_current_site
 import json
 
 def notifications_context_processor(request):
@@ -21,12 +22,22 @@ def google_analytics_context_processor(request):
     """
     Returns analytics and CAPTCHA keys, and checks if the environment is localhost.
     """
-    hostname = request.get_host().split(':')[0]
-    is_localhost = hostname in ['localhost', '127.0.0.1']
+
+    current_site = get_current_site(request)
+    hostname = current_site.domain
+    
+    # Define localhost identifiers and production domains
+    localhost_hosts = ['localhost', '127.0.0.1', '::1']
+    is_localhost = hostname in localhost_hosts or hostname.startswith('localhost:')
+
+    # Checking against a production domain or environment variable
+    production_domains = ['devdmv.com']
+    is_production = hostname in production_domains
     
     return {
         'google_captcha_site_key': settings.GOOGLE_RECAPTCHA_SITE_KEY if not settings.DEBUG and settings.GOOGLE_RECAPTCHA_SITE_KEY else None,
         'is_localhost': is_localhost,
+        'is_production': is_production,
     }
     
 ################ RETIRED CODE #################

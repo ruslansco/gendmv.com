@@ -56,6 +56,29 @@
                     </div>
                     <form class="space-y-5 dark:text-white" method="POST" action="{% url 'devdmv:auth_signin' %}" x-data="captcha">
                         {% csrf_token %}
+                        {% if sign_in_form.errors %}
+                            {% for field, errors in sign_in_form.errors.items %}
+                                {% for error in errors %}
+                                    <div class="relative flex items-center border p-3.5 rounded before:absolute before:top-1/2 ltr:before:left-0 rtl:before:right-0 rtl:before:rotate-180 before:-mt-2 before:border-l-8 before:border-t-8 before:border-b-8 before:border-t-transparent before:border-b-transparent before:border-l-inherit text-danger bg-danger-light border-danger ltr:border-l-[64px] rtl:border-r-[64px] dark:bg-primary-dark-light">
+                                        <span class="absolute ltr:-left-11 rtl:-right-11 inset-y-0 text-white w-6 h-6 m-auto">
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6">
+                                                <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"></circle>
+                                                <path d="M12 7V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                                <circle cx="12" cy="16" r="1" fill="currentColor"></circle>
+                                            </svg>
+                                        </span>
+                                        <span class="ltr:pr-1 rtl:pl-1"><strong class="ltr:mr-1 rtl:ml-1">{{error}}</strong></span>
+                        
+                                        <button type="button" class="ltr:ml-auto rtl:mr-auto hover:opacity-80">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                {% endfor %}
+                            {% endfor %}
+                        {% endif %}
                         <div>
                             <label for="Email">Email</label>
                             {{ sign_in_form.email }}
@@ -71,7 +94,8 @@
                             id="signInButton"
                             type="submit"
                             class="btn btn-gradient !mt-6 w-full border-0 uppercase shadow-[0_10px_20px_-10px_rgba(67,97,238,0.44)]"
-                            x-bind:disabled="captchaVerified && !isLocalHost"
+                            x-show="!isProduction || captchaVerified"
+                            x-bind:disabled="isProduction && !captchaVerified"
                         >
                             Sign in
                         </button>
