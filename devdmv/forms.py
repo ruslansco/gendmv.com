@@ -30,7 +30,6 @@ class HeaderSignInForm(forms.Form):
             'class': 'form-input',
             'placeholder': 'Enter Email',
             'required': True,
-            '@focus': 'toggleCaptcha()',
         }),
     max_length=50,
     )
@@ -63,10 +62,10 @@ class SignInForm(forms.Form):
         label='Email',
         widget=forms.EmailInput(attrs={
             'id': 'Email',
-            'class': 'form-input ps-10 placeholder:text-white-dark',
+            'class': 'form-input ltr:rounded-l-none rtl:rounded-r-none',
             'placeholder': 'Enter Email',
             'required': True,
-            '@focus': 'toggleCaptcha()',
+            'x-model': 'email',
         }),
         max_length=50,
     )
@@ -74,9 +73,10 @@ class SignInForm(forms.Form):
         label='Password',
         widget=forms.PasswordInput(attrs={
             'id': 'Password',
-            'class': 'form-input ps-10 placeholder:text-white-dark',
+            'class': 'form-input ltr:rounded-l-none rtl:rounded-r-none',
             'placeholder': 'Enter Password',
-            'required': True
+            'required': True,
+            'x-model': 'password',
         }),
         max_length=50,
     )
@@ -127,7 +127,6 @@ class SignUpForm(forms.Form):
             'class': 'form-input ps-10 placeholder:text-white-dark', 
             'placeholder': 'Email', 
             'required': True,
-            '@focus': 'toggleCaptcha()',
         }),
     )
     password = forms.CharField(
@@ -182,7 +181,6 @@ class PasswordResetForm(forms.Form):
         'class': 'form-input ps-10 placeholder:text-white-dark',
         'placeholder': 'Enter Email',
         'required': True,
-        '@focus': 'toggleCaptcha()',
     }),
     max_length=50,
     )
@@ -216,7 +214,6 @@ class NewPasswordForm(forms.Form):
             'class': 'form-input placeholder:text-white-dark',
             'placeholder': 'Enter new password',
             'required': True,
-            '@focus': 'toggleCaptcha()',
         }),
         max_length=50,
     )

@@ -65,21 +65,36 @@
 
     <script>
         document.addEventListener("alpine:init", () => {
-            Alpine.data('captcha', () => ({
+            Alpine.data('form', () => ({
                 isLocalHost: '{{ is_localhost }}',
                 isProduction: '{{ is_production }}',
-                showCaptcha: false,
-                captchaVerified: this.isLocalHost ? true : false,
-                toggleCaptcha() {
-                    if (!this.showCaptcha && this.isProduction) {
-                        this.showCaptcha = true;
+                
+                email: '',
+                password: '',
+                confirmPassword: '',
+                isSubmitForm: false,
+                
+                isCustomText(value) {
+                    if (value === 'user_email') {
+                        this.emailValidate(value);
                     }
-                    else {
-                        this.showCaptcha = false;
+                    if (value === 'user_password') {
+                        return this.password.length > 0;
                     }
                 },
-                markCaptchaVerified() {
-                    this.captchaVerified = true;
+                emailValidate(email) {
+                    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    return emailPattern.test(this.email);  // Validate email format
+                },
+                submitForm() {
+                    this.isSubmitForm = true;
+                    // Validate email and password (add additional checks as needed)
+                    if (this.emailValidate(this.email) && this.password.length > 0) {
+                        // Submit the form if validation passes
+                        document.querySelector('form').submit();
+                    } else {
+                        console.log("Form validation failed.");
+                    }
                 },
             }));
             Alpine.data("scrollToTop", () => ({
