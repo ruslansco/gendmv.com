@@ -97,6 +97,7 @@
                                     {% endfor %}
                                 {% endfor %}
                             {% endif %}
+                        <div x-data="captcha">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                                 <div class="flex" :class="[isSubmitForm ? (userEmail ? 'has-success' : 'has-error') : '']">
                                     {{ sign_up_form.email }}
@@ -201,11 +202,11 @@
                                     </div>
                                 </div>
                             </div>
-                            <div x-data="captcha">
-                                <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center mt-5">
-                                    <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="markCaptchaVerified"></div>
-                                </div> 
-                            </div>
+                            
+                            <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center mt-5">
+                                <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="markCaptchaVerified"></div>
+                            </div> 
+                        </div>
                             
                             <button
                                 id="signUpButton"
