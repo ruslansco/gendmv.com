@@ -14,9 +14,10 @@ urlpatterns = [
     # Public
     path('support/', views.display_support, name='display_support'),
     path('about/', views.display_about, name='display_about'),
-    path('sign-up/', views.auth_signup, name='auth_signup'),
-    path('login/', views.auth_signin, name='auth_signin'),
-    path('profile/logout/', login_required(views.auth_signout), name='auth_signout'), 
+    
+    path('signup/', views.auth_signup, name='auth_signup'),
+    path('signin/', views.auth_signin, name='auth_signin'),
+    path('logout/', login_required(views.auth_signout), name='auth_signout'), 
     path('recover/', views.auth_reset_password, name='auth_reset_password'),
     path('profile/<uuid:user_uuid>/update/password/<token>/', views.update_user_password, name='update_user_password'),
     

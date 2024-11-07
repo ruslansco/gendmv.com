@@ -65,7 +65,7 @@ class SignInForm(forms.Form):
             'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none',
             'placeholder': 'Enter Email',
             'required': True,
-            'x-model': 'email',
+            'x-model': 'userEmail',
         }),
         max_length=50,
     )
@@ -76,7 +76,7 @@ class SignInForm(forms.Form):
             'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none',
             'placeholder': 'Enter Password',
             'required': True,
-            'x-model': 'password',
+            'x-model': 'userPassword',
             '@focus': 'toggleCaptcha()',
         }),
         max_length=50,
@@ -103,9 +103,10 @@ class SignUpForm(forms.Form):
         max_length=30, 
         widget=forms.TextInput(attrs={
             'id': 'FirstName', 
-            'class': 'form-input ps-10 placeholder:text-white-dark', 
+            'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none', 
             'placeholder': 'First Name', 
-            'required': True
+            'required': True,
+            'x-model': 'userFirstName',
         }),
     )
     last_name = forms.CharField(
@@ -114,9 +115,10 @@ class SignUpForm(forms.Form):
         max_length=30, 
         widget=forms.TextInput(attrs={
             'id': 'LastName', 
-            'class': 'form-input ps-10 placeholder:text-white-dark', 
+            'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none', 
             'placeholder': 'Last Name', 
-            'required': True
+            'required': True,
+            'x-model': 'userLastName',
         }),
     )
     email = forms.EmailField(
@@ -125,18 +127,21 @@ class SignUpForm(forms.Form):
         max_length=50, 
         widget=forms.EmailInput(attrs={
             'id': 'Email', 
-            'class': 'form-input ps-10 placeholder:text-white-dark', 
+            'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none', 
             'placeholder': 'Email', 
             'required': True,
+            'x-model': 'userEmail',
         }),
     )
     password = forms.CharField(
         label='Password', 
         widget=forms.PasswordInput(attrs={
             'id': 'Password', 
-            'class': 'form-input ps-10 placeholder:text-white-dark', 
+            'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none', 
             'placeholder': 'Enter Password', 
-            'required': True
+            'required': True,
+            'x-model': 'userPassword',
+            '@focus': 'toggleCaptcha()',
         }),
     max_length=50,
     )

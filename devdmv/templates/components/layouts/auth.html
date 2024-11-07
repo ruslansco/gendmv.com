@@ -64,17 +64,10 @@
     </div>
 
     <script>
-        console.log('{{ is_production }}');
         document.addEventListener("alpine:init", () => {
-            Alpine.data('form', () => ({
+            Alpine.data('captcha', () => ({
                 isLocalHost: '{{ is_localhost }}',
                 isProduction: '{{ is_production }}',
-                
-                email: '',
-                password: '',
-                confirmPassword: '',
-                isSubmitForm: false,
-
                 showCaptcha: false,
                 captchaVerified: this.isProduction == 'True' ? false : true,
                 
@@ -87,31 +80,8 @@
                 markCaptchaVerified() {
                     this.captchaVerified = true;
                 },
-                
-                isCustomText(value) {
-                    if (value === 'user_email') {
-                        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                        return emailPattern.test(this.email);  // Validate email format
-                    }
-                    if (value === 'user_password') {
-                        return this.password.length > 0;
-                    }
-                },
-                emailValidate(email) {
-                    const regexp = /^[\w.%+-]+@[\w.-]+\.[\w]{2,6}$/;
-                    return regexp.test(email);
-                },
-                submitForm() {
-                    this.isSubmitForm = true;
-                    // Validate email and password (add additional checks as needed)
-                    if (this.emailValidate(this.email) && this.password.length > 0 && this.captchaVerified) {
-                        // Submit the form if validation passes
-                        document.querySelector('form').submit();
-                    } else {
-                        showDjangoToast("danger", "Please fill out the required fields.");
-                    }
-                },
             }));
+            
             Alpine.data("scrollToTop", () => ({
                 showTopButton: false,
                 init() {

@@ -5057,6 +5057,11 @@ pre {
   margin-bottom: auto;
 }
 
+.my-1 {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
 .\!mb-2 {
   margin-bottom: 0.5rem !important;
 }
@@ -5900,6 +5905,10 @@ pre {
 
 .max-w-xs {
   max-width: 20rem;
+}
+
+.max-w-\[5500px\] {
+  max-width: 5500px;
 }
 
 .flex-1 {
