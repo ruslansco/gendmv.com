@@ -312,10 +312,13 @@
             submitForm() {
                 this.isSubmitForm = true;
                 // Validate email and password 
-                if (this.validateEmail(this.userEmail) && this.userPassword.length > 0) {
-                    if (this.captchaVerified) {
+                if (this.validateEmail(this.userEmail) && this.userPassword.length > 0 && this.userFirstName.length > 0 && this.userFirstName.length > 0) {
+                    if (captchaVerified) {
                         // Submit the form if validation passes
                         document.querySelector('form').submit();
+                    }
+                    else {
+                        showAutoCloseAlert('Please check the captcha form to proceed!');
                     }               
                 }
             },
