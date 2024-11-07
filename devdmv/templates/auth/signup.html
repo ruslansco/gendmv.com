@@ -97,111 +97,111 @@
                                     {% endfor %}
                                 {% endfor %}
                             {% endif %}
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                                <div class="flex" :class="[isSubmitForm ? (userEmail ? 'has-success' : 'has-error') : '']">
+                                    {{ sign_up_form.email }}
+                                    <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                        <!-- Dynamically show different SVG based on input -->
+                                        <template x-if="isCustomText('user_email')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
+                                            </svg>
+                                        </template>
+                                        
+                                        <template x-if="!isCustomText('user_email')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
+                                                <!-- Default spinner SVG -->
+                                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                                            </svg>
+                                        </template>
+                                    </div>
+                                </div>
+                                <div class="flex" :class="[isSubmitForm ? (userPassword ? 'has-success' : 'has-error') : '']">
+                                    {{ sign_up_form.password }}
+                                    <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                        <!-- Dynamically show different SVG based on input -->
+                                        <template x-if="isCustomText('user_password')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
+                                            </svg>
+                                        </template>
+                                        
+                                        <template x-if="!isCustomText('user_password')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
+                                                <!-- Default spinner SVG -->
+                                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                                            </svg>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="flex" :class="[isSubmitForm ? (userFirstName ? 'has-success' : 'has-error') : '']">
+                                    {{ sign_up_form.first_name }}
+                                    <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                        <!-- Dynamically show different SVG based on input -->
+                                        <template x-if="isCustomText('user_firstName')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
+                                            </svg>
+                                        </template>
+                                        
+                                        <template x-if="!isCustomText('user_firstName')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
+                                                <!-- Default spinner SVG -->
+                                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                                            </svg>
+                                        </template>
+                                    </div>
+                                </div>
+                                <div class="flex" :class="[isSubmitForm ? (userLastName ? 'has-success' : 'has-error') : '']">
+                                    {{ sign_up_form.last_name }}
+                                    <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                        <!-- Dynamically show different SVG based on input -->
+                                        <template x-if="isCustomText('user_lastName')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
+                                            </svg>
+                                        </template>
+                                        
+                                        <template x-if="!isCustomText('user_lastName')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
+                                                <!-- Default spinner SVG -->
+                                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                                            </svg>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
                             <div x-data="captcha">
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                                    <div class="flex" :class="[isSubmitForm ? (userEmail ? 'has-success' : 'has-error') : '']">
-                                        {{ sign_up_form.email }}
-                                        <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
-                                            <!-- Dynamically show different SVG based on input -->
-                                            <template x-if="isCustomText('user_email')">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
-                                                </svg>
-                                            </template>
-                                            
-                                            <template x-if="!isCustomText('user_email')">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
-                                                    <!-- Default spinner SVG -->
-                                                    <line x1="12" y1="2" x2="12" y2="6"></line>
-                                                    <line x1="12" y1="18" x2="12" y2="22"></line>
-                                                    <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-                                                    <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-                                                    <line x1="2" y1="12" x2="6" y2="12"></line>
-                                                    <line x1="18" y1="12" x2="22" y2="12"></line>
-                                                    <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-                                                    <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-                                                </svg>
-                                            </template>
-                                        </div>
-                                    </div>
-                                    <div class="flex" :class="[isSubmitForm ? (userPassword ? 'has-success' : 'has-error') : '']">
-                                        {{ sign_up_form.password }}
-                                        <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
-                                            <!-- Dynamically show different SVG based on input -->
-                                            <template x-if="isCustomText('user_password')">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
-                                                </svg>
-                                            </template>
-                                            
-                                            <template x-if="!isCustomText('user_password')">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
-                                                    <!-- Default spinner SVG -->
-                                                    <line x1="12" y1="2" x2="12" y2="6"></line>
-                                                    <line x1="12" y1="18" x2="12" y2="22"></line>
-                                                    <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-                                                    <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-                                                    <line x1="2" y1="12" x2="6" y2="12"></line>
-                                                    <line x1="18" y1="12" x2="22" y2="12"></line>
-                                                    <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-                                                    <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-                                                </svg>
-                                            </template>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div class="flex" :class="[isSubmitForm ? (userFirstName ? 'has-success' : 'has-error') : '']">
-                                        {{ sign_up_form.first_name }}
-                                        <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
-                                            <!-- Dynamically show different SVG based on input -->
-                                            <template x-if="isCustomText('user_firstName')">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
-                                                </svg>
-                                            </template>
-                                            
-                                            <template x-if="!isCustomText('user_firstName')">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
-                                                    <!-- Default spinner SVG -->
-                                                    <line x1="12" y1="2" x2="12" y2="6"></line>
-                                                    <line x1="12" y1="18" x2="12" y2="22"></line>
-                                                    <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-                                                    <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-                                                    <line x1="2" y1="12" x2="6" y2="12"></line>
-                                                    <line x1="18" y1="12" x2="22" y2="12"></line>
-                                                    <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-                                                    <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-                                                </svg>
-                                            </template>
-                                        </div>
-                                    </div>
-                                    <div class="flex" :class="[isSubmitForm ? (userLastName ? 'has-success' : 'has-error') : '']">
-                                        {{ sign_up_form.last_name }}
-                                        <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
-                                            <!-- Dynamically show different SVG based on input -->
-                                            <template x-if="isCustomText('user_lastName')">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
-                                                </svg>
-                                            </template>
-                                            
-                                            <template x-if="!isCustomText('user_lastName')">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
-                                                    <!-- Default spinner SVG -->
-                                                    <line x1="12" y1="2" x2="12" y2="6"></line>
-                                                    <line x1="12" y1="18" x2="12" y2="22"></line>
-                                                    <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-                                                    <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-                                                    <line x1="2" y1="12" x2="6" y2="12"></line>
-                                                    <line x1="18" y1="12" x2="22" y2="12"></line>
-                                                    <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-                                                    <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-                                                </svg>
-                                            </template>
-                                        </div>
-                                    </div>
-                                </div>
                                 <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center mt-5">
                                     <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="markCaptchaVerified"></div>
                                 </div> 
