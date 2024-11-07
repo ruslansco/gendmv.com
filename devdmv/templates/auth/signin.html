@@ -234,10 +234,8 @@
                 this.isSubmitForm = true;
                 // Validate email and password 
                 if (this.validateEmail(this.userEmail) && this.userPassword.length > 0) {
-                    if (this.captchaVerified) {
-                        // Submit the form if validation passes
-                        document.querySelector('form').submit();
-                    }               
+                    // Submit the form if validation passes
+                    document.querySelector('form').submit();       
                 }
             },
         }));
