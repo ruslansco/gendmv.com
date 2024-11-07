@@ -19,7 +19,6 @@ document.addEventListener("alpine:init", () => {
             showConfirmButton: false,
             timer: 4000,
             showCloseButton: true,
-            animation: false,
             customClass: {
                 popup: `color-${type}`
             },

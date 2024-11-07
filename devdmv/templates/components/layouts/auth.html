@@ -73,6 +73,19 @@
                 password: '',
                 confirmPassword: '',
                 isSubmitForm: false,
+
+                showCaptcha: false,
+                captchaVerified: this.isProduction == 'true' ? false : true,
+                
+                // Initializes the CAPTCHA visibility based on the environment
+                toggleCaptcha() {
+                    if (!this.showCaptcha && this.isProduction == 'true') {
+                        this.showCaptcha = true;
+                    }
+                },
+                markCaptchaVerified() {
+                    this.captchaVerified = true;
+                },
                 
                 isCustomText(value) {
                     if (value === 'user_email') {
@@ -84,13 +97,13 @@
                     }
                 },
                 emailValidate(email) {
-                    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                    return emailPattern.test(this.email);  // Validate email format
+                    const regexp = /^[\w.%+-]+@[\w.-]+\.[\w]{2,6}$/;
+                    return regexp.test(email);
                 },
                 submitForm() {
                     this.isSubmitForm = true;
                     // Validate email and password (add additional checks as needed)
-                    if (this.emailValidate(this.email) && this.password.length > 0) {
+                    if (this.emailValidate(this.email) && this.password.length > 0 && this.captchaVerified) {
                         // Submit the form if validation passes
                         document.querySelector('form').submit();
                     } else {

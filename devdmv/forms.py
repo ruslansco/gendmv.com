@@ -62,7 +62,7 @@ class SignInForm(forms.Form):
         label='Email',
         widget=forms.EmailInput(attrs={
             'id': 'Email',
-            'class': 'form-input ltr:rounded-l-none rtl:rounded-r-none',
+            'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none',
             'placeholder': 'Enter Email',
             'required': True,
             'x-model': 'email',
@@ -73,10 +73,11 @@ class SignInForm(forms.Form):
         label='Password',
         widget=forms.PasswordInput(attrs={
             'id': 'Password',
-            'class': 'form-input ltr:rounded-l-none rtl:rounded-r-none',
+            'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none',
             'placeholder': 'Enter Password',
             'required': True,
             'x-model': 'password',
+            '@focus': 'toggleCaptcha()',
         }),
         max_length=50,
     )

@@ -80,7 +80,6 @@
                                     {% endfor %}
                                 {% endfor %}
                             {% endif %}
-                            <label for="email" class="text-white-dark">Email</label>
                             <div class="flex" :class="[isSubmitForm ? (email && emailValidate(email)  ? 'has-success' : 'has-error') : '']">
                                 {{ sign_in_form.email }}
                                 <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
@@ -106,7 +105,7 @@
                                     </template>
                                 </div>
                             </div>
-                            <label for="Password" class="text-white-dark">Password</label>
+
                             <div class="flex" :class="[isSubmitForm ? (password ? 'has-success' : 'has-error') : '']">
                                 {{ sign_in_form.password }}
                                 <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
@@ -135,13 +134,14 @@
                             <div>
                     
                             </div>
-                            <div x-show="isProduction && !isLocalHost" class="flex cursor-pointer justify-center items-center">
+                            <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center">
                                 <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="markCaptchaVerified"></div>
                             </div>
                             <button
                                 id="signInButton"
                                 type="submit"
                                 class="btn btn-gradient !mt-6 w-full border-0 uppercase shadow-[0_10px_20px_-10px_rgba(67,97,238,0.44)]"
+                                x-bind:disabled="!captchaVerified"
                             >
                                 Sign in
                             </button>
