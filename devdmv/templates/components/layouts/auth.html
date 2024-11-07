@@ -108,7 +108,7 @@
                         // Submit the form if validation passes
                         document.querySelector('form').submit();
                     } else {
-                        console.log("Form validation failed.");
+                        showDjangoToast("danger", "Please fill out the required fields.");
                     }
                 },
             }));

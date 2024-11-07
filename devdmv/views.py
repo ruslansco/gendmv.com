@@ -223,7 +223,7 @@ def auth_signin(request):
         else:
             for error in form.errors.values():
                 messages.error(request, error)
-            return redirect('devdmv:auth_signin')
+            return redirect('devdmv:auth_signin', {'sign_in_form': form})
     else:
         form = SignInForm()
     return render(request, 'auth/signin.html', {'sign_in_form': form})
