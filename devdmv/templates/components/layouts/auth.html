@@ -64,6 +64,7 @@
     </div>
 
     <script>
+        console.log('{{ is_production }}');
         document.addEventListener("alpine:init", () => {
             Alpine.data('form', () => ({
                 isLocalHost: '{{ is_localhost }}',
@@ -75,11 +76,11 @@
                 isSubmitForm: false,
 
                 showCaptcha: false,
-                captchaVerified: this.isProduction == 'true' ? false : true,
+                captchaVerified: this.isProduction == 'True' ? false : true,
                 
                 // Initializes the CAPTCHA visibility based on the environment
                 toggleCaptcha() {
-                    if (!this.showCaptcha && this.isProduction == 'true') {
+                    if (!this.showCaptcha && this.isProduction == 'True') {
                         this.showCaptcha = true;
                     }
                 },
