@@ -153,7 +153,7 @@ class SignUpForm(forms.Form):
         except ValidationError:
             raise forms.ValidationError('Invalid email format.')
         if User.objects.filter(email=email).exists():
-            raise forms.ValidationError('A user with this email already exists.')
+            raise forms.ValidationError('A user with this email already exists. Please click "Recover Account" to reset your password.')
         return email
 
     def clean_password(self):

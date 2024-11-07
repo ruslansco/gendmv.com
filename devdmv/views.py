@@ -148,10 +148,15 @@ class GoogleLoginApi(View):
             user.first_name = user_info['given_name']
             user.last_name = user_info['family_name']
             user.full_name = user_info['name']
-            user.is_email_verified = user_info['email_verified']
+            #user.is_email_verified = user_info['email_verified']
             user.username = utils.generate_username(user_info['given_name'], user_info['family_name'])
             user.save()
-            messages.success(request, "Account created successfully")  
+            # Trigger the email sending asynchronously
+            current_site = get_current_site(request)
+            token = utils.generate_user_token(user)
+            uid = utils.generate_user_uid(user.uuid)
+            send_verification_email.delay(user.email, user.full_name, uid, token, current_site.domain)
+            messages.success(request, 'Your account has been successfully created. Please check your email for verification.')
         if user is not None:
             login(request, user)
             user_signed_in.send(sender=None, email=user.email)
@@ -184,8 +189,9 @@ def auth_signup(request):
                 current_site = get_current_site(request)
                 token = utils.generate_user_token(user)
                 uid = utils.generate_user_uid(user.uuid)
-
                 send_verification_email.delay(user.email, user.full_name, uid, token, current_site.domain)
+                
+                login(request, user)
                 messages.success(request, 'Your account has been successfully created. Please check your email for verification.')
                 return redirect('devdmv:index')
             else:
@@ -194,7 +200,6 @@ def auth_signup(request):
         else:
             for error in form.errors.values():
                 messages.error(request, error)
-            return redirect('devdmv:auth_signup')
     else:
         form = SignUpForm()
     return render(request, 'auth/signup.html', {'sign_up_form': form})
@@ -211,7 +216,7 @@ def auth_signin(request):
                 user = authenticate(request, username=user.username, password=password)
                 if user is not None:
                     login(request, user)
-                    user_signed_in.send(sender=None, email=user.email)
+                    #user_signed_in.send(sender=None, email=user.email)
                     messages.success(request, "Successfully signed in")
                     return redirect('devdmv:index')
                 else:
