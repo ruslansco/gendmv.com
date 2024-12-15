@@ -304,6 +304,7 @@ class Category(TimestampAbstract):
         ]
 
 class ProjectFeature(models.Model):
+    #uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True, help_text="Unique identifier for the project feature.")
     name = models.CharField(max_length=255, unique=True, help_text="Name of the feature or add-on.")
     description = models.TextField(help_text="Brief description of what the feature does.")
     price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, help_text="Price of the feature (if applicable).")

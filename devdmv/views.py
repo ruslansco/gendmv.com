@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST
 from django.core.serializers.json import DjangoJSONEncoder  
 from django.core.exceptions import ValidationError, PermissionDenied
 from django.core.validators import validate_email
+from django.core.cache import cache
 from django.contrib import messages
 from django.utils.http import urlsafe_base64_decode
 from django.contrib.auth.tokens import default_token_generator
@@ -29,7 +30,7 @@ from . import validator
 from . import selectors
 from .services import GoogleRawLoginCredentials, GoogleRawLoginFlowService
 from .decorators import group_required
-from .tasks import send_verification_email, send_password_reset_email, send_telegram_message
+from .tasks import send_verification_email, send_password_reset_email, send_telegram_message, cache_chat_messages
 
 ######################## Admin Views ###########################
 @group_required('admin')
@@ -93,6 +94,7 @@ class GoogleLoginRedirectApi(View):
     def get(self, request, *args, **kwargs):
         google_login_flow = GoogleRawLoginFlowService()
         authorization_url, state = google_login_flow.get_authorization_url()
+        print()
         request.session["google_oauth2_state"] = state
         return redirect(authorization_url)
 
@@ -148,6 +150,7 @@ class GoogleLoginApi(View):
             user.first_name = user_info['given_name']
             user.last_name = user_info['family_name']
             user.full_name = user_info['name']
+            user.profile_picture = user_info['profile_picture']
             #user.is_email_verified = user_info['email_verified']
             user.username = utils.generate_username(user_info['given_name'], user_info['family_name'])
             user.save()
@@ -156,7 +159,7 @@ class GoogleLoginApi(View):
             token = utils.generate_user_token(user)
             uid = utils.generate_user_uid(user.uuid)
             send_verification_email.delay(user.email, user.full_name, uid, token, current_site.domain)
-            messages.success(request, 'Your account has been successfully created. Please check your email for verification.')
+            messages.success(request, 'Your account has been successfully created.')
         if user is not None:
             login(request, user)
             user_signed_in.send(sender=None, email=user.email)
@@ -192,7 +195,7 @@ def auth_signup(request):
                 send_verification_email.delay(user.email, user.full_name, uid, token, current_site.domain)
                 
                 login(request, user)
-                messages.success(request, 'Your account has been successfully created. Please check your email for verification.')
+                messages.success(request, 'Your account has been successfully created.')
                 return redirect('devdmv:index')
             else:
                 messages.error(request, 'User creation failed. Please try again.')
@@ -206,6 +209,9 @@ def auth_signup(request):
 
 
 def auth_signin(request):
+    if request.user.is_authenticated:
+        return redirect('devdmv:index')
+    
     if request.method == 'POST':
         form = SignInForm(request.POST)
         if form.is_valid():
@@ -239,7 +245,7 @@ def auth_signout(request):
     return redirect('devdmv:index')
 
 
-def auth_reset_password(request):
+def auth_recover_account(request):
     if request.method == 'POST':
         password_reset_form = PasswordResetForm(request.POST)
         if password_reset_form.is_valid():
@@ -261,15 +267,29 @@ def auth_reset_password(request):
                 
             except User.DoesNotExist:
                 messages.error(request, 'Unable to recover account. Please check your email and try again.')
-                return redirect('devdmv:password_reset')
+                return redirect('devdmv:auth_recover_account')
         else:
             for error in password_reset_form.errors.values():
                 messages.error(request, error)
-            return redirect('devdmv:password_reset')
+            return redirect('devdmv:auth_recover_account')
     else:
         password_reset_form = PasswordResetForm()
     return render(request, 'auth/recover.html', {'password_reset_form': password_reset_form})
 
+def generate_email_verification(request):
+    """Generate an email verification for the user's email using the token."""
+    # Trigger the email sending asynchronously
+    current_site = get_current_site(request)
+    token = utils.generate_user_token(request.user)
+    uid = utils.generate_user_uid(request.user.uuid)
+    send_verification_email.delay(request.user.email, request.user.full_name, uid, token, current_site.domain)
+
+    if request.user is not None and default_token_generator.check_token(request.user, token):
+        messages.success(request, 'Please confirm your email by clicking the verification link sent to your inbox.')
+        return redirect('devdmv:view_profile') 
+    else:
+        messages.error(request, 'The verification link is invalid or has expired.')
+        return redirect('devdmv:index')
 
 def auth_email_verification(request, uidb64, token):
     """Verify the user's email using the token."""
@@ -283,7 +303,7 @@ def auth_email_verification(request, uidb64, token):
         # If the token is valid, activate the user account
         user.is_email_verified = True
         user.save()
-        messages.success(request, 'Your email has been verified. You can now log in.')
+        messages.success(request, 'Your email has been verified successfully.')
         return redirect('devdmv:auth_signin') 
     else:
         messages.error(request, 'The verification link is invalid or has expired.')
@@ -305,7 +325,7 @@ def auth_password_reset_verification(request, uidb64, token):
         return redirect('devdmv:update_user_password', user_uuid=user.uuid, token=token)
     else:
         messages.error(request, 'The verification link is invalid or has expired.')
-        return redirect('devdmv:auth_reset_password')
+        return redirect('devdmv:auth_recover_account')
 
 #################### End Authentication Views ##################
 
@@ -401,6 +421,12 @@ def send_message(request, chat_uuid):
                 send_telegram_message(support_user.telegram_url, generated_response)
         else:
               return JsonResponse({'error': f"You have exceeded the limit of {token_limit} tokens per message for free members. Subscribe to continue enjoying AI conversations."}, status=402)
+
+     # Trigger caching task for the user and support user
+    cache_chat_messages.delay(request.user.id)
+    if chat.is_ai_mode_active and support_user:
+        cache_chat_messages.delay(support_user.id)
+        
     # Retrieve updated current user's chats
     chat_history = utils.get_user_chat_history(request.user)
     context = {
@@ -409,18 +435,26 @@ def send_message(request, chat_uuid):
     return JsonResponse(context, status=200)
 
 def get_messages(request):
+    """
+    Fetches chat messages for the authenticated user.
+    """
     # Ensure the user is authenticated
     if not request.user.is_authenticated:
         return JsonResponse({'error': 'Authentication required.'}, status=401)
 
-    # Fetch the user's updated chat history
-    chat_history = utils.get_user_chat_history(request.user)
+    user_id = request.user.id
+    cache_key = f"chat_history_{user_id}"
+
+    # Fetch cached messages or query from the database
+    chat_history = cache.get(cache_key)
+    if not chat_history:
+        # Synchronously fetch and cache if not found
+        chat_history = list(utils.get_user_chat_history(request.user))
+        cache.set(cache_key, chat_history, timeout=50)
 
     # Send the chat history back as a response
-    return JsonResponse({
-        'user_updated_chat_history': json.dumps(chat_history),
-    }, status=200)
-  
+    return JsonResponse({'user_updated_chat_history': json.dumps(chat_history)}, status=200)
+
 
 @require_POST
 def switch_mode(request, chat_uuid):
@@ -560,7 +594,7 @@ def create_project(request):
         existing_categories = utils.get_existing_categories(categories)
         existing_templates = utils.get_existing_templates(templates)
         existing_features = utils.get_existing_features(features)
-        print(existing_features)
+
         # Pass the selectable choices to the template as context
         context = {
             'is_user_authenticated': is_user_authenticated,
@@ -569,7 +603,7 @@ def create_project(request):
             'selectable_template_choices': json.dumps(existing_templates),
             'selectable_feature_choices': json.dumps(existing_features, cls=DjangoJSONEncoder),
         }
-
+        print(existing_features)
         return render(request, 'project_form.html', context)
 
 
@@ -675,8 +709,10 @@ def handle_subscription(request):
 def view_profile(request, user_uuid=None):
     if user_uuid:
         user = get_object_or_404(User, uuid=user_uuid)
+        user_projects = Project.objects.filter(owner=user).order_by('-created_date')
     else:
         user = request.user
+        user_projects = Project.objects.all().order_by('-created_date')
 
     user_form = EditUserForm(initial={
         'first_name': user.first_name,
@@ -695,7 +731,8 @@ def view_profile(request, user_uuid=None):
         'user': user,
         'user_form': user_form,
         'user_username_form': user_username_form,
-        'social_media_form': social_media_form
+        'social_media_form': social_media_form,
+        'user_projects': user_projects,
         })
     
     
@@ -749,7 +786,7 @@ def update_user_password(request, user_uuid, token):
         })
     else:
         messages.error(request, 'The reset link is invalid or has expired.')
-        return redirect('devdmv:auth_reset_password')
+        return redirect('devdmv:auth_recover_account')
     
     
 def update_user_profile_image(request):

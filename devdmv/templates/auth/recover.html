@@ -67,7 +67,7 @@
                         </h1>
                     </div>
                     
-                    <form class="space-y-5" method="POST" action="{% url 'devdmv:auth_reset_password' %}" x-data="captcha">
+                    <form class="space-y-5" method="POST" action="{% url 'devdmv:auth_recover_account' %}" x-data="captcha">
                         {% csrf_token %}
                         <div class="grid grid-cols-1">
                             <div>

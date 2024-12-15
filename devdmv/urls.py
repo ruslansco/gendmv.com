@@ -18,7 +18,7 @@ urlpatterns = [
     path('signup/', views.auth_signup, name='auth_signup'),
     path('signin/', views.auth_signin, name='auth_signin'),
     path('logout/', login_required(views.auth_signout), name='auth_signout'), 
-    path('recover/', views.auth_reset_password, name='auth_reset_password'),
+    path('recover/', views.auth_recover_account, name='auth_recover_account'),
     path('profile/<uuid:user_uuid>/update/password/<token>/', views.update_user_password, name='update_user_password'),
     
     #Pages    
@@ -33,6 +33,7 @@ urlpatterns = [
     path('profile/details/update/profile-image/', login_required(views.update_user_profile_image), name='update_user_profile_image'),
 
     #User Verification
+    path('profile/generate/token', views.generate_email_verification, name='generate_email_verification'),
     path('profile/<str:uidb64>/activate/<token>/', views.auth_email_verification, name='auth_email_verification'),
     path('profile/<str:uidb64>/reset/<token>/', views.auth_password_reset_verification, name='auth_password_reset_verification'),
       

@@ -237,6 +237,7 @@ class Command(BaseCommand):
                         'category': category,
                         'order': order,
                         'is_active': True,  # Set active by default
+                        'is_enabled': True,
                     }
                     )
                     if created:

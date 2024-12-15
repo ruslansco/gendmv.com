@@ -67,9 +67,9 @@ class GoogleRawLoginFlowService:
 
     def get_authorization_url(self):
         redirect_uri = self._get_redirect_uri()
-        print(f"REDIRECT URI: {redirect_uri}")
+        #print(f"REDIRECT URI: {redirect_uri}")
         state = self._generate_state_session_token()
-        print(f"STATE: {state}")
+        #print(f"STATE: {state}")
         params = {
             "response_type": "code",
             "client_id": self._credentials.client_id,
@@ -80,7 +80,7 @@ class GoogleRawLoginFlowService:
             "include_granted_scopes": "true",
             "prompt": "select_account",
         }
-        print(f"params: {params}")
+        #print(f"params: {params}")
 
         query_params = urlencode(params)
         authorization_url = f"{self.GOOGLE_AUTH_URL}?{query_params}"
@@ -111,13 +111,19 @@ class GoogleRawLoginFlowService:
 
     def get_user_info(self, *, google_tokens: GoogleAccessTokens) -> Dict[str, Any]:
         access_token = google_tokens.access_token
-        # Reference: https://developers.google.com/identity/protocols/oauth2/web-server#callinganapi
+        # Call Google's user info API to fetch user details
         response = requests.get(self.GOOGLE_USER_INFO_URL, params={"access_token": access_token})
 
         if not response.ok:
             raise ApplicationError("Failed to obtain user info from Google.")
 
-        return response.json()
+        user_info = response.json()
+
+        # Check if 'picture' exists in the response to get the profile image URL
+        profile_picture = user_info.get("picture") if "picture" in user_info else None
+        user_info['profile_picture'] = profile_picture
+
+        return user_info
 
 def google_raw_login_get_credentials() -> GoogleRawLoginCredentials:
     client_id = settings.GOOGLE_OAUTH2_CLIENT_ID

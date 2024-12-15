@@ -33,8 +33,6 @@ def google_analytics_context_processor(request):
     # Checking against a production domain or environment variable
     production_domains = ['devdmv.com']
     is_production = hostname in production_domains
-    print(is_production)
-    print(is_localhost)
     return {
         'google_captcha_site_key': settings.GOOGLE_RECAPTCHA_SITE_KEY if not settings.DEBUG and settings.GOOGLE_RECAPTCHA_SITE_KEY else None,
         'is_localhost': is_localhost,

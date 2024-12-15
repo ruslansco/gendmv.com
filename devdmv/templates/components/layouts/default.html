@@ -6,7 +6,7 @@
 <head>
     <meta charset='utf-8' />
     <meta http-equiv='X-UA-Compatible' content='IE=edge' />
-    <title>DevDMV - AI Web Design and Development</title>
+    <title>DevDMV - Web Design and Development Agency based in Washington DC</title>
 
     <meta name='viewport' content='width=device-width, initial-scale=1' />
     <link rel="icon" type="image/svg" href="{% static 'assets/favicon.png' %}" />
@@ -66,6 +66,40 @@
 
     <!-- Floating Buttons -->
     <div class="fixed bottom-6 ltr:right-6 rtl:left-6 z-50 flex flex-col space-y-2">
+         <!-- CartWindow -->
+         <div x-show="$store.projectCartStore.showCartIcon">
+            <button @click="$store.projectCartStore.openCartWindow()" class="btn btn-outline-primary rounded-full p-2 bg-[#fafafa] dark:bg-[#060818] dark:hover:bg-primary">
+                <svg class="shrink-0 group-hover:!text-primary" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2 3L2.26491 3.0883C3.58495 3.52832 4.24497 3.74832 4.62248 4.2721C5 4.79587 5 5.49159 5 6.88304V9.5C5 12.3284 5 13.7426 5.87868 14.6213C6.75736 15.5 8.17157 15.5 11 15.5H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                    <path d="M7.5 18C8.32843 18 9 18.6716 9 19.5C9 20.3284 8.32843 21 7.5 21C6.67157 21 6 20.3284 6 19.5C6 18.6716 6.67157 18 7.5 18Z" stroke="currentColor" stroke-width="1.5"></path>
+                    <path d="M16.5 18.0001C17.3284 18.0001 18 18.6716 18 19.5001C18 20.3285 17.3284 21.0001 16.5 21.0001C15.6716 21.0001 15 20.3285 15 19.5001C15 18.6716 15.6716 18.0001 16.5 18.0001Z" stroke="currentColor" stroke-width="1.5"></path>
+                    <path d="M11 9H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                    <path d="M5 6H16.4504C18.5054 6 19.5328 6 19.9775 6.67426C20.4221 7.34853 20.0173 8.29294 19.2078 10.1818L18.7792 11.1818C18.4013 12.0636 18.2123 12.5045 17.8366 12.7523C17.4609 13 16.9812 13 16.0218 13H5" stroke="currentColor" stroke-width="1.5"></path>
+                </svg>
+            </button>
+
+            <!-- Cart Window Modal -->
+            <div x-show="$store.projectCartStore.isCartWindowOpen">
+                <div class="fixed inset-0 bg-[black]/60 z-[999] h-full w-full overflow-y-auto overflow-x-hidden outline-none">
+                    <div class="flex items-start justify-center min-h-screen px-4">
+                        <div x-transition x-transition.duration.300 class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-5xl my-8">
+                            <div class="flex bg-[#fbfbfb] dark:bg-[#121c2c] items-center justify-between px-5 py-3">
+                                <h5 class="font-bold text-lg text-white-dark">Your Cart</h5>
+                                <button type="button" class="text-white-dark hover:text-dark" @click="$store.projectCartStore.closeCartWindow()" >
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="text-white-dark"">
+                                {% include 'live_chat.html' %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <!-- SupportWindow -->
         <div x-data="supportWindow()">
             <button @click="openSupportWindow" class="btn btn-outline-primary rounded-full p-2 bg-[#fafafa] dark:bg-[#060818] dark:hover:bg-primary">
@@ -76,7 +110,7 @@
             </button>
 
             <!-- Chat Window Modal -->
-            <div x-show="isSupportWindowOpen" id="supportWindow">
+            <div x-show="isSupportWindowOpen">
                 <div class="fixed inset-0 bg-[black]/60 z-[999] h-full w-full overflow-y-auto overflow-x-hidden outline-none">
                     <div class="flex items-start justify-center min-h-screen px-4">
                         <div x-transition x-transition.duration.300 class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-5xl my-8">
@@ -123,7 +157,7 @@
         {% include 'components/common/sidebar.html' %}
         <div class="main-content">
             {% include 'components/common/header.html' %}
-            <div class="p-6 animate__animated" :class="[$store.app.animation]">
+            <div class="px-6 py-3 animate__animated" :class="[$store.app.animation]">
                 {% block content %}
                 {% endblock %}
             </div>
@@ -195,6 +229,29 @@ document.addEventListener("alpine:init", () => {
             }
         },
     }));
+    Alpine.store('projectCartStore', {
+        showCartIcon: false,
+        isCartWindowOpen: false,
+        init() {
+                if (window.location.pathname.endsWith('/apps/create')) {
+                    this.showCartIcon = true;
+                }
+            },
+        openCartWindow() {
+            this.isCartWindowOpen = !this.isCartWindowOpen;
+        },
+        closeCartWindow() {
+            this.isCartWindowOpen = false;
+        },
+    });
+    Alpine.store('chatSupportStore', {
+        isDataFetch: false,
+        init() {
+            window.onscroll = () => {
+                this.scrollFunction();
+            };
+        },
+    });
     Alpine.data('supportWindow', (initialOpenState = false) => ({
         isSupportWindowOpen: initialOpenState,
         minimizeSupportWindow() {
@@ -202,11 +259,13 @@ document.addEventListener("alpine:init", () => {
         },
         openSupportWindow() {
             this.isSupportWindowOpen = !this.isSupportWindowOpen;
+            Alpine.store('chatSupportStore').isDataFetch = this.isSupportWindowOpen;
         },
         closeSupportWindow() {
             this.isSupportWindowOpen = false;
+            Alpine.store('chatSupportStore').isDataFetch = this.isSupportWindowOpen;
         },
-    }));
+     }));
     Alpine.data("scrollToTop", () => ({
         showTopButton: false,
         init() {

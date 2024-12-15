@@ -54,7 +54,6 @@ user_signed_in = Signal()
 @receiver(post_save, sender=get_user_model)
 def compress_image_signal(sender, instance, created, **kwargs):
     if created and instance.profile_picture:  # Assuming profile_picture is the field
-        print("SINGAL CALLED")
         compressed_image_io = compress_image(instance.profile_picture)
         
         # Save the compressed image back to the instance

@@ -1,7 +1,6 @@
 from django.conf import settings
 from django.core.mail import EmailMessage, EmailMultiAlternatives
-
-
+from django.core.cache import cache
 from django.template.loader import render_to_string
 
 from celery import shared_task
@@ -15,6 +14,7 @@ from .choices import DOMAIN_TLD_CHOICES
 from .token_helper import token_counter
 from .validator import limit_characters
 from .api_calls import DomainChecker
+from .utils import get_user_chat_history
 
 ################### GeoLite2-City Location Detection ##################### 
 @shared_task
@@ -212,3 +212,13 @@ def check_domain_availability(provided_domain, tld_offset):
     checked_domains = domain_checker.process_domains()
     return checked_domains
 
+@shared_task
+def cache_chat_messages(user_id):
+    """
+    Fetches the user's chat history and stores it in the cache.
+    """
+    # Fetch the user's updated chat history
+    chat_history = list(json.dumps(get_user_chat_history(user_id)))
+    # Cache the chat messages for 50 seconds
+    cache_key = f"chat_history_{user_id}"
+    cache.set(cache_key, chat_history, timeout=50)
