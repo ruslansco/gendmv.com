@@ -54,6 +54,11 @@ admin.site.register(TemplateImage)
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
+    filter_horizontal = ('recommended_templates',)  # Multi-select widget for additional_images
+    
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        
     list_display = ('name', 'slug', 'description', 'use_case')
     search_fields = ('name', 'slug', 'description')
     prepopulated_fields = {'slug': ('name',)}

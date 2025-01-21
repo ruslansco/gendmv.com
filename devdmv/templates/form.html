@@ -808,17 +808,17 @@ document.addEventListener('alpine:init', () => {
         nextStep() {
             // Perform validation before moving to the next step
             if (this.step === 1 && !this.formData.selected_category) {
-                showAutoCloseAlert('Category is required. Please select a category.');
+                timeIntervalAlert('Category is required. Please select a category.');
                 return; // Stop here if validation fails
             }
             showCofirmationAlert('Great choice!', 'Your category has been selected.');
             if (this.step === 2 && !this.formData.selected_template) {
-                showAutoCloseAlert('Template is required. Please select a template.');
+                timeIntervalAlert('Template is required. Please select a template.');
                 return; // Stop here if validation fails
             }
             showCofirmationAlert('Nice choice!', 'Your template has been selected.');
             if (this.step === 3 && !this.formData.selected_domain) {
-                showAutoCloseAlert('Template is required. Please select a template.');
+                timeIntervalAlert('Template is required. Please select a template.');
                 return; // Stop here if validation fails
             }
             this.step++;

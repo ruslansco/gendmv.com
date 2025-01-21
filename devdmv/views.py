@@ -18,7 +18,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.conf import settings
 from django.views import View
 
-from devdmv.choices import CATEGORY_CHOICES, WEB_PLATFORM_CHOICES
+from devdmv.choices import CATEGORY_CHOICES, WEB_PLATFORM_CHOICES, INDUSTRY_CHOICES, ORGANIZATION_TYPE_CHOICES
 from devdmv.models import User, IPAddress, Notification, Chat, Message, UserSubscription, Category, Project, Template, ProjectFeature
 from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, ProjectForm, UserProfileImageForm, VerificationForm, PasswordResetForm, NewPasswordForm
 from devdmv.signals import user_signed_in
@@ -352,8 +352,8 @@ def create_chat(request):
                 if participant in support_users:
                     exclude_users.append(participant.id)
         # Get a random support user not in exclude_users
-        support_user = utils.get_random_support_user(exclude_users=exclude_users)
-        
+        #support_user = utils.get_random_support_user(exclude_users=exclude_users)
+        support_user = utils.get_random_support_user(exclude_users=[])
         # Create a new chat for a user
         new_chat = Chat.objects.create(creator=request.user)
         new_chat.participants.add(request.user)
@@ -592,18 +592,20 @@ def create_project(request):
 
         # Fetch selectable choices via utility functions
         existing_categories = utils.get_existing_categories(categories)
+
         existing_templates = utils.get_existing_templates(templates)
         existing_features = utils.get_existing_features(features)
 
         # Pass the selectable choices to the template as context
         context = {
             'is_user_authenticated': is_user_authenticated,
-            'selectable_category_choices': json.dumps(existing_categories),
+            'selectable_org_type_choices':  json.dumps(ORGANIZATION_TYPE_CHOICES),
+            'selectable_industry_choices':  json.dumps(INDUSTRY_CHOICES),
+            'selectable_category_choices': json.dumps(existing_categories, cls=DjangoJSONEncoder),
             'selectable_webplatform_choices': json.dumps(WEB_PLATFORM_CHOICES),
             'selectable_template_choices': json.dumps(existing_templates),
             'selectable_feature_choices': json.dumps(existing_features, cls=DjangoJSONEncoder),
         }
-        print(existing_features)
         return render(request, 'project_form.html', context)
 
 

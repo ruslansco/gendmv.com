@@ -7,216 +7,128 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options): 
         features = [
+            {"Free Features": {
+                "price": 0.00,
+                "category": "Free",
+                "order": 1,
+                "description": "Basic features to get started with a professional and functional website.",
+                "features": {
+                    "Custom Domain": "Registering and connecting a custom domain.",
+                    "Responsive Website Design": "Ensure your site looks great on all devices.",
+                    "Social Media Links": "Basic integration of social media links for sharing.",
+                    "SSL Certificate Setup": "Enable secure HTTPS connections for your site.",
+                    "SEO Checklist": "Basic guidelines to improve search engine rankings.",
+                    "Google Analytics Setup": "Easy integration for tracking site traffic."
+                }
+            }},
             {"General Features": {
                 "price": 250.00,
                 "category": "General",
-                "order": 1,
+                "order": 2,
+                "description": "Essential features to build a solid foundation for your online presence.",
                 "features": {
-                    "SEO Optimization": "Enhance website visibility in search engines.",
-                    "Content Management System (CMS)": "User-friendly interface for managing website content.",
-                    "Responsive Design": "Ensure the website is mobile-friendly and adapts to various devices.",
-                    "Social Media Integration": "Connect website to social media platforms for sharing and engagement.",
-                    "Analytics and Tracking": "Integrate Google Analytics or similar tools to track user behavior.",
-                    "Custom Domain Setup": "Assistance with domain registration and configuration.",
-                    "SSL Certificate Installation": "Secure the website with HTTPS.",
-                    "User-Friendly Dashboard": "Easy-to-navigate dashboard for managing website settings."
+                    "SEO Optimization": "Improve rankings, drive organic traffic, and increase conversions.",
+                    "Content Management System (CMS)": "User-friendly tools for creating and managing website content efficiently.",
+                    "Responsive Design": "Reach users on any device with a seamless, mobile-friendly experience.",
+                    "Social Media Integration": "Connect and engage through built-in social media sharing options.",
+                    "Analytics and Tracking": "Track user behavior and performance metrics with tools like Google Analytics.",
+                    "Custom Domain Setup": "Assistance with choosing, registering, and configuring your domain.",
+                    "SSL Certificate Installation": "Protect your users' data and enhance trust with HTTPS encryption.",
+                    "User-Friendly Dashboard": "Easily manage all website settings from an intuitive interface."
                 }
             }},
-            {"E-commerce Features": {
+            {"E-commerce Essentials": {
                 "price": 500.00,
                 "category": "E-commerce",
-                "order": 2,
+                "order": 3,
+                "description": "Tools to create a powerful online store and drive sales.",
                 "features": {
-                    "E-commerce Functionality": "Set up an online store, including product listings and payment gateways.",
-                    "Shopping Cart Integration": "Enable customers to add multiple items and checkout easily.",
-                    "Inventory Management": "Manage product stock levels.",
-                    "Discount and Coupon Management": "Create promotional codes for sales.",
-                    "Simple Payment Options": "Integrate payment options like PayPal, Stripe, and credit/debit cards."
+                    "Secure Payment Gateways": "Seamlessly integrate Stripe, PayPal, or credit cards.",
+                    "Product Management System": "Add, update, and manage your products.",
+                    "Coupon and Discount Tools": "Create promotional codes and discounts.",
+                    "Shopping Cart Integration": "Provide a streamlined checkout experience with a robust shopping cart system.",
+                    "Abandoned Cart Recovery": "Automatically remind customers to complete purchases."
                 }
             }},
-            {"Design and Aesthetics": {
+            {"Design and Branding": {
                 "price": 300.00,
                 "category": "Design",
-                "order": 3,
-                "features": {
-                    "Custom Graphic Design": "Unique graphics and logos tailored to the brand.",
-                    "Template Customization": "Modify existing templates to fit specific user needs.",
-                    "Photo Gallery": "Showcase images with customizable galleries.",
-                    "Video Backgrounds": "Use videos as backgrounds for dynamic visuals.",
-                    "Color Scheme Customization": "Allow users to pick colors that reflect their brand identity."
-                }
-            }},
-            {"Functional Enhancements": {
-                "price": 150.00,
-                "category": "Functionality",
                 "order": 4,
+                "description": "Bring your brand to life with stunning visual designs.",
                 "features": {
-                    "Newsletter Subscription": "Add a sign-up form for users to join mailing lists.",
-                    "Blog Integration": "Enable a blogging platform for content marketing.",
-                    "Event Calendar": "Display upcoming events and manage RSVPs.",
-                    "Live Chat Support": "Integrate a live chat feature for customer support.",
-                    "Contact Form": "Customizable contact forms for user inquiries.",
-                    "FAQs Section": "Add frequently asked questions to address common customer concerns."
+                    "Custom Logo Creation": "Design a professional logo that resonates with your brand.",
+                    "Photo and Video Galleries": "Visually showcase your products or services.",
+                    "Template Customization": "Modify templates to perfectly align with your brand.",
+                    "Brand Color Palette Tool": "Choose colors that match your brand personality."
                 }
             }},
             {"Performance and Security": {
-                "price": 200.00,
+                "price": 250.00,
                 "category": "Performance & Security",
                 "order": 5,
+                "description": "Boost performance and safeguard your website against potential threats.",
                 "features": {
-                    "Performance Optimization": "Speed enhancements for faster loading times.",
-                    "Backup and Recovery": "Regular backups to protect against data loss.",
-                    "Firewall and Security Monitoring": "Protect the website against cyber threats.",
-                    "Accessibility Features": "Ensure compliance with accessibility standards.",
-                    "Spam Protection": "Integrate tools to prevent spam submissions in forms."
+                    "Page Speed Optimization": "Reduce load times for better performance.",
+                    "Daily Backups": "Protect your data with automatic daily backups.",
+                    "Accessibility Tools": "Ensure your website is accessible to everyone.",
+                    "Firewall and Malware Protection": "Safeguard your site against online threats."
                 }
             }},
-            {"Custom Functionality": {
+            {"Advanced Marketing Tools": {
+                "price": 400.00,
+                "category": "Marketing",
+                "order": 6,
+                "description": "Drive traffic and conversions with advanced marketing tools.",
+                "features": {
+                    "Email Campaign Management": "Integrate with platforms like Mailchimp.",
+                    "Landing Page Builder": "Create high-converting landing pages.",
+                    "Affiliate Program Features": "Set up and manage affiliate marketing campaigns.",
+                    "Social Proof Notifications": "Display real-time actions like purchases to build trust."
+                }
+            }},
+            {"Custom Features": {
                 "price": 400.00,
                 "category": "Custom Development",
-                "order": 6,
-                "features": {
-                    "API Integrations": "Connect with third-party services and applications.",
-                    "Membership Systems": "Create user accounts and membership functionalities.",
-                    "User Reviews and Ratings": "Allow customers to leave reviews and feedback.",
-                    "Multi-language Support": "Build websites that support multiple languages.",
-                    "Custom Widgets": "Unique widgets for displaying content in creative ways.",
-                    "Countdown Timers": "Create urgency for sales or events with countdown timers."
-                }
-            }},
-            {"Maintenance and Support": {
-                "price": 100.00,
-                "category": "Maintenance",
                 "order": 7,
+                "description": "Tailor-made features to meet your unique business needs.",
                 "features": {
-                    "Monthly Maintenance Plan": "Ongoing support and updates for the website.",
-                    "Training Sessions": "Provide training for users on how to manage their site.",
-                    "Consultation Services": "Offer strategic advice on digital marketing and website growth.",
-                    "Technical Support": "Access to support for technical issues via chat or email."
+                    "API Integrations": "Seamlessly connect with third-party services.",
+                    "Membership Areas": "Offer exclusive content to subscribers.",
+                    "Multi-language Support": "Cater to global audiences with localized content.",
+                    "Custom Widgets": "Add unique widgets for personalized user experiences."
                 }
             }},
-            {"User Engagement Features": {
+            {"User Engagement Enhancements": {
                 "price": 250.00,
                 "category": "Engagement",
                 "order": 8,
+                "description": "Engage users with interactive and community-driven features.",
                 "features": {
-                    "Polls and Surveys": "Collect user feedback through interactive polls and surveys.",
-                    "Forum or Community Section": "Build a platform for users to interact and share ideas.",
-                    "User Profiles": "Allow users to create and customize their profiles.",
-                    "Membership Tiers": "Implement different levels of membership with varying benefits.",
-                    "Referral Programs": "Encourage users to refer others in exchange for rewards."
+                    "Interactive Polls and Surveys": "Gather user feedback easily.",
+                    "Forum Integration": "Enable discussions and user interactions.",
+                    "Gamification Elements": "Introduce rewards or badges to encourage engagement.",
+                    "Referral Rewards": "Implement referral programs with incentives."
                 }
             }},
-            {"Advanced E-commerce Features": {
-                "price": 600.00,
-                "category": "E-commerce",
-                "order": 9,
-                "features": {
-                    "Subscription Products": "Set up recurring billing for subscription-based services.",
-                    "Wish Lists": "Allow users to save products for later.",
-                    "Product Comparison": "Enable users to compare different products side by side.",
-                    "Abandoned Cart Recovery": "Send reminders to users who leave items in their cart.",
-                    "Gift Card Integration": "Allow customers to purchase gift cards."
-                }
-            }},
-            {"Marketing and Promotion": {
+            {"Mobile and Progressive Web Apps": {
                 "price": 350.00,
-                "category": "Marketing",
+                "category": "Mobile",
                 "order": 10,
+                "description": "Optimize for mobile and deliver app-like experiences.",
                 "features": {
-                    "Email Marketing Integration": "Connect with platforms like Mailchimp for email campaigns.",
-                    "Landing Page Creation": "Design targeted landing pages for campaigns.",
-                    "Affiliate Program Setup": "Allow users to create and manage affiliate programs.",
-                    "Promotional Banners": "Custom banners for announcing sales or new products.",
-                    "Social Proof Widgets": "Showcase user testimonials or reviews on the homepage."
+                    "Mobile-First Design": "Ensure seamless mobile navigation and layouts.",
+                    "Progressive Web App (PWA)": "Turn your site into a fast, app-like experience."
                 }
             }},
-            {"Content Features": {
-                "price": 200.00,
-                "category": "Content",
-                "order": 11,
-                "features": {
-                    "Custom Forms": "Create tailored forms for various purposes (e.g., feedback, inquiries).",
-                    "Image/Video Slider": "Dynamic sliders for showcasing content or products.",
-                    "FAQ Section": "Build a dedicated area for frequently asked questions.",
-                    "Customizable Footer": "Allow users to edit footer content with links, icons, and information.",
-                    "Blog Categories": "Organize blog content by categories for easier navigation."
-                }
-            }},
-            {"Technical Enhancements": {
-                "price": 300.00,
-                "category": "Technical",
-                "order": 12,
-                "features": {
-                    "Content Delivery Network (CDN) Integration": "Improve loading speed by using a CDN.",
-                    "Progressive Web App (PWA) Capabilities": "Turn websites into PWAs for better mobile experiences.",
-                    "Schema Markup": "Implement structured data for improved SEO.",
-                    "Automated Testing Tools": "Offer tools for monitoring website performance and errors.",
-                    "Version Control for Content": "Track changes made to the website's content."
-                }
-            }},
-            {"Social Proof Features": {
-                "price": 150.00,
-                "category": "Social Proof",
-                "order": 13,
-                "features": {
-                    "Testimonials Section": "Display client testimonials for credibility.",
-                    "Case Studies": "Showcase detailed success stories or project outcomes.",
-                    "Press Mentions": "Display any media coverage or press mentions."
-                }
-            }},
-            {"Personalization and Customization": {
-                "price": 250.00,
-                "category": "Personalization",
-                "order": 14,
-                "features": {
-                    "Dynamic Content Personalization": "Display personalized content based on user behavior.",
-                    "Customizable Checkout Pages": "Tailor checkout experiences to improve conversions.",
-                    "Behavior-Based Recommendations": "Show related products based on user interactions."
-                }
-            }},
-            {"Reporting and Analysis": {
-                "price": 200.00,
-                "category": "Analytics",
-                "order": 15,
-                "features": {
-                    "Custom Reports": "Generate reports on user behavior, sales, or other metrics.",
-                    "Heatmaps and User Session Recordings": "Analyze how users interact with the site.",
-                    "Sales Analytics": "Provide insights into sales performance and trends."
-                }
-            }},
-            {"Security and Compliance": {
-                "price": 250.00,
-                "category": "Security",
-                "order": 16,
-                "features": {
-                    "GDPR Compliance Tools": "Help users meet legal requirements for data protection.",
-                    "Multi-factor Authentication (MFA)": "Enhance security with additional authentication steps.",
-                    "Data Encryption": "Encrypt sensitive user data for additional security."
-                }
-            }},
-            {"Additional Features": {
+            {"Ongoing Maintenance and Support": {
                 "price": 100.00,
-                "category": "Additional",
-                "order": 17,
+                "category": "Maintenance",
+                "order": 11,
+                "description": "Continuous support to keep your site secure and up-to-date.",
                 "features": {
-                    "Image Optimization": "Automatically compress and optimize images for faster loading.",
-                    "Custom 404 Pages": "Create unique 404 error pages to guide users back.",
-                    "Live Streaming Capabilities": "Enable live video streaming for events or presentations.",
-                    "Chatbot Integration": "Use AI chatbots for customer support and engagement.",
-                    "Membership-Only Content": "Restrict certain content to members only.",
-                    "Testimonials Carousel": "A rotating display of customer testimonials."
-                }
-            }},
-            {"User Experience Improvements": {
-                "price": 200.00,
-                "category": "User Experience",
-                "order": 18,
-                "features": {
-                    "Improved Navigation Menus": "Create user-friendly menus for better site navigation.",
-                    "Breadcrumb Navigation": "Help users keep track of their location on the site.",
-                    "One-Click Checkout": "Streamline the purchasing process for customers.",
-                    "Scroll Animations": "Enhance user engagement with animated elements."
+                    "Monthly Site Updates": "Keep your site up-to-date and secure.",
+                    "Dedicated Support": "Access live chat and email support anytime.",
+                    "Training for Users": "Tutorials and guides for managing your website."
                 }
             }}
         ]

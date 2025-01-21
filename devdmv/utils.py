@@ -171,7 +171,17 @@ def get_existing_categories(categories_obj):
             'description': category.description,
             'use_case': category.use_case,
             'featured_image': category.featured_image.url if category.featured_image else None,
-            'recommended_templates': [template.name for template in category.recommended_templates.all()],
+            'recommended_templates': [
+                {
+                    'uuid': str(template.uuid),
+                    'name': template.name,
+                    'description': template.description,
+                    'featured_image': template.featured_image.url if template.featured_image else 'default-template.png',
+                    'web_platform': template.web_platform,
+                    'is_premium': template.is_premium,
+                    'additional_images': [image.image_path.url for image in template.additional_images.all()],
+                } for template in category.recommended_templates.all()
+            ],
         })
     return categories_list
 

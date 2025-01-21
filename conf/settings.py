@@ -217,7 +217,7 @@ else:
     
 TIME_ZONE = 'America/New_York'
 AUTH_USER_MODEL = "devdmv.User"
-LOGIN_URL = "/login/"
+LOGIN_URL = "/signin/"
 LOGIN_REDIRECT_URL = "/xxx/"
 
 # CORS settings

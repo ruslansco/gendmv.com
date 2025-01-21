@@ -329,7 +329,7 @@ class Project(TimestampAbstract):
     project_name = models.CharField(max_length=255, help_text="Name of the project.")
     description = models.TextField(blank=True, null=True, help_text="Detailed description of the project.")
     status = models.CharField(max_length=25, choices=PROJECT_STATUS_CHOICES, default='draft', help_text="Current status of the project.")
-    
+
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='user_projects', help_text="Owner of the project.")
     subscription_plan = models.ForeignKey('UserSubscription', on_delete=models.SET_NULL, null=True, blank=True, help_text="Subscription plan associated with the project.")
     
@@ -340,10 +340,20 @@ class Project(TimestampAbstract):
     
     features = models.ManyToManyField(ProjectFeature, blank=True, help_text="Features selected for the website.")
     custom_features = models.TextField(blank=True, null=True, help_text="Any custom features specified by the user.")
+
+    organization_type = models.CharField(max_length=25, blank=True, null=True, help_text="Type of organization (if applicable).")
+    organization_name = models.CharField(max_length=255, blank=True, null=True, help_text="Name of the organization (if applicable).")
+    organization_industry = models.CharField(max_length=255, blank=True, null=True, help_text="Industry of the organization (if applicable).")
+    organization_email = models.EmailField(max_length=255, help_text="Email address for project contact.")
+    organization_phone = models.CharField(max_length=20, blank=True, null=True, help_text="Phone number for project contact (optional).")
+    organization_url = models.URLField(max_length=255, blank=True, null=True, help_text="Website URL for the organization (if applicable).")
     
-    business_name = models.CharField(max_length=255, blank=True, null=True, help_text="Name of the business (if applicable).")
-    contact_email = models.EmailField(max_length=255, help_text="Email address for project contact.")
-    contact_phone = models.CharField(max_length=20, blank=True, null=True, help_text="Phone number for project contact (optional).")
+    server_location = models.CharField(max_length=255, blank=True, null=True, help_text="Location of the server for the project.")
+    server_ram = models.CharField(max_length=10, blank=True, null=True, help_text="Amount of RAM required for the server.")
+    server_cpu = models.CharField(max_length=10, blank=True, null=True, help_text="Number of CPU cores required for the server.")
+    server_ssd = models.CharField(max_length=10, blank=True, null=True, help_text="SSD storage required for the server.")
+    server_bandwidth = models.CharField(max_length=10, blank=True, null=True, help_text="Bandwidth required for the server.")
+    server_os = models.CharField(max_length=255, blank=True, null=True, help_text="Operating system required for the server.")
     
     published_date = models.DateTimeField(blank=True, null=True, help_text="Date the project was published.")
     featured_image = models.ImageField(upload_to=get_project_image_upload_path, blank=True, null=True, default='default_images/default-project-image.png', help_text="Featured image for the project.")
@@ -353,9 +363,6 @@ class Project(TimestampAbstract):
     share_count = models.PositiveIntegerField(default=0, help_text="Number of times this project has been shared.")
     is_active = models.BooleanField(default=True, help_text="Is the project active?")
 
-    has_current_project = models.BooleanField(default=False, help_text="Has current active project outside of this app")
-    current_project_domain = models.CharField(max_length=255, blank=True, null=True, help_text="Current domain used for current project outside of this app, if any.")
-    
     def __str__(self):
         return self.project_name
 

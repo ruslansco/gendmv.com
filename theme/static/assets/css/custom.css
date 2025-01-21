@@ -1,0 +1,12 @@
+@keyframes blink {
+    0%, 100% {
+        background-color: transparent;
+    }
+    50% {
+        background-color: #fbbf24;
+    }
+}
+
+.blink {
+    animation: blink 0.5s ease-in-out 3;
+}

@@ -4,15 +4,15 @@ document.addEventListener("alpine:init", () => {
         let classValue = djangoMessage.classList.item(0);
         let innerHTMLValue = djangoMessage.innerHTML;
         if (classValue === 'success') {
-            showDjangoToast("success", innerHTMLValue);
+            djangoToast("success", innerHTMLValue);
         } else if (classValue === 'error') {
-            showDjangoToast("danger", innerHTMLValue);
+            djangoToast("danger", innerHTMLValue);
         } else if (classValue === 'warning') {
-            showDjangoToast('warning', innerHTMLValue);
+            djangoToast('warning', innerHTMLValue);
         }
     }
 
-    async function showDjangoToast(type, message) {
+    async function djangoToast(type, message) {
         const toast = window.Swal.mixin({
             toast: true,
             position: 'bottom-start',
@@ -30,53 +30,15 @@ document.addEventListener("alpine:init", () => {
     }
 });
 
-async function showNotificationlert(icon, title, position = 'top-end', showConfirmButton = false, timer = 3000) {
-    const toast = window.Swal.mixin({
-        toast: true,
-        position: position,
-        showConfirmButton: showConfirmButton,
-        timer: timer,
-    });
-    toast.fire({
-        icon: icon,
-        title: title,
-        padding: '2em',
-    });
-}
-
-async function showAutoCloseAlert(title) {
-    let timerInterval;
-    new window.Swal({
-        title: title,
-        html: '<br>Closing in <b></b> seconds.',
-        timer: 3000,
-        timerProgressBar: true,
-        didOpen: () => {
-            window.Swal.showLoading();
-            const b = window.Swal.getHtmlContainer().querySelector('b');
-            timerInterval = setInterval(() => {
-                b.textContent = (window.Swal.getTimerLeft() / 1000).toFixed(1);
-            }, 100);
-        },
-        willClose: () => {
-            clearInterval(timerInterval);
-        },
-    }).then((result) => {
-        if (result.dismiss === window.Swal.DismissReason.timer) {
-            console.log('I was closed by the timer');
-        }
-    });
-}
-
-async function showAlert(icon, title, text, footer = null) {
-    new window.Swal({
-        icon: icon,
+async function promptAlert(icon, title, text) {
+    Swal.fire({
         title: title,
         text: text,
-        footer: footer,
-        padding: '2em',
+        icon: icon // Can be 'success', 'error', 'warning', 'info', or 'question'
     });
 }
+
+
 
 async function showAnimatedAlert(title, animation = false, animateShowClass = 'animate__animated animate__flip', animateHideClass = 'animate__animated animate__fadeOutUp') {
     new window.Swal({
