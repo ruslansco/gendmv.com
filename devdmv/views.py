@@ -513,11 +513,12 @@ def index(request):
                 messages.error(request, error)
             return redirect('devdmv:auth_signin')
     else:
-        if request.user.is_authenticated or ('localhost' in request.get_host() or '127.0.0.1' in request.get_host()):
-            form = HeaderSignInForm()
-            return render(request, 'index.html', {'header_sign_in_form': form})
-        else:
-            return render(request, 'index.html', {'header_sign_in_form': form})
+        #if request.user.is_authenticated or ('localhost' in request.get_host() or '127.0.0.1' in request.get_host()):
+        #    form = HeaderSignInForm()
+        #    return render(request, 'index.html', {'header_sign_in_form': form})
+        #else:
+        form = HeaderSignInForm()
+        return render(request, 'index.html', {'header_sign_in_form': form})
             #return render(request, 'pages/coming-soon.html')
         
 def view_chats(request):
