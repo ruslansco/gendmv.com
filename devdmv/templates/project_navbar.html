@@ -39,13 +39,45 @@
         </svg>
 
             <h5 class="font-bold text-black dark:text-white">
-                Organization Details
+                Organization
             </h5>
         </li>
         <li
+        class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B]"
+        :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 3}"
+        @click="$store.projectFormStore.switchCurrentStep(3)"
+            >
+            <svg
+            width="32"
+            height="32"
+            viewBox="0 0 32 32"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            >
+            <path
+                d="M11.2296 27.4907C13.5704 28.7191 14.7408 29.3333 15.9998 29.3333V16L3.51719 9.43018C3.49882 9.45971 3.48077 9.48953 3.46303 9.51965C2.6665 10.8723 2.6665 12.5555 2.6665 15.922V16.078C2.6665 19.4444 2.6665 21.1277 3.46303 22.4803C4.25956 23.833 5.69401 24.5858 8.5629 26.0913L11.2296 27.4907Z"
+                fill="currentColor"
+            />
+            <path
+                opacity="0.7"
+                d="M23.4367 5.90853L20.77 4.50913C18.4292 3.28071 17.2588 2.6665 15.9997 2.6665C14.7407 2.6665 13.5703 3.28071 11.2295 4.50912L8.56279 5.90853C5.75778 7.38053 4.32404 8.13292 3.51709 9.43002L15.9997 15.9998L28.4824 9.43002C27.6754 8.13292 26.2417 7.38054 23.4367 5.90853Z"
+                fill="currentColor"
+            />
+            <path
+                opacity="0.5"
+                d="M28.5368 9.51965C28.5191 9.48953 28.501 9.45971 28.4826 9.43018L16 16V29.3333C17.259 29.3333 18.4294 28.7191 20.7703 27.4907L23.4369 26.0913C26.3058 24.5858 27.7403 23.833 28.5368 22.4803C29.3333 21.1277 29.3333 19.4444 29.3333 16.078V15.922C29.3333 12.5555 29.3333 10.8723 28.5368 9.51965Z"
+                fill="currentColor"
+            />
+            </svg> 
+    
+                <h5 class="font-bold text-black dark:text-white">
+                    App Details
+                </h5>
+            </li>
+        <li
             class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B]"
-            :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 3}"
-            @click="$store.projectFormStore.switchCurrentStep(3)"
+            :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 4}"
+            @click="$store.projectFormStore.switchCurrentStep(4)"
         >
             
             <svg
@@ -72,8 +104,8 @@
         </li>
         <li
         class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B]"
-        :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 4}"
-        @click="$store.projectFormStore.switchCurrentStep(4)"
+        :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 5}"
+        @click="$store.projectFormStore.switchCurrentStep(5)"
     >
         <svg
             width="32"
@@ -90,38 +122,7 @@
             Features
         </h5>
     </li>
-    <li
-    class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B]"
-    :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 5}"
-    @click="$store.projectFormStore.switchCurrentStep(5)"
-        >
-        <svg
-        width="32"
-        height="32"
-        viewBox="0 0 32 32"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        >
-        <path
-            d="M11.2296 27.4907C13.5704 28.7191 14.7408 29.3333 15.9998 29.3333V16L3.51719 9.43018C3.49882 9.45971 3.48077 9.48953 3.46303 9.51965C2.6665 10.8723 2.6665 12.5555 2.6665 15.922V16.078C2.6665 19.4444 2.6665 21.1277 3.46303 22.4803C4.25956 23.833 5.69401 24.5858 8.5629 26.0913L11.2296 27.4907Z"
-            fill="currentColor"
-        />
-        <path
-            opacity="0.7"
-            d="M23.4367 5.90853L20.77 4.50913C18.4292 3.28071 17.2588 2.6665 15.9997 2.6665C14.7407 2.6665 13.5703 3.28071 11.2295 4.50912L8.56279 5.90853C5.75778 7.38053 4.32404 8.13292 3.51709 9.43002L15.9997 15.9998L28.4824 9.43002C27.6754 8.13292 26.2417 7.38054 23.4367 5.90853Z"
-            fill="currentColor"
-        />
-        <path
-            opacity="0.5"
-            d="M28.5368 9.51965C28.5191 9.48953 28.501 9.45971 28.4826 9.43018L16 16V29.3333C17.259 29.3333 18.4294 28.7191 20.7703 27.4907L23.4369 26.0913C26.3058 24.5858 27.7403 23.833 28.5368 22.4803C29.3333 21.1277 29.3333 19.4444 29.3333 16.078V15.922C29.3333 12.5555 29.3333 10.8723 28.5368 9.51965Z"
-            fill="currentColor"
-        />
-        </svg> 
-
-            <h5 class="font-bold text-black dark:text-white">
-                Server Details
-            </h5>
-        </li>
+   
         <li
             class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B]"
             :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 6}"

@@ -517,7 +517,8 @@ def index(request):
             form = HeaderSignInForm()
             return render(request, 'index.html', {'header_sign_in_form': form})
         else:
-            return render(request, 'pages/coming-soon.html')
+            return render(request, 'index.html', {'header_sign_in_form': form})
+            #return render(request, 'pages/coming-soon.html')
         
 def view_chats(request):
     return render(request, 'pages/all_chats.html')

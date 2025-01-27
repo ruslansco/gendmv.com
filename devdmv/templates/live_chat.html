@@ -12,7 +12,11 @@
                 <div class="flex items-center">
                     <div class="flex-none">
                         {% if request.user.profile_picture.url %}
-                        <img src="{{request.user.profile_picture.url}}" class="rounded-full h-12 w-12 object-cover" alt="chat_profile_image"/>
+                            {% if 'googleusercontent.com' in request.user.profile_picture|lower %}
+                                <img src="{{request.user.profile_picture}}" class="rounded-full h-12 w-12 object-cover" alt="chat_profile_image" referrerPolicy="no-referrer" />
+                            {% else %}
+                                <img src="{{request.user.profile_picture.url}}" class="rounded-full h-12 w-12 object-cover" alt="chat_profile_image"/>
+                            {% endif %}
                         {% else %}
                         <img src="{% static 'assets/images/user-profile.jpeg' %}" class="rounded-full h-12 w-12 object-cover" alt="chat_profile_image"/>
                         {% endif %}                   
@@ -149,7 +153,6 @@
                             <div class="relative flex-none">
                                 <img :src="`${selectedUser.path}`" class="rounded-full w-10 h-10 sm:h-12 sm:w-12 object-cover" />
                                 <div class="absolute bottom-0 ltr:right-0 rtl:left-0">
-
                                     <div class="w-4 h-4 bg-success rounded-full"></div>
                                 </div>
                             </div>

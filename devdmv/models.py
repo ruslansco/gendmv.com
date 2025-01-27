@@ -20,6 +20,10 @@ def get_project_image_upload_path(instance, filename):
 def get_category_image_upload_path(instance, filename):
     return f'category_images/{instance.slug}/{filename}'
 
+
+def get_template_featured_image_upload_path(instance, filename):
+    return f'default_images/featured_images/{filename}'
+
 def get_template_image_upload_path(instance, filename):
     now = timezone.now()
     return f'template_images/{now.year}/{now.month:02d}/{filename}'
@@ -236,7 +240,7 @@ class Template(TimestampAbstract):
     name = models.CharField(max_length=255, help_text="The name of the template.")
     description = models.TextField(blank=True, null=True, help_text="A brief description of the template.")
     template_file = models.FileField(upload_to=get_template_file_upload_path, blank=False, null=False, help_text="The file containing the template.")
-    featured_image = models.ImageField(upload_to=get_template_image_upload_path, blank=True, null=True, default='default_images/default-template-image.png', help_text="The featured image representing the template.")
+    featured_image = models.ImageField(upload_to=get_template_featured_image_upload_path, blank=True, null=True, default='default_images/default-template-image.png', help_text="The featured image representing the template.")
     web_platform = models.CharField(max_length=50, choices=WEB_PLATFORM_CHOICES, help_text="The web platform this template is designed for.")
     is_premium = models.BooleanField(default=False, help_text="Indicates if the template is premium.")
     is_active = models.BooleanField(default=True, help_text="Indicates if the template is active.")

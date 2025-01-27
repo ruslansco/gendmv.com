@@ -28,9 +28,9 @@
 
     <link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/perfect-scrollbar.min.css' %}" />
     <link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/animate.css' %}" />
-    <link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/sweetalert2.css' %}">
-    <link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/styles.css' %}">
-    <link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/custom.css' %}">
+    <link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/sweetalert2.css' %}"/>
+    <link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/styles.css' %}"/>
+    <link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/custom.css' %}"/>
 
     <script src="{% static 'assets/js/perfect-scrollbar.min.js' %}"></script>
     <script defer src="{% static 'assets/js/popper.min.js' %}"></script>
@@ -151,14 +151,17 @@
             </template>
         </div>
     </div>
-<!-- 
+
     {% include 'components/common/theme-customiser.html' %}
--->
+
     <div class="main-container text-black dark:text-white-dark min-h-screen" :class="[$store.app.navbar]">
         {% include 'components/common/sidebar.html' %}
         <div class="main-content">
             {% include 'components/common/header.html' %}
-            <div class="px-6 py-3 animate__animated" :class="[$store.app.animation]">
+            
+
+            
+            <div class="px-6 py-3 animate__animated" x-transition:enter="animate__animated animate__slideInLeft">   
                 {% block content %}
                 {% endblock %}
             </div>
@@ -184,7 +187,7 @@
 
 <script>  
 document.addEventListener("alpine:init", () => {
-    Alpine.data('form', () => ({
+    Alpine.data('captcha', () => ({
         isLocalHost: '{{ is_localhost }}',
         isProduction: '{{ is_production }}',
         

@@ -113,7 +113,11 @@
                             </div>
                             <div>
                                 <div class="flex flex-col justify-center items-center">
-                                    <img src="{{user.profile_picture.url}}" alt="image" class="w-24 h-24 rounded-full object-cover  mb-5" />
+                                    {% if 'googleusercontent.com' in request.user.profile_picture|lower %}
+                                        <img src="{{user.profile_picture.url}}" alt="image" class="w-24 h-24 rounded-full object-cover  mb-5" referrerPolicy="no-referrer" />
+                                    {% else %}
+                                        <img src="{{user.profile_picture.url}}" alt="image" class="w-24 h-24 rounded-full object-cover  mb-5" />
+                                    {% endif %}
                                     <p class="font-semibold text-primary text-xl">{{user.full_name}}</p>
                                 </div>
                                 <ul class="mt-5 flex flex-col max-w-[160px] m-auto space-y-4 font-semibold text-white-dark">

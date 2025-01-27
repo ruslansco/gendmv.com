@@ -1,0 +1,81 @@
+ <!-- Step 1 --> 
+ <section  x-show="$store.projectFormStore.step === 1" 
+ x-transition:enter="animate__animated animate__slideInLeft"
+ x-data="generalInformationSection">
+    <div class="relative transition duration-500 dark:border-white/10 dark:shadow-none bg-[url('../images/knowledge/pattern.png')] bg-contain bg-left-top bg-no-repeat pt-10 md:pt-20">
+        <div class="relative">
+            <div class="flex flex-col items-center justify-center sm:-ms-32 sm:flex-row xl:-ms-60 mb-3">
+                <div class="mb-2 flex gap-1 text-end text-base leading-5 sm:flex-col xl:text-xl">
+                    <span>Let's start with</span>
+                    <span>the essentials!</span>
+                </div>
+                <div class="me-4 ms-2 hidden sm:block text-[#0E1726] dark:text-white rtl:rotate-y-180">
+                    <svg width="111" height="22" viewBox="0 0 116 22" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-16 xl:w-28">
+                        <path d="M0.645796 11.44C0.215273 11.6829 0.0631375 12.2287 0.305991 12.6593C0.548845 13.0898 1.09472 13.2419 1.52525 12.9991L0.645796 11.44ZM49.0622 20.4639L48.9765 19.5731L48.9765 19.5731L49.0622 20.4639ZM115.315 2.33429L105.013 3.14964L110.87 11.6641L115.315 2.33429ZM1.52525 12.9991C10.3971 7.99452 17.8696 10.3011 25.3913 13.8345C29.1125 15.5825 32.9505 17.6894 36.8117 19.2153C40.7121 20.7566 44.7862 21.7747 49.148 21.3548L48.9765 19.5731C45.0058 19.9553 41.2324 19.0375 37.4695 17.5505C33.6675 16.0481 30.0265 14.0342 26.1524 12.2143C18.4834 8.61181 10.3 5.99417 0.645796 11.44L1.52525 12.9991ZM49.148 21.3548C52.4593 21.0362 54.7308 19.6545 56.4362 17.7498C58.1039 15.8872 59.2195 13.5306 60.2695 11.3266C61.3434 9.07217 62.3508 6.97234 63.8065 5.35233C65.2231 3.77575 67.0736 2.6484 69.8869 2.40495L69.7326 0.62162C66.4361 0.906877 64.1742 2.26491 62.475 4.15595C60.8148 6.00356 59.703 8.35359 58.6534 10.5568C57.5799 12.8105 56.5678 14.9194 55.1027 16.5557C53.6753 18.1499 51.809 19.3005 48.9765 19.5731L49.148 21.3548ZM69.8869 2.40495C72.2392 2.2014 75.0889 2.61953 78.2858 3.35001C81.4816 4.08027 84.9116 5.09374 88.4614 6.04603C91.9873 6.99189 95.6026 7.86868 99.0694 8.28693C102.533 8.70483 105.908 8.67299 108.936 7.75734L108.418 6.04396C105.72 6.85988 102.621 6.91239 99.2838 6.50981C95.9496 6.10757 92.4363 5.25904 88.9252 4.31715C85.4382 3.38169 81.9229 2.34497 78.6845 1.60499C75.4471 0.865243 72.3735 0.393097 69.7326 0.62162L69.8869 2.40495Z" fill="currentColor"></path>
+                    </svg>
+                </div>
+                <div class="text-center text-4xl font-bold dark:text-white md:text-6xl">
+                    General Information
+                </div>
+            </div>
+            <div class="mx-auto text-center max-w-3xl">
+                <p class="text-lg text-gray-600 dark:text-gray-400">Whether you're an individual, a business, a non-profit, or a government entity, we’re here to make your journey seamless and exciting.</p>
+            </div>
+            <div class="relative flex items-center justify-center mt-4">
+                <div x-show="$store.projectFormStore.projectFormData.organization_type"
+                    x-transition:enter="animate__animated animate__slideInLeft"
+                    x-transition:leave="animate__animated animate__slideOutLeft"
+                >   
+                    <button 
+                    x-show="$store.projectFormStore.projectFormData.organization_type"
+                    type="button" 
+                    class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
+                    @click="$store.projectFormStore.switchCurrentStep(1)"
+                >
+                        <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>                       
+                        <h2 x-text="$store.projectFormStore.projectFormData.organization_type" class="capitalize text-base font-semibold text-gray-900 dark:text-white"></h2>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="mx-auto mt-10 md:mt-12 relative grid rounded-3xl lg:grid-cols-2 transition duration-500 max-w-screen-xl">
+            <div class="relative flex h-full flex-col items-center justify-center">
+                <img src="/static/assets/images/project_form/hero.png" alt="features_image" width="512" height="512" loading="lazy">
+            </div>
+
+            <div class="relative flex h-full flex-col items-center gap-8 py-5 rounded-[1.25rem">       
+                <div class="mx-auto text-center w-full">
+                    <h2 class="text-3xl font-semibold text-gray-900 dark:text-white">Select the organization type for your application</h2>
+                </div>
+                <hr class="w-1/2 border-gray-300 dark:border-gray-700">
+                <div class="relative grid overflow-hidden sm:grid-cols-2">
+                    <template x-for="type in organizationTypeItems">
+                        <div
+                            @click=selectOrganizationType(type.org_type)
+                            :class="{'border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none': organizationType === type.org_type}"
+                            class="m-1 group flex justify-center gap-6 px-4 py-8 dark:shadow-none rounded-2xl transition duration-300 hover:bg-white hover:shadow-2xl hover:shadow-gray-600/10 dark:hover:bg-gray-700/60 dark:hover:shadow-none cursor-pointer">
+                            <div class="flex items-center justify-center gap-4 text-white rounded-full">
+                                <!-- Icon -->
+                                <div class="flex h-10 w-10 rounded" x-html="type.icon">
+                                </div>
+            
+                                <!-- Text Content -->
+                                <div>
+                                    <h2 x-text="type.org_type" class="text-xl font-semibold text-gray-900 dark:text-white capitalize">
+                                    </h2>
+                                    <p x-text="type.description" class="mt-2 text-base text-gray-600 dark:text-gray-400">
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                <div x-show="$store.projectFormStore.showCaptcha" class="flex cursor-pointer justify-center items-center">
+                    <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="$store.projectFormStore.markCaptchaVerified"></div>
+                </div> 
+            </div>
+        </div>
+    </div>
+</section>

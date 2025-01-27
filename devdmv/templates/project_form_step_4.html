@@ -1,0 +1,248 @@
+<section x-show="$store.projectFormStore.step === 4" 
+    x-transition:enter="animate__animated animate__slideInRight"
+    x-data="featuresAddonsSection">
+
+    <div class="relative transition duration-500 dark:border-white/10 dark:shadow-none bg-[url('../images/knowledge/pattern.png')] bg-contain bg-left-top bg-no-repeat pt-10 md:pt-20">
+        <div class="relative">
+            <div class="flex flex-col items-center justify-center sm:-ms-32 sm:flex-row xl:-ms-60 mb-3">
+                <div class="mb-2 flex gap-1 text-end text-base leading-5 sm:flex-col xl:text-xl">
+                        <span>Tailor the app for</span>
+                        <span>your exact needs!</span>
+                </div>
+                <div class="me-4 ms-2 hidden sm:block text-[#0E1726] dark:text-white rtl:rotate-y-180">
+                    <svg width="111" height="22" viewBox="0 0 116 22" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-16 xl:w-28">
+                        <path d="M0.645796 11.44C0.215273 11.6829 0.0631375 12.2287 0.305991 12.6593C0.548845 13.0898 1.09472 13.2419 1.52525 12.9991L0.645796 11.44ZM49.0622 20.4639L48.9765 19.5731L48.9765 19.5731L49.0622 20.4639ZM115.315 2.33429L105.013 3.14964L110.87 11.6641L115.315 2.33429ZM1.52525 12.9991C10.3971 7.99452 17.8696 10.3011 25.3913 13.8345C29.1125 15.5825 32.9505 17.6894 36.8117 19.2153C40.7121 20.7566 44.7862 21.7747 49.148 21.3548L48.9765 19.5731C45.0058 19.9553 41.2324 19.0375 37.4695 17.5505C33.6675 16.0481 30.0265 14.0342 26.1524 12.2143C18.4834 8.61181 10.3 5.99417 0.645796 11.44L1.52525 12.9991ZM49.148 21.3548C52.4593 21.0362 54.7308 19.6545 56.4362 17.7498C58.1039 15.8872 59.2195 13.5306 60.2695 11.3266C61.3434 9.07217 62.3508 6.97234 63.8065 5.35233C65.2231 3.77575 67.0736 2.6484 69.8869 2.40495L69.7326 0.62162C66.4361 0.906877 64.1742 2.26491 62.475 4.15595C60.8148 6.00356 59.703 8.35359 58.6534 10.5568C57.5799 12.8105 56.5678 14.9194 55.1027 16.5557C53.6753 18.1499 51.809 19.3005 48.9765 19.5731L49.148 21.3548ZM69.8869 2.40495C72.2392 2.2014 75.0889 2.61953 78.2858 3.35001C81.4816 4.08027 84.9116 5.09374 88.4614 6.04603C91.9873 6.99189 95.6026 7.86868 99.0694 8.28693C102.533 8.70483 105.908 8.67299 108.936 7.75734L108.418 6.04396C105.72 6.85988 102.621 6.91239 99.2838 6.50981C95.9496 6.10757 92.4363 5.25904 88.9252 4.31715C85.4382 3.38169 81.9229 2.34497 78.6845 1.60499C75.4471 0.865243 72.3735 0.393097 69.7326 0.62162L69.8869 2.40495Z" fill="currentColor"></path>
+                    </svg>
+                </div>
+                <div class="text-center text-4xl font-bold dark:text-white md:text-6xl">
+                    Features & Addons
+                </div>
+            </div>
+            <div class="mx-auto text-center max-w-3xl">
+                <p class="text-lg text-gray-600 dark:text-gray-400">Enhance your website with features that match your business goals. Choose what’s important for you, and you can always add more later.</p>
+            </div>
+            <div class="relative flex items-center justify-center mt-4"> 
+                <button 
+                    x-show="$store.projectFormStore.projectFormData.organization_type"
+                    type="button" 
+                    class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
+                    @click="$store.projectFormStore.switchCurrentStep(1)"
+                >
+                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>                       
+                    <h2 x-text="$store.projectFormStore.projectFormData.organization_type" class="capitalize text-base font-semibold text-gray-900 dark:text-white"></h2>
+                </button>
+                <button 
+                    x-show="$store.projectFormStore.projectFormData.organization_name && $store.projectFormStore.projectFormData.organization_industry && $store.projectFormStore.projectFormData.organization_address"
+                    type="button" 
+                    class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
+                    @click="$store.projectFormStore.switchCurrentStep(2)"
+                    x-transition:enter="animate__animated animate__slideInRight"
+                    x-transition:leave="animate__animated animate__slideOutRight"
+                >
+                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <h2 class="capitalize text-base font-semibold text-gray-900 dark:text-white">Organization Details</h2>
+                </button>
+                <button 
+                    x-show="$store.projectFormStore.projectFormData.project_category"
+                    type="button" 
+                    class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
+                    @click="$store.projectFormStore.switchCurrentStep(3)"
+                    x-transition:enter="animate__animated animate__slideInRight"
+                    x-transition:leave="animate__animated animate__slideOutRight"
+                >
+                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <h2 x-text="`Category: ${$store.projectFormStore.projectFormData.project_category}`" class="capitalize text-base font-semibold text-gray-900 dark:text-white"></h2>
+                </button>
+                <button 
+                    x-show="$store.projectFormStore.projectFormData.project_template"
+                    type="button" 
+                    class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
+                    @click="$store.projectFormStore.switchCurrentStep(3)"
+                    x-transition:enter="animate__animated animate__slideInRight"
+                    x-transition:leave="animate__animated animate__slideOutRight"
+                >
+                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <h2 x-text="`Template: ${$store.projectFormStore.projectFormData.project_template}`" class="capitalize text-base font-semibold text-gray-900 dark:text-white"></h2>
+                </button>
+                <button 
+                    x-show="$store.projectFormStore.projectFormData.selected_features.length > 0"
+                    type="button" 
+                    class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
+                    @click="$store.projectFormStore.switchCurrentStep(3)"
+                    x-transition:enter="animate__animated animate__slideInRight"
+                    x-transition:leave="animate__animated animate__slideOutRight"
+                >
+                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <h2 x-text="`Features: ${$store.projectFormStore.projectFormData.selected_features.length}`" class="capitalize text-base font-semibold text-gray-900 dark:text-white"></h2>
+                </button>
+            </div>
+        </div>
+        <div class="mx-auto mt-4 md:mt-6 relative max-w-screen-xl">
+            <div class="flex h-full flex-col">
+                <div class="flex flex-wrap-reverse items-center justify-center p-4">
+                    <div class="flex w-full items-center justify-center sm:w-auto">
+                        <div class="flex items-center ltr:mr-4 rtl:ml-4">  
+                            <div class="ltr:mr-4 rtl:ml-4" x-tooltip="Settings" data-placement="top" role="tooltip">
+                                <button type="button" class="hover:text-primary">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6">
+                                        <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"></circle>
+                                        <path opacity="0.5" d="M13.7654 2.15224C13.3978 2 12.9319 2 12 2C11.0681 2 10.6022 2 10.2346 2.15224C9.74457 2.35523 9.35522 2.74458 9.15223 3.23463C9.05957 3.45834 9.0233 3.7185 9.00911 4.09799C8.98826 4.65568 8.70226 5.17189 8.21894 5.45093C7.73564 5.72996 7.14559 5.71954 6.65219 5.45876C6.31645 5.2813 6.07301 5.18262 5.83294 5.15102C5.30704 5.08178 4.77518 5.22429 4.35436 5.5472C4.03874 5.78938 3.80577 6.1929 3.33983 6.99993C2.87389 7.80697 2.64092 8.21048 2.58899 8.60491C2.51976 9.1308 2.66227 9.66266 2.98518 10.0835C3.13256 10.2756 3.3397 10.437 3.66119 10.639C4.1338 10.936 4.43789 11.4419 4.43786 12C4.43783 12.5581 4.13375 13.0639 3.66118 13.3608C3.33965 13.5629 3.13248 13.7244 2.98508 13.9165C2.66217 14.3373 2.51966 14.8691 2.5889 15.395C2.64082 15.7894 2.87379 16.193 3.33973 17C3.80568 17.807 4.03865 18.2106 4.35426 18.4527C4.77508 18.7756 5.30694 18.9181 5.83284 18.8489C6.07289 18.8173 6.31632 18.7186 6.65204 18.5412C7.14547 18.2804 7.73556 18.27 8.2189 18.549C8.70224 18.8281 8.98826 19.3443 9.00911 19.9021C9.02331 20.2815 9.05957 20.5417 9.15223 20.7654C9.35522 21.2554 9.74457 21.6448 10.2346 21.8478C10.6022 22 11.0681 22 12 22C12.9319 22 13.3978 22 13.7654 21.8478C14.2554 21.6448 14.6448 21.2554 14.8477 20.7654C14.9404 20.5417 14.9767 20.2815 14.9909 19.902C15.0117 19.3443 15.2977 18.8281 15.781 18.549C16.2643 18.2699 16.8544 18.2804 17.3479 18.5412C17.6836 18.7186 17.927 18.8172 18.167 18.8488C18.6929 18.9181 19.2248 18.7756 19.6456 18.4527C19.9612 18.2105 20.1942 17.807 20.6601 16.9999C21.1261 16.1929 21.3591 15.7894 21.411 15.395C21.4802 14.8691 21.3377 14.3372 21.0148 13.9164C20.8674 13.7243 20.6602 13.5628 20.3387 13.3608C19.8662 13.0639 19.5621 12.558 19.5621 11.9999C19.5621 11.4418 19.8662 10.9361 20.3387 10.6392C20.6603 10.4371 20.8675 10.2757 21.0149 10.0835C21.3378 9.66273 21.4803 9.13087 21.4111 8.60497C21.3592 8.21055 21.1262 7.80703 20.6602 7C20.1943 6.19297 19.9613 5.78945 19.6457 5.54727C19.2249 5.22436 18.693 5.08185 18.1671 5.15109C17.9271 5.18269 17.6837 5.28136 17.3479 5.4588C16.8545 5.71959 16.2644 5.73002 15.7811 5.45096C15.2977 5.17191 15.0117 4.65566 14.9909 4.09794C14.9767 3.71848 14.9404 3.45833 14.8477 3.23463C14.6448 2.74458 14.2554 2.35523 13.7654 2.15224Z" stroke="currentColor" stroke-width="1.5"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="group relative">
+                                <input x-model="searchedFeature" type="text" placeholder="Search Features" class="peer form-input ltr:pr-8 rtl:pl-8">
+                                <div class="absolute top-1/2 -translate-y-1/2 peer-focus:text-primary ltr:right-[11px] rtl:left-[11px]">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4">
+                                        <circle cx="11.5" cy="11.5" r="9.5" stroke="currentColor" stroke-width="1.5" opacity="0.5"></circle>
+                                        <path d="M18.5 18.5L22 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div x-tooltip="Help" data-placement="top" role="tooltip">
+                                <button type="button" class="hover:text-primary">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6">
+                                        <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"></circle>
+                                        <path d="M10.125 8.875C10.125 7.83947 10.9645 7 12 7C13.0355 7 13.875 7.83947 13.875 8.875C13.875 9.56245 13.505 10.1635 12.9534 10.4899C12.478 10.7711 12 11.1977 12 11.75V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                        <circle cx="12" cy="16" r="1" fill="currentColor"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="rounded-xl border border-gray-100 bg-white shadow-2xl shadow-gray-600/20 transition duration-500 dark:border-white/10 dark:bg-gray-900 dark:shadow-none">
+                <div class="rounded-xl overflow-y-auto" style="max-height: 35rem;">
+                    <table id="featuresTable" class="table-auto whitespace-nowrap table-hoverx w-full hover:border-collapse" >
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th @click="toggleSort('feature_name')" class="cursor-pointer text-left">
+                                    <div class="flex items-center">
+                                        Feature Name
+                                        <span class="ml-2">
+                                            <svg x-show="sortColumn !== 'feature_name' || sortDirection === null" class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 9l7 7 7-7"></path>
+                                            </svg>
+                                            <svg x-show="sortColumn === 'feature_name' && sortDirection === 'asc'" class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"></path>
+                                            </svg>
+                                            <svg x-show="sortColumn === 'feature_name' && sortDirection === 'desc'" class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                                            </svg>
+                                        </span>
+                                    </div>
+                                </th>
+                                <th @click="toggleSort('feature_category')" class="cursor-pointer text-center">
+                                    <div class="flex items-center justify-center">
+                                        Category Type
+                                        <span class="ml-2">
+                                            <svg x-show="sortColumn !== 'feature_category' || sortDirection === null" class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 9l7 7 7-7"></path>
+                                            </svg>
+                                            <svg x-show="sortColumn === 'feature_category' && sortDirection === 'asc'" class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"></path>
+                                            </svg>
+                                            <svg x-show="sortColumn === 'feature_category' && sortDirection === 'desc'" class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                                            </svg>
+                                        </span>
+                                    </div>
+                                </th>
+                                <th @click="toggleSort('feature_price')" class="cursor-pointer text-center">
+                                    <div class="flex items-center justify-center">
+                                        Price
+                                        <span class="ml-2">
+                                            <svg x-show="sortColumn !== 'feature_price' || sortDirection === null" class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 9l7 7 7-7"></path>
+                                            </svg>
+                                            <svg x-show="sortColumn === 'feature_price' && sortDirection === 'asc'" class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"></path>
+                                            </svg>
+                                            <svg x-show="sortColumn === 'feature_price' && sortDirection === 'desc'" class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                                            </svg>
+                                        </span>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Loop through searchResults -->
+                            <template x-for="feature in searchResults" :key="feature.feature_name">
+                                <tr class="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 border" 
+                                    :class="{
+                                        'border-blue-500 text-blue-500 bg-primary/10 dark:bg-[#121c2c]': selectedFeatures.includes(feature),
+                                        'animate__animated animate__zoomInRight': animationItem === feature
+                                    }"
+                                    @click="toggleFeature(feature)"
+                                    @animationend="animationItem = null">
+                                    <td>
+                                        <div class="flex items-center whitespace-nowrap">
+                                            <!-- Bind checkbox -->
+                                            <input 
+                                                type="checkbox" 
+                                                class="form-checkbox border border-black" 
+                                                :value="feature" 
+                                                @change="selectedFeatures.includes(feature)"
+                                                :checked="selectedFeatures.includes(feature)"
+                                                :disabled="feature.feature_price === 0"
+                                                >
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="flex items-center whitespace-nowrap">
+                                            <div class="ltr:mr-3 rtl:ml-3" x-tooltip="Star" data-placement="top" role="tooltip">
+                                                <button 
+                                                    type="button" 
+                                                    class="flex items-center enabled:hover:text-warning disabled:opacity-60 text-warning">
+                                                    <!-- Star icon -->
+                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 fill-warning">
+                                                        <path d="M9.15316 5.40838C10.4198 3.13613 11.0531 2 12 2C12.9469 2 13.5802 3.13612 14.8468 5.40837L15.1745 5.99623C15.5345 6.64193 15.7144 6.96479 15.9951 7.17781C16.2757 7.39083 16.6251 7.4699 17.3241 7.62805L17.9605 7.77203C20.4201 8.32856 21.65 8.60682 21.9426 9.54773C22.2352 10.4886 21.3968 11.4691 19.7199 13.4299L19.2861 13.9372C18.8096 14.4944 18.5713 14.773 18.4641 15.1177C18.357 15.4624 18.393 15.8341 18.465 16.5776L18.5306 17.2544C18.7841 19.8706 18.9109 21.1787 18.1449 21.7602C17.3788 22.3417 16.2273 21.8115 13.9243 20.7512L13.3285 20.4768C12.6741 20.1755 12.3469 20.0248 12 20.0248C11.6531 20.0248 11.3259 20.1755 10.6715 20.4768L10.0757 20.7512C7.77268 21.8115 6.62118 22.3417 5.85515 21.7602C5.08912 21.1787 5.21588 19.8706 5.4694 17.2544L5.53498 16.5776C5.60703 15.8341 5.64305 15.4624 5.53586 15.1177C5.42868 14.773 5.19043 14.4944 4.71392 13.9372L4.2801 13.4299C2.60325 11.4691 1.76482 10.4886 2.05742 9.54773C2.35002 8.60682 3.57986 8.32856 6.03954 7.77203L6.67589 7.62805C7.37485 7.4699 7.72433 7.39083 8.00494 7.17781C8.28555 6.96479 8.46553 6.64194 8.82547 5.99623L9.15316 5.40838Z" stroke="currentColor" stroke-width="1.5"></path>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                            <div class="whitespace-nowrap">
+                                                <h3 class="text-xl font-bold"
+                                                x-text="feature.feature_name"></h3>
+                                                <p class="text-sm" x-text="feature.feature_description"
+                                                class="{'text-blue-500' : selectedFeatures.includes(feature)}"></p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="whitespace-nowrap text-center">
+                                            <p class="mt-2 text-sm font-semibold"
+                                            :class="{'text-blue-500' : selectedFeatures.includes(feature)}">
+                                                <span x-text="feature.feature_category"></span>
+                                            </p>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge badge-outline-success" 
+                                              :class="{'badge-outline-info' : selectedFeatures.includes(feature)}"
+                                              x-text="feature.feature_price === 0 ? 'Free' : `$ ${feature.feature_price}`">
+                                        </span>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>         
+        </div>
+    </div>
+</section>

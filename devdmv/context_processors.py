@@ -35,6 +35,7 @@ def google_analytics_context_processor(request):
     is_production = hostname in production_domains
     return {
         'google_captcha_site_key': settings.GOOGLE_RECAPTCHA_SITE_KEY if not settings.DEBUG and settings.GOOGLE_RECAPTCHA_SITE_KEY else None,
+        'google_maps_site_key': settings.GOOGLE_MAPS_API_KEY,
         'is_localhost': is_localhost,
         'is_production': is_production,
     }
