@@ -348,6 +348,10 @@ class Project(TimestampAbstract):
     organization_type = models.CharField(max_length=25, blank=True, null=True, help_text="Type of organization (if applicable).")
     organization_name = models.CharField(max_length=255, blank=True, null=True, help_text="Name of the organization (if applicable).")
     organization_industry = models.CharField(max_length=255, blank=True, null=True, help_text="Industry of the organization (if applicable).")
+    
+    organization_address = models.CharField(max_length=512, blank=True, null=True, help_text="Address of the organization (if applicable).")
+    organization_fulladdress = models.JSONField(blank=True, null=True, help_text="Full address of the organization (if applicable).")
+    
     organization_email = models.EmailField(max_length=255, help_text="Email address for project contact.")
     organization_phone = models.CharField(max_length=20, blank=True, null=True, help_text="Phone number for project contact (optional).")
     organization_url = models.URLField(max_length=255, blank=True, null=True, help_text="Website URL for the organization (if applicable).")
