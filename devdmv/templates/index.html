@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block content %}
-<section class="relative pt-3 md:pt-5 bg-[url('../images/knowledge/pattern.png')] bg-contain bg-left-top bg-no-repeat">
+<section class="relative pt-8 md:pt-16 bg-[url('../images/knowledge/pattern.png')] bg-contain bg-left-top bg-no-repeat">
     <div aria-hidden="true" class="absolute inset-0 grid grid-cols-2 -space-x-52 opacity-40 dark:opacity-20">
         <div class="blur-[106px] h-56 bg-gradient-to-br from-primary to-purple-400 dark:from-blue-700"></div>
         <div class="blur-[106px] h-32 bg-gradient-to-r from-cyan-400 to-sky-300 dark:to-indigo-600"></div>
@@ -18,8 +18,8 @@
                             <p class="mb-8 text-lg font-light lg:text-xl text-gray-600 dark:text-gray-400">DevDMV brings the power of cutting-edge web design and automation to your fingertips, allowing you to create a beautiful and fully functional web apps with a just a few clicks.</p>
                             <ul role="list" class="pt-8 space-y-5 border-t border-gray-200 my-7 dark:border-gray-700">
                                 <li class="flex space-x-3">  
-                                <svg class="flex-shrink-0 w-5 h-5 text-indigo-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
-                                <span class="text-base font-medium leading-tight text-gray-900 dark:text-white">Continuous integration and deployment</span>
+                                    <svg class="flex-shrink-0 w-5 h-5 text-indigo-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                                    <span class="text-base font-medium leading-tight text-gray-900 dark:text-white">Continuous integration and deployment</span>
                                 </li>
                                 <li class="flex space-x-3">
                                 
@@ -41,12 +41,45 @@
                 
                     </div>
                 </div>
-                <div class="relative mt-20 md:mt-0 md:w-2/5 lg:w-3/5">
+                <div class="hidden sm:block relative mt-20 md:mt-0 md:w-2/5 lg:w-3/5"
+                    x-data="carousel({
+                        intervalTime: 4000,
+                        slides: [
+                            {
+                                imgSrc: '{% static 'assets/images/hero-right.png' %}',
+                                imgAlt: 'Vibrant abstract painting with swirling blue and light pink hues on a canvas.',
+                                title: 'Front end developers',
+                                description: 'The architects of the digital world, constantly battling against their mortal enemy – browser compatibility.',
+                            },
+                            {
+                                imgSrc: '{% static 'assets/images/hero-dark.webp' %}',
+                                imgAlt: 'Vibrant abstract painting with swirling red, yellow, and pink hues on a canvas.',
+                                title: 'Back end developers',
+                                description: 'Because not all superheroes wear capes, some wear headphones and stare at terminal screens',
+                            },
+                        ],
+                    })" x-init="autoplay">
+
+                    <!-- Div 1 -->
                     <div class="-ml-6 md:-mr-72 lg:mr-0">
-                        <img class="h-full object-cover object-left dark:hidden" src="https://astrolus-premium.netlify.app/images/hero.webp" alt="app screenshot" width="1628" height="1233">
-                        <img class="hidden h-full object-cover object-left dark:block" src="https://astrolus-premium.netlify.app/images/hero-dark.webp" alt="app screenshot" width="1628" height="1233">
+                        <div class="relative min-h-[50vh] w-full" >
+                            <template x-for="(slide, index) in slides">
+                                <div 
+                                    class="absolute inset-0" 
+                                    x-cloak x-show="currentSlideIndex == index + 1" 
+                                    x-transition:enter="transform transition ease-out duration-500 scale-95 opacity-0"
+                                    x-transition:enter-start="opacity-0 scale-95"
+                                    x-transition:enter-end="opacity-100 scale-105"
+                                    x-transition:leave="transform transition ease-in duration-300 scale-105 opacity-0"
+                                    x-transition:leave-start="opacity-100 scale-105"
+                                    x-transition:leave-end="opacity-0 scale-95">
+                                    
+                                    <img class="absolute object-cover object-left" x-bind:src="slide.imgSrc"  x-bind:alt="slide.imgAlt">
+                                </div>            
+                            </template>
+                        </div>
                     </div>
-                </div>
+                </div> 
             </div>
             <div class="mt-8 text-center md:mt-32 lg:mt-20 xl:mt-16">
                 <span class="text-sm font-semibold tracking-wider text-gray-800 dark:text-white">TRUSTED BY YOUR FAVORED TOP TECHS COMPANIES</span>
@@ -433,18 +466,70 @@
         <div class="h-40 bg-gradient-to-r from-cyan-400 to-sky-300 blur-[106px] dark:to-indigo-600"></div>
     </div>
     <div class="max-w-screen-xl mx-auto px-5">
-        <div class="grid sm:grid-cols-2 gap-10 mx-auto mt-24"> <div class="relative"> <div class="absolute hidden md:block w-96 h-96 bg-purple-100 rounded-full right-0 top-1/3 -z-10"></div> <div class="absolute hidden md:block w-44 h-44 bg-purple-100 rounded-full left-10 top-1/4 -z-10"></div>
-         <picture> <img src="https://astrolus-premium.netlify.app/images/hero.webp" alt="Happy Team" class="rounded-xl w-full max-w-md mx-auto" loading="lazy" width="1270" height="1652" decoding="async"> </picture> </div> <div class="place-self-center"> <h2 class="text-5xl text-gray-800 tracking-tight -mt-2"> <span class="text-indigo-600">Our</span> <strong>Mission</strong> </h2> <p class="text-lg max-w-xl mt-4 leading-relaxed text-slate-500">
-            We're a multi-cultural team from around the world! We come from
-            diverse backgrounds, bringing different personalities, experiences and
-            skills to the job. This is what makes our team so special.
-            </p> 
-            <ul class="grid mt-6 text-left gap-y-4"> 
-                <li class="flex items-center gap-3 text-slate-800"> <svg width="1em" height="1em" viewBox="0 0 256 256" class="w-5 h-5" data-icon="ph:check-circle-fill"> <symbol id="ai:ph:check-circle-fill"><path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m45.66 85.66l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 11.32"></path></symbol> <use xlink:href="#ai:ph:check-circle-fill"></use> </svg> <span class="text-slate-600">Intelligent Task Management</span> </li> <li class="flex items-center gap-3 text-slate-800"> <svg width="1em" height="1em" viewBox="0 0 256 256" class="w-5 h-5" data-icon="ph:check-circle-fill"> <use xlink:href="#ai:ph:check-circle-fill"></use> </svg> <span class="text-slate-600">Real-time Collaboration</span> </li> <li class="flex items-center gap-3 text-slate-800"> <svg width="1em" height="1em" viewBox="0 0 256 256" class="w-5 h-5" data-icon="ph:check-circle-fill"> <use xlink:href="#ai:ph:check-circle-fill"></use> </svg> <span class="text-slate-600">Data Security &amp; Privacy</span> </li> </ul> 
+        <div class="grid sm:grid-cols-2 gap-10 mx-auto mt-24"> 
+            <div class="relative"> 
+                <picture> 
+                    <img src="{% static 'assets/images/hero-right2.webp' %}" alt="Happy Team" class="rounded-xl w-full max-w-md mx-auto" loading="lazy" width="1270" height="1652" decoding="async"> 
+                </picture> 
+            </div> 
+            <div class="place-self-center"> 
+                <h2 class="text-5xl text-gray-800 tracking-tight -mt-2"> 
+                    <span class="text-indigo-600">Our</span> <strong>Mission</strong> 
+                </h2> 
+                <p class="text-lg max-w-xl mt-4 leading-relaxed text-slate-500">
+                    We're a multi-cultural team from around the world! We come from
+                    diverse backgrounds, bringing different personalities, experiences and
+                    skills to the job. This is what makes our team so special.
+                </p> 
+                <ul class="grid mt-6 text-left gap-y-4"> 
+                    <li class="flex items-center gap-3 text-slate-800"> 
+                        <svg width="1em" height="1em" viewBox="0 0 256 256" class="w-5 h-5" data-icon="ph:check-circle-fill"> <symbol id="ai:ph:check-circle-fill"><path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m45.66 85.66l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 11.32"></path></symbol> <use xlink:href="#ai:ph:check-circle-fill"></use> </svg> 
+                        <span class="text-slate-600">Intelligent Task Management</span> 
+                    </li> 
+                    <li class="flex items-center gap-3 text-slate-800"> 
+                        <svg width="1em" height="1em" viewBox="0 0 256 256" class="w-5 h-5" data-icon="ph:check-circle-fill"> <use xlink:href="#ai:ph:check-circle-fill"></use> </svg> 
+                        <span class="text-slate-600">Real-time Collaboration</span> </li> 
+                    <li class="flex items-center gap-3 text-slate-800"> 
+                        <svg width="1em" height="1em" viewBox="0 0 256 256" class="w-5 h-5" data-icon="ph:check-circle-fill"> <use xlink:href="#ai:ph:check-circle-fill"></use> </svg> 
+                        <span class="text-slate-600">Data Security &amp; Privacy</span> 
+                    </li> 
+                </ul> 
             </div> 
         </div>
     </div>
 </section>
 <br>
 <br>
+<script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('carousel', (carouselData = {
+            slides: [],
+            intervalTime: 0,
+        }) => ({
+            slides: carouselData.slides,
+            autoplayIntervalTime: carouselData.intervalTime,
+            currentSlideIndex: 1,
+            isPaused: false,
+            autoplayInterval: null,
+            previous() {
+                this.currentSlideIndex = this.currentSlideIndex > 1 ? this.currentSlideIndex - 1 : this.slides.length;
+            },
+            next() {
+                this.currentSlideIndex = this.currentSlideIndex < this.slides.length ? this.currentSlideIndex + 1 : 1;
+            },
+            autoplay() {
+                this.autoplayInterval = setInterval(() => {
+                    if (!this.isPaused) {
+                        this.next();
+                    }
+                }, this.autoplayIntervalTime);
+            },
+            setAutoplayIntervalTime(newIntervalTime) {
+                clearInterval(this.autoplayInterval);
+                this.autoplayIntervalTime = newIntervalTime;
+                this.autoplay();
+            },
+        }));
+    });
+</script>
 {% endblock %}

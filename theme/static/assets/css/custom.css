@@ -10,3 +10,8 @@
 .blink {
     animation: blink 0.5s ease-in-out 3;
 }
+
+html.swal2-shown,
+body.swal2-shown {
+  overflow-y: auto !important;
+}

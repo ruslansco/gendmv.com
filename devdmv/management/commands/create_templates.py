@@ -68,9 +68,6 @@ class Command(BaseCommand):
             {"name": "Law Firm", "description": "A classic and elegant template for law firms and attorneys.", "featured_image": "default_images/templates/featured_images/law-firm.png"},
             {"name": "Home Services", "description": "A practical template designed for home improvement and repair services.", "featured_image": "default_images/templates/featured_images/home-services.png"},
         ]        
-        templates_data = [
-]
-
 
         # Define the folder path for images
         image_folder_path = os.path.join(settings.MEDIA_ROOT, "default_images/templates/featured_images")

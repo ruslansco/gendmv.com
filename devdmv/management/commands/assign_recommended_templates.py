@@ -101,18 +101,9 @@ class Command(BaseCommand):
 
         for category_name, template_names in category_template_map.items():
             try:
-                category = Category.objects.get(name__iexact=category_name)
+                category = Category.objects.get(name__iexact=category_name.lower().capitalize())
                 templates = self.get_templates(template_names)
-                
-                if category_name == "ALL CATEGORIES":
-                    get_all_templates = self.get_all_templates()
-                    category.recommended_templates.set(get_all_templates)
-                    category.save()
-                    self.stdout.write(self.style.SUCCESS(
-                        f"Assigned all templates to category '{category_name}'"
-                    ))
-                    continue
-                    
+
                 if templates.exists():
                     category.recommended_templates.set(templates)
                     category.save()

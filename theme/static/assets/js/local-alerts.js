@@ -32,9 +32,51 @@ document.addEventListener("alpine:init", () => {
 
 async function promptAlert(icon, title, text) {
     Swal.fire({
+        heightAuto: false,
+        backdrop: false,
         title: title,
         text: text,
         icon: icon // Can be 'success', 'error', 'warning', 'info', or 'question'
+    });
+}
+
+async function showMixin(icon, title, text) {
+    const toast = window.Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+        padding: '2em',
+    });
+    toast.fire({
+        title: title,
+        icon: icon, // Can be 'success', 'error', 'warning', 'info', or 'question'
+        padding: '2em',
+    });
+}
+
+async function autoCloseAlert(icon, title, text) {
+    let timerInterval;
+    new window.Swal({
+        title: title,
+        text: text,
+        icon: icon, // Can be 'success', 'error', 'warning', 'info', or 'question'
+        timer: 2000,
+        timerProgressBar: true,
+        didOpen: () => {
+            window.Swal.showLoading();
+            const b = window.Swal.getHtmlContainer().querySelector('b');
+            timerInterval = setInterval(() => {
+                b.textContent = window.Swal.getTimerLeft();
+            }, 100);
+        },
+        willClose: () => {
+            clearInterval(timerInterval);
+        },
+    }).then((result) => {
+        if (result.dismiss === window.Swal.DismissReason.timer) {
+            console.log('I was closed by the timer');
+        }
     });
 }
 

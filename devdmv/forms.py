@@ -6,7 +6,7 @@ from django.core.validators import RegexValidator, validate_email
 from django.db import transaction
 from django.utils import timezone
 from .models import User, Category, Project, Template, Category, TemplateImage, UserSubscription
-from .choices import CATEGORY_CHOICES, PROJECT_STATUS_CHOICES, WEB_PLATFORM_CHOICES
+from .choices import CATEGORY_CHOICES, PROJECT_STATUS_CHOICES, WEB_PLATFORM_CHOICES, SUBSCRIPTION_CHOICES
 import re
 from django.conf import settings
 import requests
@@ -527,10 +527,26 @@ class ProjectForm(forms.ModelForm):
 
     
 ##################  Stripe Payment Form ##################
+class CheckoutForm(forms.Form):
+    project_uuid = forms.UUIDField()
+    subscription_plan = forms.ChoiceField(choices=UserSubscription.SUBSCRIPTION_CHOICES)
+
+    def clean_project_uuid(self):
+        uuid = self.cleaned_data.get('project_uuid')
+        if not Project.objects.filter(uuid=uuid).exists():
+            raise forms.ValidationError("Invalid project UUID.")
+        return uuid
+
+    def clean_subscription_plan(self):
+        plan = self.cleaned_data.get('subscription_plan')
+        if plan not in dict(UserSubscription.SUBSCRIPTION_CHOICES).keys():
+            raise forms.ValidationError("Invalid subscription plan.")
+        return plan
+    
 class SubscriptionForm(forms.ModelForm):
     class Meta:
         model = UserSubscription
-        fields = ['subscription_plan', 'price']
+        fields = ['subscription_plan', 'price', 'features']
 
     def clean_price(self):
         price = self.cleaned_data['price']
@@ -540,7 +556,7 @@ class SubscriptionForm(forms.ModelForm):
 
     def save(self, commit=True):
         # First, retrieve the user from the session or context
-        user = self.data.get('user')  # Update this according to how you pass the user
+        user = self.data.get('user')  # Ensure that the user is passed in the form context
 
         if not user:
             raise ValidationError("User must be specified.")
@@ -561,7 +577,7 @@ class SubscriptionForm(forms.ModelForm):
             'items': [{'price': self.cleaned_data['price']}],  # Replace with your Stripe price ID
             'expand': ['latest_invoice.payment_intent'],
         }
-        
+
         try:
             stripe_subscription = stripe.Subscription.create(**subscription_data)
         except Exception as e:

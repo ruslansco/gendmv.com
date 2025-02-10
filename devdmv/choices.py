@@ -12,6 +12,12 @@ ORGANIZATION_TYPE_CHOICES = [
 ]
 
 
+SUBSCRIPTION_CHOICES = [
+    ('basic', 'Basic - $29/month'),
+    ('pro', 'Pro - $59/month'),
+    ('enterprise', 'Enterprise - $99/month'),
+]
+
 INDUSTRY_CHOICES = [
     ('agriculture_and_farming', 'Agriculture and Farming', 'Crop production, livestock management, and agricultural technology.'),
     ('arts_and_entertainment', 'Arts and Entertainment', 'Music, theater, visual arts, and entertainment services.'),
@@ -112,12 +118,11 @@ DOMAIN_TLD_CHOICES = [
 
 
 WEB_PLATFORM_CHOICES = [
-    ('static', 'Static HTML Site'),
+    ('static', 'Static HTML'),
     ('wordpress', 'WordPress'),
     ('shopify', 'Shopify'),
     ('wix', 'Wix'),
     ('squarespace', 'Squarespace'),
-    ('html_css', 'Custom HTML/CSS'),
     ('react', 'React/Next.js'),
     ('vue', 'Vue/Nuxt.js'),
     ('angular', 'Angular'),

@@ -20,17 +20,18 @@ from django.views import View
 
 from devdmv.choices import CATEGORY_CHOICES, WEB_PLATFORM_CHOICES, INDUSTRY_CHOICES, ORGANIZATION_TYPE_CHOICES
 from devdmv.models import User, IPAddress, Notification, Chat, Message, UserSubscription, Category, Project, Template, ProjectFeature
-from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, ProjectForm, UserProfileImageForm, VerificationForm, PasswordResetForm, NewPasswordForm
+from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, ProjectForm, UserProfileImageForm, VerificationForm, PasswordResetForm, NewPasswordForm, SubscriptionForm, CheckoutForm
 from devdmv.signals import user_signed_in
 import json
 import requests
+import stripe
 
 from . import utils
 from . import validator
 from . import selectors
 from .services import GoogleRawLoginCredentials, GoogleRawLoginFlowService
 from .decorators import group_required
-from .tasks import send_verification_email, send_password_reset_email, send_telegram_message, cache_chat_messages
+from .tasks import send_verification_email, send_password_reset_email, send_telegram_message, cache_chat_messages, check_domain_availability
 
 ######################## Admin Views ###########################
 @group_required('admin')
@@ -513,13 +514,11 @@ def index(request):
                 messages.error(request, error)
             return redirect('devdmv:auth_signin')
     else:
-        #if request.user.is_authenticated or ('localhost' in request.get_host() or '127.0.0.1' in request.get_host()):
-        #    form = HeaderSignInForm()
-        #    return render(request, 'index.html', {'header_sign_in_form': form})
-        #else:
-        form = HeaderSignInForm()
-        return render(request, 'index.html', {'header_sign_in_form': form})
-            #return render(request, 'pages/coming-soon.html')
+        if request.user.is_authenticated or ('localhost' in request.get_host() or '127.0.0.1' in request.get_host()):
+            form = HeaderSignInForm()
+            return render(request, 'index.html', {'header_sign_in_form': form})
+        else:
+            return render(request, 'pages/coming-soon.html')
         
 def view_chats(request):
     return render(request, 'pages/all_chats.html')
@@ -545,6 +544,7 @@ def create_project(request):
         try:
             # Parse incoming JSON data
             incoming_data = json.loads(request.body)
+            print(incoming_data)
             selected_category_slug = incoming_data.get('selected_category', None)
             selected_template_uuid = incoming_data.get('selected_template', None)
             selected_domain_name = incoming_data.get('selected_domain', None)
@@ -564,19 +564,45 @@ def create_project(request):
 
             # Initialize the form with the prepared data and pass the user as the owner
             project_form = ProjectForm(data=form_data, owner=request.user)
-
-            if project_form.is_valid():
-                # Save the form and create the project
+            subscription_form = SubscriptionForm(form_data)
+            
+            if project_form.is_valid() and subscription_form.is_valid():
+                 # Create the project and link it to the user
+                project = project_form.save(commit=False)
+                project.owner = request.user
                 project_form.save()
                 project_uuid = project_form.instance.uuid
 
+                # Now handle subscription
+                subscription = subscription_form.save(commit=False)
+                subscription.user = request.user
+                subscription.save()
+                
+                # Create Stripe customer and subscription
+                customer = stripe.Customer.create(
+                    email=request.user.email,
+                    name=request.user.username,
+                )
+                # Assume that you have a price ID from Stripe that corresponds to your plan
+                subscription_data = stripe.Subscription.create(
+                    customer=customer.id,
+                    items=[{'price': 'your_price_id_here'}],  # Replace with your Stripe price ID
+                )
+                # Store Stripe subscription ID and other details in the UserSubscription model
+                subscription.stripe_subscription_id = subscription_data['id']
+                subscription.save()
+                
                 # Display success message and return the project UUID
                 messages.success(request, 'New app has been created successfully!')
                 return JsonResponse({'success':True, 'project_result_uuid': project_uuid}, status=200)
+                # Redirect to a confirmation page
+                #return redirect('project_confirmation', project_id=project.id)
 
             else:
                 # Return the form errors in the response
                 return JsonResponse({'success': False, 'error': project_form.errors}, status=400)
+                # If the forms are not valid, render the same page with error messages
+                #return render(request, 'project/create_project.html', {'project_form': project_form, 'subscription_form': subscription_form})
 
         except json.JSONDecodeError:
             return JsonResponse({'success': False, 'error': 'Invalid JSON format.'}, status=400)
@@ -586,6 +612,8 @@ def create_project(request):
             return JsonResponse({'success': False, 'error': 'Invalid template selected.'}, status=400)
 
     else:
+        subscription_form = SubscriptionForm()
+          
         is_user_authenticated = request.user.is_authenticated
         # Handle the GET request for rendering the form
         categories = Category.objects.filter(is_active=True)
@@ -600,6 +628,7 @@ def create_project(request):
 
         # Pass the selectable choices to the template as context
         context = {
+            'subscription_form': subscription_form,
             'is_user_authenticated': is_user_authenticated,
             'selectable_org_type_choices':  json.dumps(ORGANIZATION_TYPE_CHOICES),
             'selectable_industry_choices':  json.dumps(INDUSTRY_CHOICES),
@@ -609,7 +638,53 @@ def create_project(request):
             'selectable_feature_choices': json.dumps(existing_features, cls=DjangoJSONEncoder),
         }
         return render(request, 'project_form.html', context)
+    
+@group_required('admin', 'support', 'enterpise', 'pro', 'basic', 'free')
+def checkout(request):
+    from datetime import timedelta
+    from django.utils.timezone import now
+    if request.method == 'POST':
+        try:
+            form = CheckoutForm(data=request.POST)
+            if form.is_valid():
+                project_uuid = form.cleaned_data['project_uuid']
+                subscription_plan = form.cleaned_data['subscription_plan']
 
+                # Retrieve the project
+                project = get_object_or_404(Project, uuid=project_uuid, owner=request.user)
+
+                # Retrieve or create Stripe customer
+                customer = stripe.Customer.create(email=request.user.email, name=request.user.username)
+
+                # Create Stripe subscription
+                price_id = settings.STRIPE_PRICE_IDS[subscription_plan]
+                subscription = stripe.Subscription.create(
+                    customer=customer.id,
+                    items=[{'price': price_id}],
+                )
+
+                # Save subscription details
+                UserSubscription.objects.update_or_create(
+                    user=request.user,
+                    defaults={
+                        'subscription_plan': subscription_plan,
+                        'stripe_subscription_id': subscription.id,
+                        'subscription_start_date': now(),
+                        'subscription_end_date': now() + timedelta(days=30),
+                        'payment_status': 'active',
+                    }
+                )
+                project.subscription_plan = UserSubscription.objects.get(user=request.user)
+                project.save()
+
+                return JsonResponse({'success': True, 'subscription_id': subscription.id}, status=200)
+
+            return JsonResponse({'success': False, 'errors': form.errors}, status=400)
+
+        except stripe.error.StripeError as e:
+            return JsonResponse({'success': False, 'error': str(e)}, status=400)
+
+    return JsonResponse({'success': False, 'error': 'GET method not allowed.'}, status=405)
 
 @group_required('admin', 'support', 'enterpise', 'pro', 'basic', 'free')
 def view_project(request, project_uuid):
@@ -649,7 +724,7 @@ def search_domain(request):
             if not keyword_domain:
                 return JsonResponse({'error': 'No values provided'}, status=400)
             
-            available_domains = utils.check_domain_availability(keyword_domain, tld_offset)
+            available_domains = check_domain_availability(keyword_domain, tld_offset)
             return JsonResponse({'domain_results': available_domains, 'total': len(available_domains)}, status=200)
 
         except json.JSONDecodeError:
@@ -668,6 +743,7 @@ def view_subscription(request):
     user = request.user
     subscription = UserSubscription.objects.get(user=user)
     return render(request, 'pages/subscription.html', {'subscription': subscription})
+
     """ 
 def handle_subscription(request):
     user = request.user

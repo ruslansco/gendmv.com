@@ -235,6 +235,15 @@ if not DEBUG:
     #GOOGLE_ANALYTICS_KEY = config('GOOGLE_ANALYTICS_KEY')
 
 GOOGLE_MAPS_API_KEY = config('GOOGLE_PLACES_API_KEY')
+#Stripe Keys    
+
+STRIPE_PUBLIC_KEY = config('STRIPE_PUBLIC_KEY')
+STRIPE_SECRET_KEY = config('STRIPE_SECRET_KEY')
+STRIPE_PRICE_IDS = {
+    'basic': 'price_12345',
+    'pro': 'price_67890',
+    'enterprise': 'price_abcde',
+}
 
 OPENAI_KEY = config('OPENAI_KEY')
 GOOGLE_OAUTH2_CLIENT_ID = config('GOOGLE_OAUTH2_CLIENT_ID')

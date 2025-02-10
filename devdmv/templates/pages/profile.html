@@ -1,11 +1,11 @@
 {% extends 'components/layouts/default.html' %}
 {% load static %}
-<link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/simple-datatables.css' %}">
 
 {% block content %}
+
 {% if not request.user.is_email_verified %}
-    <div x-data="email_confirmation_alert">
-        <div class="z-40" x-show="emailAlert">
+    <div x-data="emailConfirmationAlert">
+        <div class="z-40 my-4" x-show="emailAlertContainer">
             <div class="shadow-sm">
                 <div class="flex items-center justify-between p-3.5 rounded text-white bg-info">
                     <span class="text-white w-6 h-6 ltr:mr-4 rtl:ml-4">
@@ -30,97 +30,320 @@
         </div>
     </div>
 {% endif %}
-<div>
-    <div class="pt-5">
-        <div class="flex items-center justify-between mb-5">
-            <h5 class="font-semibold text-lg dark:text-white-light">Account Settings</h5>
+
+<div class="relative transition duration-500 dark:border-white/10 dark:shadow-none bg-[url('../images/knowledge/pattern.png')] bg-contain bg-left-top bg-no-repeat pt-10 md:pt-20">
+    <div class="absolute inset-0 grid grid-cols-2 -space-x-52 opacity-40 dark:opacity-20">
+        <div class="blur-[106px] h-56 bg-gradient-to-br from-primary to-purple-400 dark:from-blue-700"></div>
+        <div class="blur-[106px] h-32 bg-gradient-to-r from-cyan-400 to-sky-300 dark:to-indigo-600"></div>
+    </div>  
+    <div x-data="{ tab: 'profile' }" class="relative mb-8">
+        <div class="flex flex-col items-center justify-center sm:-ms-32 sm:flex-row xl:-ms-60 mb-3">
+            <div class="mb-2 flex gap-1 text-end text-base leading-5 sm:flex-col xl:text-xl">
+                <span>Let's start with</span>
+                <span>the essentials!</span>
+            </div>
+            <div class="me-4 ms-2 hidden sm:block text-[#0E1726] dark:text-white rtl:rotate-y-180">
+                <svg width="111" height="22" viewBox="0 0 116 22" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-16 xl:w-28">
+                    <path d="M0.645796 11.44C0.215273 11.6829 0.0631375 12.2287 0.305991 12.6593C0.548845 13.0898 1.09472 13.2419 1.52525 12.9991L0.645796 11.44ZM49.0622 20.4639L48.9765 19.5731L48.9765 19.5731L49.0622 20.4639ZM115.315 2.33429L105.013 3.14964L110.87 11.6641L115.315 2.33429ZM1.52525 12.9991C10.3971 7.99452 17.8696 10.3011 25.3913 13.8345C29.1125 15.5825 32.9505 17.6894 36.8117 19.2153C40.7121 20.7566 44.7862 21.7747 49.148 21.3548L48.9765 19.5731C45.0058 19.9553 41.2324 19.0375 37.4695 17.5505C33.6675 16.0481 30.0265 14.0342 26.1524 12.2143C18.4834 8.61181 10.3 5.99417 0.645796 11.44L1.52525 12.9991ZM49.148 21.3548C52.4593 21.0362 54.7308 19.6545 56.4362 17.7498C58.1039 15.8872 59.2195 13.5306 60.2695 11.3266C61.3434 9.07217 62.3508 6.97234 63.8065 5.35233C65.2231 3.77575 67.0736 2.6484 69.8869 2.40495L69.7326 0.62162C66.4361 0.906877 64.1742 2.26491 62.475 4.15595C60.8148 6.00356 59.703 8.35359 58.6534 10.5568C57.5799 12.8105 56.5678 14.9194 55.1027 16.5557C53.6753 18.1499 51.809 19.3005 48.9765 19.5731L49.148 21.3548ZM69.8869 2.40495C72.2392 2.2014 75.0889 2.61953 78.2858 3.35001C81.4816 4.08027 84.9116 5.09374 88.4614 6.04603C91.9873 6.99189 95.6026 7.86868 99.0694 8.28693C102.533 8.70483 105.908 8.67299 108.936 7.75734L108.418 6.04396C105.72 6.85988 102.621 6.91239 99.2838 6.50981C95.9496 6.10757 92.4363 5.25904 88.9252 4.31715C85.4382 3.38169 81.9229 2.34497 78.6845 1.60499C75.4471 0.865243 72.3735 0.393097 69.7326 0.62162L69.8869 2.40495Z" fill="currentColor"></path>
+                </svg>
+            </div>
+            <h1 class="relative text-center text-4xl font-bold text-gray-900 dark:text-white sm:text-5xl md:text-6xl">Profile Information</span></h1>
+        </div>
+        <div class="mx-auto text-center max-w-3xl">
+            <p class="text-lg text-gray-600 dark:text-gray-400">Whether you're an individual, a business, a non-profit, or a government entity, we’re here to make your journey seamless and exciting.</p>
         </div>
         {% if user_form.errors %}
-        <div class="relative flex items-center border p-3.5 rounded before:absolute before:top-1/2 ltr:before:left-0 rtl:before:right-0 rtl:before:rotate-180 before:-mt-2 before:border-l-8 before:border-t-8 before:border-b-8 before:border-t-transparent before:border-b-transparent before:border-l-inherit text-danger bg-danger-light border-danger ltr:border-l-[64px] rtl:border-r-[64px] dark:bg-primary-dark-light">
-            <span class="absolute ltr:-left-11 rtl:-right-11 inset-y-0 text-white w-6 h-6 m-auto">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6">
-                    <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"></circle>
-                    <path d="M12 7V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                    <circle cx="12" cy="16" r="1" fill="currentColor"></circle>
-                </svg>
-            </span>
-            <span class="ltr:pr-1 rtl:pl-1"><strong class="ltr:mr-1 rtl:ml-1">Warning! Failed to save user details: </strong></span>
+            <div class="relative flex items-center border p-3.5 rounded before:absolute before:top-1/2 ltr:before:left-0 rtl:before:right-0 rtl:before:rotate-180 before:-mt-2 before:border-l-8 before:border-t-8 before:border-b-8 before:border-t-transparent before:border-b-transparent before:border-l-inherit text-danger bg-danger-light border-danger ltr:border-l-[64px] rtl:border-r-[64px] dark:bg-primary-dark-light">
+                <span class="absolute ltr:-left-11 rtl:-right-11 inset-y-0 text-white w-6 h-6 m-auto">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6">
+                        <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"></circle>
+                        <path d="M12 7V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                        <circle cx="12" cy="16" r="1" fill="currentColor"></circle>
+                    </svg>
+                </span>
+                <span class="ltr:pr-1 rtl:pl-1"><strong class="ltr:mr-1 rtl:ml-1">Warning! Failed to save user details: </strong></span>
 
-            {% for field, errors in user_form.errors.items %}
-            <ul class="space-y-4 text-left">
-                {% for error in errors %}
-                <li class="flex items-center space-x-1 rtl:space-x-reverse">
-                     <svg class="flex-shrink-0 w-3.5 h-3.5 text-red-500 dark:text-red-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 9-6 6m0-6 6 6m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
-                      </svg>
-                      
-                    <span><span class="font-semibold">{{error}}</span></span>
-                </li>
+                {% for field, errors in user_form.errors.items %}
+                <ul class="space-y-4 text-left">
+                    {% for error in errors %}
+                    <li class="flex items-center space-x-1 rtl:space-x-reverse">
+                        <svg class="flex-shrink-0 w-3.5 h-3.5 text-red-500 dark:text-red-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 9-6 6m0-6 6 6m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                        </svg>
+                        
+                        <span><span class="font-semibold">{{error}}</span></span>
+                    </li>
+                    {% endfor %}
+                </ul>
                 {% endfor %}
-            </ul>
-            {% endfor %}
 
-            <button type="button" class="ltr:ml-auto rtl:mr-auto hover:opacity-80">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-            </button>
-        </div>
+                <button type="button" class="ltr:ml-auto rtl:mr-auto hover:opacity-80">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
         {% endif %}
-        
-        <div x-data="{ tab: 'profile' }">
-            <ul class="sm:flex font-semibold border-b border-[#ebedf2] dark:border-[#191e3a] mb-5 whitespace-nowrap overflow-y-auto">
+        <div class="relative mt-10 md:mt-12 mb-5">
+            <ul class="mb-10 mx-auto flex items-center px-3 overflow-y-auto whitespace-nowrap font-semibold sm:flex rounded-xl shadow-2xl shadow-gray-600/10 border dark:border-white/10">
                 <li class="inline-block">
-                    <a href="javascript:;" class="flex gap-2 p-4 border-b border-transparent hover:border-primary hover:text-primary" :class="{ '!border-primary text-primary': tab == 'profile' }" @click="tab='profile'">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
-                            <circle cx="12" cy="6" r="4" stroke="currentColor" stroke-width="1.5" />
-                            <ellipse opacity="0.5" cx="12" cy="17" rx="7" ry="4" stroke="currentColor" stroke-width="1.5" />
+                    <a href="javascript:;" class="flex gap-2 border-b border-transparent p-4 hover:border-primary hover:text-primary !border-primary text-primary font-semibold text-base text-gray-600 dark:text-gray-400" :class="{'!border-primary text-primary' : tab == 'profile'}" @click="tab='profile'">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5">
+                            <path opacity="0.5" d="M2 12.2039C2 9.91549 2 8.77128 2.5192 7.82274C3.0384 6.87421 3.98695 6.28551 5.88403 5.10813L7.88403 3.86687C9.88939 2.62229 10.8921 2 12 2C13.1079 2 14.1106 2.62229 16.116 3.86687L18.116 5.10812C20.0131 6.28551 20.9616 6.87421 21.4808 7.82274C22 8.77128 22 9.91549 22 12.2039V13.725C22 17.6258 22 19.5763 20.8284 20.7881C19.6569 22 17.7712 22 14 22H10C6.22876 22 4.34315 22 3.17157 20.7881C2 19.5763 2 17.6258 2 13.725V12.2039Z" stroke="currentColor" stroke-width="1.5"></path>
+                            <path d="M12 15L12 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
                         </svg>
                         Profile
                     </a>
                 </li>
                 <li class="inline-block">
-                    <a href="javascript:;" class="flex gap-2 p-4 border-b border-transparent hover:border-primary hover:text-primary" :class="{ '!border-primary text-primary': tab == 'payment-details' }" @click="tab='payment-details'">
-
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
-                            <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" />
-                            <path d="M12 6V18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                            <path d="M15 9.5C15 8.11929 13.6569 7 12 7C10.3431 7 9 8.11929 9 9.5C9 10.8807 10.3431 12 12 12C13.6569 12 15 13.1193 15 14.5C15 15.8807 13.6569 17 12 17C10.3431 17 9 15.8807 9 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    <a href="javascript:;" class="flex gap-2 border-b border-transparent p-4 hover:border-primary hover:text-primary font-semibold text-base text-gray-600 dark:text-gray-400" :class="{'!border-primary text-primary' : tab == 'edit-profile'}" @click="tab='edit-profile'">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5">
+                            <circle cx="12" cy="6" r="4" stroke="currentColor" stroke-width="1.5"></circle>
+                            <ellipse opacity="0.5" cx="12" cy="17" rx="7" ry="4" stroke="currentColor" stroke-width="1.5"></ellipse>
+                        </svg>
+                        Edit Profile
+                    </a>
+                </li>
+                <li class="inline-block">
+                    <a href="javascript:;" class="flex gap-2 border-b border-transparent p-4 hover:border-primary hover:text-primary font-semibold text-base text-gray-600 dark:text-gray-400" :class="{'!border-primary text-primary' : tab == 'payment-details'}" @click="tab='payment-details'">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5">
+                            <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"></circle>
+                            <path d="M12 6V18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                            <path d="M15 9.5C15 8.11929 13.6569 7 12 7C10.3431 7 9 8.11929 9 9.5C9 10.8807 10.3431 12 12 12C13.6569 12 15 13.1193 15 14.5C15 15.8807 13.6569 17 12 17C10.3431 17 9 15.8807 9 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
                         </svg>
                         Payment Details
                     </a>
                 </li>
             </ul>
-            <template x-if="tab === 'profile'">
-                <div class="switch">
-                    <div class="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-3 xl:grid-cols-4">
-                        <div class="panel space-y-1">
-                            <div class="flex items-center justify-between mb-5">
-                                <h5 class="font-semibold text-lg dark:text-white-light">Profile Information</h5>
+        </div>
+
+        <template x-if="tab === 'profile'">
+            <div class="mx-auto px-4 sm:px-12 xl:max-w-5xl xl:px-0 m-auto items-center justify-center -space-y-4 md:flex md:space-y-0 md:-space-x-1 gap-3">
+                <div class="relative z-10 -mx-2 rounded-3xl border dark:border-white/10 bg-white dark:bg-gray-900 shadow-lg shadow-black/5 backdrop-blur-sm md:mx-0 md:w-6/12 md:rounded-tr-3xl lg:w-7/12">
+                    <div class="space-y-6 p-8 sm:p-12">   
+                        <div class="flex items-center gap-2">
+                            <div class="relative flex items-center justify-center group">
+                                <div class="flex flex-col justify-center items-center">   
+                                    <form id="profileForm" action="{% url 'devdmv:update_user_profile_image' %}" method="post" enctype="multipart/form-data" >
+                                        {% csrf_token %}
+                                        <label for="profile_picture" class="cursor-pointer flex items-center justify-center transition hover:z-[1] hover:shadow-2xl hover:shadow-gray-600/10">
+                                            {% if request.user.profile_picture.url %}
+                                                <img src="{{user.profile_picture.url}}" class="w-24 h-24 object-cover rounded-full" alt="profile image">
+                                            {% else %}
+                                                <img src="{% static 'assets/images/user-profile.jpeg' %}" class="w-24 h-24 object-cover rounded-full" alt="profile image">
+                                            {% endif %}
+                                        </label>       
+                                        <div class="flex items-center gap-1 group-hover:text-secondary">
+                                            <span class="group-hover:text-secondary text-gray-500 text-sm">Upload New Image</span>   
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 -translate-x-4 text-2xl opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100">
+                                                <path fill-rule="evenodd" d="M12.97 3.97a.75.75 0 011.06 0l7.5 7.5a.75.75 0 010 1.06l-7.5 7.5a.75.75 0 11-1.06-1.06l6.22-6.22H3a.75.75 0 010-1.5h16.19l-6.22-6.22a.75.75 0 010-1.06z" clip-rule="evenodd"></path>
+                                            </svg>                
+                                        </div>     
+                                        <input id="profile_picture" name="profile_picture" type="file" accept="image/*" class="hidden" onchange="document.getElementById('profileForm').submit();">
+
+                                    </form>  
+                                </div>
+                            </div>
+                            <div class="items-center justify-center">
+                                <a href="{%url 'devdmv:view_profile' %}" class="flex items-center space-x-2 text-blue-600 dark:text-blue-400 mb-1">
+                                    <span class="text-2xl font-semibold">{{user.full_name}}</span>
+                                </a>
+                                <div class="flex items-center gap-2">
+                                    <a href="mailto:{{user.email}}" class="flex items-center gap-2">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0">
+                                            <path opacity="0.5" d="M2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C22 6.34315 22 8.22876 22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12Z" stroke="currentColor" stroke-width="1.5" />
+                                            <path d="M6 8L8.1589 9.79908C9.99553 11.3296 10.9139 12.0949 12 12.0949C13.0861 12.0949 14.0045 11.3296 15.8411 9.79908L18 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                        </svg>
+                                        <span class="transition group-hover:text-secondary">{{user.email}}</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>                     
+                        
+                        <ul class="m-auto w-max space-y-4 py-2 text-gray-600 dark:text-gray-300 text-lg text-gray-600 dark:text-gray-300">
+                            <li class="flex items-center gap-2">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0">
+                                    <path d="M2.3153 12.6978C2.26536 12.2706 2.2404 12.057 2.2509 11.8809C2.30599 10.9577 2.98677 10.1928 3.89725 10.0309C4.07094 10 4.286 10 4.71612 10H15.2838C15.7139 10 15.929 10 16.1027 10.0309C17.0132 10.1928 17.694 10.9577 17.749 11.8809C17.7595 12.057 17.7346 12.2706 17.6846 12.6978L17.284 16.1258C17.1031 17.6729 16.2764 19.0714 15.0081 19.9757C14.0736 20.6419 12.9546 21 11.8069 21H8.19303C7.04537 21 5.9263 20.6419 4.99182 19.9757C3.72352 19.0714 2.89681 17.6729 2.71598 16.1258L2.3153 12.6978Z" stroke="currentColor" stroke-width="1.5"></path>
+                                    <path opacity="0.5" d="M17 17H19C20.6569 17 22 15.6569 22 14C22 12.3431 20.6569 11 19 11H17.5" stroke="currentColor" stroke-width="1.5"></path>
+                                    <path opacity="0.5" d="M10.0002 2C9.44787 2.55228 9.44787 3.44772 10.0002 4C10.5524 4.55228 10.5524 5.44772 10.0002 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                    <path d="M4.99994 7.5L5.11605 7.38388C5.62322 6.87671 5.68028 6.0738 5.24994 5.5C4.81959 4.9262 4.87665 4.12329 5.38382 3.61612L5.49994 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                    <path d="M14.4999 7.5L14.6161 7.38388C15.1232 6.87671 15.1803 6.0738 14.7499 5.5C14.3196 4.9262 14.3767 4.12329 14.8838 3.61612L14.9999 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                </svg>
+                                Web Developer
+                            </li>
+    
+                            <li class="flex items-center gap-2">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0">
+                                    <path opacity="0.5" d="M4 10.1433C4 5.64588 7.58172 2 12 2C16.4183 2 20 5.64588 20 10.1433C20 14.6055 17.4467 19.8124 13.4629 21.6744C12.5343 22.1085 11.4657 22.1085 10.5371 21.6744C6.55332 19.8124 4 14.6055 4 10.1433Z" stroke="currentColor" stroke-width="1.5"></path>
+                                    <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="1.5"></circle>
+                                </svg>
+                                New York, USA
+                            </li>
+                            {% if user.work_place %}
+                            <li class="flex items-center gap-2">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0">
+                                    <path d="M2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C22 6.34315 22 8.22876 22 12V14C22 17.7712 22 19.6569 20.8284 20.8284C19.6569 22 17.7712 22 14 22H10C6.22876 22 4.34315 22 3.17157 20.8284C2 19.6569 2 17.7712 2 14V12Z" stroke="currentColor" stroke-width="1.5" />
+                                    <path opacity="0.5" d="M7 4V2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                    <path opacity="0.5" d="M17 4V2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                    <path opacity="0.5" d="M2 9H22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                </svg>
+                                {{user.work_place}}
+                            </li>
+                            {% endif %}
+                            {% if user.address %}
+                            <li class="flex items-center gap-2">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0">
+                                    <path opacity="0.5" d="M4 10.1433C4 5.64588 7.58172 2 12 2C16.4183 2 20 5.64588 20 10.1433C20 14.6055 17.4467 19.8124 13.4629 21.6744C12.5343 22.1085 11.4657 22.1085 10.5371 21.6744C6.55332 19.8124 4 14.6055 4 10.1433Z" stroke="currentColor" stroke-width="1.5" />
+                                    <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="1.5" />
+                                </svg>
+                                {{user.address}}
+                            </li>
+                            {% endif %}
+                            {% if user.phone_number %}
+                            <li>
+                                <a href="javascript:;" class="flex items-center gap-2">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0">
+                                        <path opacity="0.5" d="M2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C22 6.34315 22 8.22876 22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12Z" stroke="currentColor" stroke-width="1.5" />
+                                        <path d="M6 8L8.1589 9.79908C9.99553 11.3296 10.9139 12.0949 12 12.0949C13.0861 12.0949 14.0045 11.3296 15.8411 9.79908L18 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                    </svg>
+                                    <span class="text-primary">+1 {{user.phone_number}}</span></a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                        <ul class="mt-7 flex items-center justify-center gap-2">
+                            {% if user.linkedin_url %}
+                            <li>               
+                                <a class="btn btn-dark flex items-center justify-center rounded-full w-10 h-10 p-0" href="{{user.linkedin_url}}" target="_blank">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"  fill="currentColor" class="bi bi-linkedin" class="w-5 h-5">
+                                            <path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/>
+                                    </svg>
+                                </a>
+                            </li>
+                            {% endif %}
+                            {% if user.twitter_url %}
+                            <li>
+                                <a class="btn btn-dark flex items-center justify-center rounded-full w-10 h-10 p-0" href="{{user.twitter_url}}"  target="_blank">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-twitter-x" viewBox="0 0 16 16">
+                                        <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/>
+                                    </svg>
+                                </a>
+                            </li>
+                            {% endif %}
+                            {% if user.facebook_url %}
+                            <li>               
+                                <a class="btn btn-dark flex items-center justify-center rounded-full w-10 h-10 p-0" href="{{user.facebook_url}}"  target="_blank">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
+                                        <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/>
+                                    </svg>
+                                </a>
+                            </li>
+                            {% endif %}
+                            {% if user.github_url %}
+                            <li>
+                                <a class="btn btn-dark flex items-center justify-center rounded-full w-10 h-10 p-0" href="{{user.github_url}}" target="_blank">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                                        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
+                                        </path>
+                                    </svg>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+        
+                <div class="relative mx-4 rounded-3xl shadow-2xl shadow-gray-600/10 border dark:border-white/10 bg-white dark:bg-gray-900 dark:shadow-none md:mx-0 md:w-6/12 md:rounded-tr-3xl lg:w-7/12">
+                    <div class="relative p-4 md:rounded-r-2xl md:p-6 lg:p-12">
+                        <div class="flex items-center gap-4">
+                       
+                            <div class="relative flex items-center justify-center">
+                                <img src="{% static 'assets/icons/upload-file.png' %}" class="w-12" width="512" height="512" alt="upload illustration">
+                            </div>
+                    
+                            <div>
+                                <h2 class="text-2xl font-semibold">Dashboard</h2>
+                                <p class="mt-1 ">For teams with 100+ employees</p>
+                            </div>
+                        </div>
+    
+                        <p class="my-8 font-semibold text-base text-gray-600 dark:text-gray-400">Voluptatum iure rerum qui Voluptates dignissimos quibusdam reiciendis soluta tempore illum possimus esse.</p>
+                        
+                        <div class="mb-8 grid grid-cols-2 rounded-3xl border dark:border-white/10 bg-white dark:bg-gray-900 dark:text-gray-600 [&amp;>*]:border-gray-700 [&amp;>*]:p-4 [&amp;>*]:dark:border-gray-200 text-gray-700 dark:text-white">
+                            <div class="flex justify-center gap-2 border-b dark:border-white/10 p-5">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5 opacity-60">
+                                    <path fill-rule="evenodd" d="M9.315 7.584C12.195 3.883 16.695 1.5 21.75 1.5a.75.75 0 01.75.75c0 5.056-2.383 9.555-6.084 12.436A6.75 6.75 0 019.75 22.5a.75.75 0 01-.75-.75v-4.131A15.838 15.838 0 016.382 15H2.25a.75.75 0 01-.75-.75 6.75 6.75 0 017.815-6.666zM15 6.75a2.25 2.25 0 100 4.5 2.25 2.25 0 000-4.5z" clip-rule="evenodd"></path>
+                                    <path d="M5.26 17.242a.75.75 0 10-.897-1.203 5.243 5.243 0 00-2.05 5.022.75.75 0 00.625.627 5.243 5.243 0 005.022-2.051.75.75 0 10-1.202-.897 3.744 3.744 0 01-3.008 1.51c0-1.23.592-2.323 1.51-3.008z"></path>
+                                </svg>
+                                Active Apps - 5
+                            </div>
+                            <div class="flex justify-center gap-2 border-b border-l dark:border-white/10 p-5">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5 opacity-60">
+                                    <path fill-rule="evenodd" d="M9.315 7.584C12.195 3.883 16.695 1.5 21.75 1.5a.75.75 0 01.75.75c0 5.056-2.383 9.555-6.084 12.436A6.75 6.75 0 019.75 22.5a.75.75 0 01-.75-.75v-4.131A15.838 15.838 0 016.382 15H2.25a.75.75 0 01-.75-.75 6.75 6.75 0 017.815-6.666zM15 6.75a2.25 2.25 0 100 4.5 2.25 2.25 0 000-4.5z" clip-rule="evenodd"></path>
+                                    <path d="M5.26 17.242a.75.75 0 10-.897-1.203 5.243 5.243 0 00-2.05 5.022.75.75 0 00.625.627 5.243 5.243 0 005.022-2.051.75.75 0 10-1.202-.897 3.744 3.744 0 01-3.008 1.51c0-1.23.592-2.323 1.51-3.008z"></path>
+                                </svg>
+                                Monthly Visitors - 20k
+                            </div>
+                            <div class="flex justify-center gap-2 p-5">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5 opacity-60">
+                                    <path fill-rule="evenodd" d="M12.963 2.286a.75.75 0 00-1.071-.136 9.742 9.742 0 00-3.539 6.177A7.547 7.547 0 016.648 6.61a.75.75 0 00-1.152-.082A9 9 0 1015.68 4.534a7.46 7.46 0 01-2.717-2.248zM15.75 14.25a3.75 3.75 0 11-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 011.925-3.545 3.75 3.75 0 013.255 3.717z" clip-rule="evenodd"></path>
+                                </svg>
+                                Live Features - 29
+                            </div>
+                            <div class="flex justify-center gap-2 border-l dark:border-white/10 p-5">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5 opacity-60">
+                                    <path fill-rule="evenodd" d="M9 4.5a.75.75 0 01.721.544l.813 2.846a3.75 3.75 0 002.576 2.576l2.846.813a.75.75 0 010 1.442l-2.846.813a3.75 3.75 0 00-2.576 2.576l-.813 2.846a.75.75 0 01-1.442 0l-.813-2.846a3.75 3.75 0 00-2.576-2.576l-2.846-.813a.75.75 0 010-1.442l2.846-.813A3.75 3.75 0 007.466 7.89l.813-2.846A.75.75 0 019 4.5zM18 1.5a.75.75 0 01.728.568l.258 1.036c.236.94.97 1.674 1.91 1.91l1.036.258a.75.75 0 010 1.456l-1.036.258c-.94.236-1.674.97-1.91 1.91l-.258 1.036a.75.75 0 01-1.456 0l-.258-1.036a2.625 2.625 0 00-1.91-1.91l-1.036-.258a.75.75 0 010-1.456l1.036-.258a2.625 2.625 0 001.91-1.91l.258-1.036A.75.75 0 0118 1.5zM16.5 15a.75.75 0 01.712.513l.394 1.183c.15.447.5.799.948.948l1.183.395a.75.75 0 010 1.422l-1.183.395c-.447.15-.799.5-.948.948l-.395 1.183a.75.75 0 01-1.422 0l-.395-1.183a1.5 1.5 0 00-.948-.948l-1.183-.395a.75.75 0 010-1.422l1.183-.395c.447-.15.799-.5.948-.948l.395-1.183A.75.75 0 0116.5 15z" clip-rule="evenodd"></path>
+                                </svg>
+                                AI Integration - On
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </template>
+        <template x-if="tab === 'edit-profile'">
+            <div class="mt-16 grid overflow-hidden sm:grid-cols-1 lg:grid-cols-3 gap-4 lg:divide-y-0 xl:grid-cols-3">
+                <div class="group relative bg-white dark:bg-gray-900 transition hover:z-[1] hover:shadow-2xl hover:shadow-gray-600/10 rounded-3xl border backdrop-blur-sm dark:border-white/10 dark:bg-gray-900">
+                    <div class="relative space-y-8 py-6 p-6">
+                        <div class="space-y-2">
+                            <div class="mb-10 flex items-center justify-between">
+                                <h5 class="text-2xl font-semibold text-gray-700 dark:text-white">
+                                    Profile Information
+                                </h5>
                                 <form id="profileForm" action="{% url 'devdmv:update_user_profile_image' %}" method="post" enctype="multipart/form-data">
                                     {% csrf_token %}
-                                    <label for="profile_picture" class="cursor-pointer ltr:ml-auto rtl:mr-auto btn btn-primary p-2 rounded-full">
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
-                                            <path opacity="0.5" d="M4 22H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                                            <path d="M14.6296 2.92142L13.8881 3.66293L7.07106 10.4799C6.60933 10.9416 6.37846 11.1725 6.17992 11.4271C5.94571 11.7273 5.74491 12.0522 5.58107 12.396C5.44219 12.6874 5.33894 12.9972 5.13245 13.6167L4.25745 16.2417L4.04356 16.8833C3.94194 17.1882 4.02128 17.5243 4.2485 17.7515C4.47573 17.9787 4.81182 18.0581 5.11667 17.9564L5.75834 17.7426L8.38334 16.8675L8.3834 16.8675C9.00284 16.6611 9.31256 16.5578 9.60398 16.4189C9.94775 16.2551 10.2727 16.0543 10.5729 15.8201C10.8275 15.6215 11.0583 15.3907 11.5201 14.929L11.5201 14.9289L18.3371 8.11195L19.0786 7.37044C20.3071 6.14188 20.3071 4.14999 19.0786 2.92142C17.85 1.69286 15.8581 1.69286 14.6296 2.92142Z" stroke="currentColor" stroke-width="1.5" />
-                                            <path opacity="0.5" d="M13.8879 3.66406C13.8879 3.66406 13.9806 5.23976 15.3709 6.63008C16.7613 8.0204 18.337 8.11308 18.337 8.11308M5.75821 17.7437L4.25732 16.2428" stroke="currentColor" stroke-width="1.5" />
-                                        </svg>
-                                    </label>
-                                    {{ user_profile_image_form.profile_picture }}
+                                    <label for="profile_picture" class="cursor-pointer flex items-center justify-center">
+                                        <img src="{% static 'assets/icons/upload-file.png' %}" class="w-12" width="512" height="512" alt="upload illustration">
+                                    </label>            
                                     <input id="profile_picture" name="profile_picture" type="file" accept="image/*" class="hidden" onchange="document.getElementById('profileForm').submit();">
-                                </form>             
+                                    <span class="group-hover:text-secondary text-sm">Upload Image</span>   
+                                </form>    
                             </div>
-                            <div>
-                                <div class="flex flex-col justify-center items-center">
+                            <div class="flex flex-col justify-center items-center mb-4">
+                                {% if request.user.profile_picture.url %}
                                     {% if 'googleusercontent.com' in request.user.profile_picture|lower %}
-                                        <img src="{{user.profile_picture.url}}" alt="image" class="w-24 h-24 rounded-full object-cover  mb-5" referrerPolicy="no-referrer" />
+                                        <img src="{{user.profile_picture}}" alt="image" class="w-24 h-24 rounded-full object-cover mb-5" alt="profile_image" referrerPolicy="no-referrer" />
                                     {% else %}
-                                        <img src="{{user.profile_picture.url}}" alt="image" class="w-24 h-24 rounded-full object-cover  mb-5" />
+                                        <img src="{{user.profile_picture.url}}" alt="image" class="w-24 h-24 rounded-full object-cover  mb-5" alt="profile_image" />
                                     {% endif %}
-                                    <p class="font-semibold text-primary text-xl">{{user.full_name}}</p>
-                                </div>
-                                <ul class="mt-5 flex flex-col max-w-[160px] m-auto space-y-4 font-semibold text-white-dark">
+                                {% else %}
+                                <img src="{% static 'assets/images/user-profile.jpeg' %}" alt="image" class="w-24 h-24 rounded-full object-cover  mb-5" alt="profile_image" />
+                                {% endif %}
+                                <h5 class="text-xl font-semibold text-gray-700 dark:text-white transition group-hover:text-secondary">
+                                    {{user.full_name}}
+                                </h5>
+                            </div>
+                            <div class="group">
+                                <ul class="mb-7 flex flex-col list-inside list-disc space-y-4 justify-center items-center m-auto font-semibold text-base text-gray-600 dark:text-gray-400">
+                                    <li>
+                                        <a href="mailto:{{user.email}}" class="flex items-center gap-2">
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0">
+                                                <path opacity="0.5" d="M2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C22 6.34315 22 8.22876 22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12Z" stroke="currentColor" stroke-width="1.5" />
+                                                <path d="M6 8L8.1589 9.79908C9.99553 11.3296 10.9139 12.0949 12 12.0949C13.0861 12.0949 14.0045 11.3296 15.8411 9.79908L18 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                            </svg>
+                                            <span class="transition group-hover:text-secondary">{{user.email}}</span></a>
+                                    </li>
                                     {% if user.job %}
                                     <li class="flex items-center gap-2">
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0">
@@ -153,14 +376,6 @@
                                         {{user.address}}
                                     </li>
                                     {% endif %}
-                                    <li>
-                                        <a href="javascript:;" class="flex items-center gap-2">
-                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0">
-                                                <path opacity="0.5" d="M2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C22 6.34315 22 8.22876 22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12Z" stroke="currentColor" stroke-width="1.5" />
-                                                <path d="M6 8L8.1589 9.79908C9.99553 11.3296 10.9139 12.0949 12 12.0949C13.0861 12.0949 14.0045 11.3296 15.8411 9.79908L18 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                                            </svg>
-                                            <span class="text-primary">{{user.email}}</span></a>
-                                    </li>
                                     {% if user.phone_number %}
                                     <li>
                                         <a href="javascript:;" class="flex items-center gap-2">
@@ -211,441 +426,697 @@
                                     </li>
                                     {% endif %}
                                 </ul>
-                            </div>
-                        </div>
-                        <div class="panel lg:col-span-2 xl:col-span-3">
-                            <div class="mb-5">
-                                <h5 class="text-lg font-semibold dark:text-white-light">Your Apps</h5>
-                            </div>
-                            <div class="mb-5">
-                                <div class="table-responsive font-semibold text-[#515365] dark:text-white-light">
-                                    <table id="projectsTable" class="whitespace-nowrap table-hover">
-                                        <thead>
-                                            <tr>
-                                                <th class="">#</th>
-                                                <th class="">App Name</th>   
-                                                <th class="">Category</th>
-                                                <th class="">Status</th>
-                                
-                                                <th class="">Platform</th>
-                                                <th class="">Published Date</th>
-                                                <th class="">Template</th>
-                                                <th class="">Actions</th>
-                                
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {% for project in user_projects %}
-                                                <tr class="cursor-pointer" x-data="{ href: '{{project.uuid}}'}" @click="window.location.href = href">
-                                                    <td>
-                                                        <strong class="text-info">#{{forloop.counter}}</strong>
-                                                    </td>
-                                                    <td>
-                                                        <div class="flex items-center gap-2">
-                                                            {% if project.featured_image %}
-                                                            <img class="w-9 h-9 rounded-full max-w-none"" src="{{project.featured_image.url}}" alt="project-featured-image">
-                                                            {% else %}
-                                                            <img class="w-9 h-9 rounded-full max-w-none"" src="/media/ai-avatar.jpeg" alt="avatar">
-                                                            {% endif %}
-                                                            <div class="font-semibold ms-2">{{project.project_name}}</div>
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                        <span class="badge bg-primary text-center">{{ project.category.name }}</span>
-                                                    </td>
-                                
-                                                    <td>
-                                                        <span class="badge bg-success text-center">{{project.status|title}}</span>
-                                                    </td>
-                                
-                                                    <td class="items-center justify-center text-center">
-                                                        {{ project.get_platform_display }}
-                                                    </td>
-                                                    <td>
-                                                        <div class="flex items-center gap-2">
-                                                            <img class="h-6 w-6 rounded-md object-cover ltr:mr-3 rtl:ml-3" src="{% static 'assets/images/flags/US.svg' %}" alt="avatar">
-                                                            <div>{{ project.published_date }}</div>
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                        <div class="flex items-center w-max">
-                                                            {% if project.template.featured_image %}
-                                                            <img class="h-24 w-full rounded-md object-cover" src="{{project.template.featured_image.url}}" alt="avatar">
-                                                            {% else %}
-                                                            <img class="h-24 w-full rounded-md object-cover" src="/media/ai-avatar.jpeg" alt="avatar">
-                                                            {% endif %}
-                                                        </div>
-                                                    </td>
-                                
-                                                    <td class="items-center justify-center text-center"><div class="flex items-center">
-                                                        <button type="button" class="ltr:mr-2 rtl:ml-2" x-tooltip="Edit">
-                                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5">
-                                                                <path d="M15.2869 3.15178L14.3601 4.07866L5.83882 12.5999L5.83881 12.5999C5.26166 13.1771 4.97308 13.4656 4.7249 13.7838C4.43213 14.1592 4.18114 14.5653 3.97634 14.995C3.80273 15.3593 3.67368 15.7465 3.41556 16.5208L2.32181 19.8021L2.05445 20.6042C1.92743 20.9852 2.0266 21.4053 2.31063 21.6894C2.59466 21.9734 3.01478 22.0726 3.39584 21.9456L4.19792 21.6782L7.47918 20.5844L7.47919 20.5844C8.25353 20.3263 8.6407 20.1973 9.00498 20.0237C9.43469 19.8189 9.84082 19.5679 10.2162 19.2751C10.5344 19.0269 10.8229 18.7383 11.4001 18.1612L11.4001 18.1612L19.9213 9.63993L20.8482 8.71306C22.3839 7.17735 22.3839 4.68748 20.8482 3.15178C19.3125 1.61607 16.8226 1.61607 15.2869 3.15178Z" stroke="currentColor" stroke-width="1.5"></path>
-                                                                <path opacity="0.5" d="M14.36 4.07812C14.36 4.07812 14.4759 6.04774 16.2138 7.78564C17.9517 9.52354 19.9213 9.6394 19.9213 9.6394M4.19789 21.6777L2.32178 19.8015" stroke="currentColor" stroke-width="1.5"></path>
-                                                            </svg>
-                                                        </button>
-                                                        <button type="button" x-tooltip="Delete">
-                                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
-                                                                <path opacity="0.5" d="M9.17065 4C9.58249 2.83481 10.6937 2 11.9999 2C13.3062 2 14.4174 2.83481 14.8292 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                                                <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                                                <path d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                                                <path opacity="0.5" d="M9.5 11L10 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                                                <path opacity="0.5" d="M14.5 11L14 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                                            </svg>
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                            {% endfor %}
-                                        </tbody>
-                                    </table>
+                                <div class="mb-4 flex items-center justify-between font-semibold">
+                                    <p class="flex items-center rounded-full bg-dark px-2 py-1 text-xs font-semibold text-white-light">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 ltr:mr-1 rtl:ml-1">
+                                            <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"></circle>
+                                            <path d="M12 8V12L14.5 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        </svg>
+                                        5 Days Left
+                                    </p>
+                                    <p class="text-info">$25 / month</p>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                        <div class="panel space-y-5">
-                            <form method="POST" action="{%url 'devdmv:update_user_profile' %}" >
-                                {% csrf_token %}
-                                <h5 class="font-semibold text-lg mb-4">Edit Name</h5>
-                                <p>Current name: <span class="text-primary">{{ user.full_name }}</p>
-                                <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-5 mt-5">
-                                    <div>
-                                    <label for="userFirstName">First Name</label>
-                                    {{ user_form.first_name }}
-                                    </div>
-                                    <div>
-                                        <label for="userLastName">Last Name</label>
-                                        {{ user_form.last_name }} 
-                                    </div>
-                                    <div class="sm:col-span-2 mt-3">
-                                        <button type="submit" class="btn btn-primary">Save</button>
-                                    </div>
+                                <div class="mb-5 h-2.5 overflow-hidden rounded-full bg-dark-light p-0.5 dark:bg-dark-light/10">
+                                    <div class="relative h-full w-full rounded-full bg-gradient-to-r from-[#f67062] to-[#fc5296]" style="width: 65%"></div>
                                 </div>
-                                <div class="flex flex-col text-danger mt-5"><span><strong class="ltr:mr-1 rtl:ml-1">{{ user_form.first_name.errors }} {{ user_form.last_name.errors }}</strong></span></div>
-                            </form>
-                        </div>
-                        <div class="panel space-y-5">
-                            <h5 class="font-semibold text-lg mb-4">Edit Email</h5>
-                            <p>Current email: <span class="text-primary">{{ user.email }}</p>
-                            <form method="POST" action="{%url 'devdmv:update_user_profile' %}">
-                                {% csrf_token %}
-                                <label for="userEmail" class="text-white-dark">Enter your new email address</label>
-                                <div class="flex flex-1">
-                                    {{ user_form.email }}                                        
-                                    <button type="submit" class="btn btn-primary ltr:rounded-l-none rtl:rounded-r-none">Save</button>
-                                </div>
-                                <div class="flex flex-col text-danger mt-5"><span><strong class="ltr:mr-1 rtl:ml-1">{{ user_form.email.errors }}</strong></span></div>
-                            </form>
-                        </div>
-                        <div class="panel space-y-5">
-                            <form action="{% url 'devdmv:update_user_profile' %}" method="POST" >
-                                {% csrf_token %}
-                                <h5 class="font-semibold text-lg mb-4">Edit Phone Number</h5>
-                                {% if user.phone_number %}<p>Current number: <span class="text-primary">{{user.phone_number}}</span></p>{% endif %}
-                                <label for="userPhoneNumber" class="text-white-dark mt-5">Enter your new phone number</label>
-                                <div class="flex">
-                                    {{ user_form.phone_number }}                                     
-                                    <button type="submit" class="btn btn-primary ltr:rounded-l-none rtl:rounded-r-none">Save</button>
-                                </div> 
-                                <div class="flex flex-col text-danger mt-5"><span><strong class="ltr:mr-1 rtl:ml-1">{{ user_form.phone_number.errors }}</strong></span></div>
-                            </form>
-                        </div>
-                    </div>
-                    <form action="{% url 'devdmv:update_user_social_media_profile' %}" method="POST" class="border border-[#ebedf2] dark:border-[#191e3a] rounded-md p-4 bg-white dark:bg-[#0e1726] mt-5">
-                        {% csrf_token %}
-                        <h6 class="text-lg font-bold mb-5">Social</h6>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          
-                            <div class="flex">
-                                <div class="flex justify-center items-center rounded px-3 font-semibold dark:bg-[#1b2e4b] ltr:mr-2 rtl:ml-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"  fill="currentColor" class="bi bi-linkedin" class="w-5 h-5">
-                                        <path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/>
-                                    </svg>
-                                </div>                      
-                                {{ social_media_form.linkedin_url }}
-                                {{ social_media_form.errors }}      
-                            </div>
-                            <div class="flex">
-                                <div class="flex justify-center items-center rounded px-3 font-semibold dark:bg-[#1b2e4b] ltr:mr-2 rtl:ml-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
-                                        <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"></path>
-                                      </svg>
-                                </div>
-                                {{ social_media_form.facebook_url }}
-                                {{ social_media_form.facebook_url.errors }}     
-                            </div>
-                            <div class="flex">
-                                <div class="flex justify-center items-center rounded px-3 font-semibold dark:bg-[#1b2e4b] ltr:mr-2 rtl:ml-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-twitter-x" viewBox="0 0 16 16">
-                                        <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/>
-                                    </svg>
-                                </div>
-                                {{ social_media_form.twitter_url }}
-                                {{ social_media_form.twitter_url.errors }} 
-                            </div>
-                            <div class="flex">
-                                <div class="flex justify-center items-center rounded px-3 font-semibold dark:bg-[#1b2e4b] ltr:mr-2 rtl:ml-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
-                                        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
-                                        </path>
-                                    </svg>
-                                </div>
-                                {{ social_media_form.github_url }}
-                                {{ social_media_form.github_url.errors }} 
-                            </div>
-                            <div class="sm:col-span-2 mt-3 flex justify-center items-center text-center">
-                                <button type="submit" class="btn btn-primary">Save</button>
-                            </div>
-                        </div>
-                    </form>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5 mt-5">
-                        <div x-data="{ theme: $store.app.theme }" class="panel space-y-5">
-                            <h5 class="font-semibold text-lg mb-4">Choose Mode</h5>
-                            <div class="flex justify-around">
-                                <label class="inline-flex cursor-pointer">
-                                    <input 
-                                        class="form-radio ltr:mr-4 rtl:ml-4 cursor-pointer" 
-                                        type="radio" 
-                                        name="flexRadioDefault" 
-                                        x-model="theme" 
-                                        value="light"
-                                        @click="$store.app.toggleTheme('light')" 
-                                    />
-                                    <span>
-                                        <img 
-                                            class="ms-3" 
-                                            width="100" 
-                                            height="68" 
-                                            alt="settings-light" 
-                                            src="{% static 'assets/images/settings-light.svg' %}" 
-                                        />
-                                    </span>
-                                </label>
-                        
-                                <label class="inline-flex cursor-pointer">
-                                    <input 
-                                        class="form-radio ltr:mr-4 rtl:ml-4 cursor-pointer" 
-                                        type="radio" 
-                                        name="flexRadioDefault" 
-                                        x-model="theme" 
-                                        value="dark"
-                                        @click="$store.app.toggleTheme('dark')" 
-                                    />
-                                    <span>
-                                        <img 
-                                            class="ms-3" 
-                                            width="100" 
-                                            height="68" 
-                                            alt="settings-dark" 
-                                            src="{% static 'assets/images/settings-dark.svg' %}" 
-                                        />
-                                    </span>
-                                </label>
-                            </div>
-                        </div>
-                        <div class="panel space-y-5">
-                            <h5 class="font-semibold text-lg mb-4">Delete Account</h5>
-                            <p>Once you delete the account, there is no going back. Please be certain.</p>
-                            <button class="btn btn-danger btn-delete-account">Delete my account</button>
-                        </div>
-                    </div>
-                </div>
-            </template>
-            <template x-if="tab === 'payment-details'">
-                <div>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
-                        <div class="panel">
-                            <div class="mb-5">
-                                <h5 class="font-semibold text-lg mb-4">Billing Address</h5>
-                                <p>Changes to your <span class="text-primary">Billing</span> information will take
-                                    effect starting with scheduled payment and will be refelected on your next
-                                    invoice.</p>
-                            </div>
-                            <div class="mb-5">
-                                <div class="border-b border-[#ebedf2] dark:border-[#1b2e4b]">
-                                    <div class="flex items-start justify-between py-3">
-                                        <h6 class="text-[#515365] font-bold dark:text-white-dark text-[15px]">
-                                            Address #1 <span class="block text-white-dark dark:text-white-light font-normal text-xs mt-1">2249
-                                                Caynor Circle, New Brunswick, New Jersey</span></h6>
-                                        <div class="flex items-start justify-between ltr:ml-auto rtl:mr-auto">
-                                            <button class="btn btn-dark">Edit</button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="border-b border-[#ebedf2] dark:border-[#1b2e4b]">
-                                    <div class="flex items-start justify-between py-3">
-                                        <h6 class="text-[#515365] font-bold dark:text-white-dark text-[15px]">
-                                            Address #2 <span class="block text-white-dark dark:text-white-light font-normal text-xs mt-1">4262
-                                                Leverton Cove Road, Springfield, Massachusetts</span></h6>
-                                        <div class="flex items-start justify-between ltr:ml-auto rtl:mr-auto">
-                                            <button class="btn btn-dark">Edit</button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="flex items-start justify-between py-3">
-                                        <h6 class="text-[#515365] font-bold dark:text-white-dark text-[15px]">
-                                            Address #3 <span class="block text-white-dark dark:text-white-light font-normal text-xs mt-1">2692
-                                                Berkshire Circle, Knoxville, Tennessee</span></h6>
-                                        <div class="flex items-start justify-between ltr:ml-auto rtl:mr-auto">
-                                            <button class="btn btn-dark">Edit</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <button class="btn btn-primary">Add Address</button>
-                        </div>
-                        <div class="panel">
-                            <div class="mb-5">
-                                <h5 class="font-semibold text-lg mb-4">Payment History</h5>
-                                <p>Changes to your <span class="text-primary">Payment Method</span> information
-                                    will take effect starting with scheduled payment and will be refelected on your
-                                    next invoice.</p>
-                            </div>
-                            <div class="mb-5">
-                                <div class="border-b border-[#ebedf2] dark:border-[#1b2e4b]">
-                                    <div class="flex items-start justify-between py-3">
-                                        <div class="flex-none ltr:mr-4 rtl:ml-4">
-                                            <img src="{% static 'assets/images/card-americanexpress.svg' %}" alt="image" />
-                                        </div>
-                                        <h6 class="text-[#515365] font-bold dark:text-white-dark text-[15px]">
-                                            Mastercard <span class="block text-white-dark dark:text-white-light font-normal text-xs mt-1">XXXX
-                                                XXXX XXXX 9704</span></h6>
-                                        <div class="flex items-start justify-between ltr:ml-auto rtl:mr-auto">
-                                            <button class="btn btn-dark">Edit</button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="border-b border-[#ebedf2] dark:border-[#1b2e4b]">
-                                    <div class="flex items-start justify-between py-3">
-                                        <div class="flex-none ltr:mr-4 rtl:ml-4">
-                                            <img src="{% static 'assets/images/card-mastercard.svg' %}" alt="image" />
-                                        </div>
-                                        <h6 class="text-[#515365] font-bold dark:text-white-dark text-[15px]">
-                                            American Express<span class="block text-white-dark dark:text-white-light font-normal text-xs mt-1">XXXX
-                                                XXXX XXXX 310</span></h6>
-                                        <div class="flex items-start justify-between ltr:ml-auto rtl:mr-auto">
-                                            <button class="btn btn-dark">Edit</button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="flex items-start justify-between py-3">
-                                        <div class="flex-none ltr:mr-4 rtl:ml-4">
-                                            <img src="{% static 'assets/images/card-visa.svg' %}" alt="image" />
-                                        </div>
-                                        <h6 class="text-[#515365] font-bold dark:text-white-dark text-[15px]">
-                                            Visa<span class="block text-white-dark dark:text-white-light font-normal text-xs mt-1">XXXX
-                                                XXXX XXXX 5264</span></h6>
-                                        <div class="flex items-start justify-between ltr:ml-auto rtl:mr-auto">
-                                            <button class="btn btn-dark">Edit</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <button class="btn btn-primary">Add Payment Method</button>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                        <div class="panel">
-                            <div class="mb-5">
-                                <h5 class="font-semibold text-lg mb-4">Add Billing Address</h5>
-                                <p>Changes your New <span class="text-primary">Billing</span> Information.</p>
-                            </div>
-                            <div class="mb-5">
-                                <form>
-                                    <div class="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        <div>
-                                            <label for="billingName">Name</label>
-                                            <input id="billingName" type="text" placeholder="Enter Name" class="form-input" />
-                                        </div>
-                                        <div>
-                                            <label for="billingEmail">Email</label>
-                                            <input id="billingEmail" type="email" placeholder="Enter Email" class="form-input" />
-                                        </div>
-                                    </div>
-                                    <div class="mb-5">
-                                        <label for="billingAddress">Address</label>
-                                        <input id="billingAddress" type="text" placeholder="Enter Address" class="form-input" />
-                                    </div>
-                                    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-5">
-                                        <div class="md:col-span-2">
-                                            <label for="billingCity">City</label>
-                                            <input id="billingCity" type="text" placeholder="Enter City" class="form-input" />
-                                        </div>
-                                        <div>
-                                            <label for="billingState">State</label>
-                                            <select id="billingState" class="form-select text-white-dark">
-                                                <option>Choose...</option>
-                                                <option>...</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label for="billingZip">Zip</label>
-                                            <input id="billingZip" type="text" placeholder="Enter Zip" class="form-input" />
-                                        </div>
-                                    </div>
-                                    <button type="button" class="btn btn-primary">Add</button>
-                                </form>
-                            </div>
-                        </div>
-                        <div class="panel">
-                            <div class="mb-5">
-                                <h5 class="font-semibold text-lg mb-4">Add Payment Method</h5>
-                                <p>Changes your New <span class="text-primary">Payment Method</span> Information.
-                                </p>
-                            </div>
-                            <div class="mb-5">
-                                <form>
-                                    <div class="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        <div>
-                                            <label for="payBrand">Card Brand</label>
-                                            <select id="payBrand" class="form-select text-white-dark">
-                                                <option selected="">Mastercard</option>
-                                                <option>American Express</option>
-                                                <option>Visa</option>
-                                                <option>Discover</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label for="payNumber">Card Number</label>
-                                            <input id="payNumber" type="text" placeholder="Card Number" class="form-input" />
-                                        </div>
-                                    </div>
-                                    <div class="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        <div>
-                                            <label for="payHolder">Holder Name</label>
-                                            <input id="payHolder" type="text" placeholder="Holder Name" class="form-input" />
-                                        </div>
-                                        <div>
-                                            <label for="payCvv">CVV/CVV2</label>
-                                            <input id="payCvv" type="text" placeholder="CVV" class="form-input" />
-                                        </div>
-                                    </div>
-                                    <div class="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        <div>
-                                            <label for="payExp">Card Expiry</label>
-                                            <input id="payExp" type="text" placeholder="Card Expiry" class="form-input" />
-                                        </div>
-                                    </div>
-                                    <button type="button" class="btn btn-primary">Add</button>
-                                </form>
                             </div>
                         </div>
                     </div>
                 </div>
-            </template>
+                <div class="group relative bg-white dark:bg-gray-900 transition hover:z-[1] hover:shadow-2xl hover:shadow-gray-600/10 rounded-3xl border backdrop-blur-sm dark:border-white/10 dark:bg-gray-900">
+                    <div class="relative space-y-8 py-6 p-6">
+                        <div class="space-y-2">
+                            <div class="mb-10 flex items-center justify-between">
+                                <h5 class="text-2xl font-semibold text-gray-700 dark:text-white transition group-hover:text-secondary">
+                                    Pro Plan
+                                </h5>
+                                <img src="https://cdn-icons-png.flaticon.com/512/4341/4341134.png" class="w-12" width="512" height="512" alt="burger illustration">
+        
+                            </div>
+                            <div class="group">
+                                <ul class="mb-7 list-inside list-disc space-y-2 font-semibold text-base text-gray-600 dark:text-gray-400">
+                                    <li>10,000 Monthly Visitors</li>
+                                    <li>Unlimited Reports</li>
+                                    <li>2 Years Data Storage</li>
+                                </ul>
+                                <div class="mb-4 flex items-center justify-between font-semibold">
+                                    <p class="flex items-center rounded-full bg-dark px-2 py-1 text-xs font-semibold text-white-light">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 ltr:mr-1 rtl:ml-1">
+                                            <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"></circle>
+                                            <path d="M12 8V12L14.5 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        </svg>
+                                        5 Days Left
+                                    </p>
+                                    <p class="text-info">$25 / month</p>
+                                </div>
+                                <div class="mb-5 h-2.5 overflow-hidden rounded-full bg-dark-light p-0.5 dark:bg-dark-light/10">
+                                    <div class="relative h-full w-full rounded-full bg-gradient-to-r from-[#f67062] to-[#fc5296]" style="width: 65%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="#" class="flex items-center justify-between group-hover:text-secondary">
+                            <span class="text-sm">Renew Now</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 -translate-x-4 text-2xl opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100">
+                                <path fill-rule="evenodd" d="M12.97 3.97a.75.75 0 011.06 0l7.5 7.5a.75.75 0 010 1.06l-7.5 7.5a.75.75 0 11-1.06-1.06l6.22-6.22H3a.75.75 0 010-1.5h16.19l-6.22-6.22a.75.75 0 010-1.06z" clip-rule="evenodd"></path>
+                            </svg>                
+                        </a>
+                    </div>
+                </div>
+            </div>  
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5 mt-5">
+                <div x-data="{ theme: $store.app.theme }" class="panel space-y-5 rounded-md px-4 py-8 border border-[#ebedf2] dark:border-[#191e3a] bg-white/60 dark:bg-black/50 bg-[url('../images/knowledge/pattern.png')] bg-center bg-repeat-y bg-auto shadow-lg shadow-black/5 backdrop-blur-sm">
+                    <h5 class="font-semibold text-lg mb-4">Choose Mode</h5>
+                    <div class="flex justify-around">
+                        <label class="inline-flex cursor-pointer">
+                            <input class="form-radio ltr:mr-4 rtl:ml-4 cursor-pointer" type="radio" name="flexRadioDefault" x-model="theme" value="light" @click="$store.app.toggleTheme('light')">
+                            <span>
+                                <img class="ms-3" width="100" height="68" alt="settings-light" src="/static/assets/images/settings-light.svg">
+                            </span>
+                        </label>
+                
+                        <label class="inline-flex cursor-pointer">
+                            <input class="form-radio ltr:mr-4 rtl:ml-4 cursor-pointer" type="radio" name="flexRadioDefault" x-model="theme" value="dark" @click="$store.app.toggleTheme('dark')">
+                            <span>
+                                <img class="ms-3" width="100" height="68" alt="settings-dark" src="/static/assets/images/settings-dark.svg">
+                            </span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="panel space-y-5 rounded-md px-4 py-8 border border-[#ebedf2] dark:border-[#191e3a] bg-white dark:bg-gray-900 shadow-lg shadow-black/5 backdrop-blur-sm">
+                    <h5 class="font-semibold text-lg mb-4">Delete Account</h5>
+                    <p>Once you delete the account, there is no going back. Please be certain.</p>
+                    <button class="btn btn-danger btn-delete-account">Delete my account</button>
+                </div>
+            </div>
+        </template> 
+        <template x-if="tab === 'payment-details'">
+            <div>
+                <div class="pt-5">
+                    <div class="flex items-center justify-between mb-5">
+                        <h5 class="font-semibold text-lg dark:text-white-light">Account Settings</h5>
+                    </div>
+            
+                    
+                    <div x-data="{ tab: 'profile' }">
+                        <ul class="sm:flex font-semibold border-b border-[#ebedf2] dark:border-[#191e3a] mb-5 whitespace-nowrap overflow-y-auto">
+                            <li class="inline-block">
+                                <a href="javascript:;" class="flex gap-2 p-4 border-b border-transparent hover:border-primary hover:text-primary" :class="{ '!border-primary text-primary': tab == 'profile' }" @click="tab='profile'">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
+                                        <circle cx="12" cy="6" r="4" stroke="currentColor" stroke-width="1.5" />
+                                        <ellipse opacity="0.5" cx="12" cy="17" rx="7" ry="4" stroke="currentColor" stroke-width="1.5" />
+                                    </svg>
+                                    Profile
+                                </a>
+                            </li>
+                            <li class="inline-block">
+                                <a href="javascript:;" class="flex gap-2 p-4 border-b border-transparent hover:border-primary hover:text-primary" :class="{ '!border-primary text-primary': tab == 'payment-details' }" @click="tab='payment-details'">
+            
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
+                                        <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" />
+                                        <path d="M12 6V18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                        <path d="M15 9.5C15 8.11929 13.6569 7 12 7C10.3431 7 9 8.11929 9 9.5C9 10.8807 10.3431 12 12 12C13.6569 12 15 13.1193 15 14.5C15 15.8807 13.6569 17 12 17C10.3431 17 9 15.8807 9 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                    </svg>
+                                    Payment Details
+                                </a>
+                            </li>
+                        </ul>
+                        <template x-if="tab === 'profile'">
+                            <div class="switch">
+                                <div class="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-3 xl:grid-cols-4 ">
+                                    <div class="panel space-y-1">
+                                        <div class="flex items-center justify-between mb-5">
+                                            <h5 class="font-semibold text-lg dark:text-white-light">Profile Information</h5>
+                                            <form id="profileForm" action="{% url 'devdmv:update_user_profile_image' %}" method="post" enctype="multipart/form-data">
+                                                {% csrf_token %}
+                                                <label for="profile_picture" class="cursor-pointer ltr:ml-auto rtl:mr-auto btn btn-primary p-2 rounded-full">
+                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
+                                                        <path opacity="0.5" d="M4 22H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                                        <path d="M14.6296 2.92142L13.8881 3.66293L7.07106 10.4799C6.60933 10.9416 6.37846 11.1725 6.17992 11.4271C5.94571 11.7273 5.74491 12.0522 5.58107 12.396C5.44219 12.6874 5.33894 12.9972 5.13245 13.6167L4.25745 16.2417L4.04356 16.8833C3.94194 17.1882 4.02128 17.5243 4.2485 17.7515C4.47573 17.9787 4.81182 18.0581 5.11667 17.9564L5.75834 17.7426L8.38334 16.8675L8.3834 16.8675C9.00284 16.6611 9.31256 16.5578 9.60398 16.4189C9.94775 16.2551 10.2727 16.0543 10.5729 15.8201C10.8275 15.6215 11.0583 15.3907 11.5201 14.929L11.5201 14.9289L18.3371 8.11195L19.0786 7.37044C20.3071 6.14188 20.3071 4.14999 19.0786 2.92142C17.85 1.69286 15.8581 1.69286 14.6296 2.92142Z" stroke="currentColor" stroke-width="1.5" />
+                                                        <path opacity="0.5" d="M13.8879 3.66406C13.8879 3.66406 13.9806 5.23976 15.3709 6.63008C16.7613 8.0204 18.337 8.11308 18.337 8.11308M5.75821 17.7437L4.25732 16.2428" stroke="currentColor" stroke-width="1.5" />
+                                                    </svg>
+                                                </label>
+                                                {{ user_profile_image_form.profile_picture }}
+                                                <input id="profile_picture" name="profile_picture" type="file" accept="image/*" class="hidden" onchange="document.getElementById('profileForm').submit();">
+                                            </form>             
+                                        </div>
+                                        <div>
+                                            <div class="flex flex-col justify-center items-center">
+                                                {% if 'googleusercontent.com' in request.user.profile_picture|lower %}
+                                                    <img src="{{user.profile_picture.url}}" alt="image" class="w-24 h-24 rounded-full object-cover  mb-5" referrerPolicy="no-referrer" />
+                                                {% else %}
+                                                    <img src="{{user.profile_picture.url}}" alt="image" class="w-24 h-24 rounded-full object-cover  mb-5" />
+                                                {% endif %}
+                                                <p class="font-semibold text-primary text-xl">{{user.full_name}}</p>
+                                            </div>
+                                            <ul class="mt-5 flex flex-col max-w-[160px] m-auto space-y-4 font-semibold text-white-dark">
+                                                {% if user.job %}
+                                                <li class="flex items-center gap-2">
+                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0">
+                                                        <path d="M2.3153 12.6978C2.26536 12.2706 2.2404 12.057 2.2509 11.8809C2.30599 10.9577 2.98677 10.1928 3.89725 10.0309C4.07094 10 4.286 10 4.71612 10H15.2838C15.7139 10 15.929 10 16.1027 10.0309C17.0132 10.1928 17.694 10.9577 17.749 11.8809C17.7595 12.057 17.7346 12.2706 17.6846 12.6978L17.284 16.1258C17.1031 17.6729 16.2764 19.0714 15.0081 19.9757C14.0736 20.6419 12.9546 21 11.8069 21H8.19303C7.04537 21 5.9263 20.6419 4.99182 19.9757C3.72352 19.0714 2.89681 17.6729 2.71598 16.1258L2.3153 12.6978Z" stroke="currentColor" stroke-width="1.5" />
+                                                        <path opacity="0.5" d="M17 17H19C20.6569 17 22 15.6569 22 14C22 12.3431 20.6569 11 19 11H17.5" stroke="currentColor" stroke-width="1.5" />
+                                                        <path opacity="0.5" d="M10.0002 2C9.44787 2.55228 9.44787 3.44772 10.0002 4C10.5524 4.55228 10.5524 5.44772 10.0002 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                                        <path d="M4.99994 7.5L5.11605 7.38388C5.62322 6.87671 5.68028 6.0738 5.24994 5.5C4.81959 4.9262 4.87665 4.12329 5.38382 3.61612L5.49994 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                                        <path d="M14.4999 7.5L14.6161 7.38388C15.1232 6.87671 15.1803 6.0738 14.7499 5.5C14.3196 4.9262 14.3767 4.12329 14.8838 3.61612L14.9999 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                                    </svg>
+                                                    {{user.job}}
+                                                </li>
+                                                {% endif %}
+                                                {% if user.work_place %}
+                                                <li class="flex items-center gap-2">
+                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0">
+                                                        <path d="M2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C22 6.34315 22 8.22876 22 12V14C22 17.7712 22 19.6569 20.8284 20.8284C19.6569 22 17.7712 22 14 22H10C6.22876 22 4.34315 22 3.17157 20.8284C2 19.6569 2 17.7712 2 14V12Z" stroke="currentColor" stroke-width="1.5" />
+                                                        <path opacity="0.5" d="M7 4V2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                                        <path opacity="0.5" d="M17 4V2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                                        <path opacity="0.5" d="M2 9H22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                                    </svg>
+                                                    {{user.work_place}}
+                                                </li>
+                                                {% endif %}
+                                                {% if user.address %}
+                                                <li class="flex items-center gap-2">
+                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0">
+                                                        <path opacity="0.5" d="M4 10.1433C4 5.64588 7.58172 2 12 2C16.4183 2 20 5.64588 20 10.1433C20 14.6055 17.4467 19.8124 13.4629 21.6744C12.5343 22.1085 11.4657 22.1085 10.5371 21.6744C6.55332 19.8124 4 14.6055 4 10.1433Z" stroke="currentColor" stroke-width="1.5" />
+                                                        <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="1.5" />
+                                                    </svg>
+                                                    {{user.address}}
+                                                </li>
+                                                {% endif %}
+                                                <li>
+                                                    <a href="javascript:;" class="flex items-center gap-2">
+                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0">
+                                                            <path opacity="0.5" d="M2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C22 6.34315 22 8.22876 22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12Z" stroke="currentColor" stroke-width="1.5" />
+                                                            <path d="M6 8L8.1589 9.79908C9.99553 11.3296 10.9139 12.0949 12 12.0949C13.0861 12.0949 14.0045 11.3296 15.8411 9.79908L18 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                                        </svg>
+                                                        <span class="text-primary">{{user.email}}</span></a>
+                                                </li>
+                                                {% if user.phone_number %}
+                                                <li>
+                                                    <a href="javascript:;" class="flex items-center gap-2">
+                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0">
+                                                            <path opacity="0.5" d="M2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C22 6.34315 22 8.22876 22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12Z" stroke="currentColor" stroke-width="1.5" />
+                                                            <path d="M6 8L8.1589 9.79908C9.99553 11.3296 10.9139 12.0949 12 12.0949C13.0861 12.0949 14.0045 11.3296 15.8411 9.79908L18 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                                        </svg>
+                                                        <span class="text-primary">+1 {{user.phone_number}}</span></a>
+                                                </li>
+                                                {% endif %}
+                                            </ul>
+                                            <ul class="mt-7 flex items-center justify-center gap-2">
+                                                {% if user.linkedin_url %}
+                                                <li>               
+                                                    <a class="btn btn-dark flex items-center justify-center rounded-full w-10 h-10 p-0" href="{{user.linkedin_url}}" target="_blank">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"  fill="currentColor" class="bi bi-linkedin" class="w-5 h-5">
+                                                                <path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/>
+                                                        </svg>
+                                                    </a>
+                                                </li>
+                                                {% endif %}
+                                                {% if user.twitter_url %}
+                                                <li>
+                                                    <a class="btn btn-dark flex items-center justify-center rounded-full w-10 h-10 p-0" href="{{user.twitter_url}}"  target="_blank">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-twitter-x" viewBox="0 0 16 16">
+                                                            <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/>
+                                                        </svg>
+                                                    </a>
+                                                </li>
+                                                {% endif %}
+                                                {% if user.facebook_url %}
+                                                <li>               
+                                                    <a class="btn btn-dark flex items-center justify-center rounded-full w-10 h-10 p-0" href="{{user.facebook_url}}"  target="_blank">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
+                                                            <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/>
+                                                        </svg>
+                                                    </a>
+                                                </li>
+                                                {% endif %}
+                                                {% if user.github_url %}
+                                                <li>
+                                                    <a class="btn btn-dark flex items-center justify-center rounded-full w-10 h-10 p-0" href="{{user.github_url}}" target="_blank">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                                                            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
+                                                            </path>
+                                                        </svg>
+                                                    </a>
+                                                </li>
+                                                {% endif %}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="panel lg:col-span-2 xl:col-span-3">
+                                        <div class="mb-5">
+                                            <h5 class="text-lg font-semibold dark:text-white-light">Your Apps</h5>
+                                        </div>
+                                        <div class="mb-5">
+                                            <div class="table-responsive font-semibold text-[#515365] dark:text-white-light">
+                                                <table id="projectsTable" class="whitespace-nowrap table-hover">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="">#</th>
+                                                            <th class="">App Name</th>   
+                                                            <th class="">Category</th>
+                                                            <th class="">Status</th>
+                                            
+                                                            <th class="">Platform</th>
+                                                            <th class="">Published Date</th>
+                                                            <th class="">Template</th>
+                                                            <th class="">Actions</th>
+                                            
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for project in user_projects %}
+                                                            <tr class="cursor-pointer" x-data="{ href: '{{project.uuid}}'}" @click="window.location.href = href">
+                                                                <td>
+                                                                    <strong class="text-info">#{{forloop.counter}}</strong>
+                                                                </td>
+                                                                <td>
+                                                                    <div class="flex items-center gap-2">
+                                                                        {% if project.featured_image %}
+                                                                        <img class="w-9 h-9 rounded-full max-w-none"" src="{{project.featured_image.url}}" alt="project-featured-image">
+                                                                        {% else %}
+                                                                        <img class="w-9 h-9 rounded-full max-w-none"" src="/media/ai-avatar.jpeg" alt="avatar">
+                                                                        {% endif %}
+                                                                        <div class="font-semibold ms-2">{{project.project_name}}</div>
+                                                                    </div>
+                                                                </td>
+                                                                <td>
+                                                                    <span class="badge bg-primary text-center">{{ project.category.name }}</span>
+                                                                </td>
+                                            
+                                                                <td>
+                                                                    <span class="badge bg-success text-center">{{project.status|title}}</span>
+                                                                </td>
+                                            
+                                                                <td class="items-center justify-center text-center">
+                                                                    {{ project.get_platform_display }}
+                                                                </td>
+                                                                <td>
+                                                                    <div class="flex items-center gap-2">
+                                                                        <img class="h-6 w-6 rounded-md object-cover ltr:mr-3 rtl:ml-3" src="{% static 'assets/images/flags/US.svg' %}" alt="avatar">
+                                                                        <div>{{ project.published_date }}</div>
+                                                                    </div>
+                                                                </td>
+                                                                <td>
+                                                                    <div class="flex items-center w-max">
+                                                                        {% if project.template.featured_image %}
+                                                                        <img class="h-24 w-full rounded-md object-cover" src="{{project.template.featured_image.url}}" alt="avatar">
+                                                                        {% else %}
+                                                                        <img class="h-24 w-full rounded-md object-cover" src="/media/ai-avatar.jpeg" alt="avatar">
+                                                                        {% endif %}
+                                                                    </div>
+                                                                </td>
+                                            
+                                                                <td class="items-center justify-center text-center"><div class="flex items-center">
+                                                                    <button type="button" class="ltr:mr-2 rtl:ml-2" x-tooltip="Edit">
+                                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5">
+                                                                            <path d="M15.2869 3.15178L14.3601 4.07866L5.83882 12.5999L5.83881 12.5999C5.26166 13.1771 4.97308 13.4656 4.7249 13.7838C4.43213 14.1592 4.18114 14.5653 3.97634 14.995C3.80273 15.3593 3.67368 15.7465 3.41556 16.5208L2.32181 19.8021L2.05445 20.6042C1.92743 20.9852 2.0266 21.4053 2.31063 21.6894C2.59466 21.9734 3.01478 22.0726 3.39584 21.9456L4.19792 21.6782L7.47918 20.5844L7.47919 20.5844C8.25353 20.3263 8.6407 20.1973 9.00498 20.0237C9.43469 19.8189 9.84082 19.5679 10.2162 19.2751C10.5344 19.0269 10.8229 18.7383 11.4001 18.1612L11.4001 18.1612L19.9213 9.63993L20.8482 8.71306C22.3839 7.17735 22.3839 4.68748 20.8482 3.15178C19.3125 1.61607 16.8226 1.61607 15.2869 3.15178Z" stroke="currentColor" stroke-width="1.5"></path>
+                                                                            <path opacity="0.5" d="M14.36 4.07812C14.36 4.07812 14.4759 6.04774 16.2138 7.78564C17.9517 9.52354 19.9213 9.6394 19.9213 9.6394M4.19789 21.6777L2.32178 19.8015" stroke="currentColor" stroke-width="1.5"></path>
+                                                                        </svg>
+                                                                    </button>
+                                                                    <button type="button" x-tooltip="Delete">
+                                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
+                                                                            <path opacity="0.5" d="M9.17065 4C9.58249 2.83481 10.6937 2 11.9999 2C13.3062 2 14.4174 2.83481 14.8292 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                                                            <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                                                            <path d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                                                            <path opacity="0.5" d="M9.5 11L10 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                                                            <path opacity="0.5" d="M14.5 11L14 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                                                        </svg>
+                                                                    </button>
+                                                                </td>
+                                                            </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                    <div class="panel space-y-5">
+                                        <form method="POST" action="{%url 'devdmv:update_user_profile' %}" >
+                                            {% csrf_token %}
+                                            <h5 class="font-semibold text-lg mb-4">Edit Name</h5>
+                                            <p>Current name: <span class="text-primary">{{ user.full_name }}</p>
+                                            <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-5 mt-5">
+                                                <div>
+                                                <label for="userFirstName">First Name</label>
+                                                {{ user_form.first_name }}
+                                                </div>
+                                                <div>
+                                                    <label for="userLastName">Last Name</label>
+                                                    {{ user_form.last_name }} 
+                                                </div>
+                                                <div class="sm:col-span-2 mt-3">
+                                                    <button type="submit" class="btn btn-primary">Save</button>
+                                                </div>
+                                            </div>
+                                            <div class="flex flex-col text-danger mt-5"><span><strong class="ltr:mr-1 rtl:ml-1">{{ user_form.first_name.errors }} {{ user_form.last_name.errors }}</strong></span></div>
+                                        </form>
+                                    </div>
+                                    <div class="panel space-y-5">
+                                        <h5 class="font-semibold text-lg mb-4">Edit Email</h5>
+                                        <p>Current email: <span class="text-primary">{{ user.email }}</p>
+                                        <form method="POST" action="{%url 'devdmv:update_user_profile' %}">
+                                            {% csrf_token %}
+                                            <label for="userEmail" class="text-white-dark">Enter your new email address</label>
+                                            <div class="flex flex-1">
+                                                {{ user_form.email }}                                        
+                                                <button type="submit" class="btn btn-primary ltr:rounded-l-none rtl:rounded-r-none">Save</button>
+                                            </div>
+                                            <div class="flex flex-col text-danger mt-5"><span><strong class="ltr:mr-1 rtl:ml-1">{{ user_form.email.errors }}</strong></span></div>
+                                        </form>
+                                    </div>
+                                    <div class="panel space-y-5">
+                                        <form action="{% url 'devdmv:update_user_profile' %}" method="POST" >
+                                            {% csrf_token %}
+                                            <h5 class="font-semibold text-lg mb-4">Edit Phone Number</h5>
+                                            {% if user.phone_number %}<p>Current number: <span class="text-primary">{{user.phone_number}}</span></p>{% endif %}
+                                            <label for="userPhoneNumber" class="text-white-dark mt-5">Enter your new phone number</label>
+                                            <div class="flex">
+                                                {{ user_form.phone_number }}                                     
+                                                <button type="submit" class="btn btn-primary ltr:rounded-l-none rtl:rounded-r-none">Save</button>
+                                            </div> 
+                                            <div class="flex flex-col text-danger mt-5"><span><strong class="ltr:mr-1 rtl:ml-1">{{ user_form.phone_number.errors }}</strong></span></div>
+                                        </form>
+                                    </div>
+                                </div>
+                                <form action="{% url 'devdmv:update_user_social_media_profile' %}" method="POST" class="border border-[#ebedf2] dark:border-[#191e3a] rounded-md p-4 bg-white dark:bg-[#0e1726] mt-5">
+                                    {% csrf_token %}
+                                    <h6 class="text-lg font-bold mb-5">Social</h6>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      
+                                        <div class="flex">
+                                            <div class="flex justify-center items-center rounded px-3 font-semibold dark:bg-[#1b2e4b] ltr:mr-2 rtl:ml-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"  fill="currentColor" class="bi bi-linkedin" class="w-5 h-5">
+                                                    <path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/>
+                                                </svg>
+                                            </div>                      
+                                            {{ social_media_form.linkedin_url }}
+                                            {{ social_media_form.errors }}      
+                                        </div>
+                                        <div class="flex">
+                                            <div class="flex justify-center items-center rounded px-3 font-semibold dark:bg-[#1b2e4b] ltr:mr-2 rtl:ml-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
+                                                    <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"></path>
+                                                  </svg>
+                                            </div>
+                                            {{ social_media_form.facebook_url }}
+                                            {{ social_media_form.facebook_url.errors }}     
+                                        </div>
+                                        <div class="flex">
+                                            <div class="flex justify-center items-center rounded px-3 font-semibold dark:bg-[#1b2e4b] ltr:mr-2 rtl:ml-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-twitter-x" viewBox="0 0 16 16">
+                                                    <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/>
+                                                </svg>
+                                            </div>
+                                            {{ social_media_form.twitter_url }}
+                                            {{ social_media_form.twitter_url.errors }} 
+                                        </div>
+                                        <div class="flex">
+                                            <div class="flex justify-center items-center rounded px-3 font-semibold dark:bg-[#1b2e4b] ltr:mr-2 rtl:ml-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                                                    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
+                                                    </path>
+                                                </svg>
+                                            </div>
+                                            {{ social_media_form.github_url }}
+                                            {{ social_media_form.github_url.errors }} 
+                                        </div>
+                                        <div class="sm:col-span-2 mt-3 flex justify-center items-center text-center">
+                                            <button type="submit" class="btn btn-primary">Save</button>
+                                        </div>
+                                    </div>
+                                </form>
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5 mt-5">
+                                    <div x-data="{ theme: $store.app.theme }" class="panel space-y-5">
+                                        <h5 class="font-semibold text-lg mb-4">Choose Mode</h5>
+                                        <div class="flex justify-around">
+                                            <label class="inline-flex cursor-pointer">
+                                                <input 
+                                                    class="form-radio ltr:mr-4 rtl:ml-4 cursor-pointer" 
+                                                    type="radio" 
+                                                    name="flexRadioDefault" 
+                                                    x-model="theme" 
+                                                    value="light"
+                                                    @click="$store.app.toggleTheme('light')" 
+                                                />
+                                                <span>
+                                                    <img 
+                                                        class="ms-3" 
+                                                        width="100" 
+                                                        height="68" 
+                                                        alt="settings-light" 
+                                                        src="{% static 'assets/images/settings-light.svg' %}" 
+                                                    />
+                                                </span>
+                                            </label>
+                                    
+                                            <label class="inline-flex cursor-pointer">
+                                                <input 
+                                                    class="form-radio ltr:mr-4 rtl:ml-4 cursor-pointer" 
+                                                    type="radio" 
+                                                    name="flexRadioDefault" 
+                                                    x-model="theme" 
+                                                    value="dark"
+                                                    @click="$store.app.toggleTheme('dark')" 
+                                                />
+                                                <span>
+                                                    <img 
+                                                        class="ms-3" 
+                                                        width="100" 
+                                                        height="68" 
+                                                        alt="settings-dark" 
+                                                        src="{% static 'assets/images/settings-dark.svg' %}" 
+                                                    />
+                                                </span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="panel space-y-5">
+                                        <h5 class="font-semibold text-lg mb-4">Delete Account</h5>
+                                        <p>Once you delete the account, there is no going back. Please be certain.</p>
+                                        <button class="btn btn-danger btn-delete-account">Delete my account</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                        <template x-if="tab === 'payment-details'">
+                            <div>
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+                                    <div class="panel">
+                                        <div class="mb-5">
+                                            <h5 class="font-semibold text-lg mb-4">Billing Address</h5>
+                                            <p>Changes to your <span class="text-primary">Billing</span> information will take
+                                                effect starting with scheduled payment and will be refelected on your next
+                                                invoice.</p>
+                                        </div>
+                                        <div class="mb-5">
+                                            <div class="border-b border-[#ebedf2] dark:border-[#1b2e4b]">
+                                                <div class="flex items-start justify-between py-3">
+                                                    <h6 class="text-[#515365] font-bold dark:text-white-dark text-[15px]">
+                                                        Address #1 <span class="block text-white-dark dark:text-white-light font-normal text-xs mt-1">2249
+                                                            Caynor Circle, New Brunswick, New Jersey</span></h6>
+                                                    <div class="flex items-start justify-between ltr:ml-auto rtl:mr-auto">
+                                                        <button class="btn btn-dark">Edit</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="border-b border-[#ebedf2] dark:border-[#1b2e4b]">
+                                                <div class="flex items-start justify-between py-3">
+                                                    <h6 class="text-[#515365] font-bold dark:text-white-dark text-[15px]">
+                                                        Address #2 <span class="block text-white-dark dark:text-white-light font-normal text-xs mt-1">4262
+                                                            Leverton Cove Road, Springfield, Massachusetts</span></h6>
+                                                    <div class="flex items-start justify-between ltr:ml-auto rtl:mr-auto">
+                                                        <button class="btn btn-dark">Edit</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div class="flex items-start justify-between py-3">
+                                                    <h6 class="text-[#515365] font-bold dark:text-white-dark text-[15px]">
+                                                        Address #3 <span class="block text-white-dark dark:text-white-light font-normal text-xs mt-1">2692
+                                                            Berkshire Circle, Knoxville, Tennessee</span></h6>
+                                                    <div class="flex items-start justify-between ltr:ml-auto rtl:mr-auto">
+                                                        <button class="btn btn-dark">Edit</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-primary">Add Address</button>
+                                    </div>
+                                    <div class="panel">
+                                        <div class="mb-5">
+                                            <h5 class="font-semibold text-lg mb-4">Payment History</h5>
+                                            <p>Changes to your <span class="text-primary">Payment Method</span> information
+                                                will take effect starting with scheduled payment and will be refelected on your
+                                                next invoice.</p>
+                                        </div>
+                                        <div class="mb-5">
+                                            <div class="border-b border-[#ebedf2] dark:border-[#1b2e4b]">
+                                                <div class="flex items-start justify-between py-3">
+                                                    <div class="flex-none ltr:mr-4 rtl:ml-4">
+                                                        <img src="{% static 'assets/images/card-americanexpress.svg' %}" alt="image" />
+                                                    </div>
+                                                    <h6 class="text-[#515365] font-bold dark:text-white-dark text-[15px]">
+                                                        Mastercard <span class="block text-white-dark dark:text-white-light font-normal text-xs mt-1">XXXX
+                                                            XXXX XXXX 9704</span></h6>
+                                                    <div class="flex items-start justify-between ltr:ml-auto rtl:mr-auto">
+                                                        <button class="btn btn-dark">Edit</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="border-b border-[#ebedf2] dark:border-[#1b2e4b]">
+                                                <div class="flex items-start justify-between py-3">
+                                                    <div class="flex-none ltr:mr-4 rtl:ml-4">
+                                                        <img src="{% static 'assets/images/card-mastercard.svg' %}" alt="image" />
+                                                    </div>
+                                                    <h6 class="text-[#515365] font-bold dark:text-white-dark text-[15px]">
+                                                        American Express<span class="block text-white-dark dark:text-white-light font-normal text-xs mt-1">XXXX
+                                                            XXXX XXXX 310</span></h6>
+                                                    <div class="flex items-start justify-between ltr:ml-auto rtl:mr-auto">
+                                                        <button class="btn btn-dark">Edit</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div class="flex items-start justify-between py-3">
+                                                    <div class="flex-none ltr:mr-4 rtl:ml-4">
+                                                        <img src="{% static 'assets/images/card-visa.svg' %}" alt="image" />
+                                                    </div>
+                                                    <h6 class="text-[#515365] font-bold dark:text-white-dark text-[15px]">
+                                                        Visa<span class="block text-white-dark dark:text-white-light font-normal text-xs mt-1">XXXX
+                                                            XXXX XXXX 5264</span></h6>
+                                                    <div class="flex items-start justify-between ltr:ml-auto rtl:mr-auto">
+                                                        <button class="btn btn-dark">Edit</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-primary">Add Payment Method</button>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                                    <div class="panel">
+                                        <div class="mb-5">
+                                            <h5 class="font-semibold text-lg mb-4">Add Billing Address</h5>
+                                            <p>Changes your New <span class="text-primary">Billing</span> Information.</p>
+                                        </div>
+                                        <div class="mb-5">
+                                            <form>
+                                                <div class="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label for="billingName">Name</label>
+                                                        <input id="billingName" type="text" placeholder="Enter Name" class="form-input" />
+                                                    </div>
+                                                    <div>
+                                                        <label for="billingEmail">Email</label>
+                                                        <input id="billingEmail" type="email" placeholder="Enter Email" class="form-input" />
+                                                    </div>
+                                                </div>
+                                                <div class="mb-5">
+                                                    <label for="billingAddress">Address</label>
+                                                    <input id="billingAddress" type="text" placeholder="Enter Address" class="form-input" />
+                                                </div>
+                                                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-5">
+                                                    <div class="md:col-span-2">
+                                                        <label for="billingCity">City</label>
+                                                        <input id="billingCity" type="text" placeholder="Enter City" class="form-input" />
+                                                    </div>
+                                                    <div>
+                                                        <label for="billingState">State</label>
+                                                        <select id="billingState" class="form-select text-white-dark">
+                                                            <option>Choose...</option>
+                                                            <option>...</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label for="billingZip">Zip</label>
+                                                        <input id="billingZip" type="text" placeholder="Enter Zip" class="form-input" />
+                                                    </div>
+                                                </div>
+                                                <button type="button" class="btn btn-primary">Add</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    <div class="panel">
+                                        <div class="mb-5">
+                                            <h5 class="font-semibold text-lg mb-4">Add Payment Method</h5>
+                                            <p>Changes your New <span class="text-primary">Payment Method</span> Information.
+                                            </p>
+                                        </div>
+                                        <div class="mb-5">
+                                            <form>
+                                                <div class="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label for="payBrand">Card Brand</label>
+                                                        <select id="payBrand" class="form-select text-white-dark">
+                                                            <option selected="">Mastercard</option>
+                                                            <option>American Express</option>
+                                                            <option>Visa</option>
+                                                            <option>Discover</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label for="payNumber">Card Number</label>
+                                                        <input id="payNumber" type="text" placeholder="Card Number" class="form-input" />
+                                                    </div>
+                                                </div>
+                                                <div class="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label for="payHolder">Holder Name</label>
+                                                        <input id="payHolder" type="text" placeholder="Holder Name" class="form-input" />
+                                                    </div>
+                                                    <div>
+                                                        <label for="payCvv">CVV/CVV2</label>
+                                                        <input id="payCvv" type="text" placeholder="CVV" class="form-input" />
+                                                    </div>
+                                                </div>
+                                                <div class="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label for="payExp">Card Expiry</label>
+                                                        <input id="payExp" type="text" placeholder="Card Expiry" class="form-input" />
+                                                    </div>
+                                                </div>
+                                                <button type="button" class="btn btn-primary">Add</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </template> 
+        <div class="mt-10 flex flex-col-reverse items-center justify-between gap-5 rounded-md bg-gradient-to-tl from-[rgba(234,241,255,0.44)] to-[rgba(234,241,255,0.96)] px-6 py-2.5 dark:from-[rgba(14,23,38,0.44)] dark:to-[#0E1726] md:flex-row lg:mt-20 xl:px-16">
+            <div class="flex-1 py-3.5 text-center md:text-start">
+                <h3 class="mb-2 text-xl font-bold dark:text-white md:text-2xl">Need Help?</h3>
+                <div class="text-lg font-medium text-white-dark">
+                    Our specialists are always happy to help. Contact us during standard business hours or email us24/7 and we'll get back to you.
+                </div>
+                <div class="mt-8 flex flex-col justify-center  md:justify-start gap-6 sm:flex-row lg:mt-16">
+                    <button type="button" class="btn btn-primary">Contact Us</button>
+                    <button type="button" class="btn btn-primary">Visit our community</button>
+                </div>
+            </div>
+            <div class="w-52 max-w-xs lg:w-full">
+                <img src="{% static 'assets/images/knowledge/find-solution.svg' %}" alt="find-solution" class="w-full object-cover rtl:rotate-y-180 dark:brightness-[2.59] dark:grayscale-[83%]">
+            </div>
         </div>
     </div>
 </div>
+
+
+
+
 <script src="{% static 'assets/js/simple-datatables.js' %}"></script>
 <script>
     document.addEventListener('alpine:init', () => {
-        Alpine.data("email_confirmation_alert", () => ({
-            emailAlert: true,
+        Alpine.data("emailConfirmationAlert", () => ({
+            emailAlertContainer: true,
 
             closeEmailAlert() {
-                this.emailAlert = false;
+                this.emailAlertContainer = false;
             }
         }));
         Alpine.store('app', {
@@ -660,16 +1131,6 @@
         const savedTheme = localStorage.getItem('theme') || 'light';
         document.documentElement.classList.toggle('dark', savedTheme === 'dark');
     });
-    document.addEventListener('DOMContentLoaded', function () {
-        let options = { 
-                layout: { 
-                    top:"{search}",
-                    bottom:"{select}{info}{pager}"
-                },
-            };
 
-        let myTable = document.querySelector('#projectsTable');
-        let dataTable = new simpleDatatables.DataTable(myTable, options);
-    });
     </script>
 {% endblock %}
