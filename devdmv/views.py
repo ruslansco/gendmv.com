@@ -19,7 +19,7 @@ from django.conf import settings
 from django.views import View
 
 from devdmv.choices import CATEGORY_CHOICES, WEB_PLATFORM_CHOICES, INDUSTRY_CHOICES, ORGANIZATION_TYPE_CHOICES
-from devdmv.models import User, IPAddress, Notification, Chat, Message, UserSubscription, Category, Project, Template, ProjectFeature
+from devdmv.models import User, IPAddress, Notification, Chat, Message, UserSubscription, Category, Project, Template, ProjectFeature, DomainPricing
 from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, ProjectForm, UserProfileImageForm, VerificationForm, PasswordResetForm, NewPasswordForm, SubscriptionForm, CheckoutForm
 from devdmv.signals import user_signed_in
 import json
@@ -712,28 +712,46 @@ def view_projects(request, user_uuid=None):
     }
     return render(request, 'pages/apps.html', context)
 
-
-@group_required('admin', 'support', 'enterpise', 'pro', 'basic', 'free')
+@group_required('admin', 'support', 'enterprise', 'pro', 'basic', 'free')
 def search_domain(request):
     if request.method == 'POST':
         try:
             data = json.loads(request.body)
-            keyword_domain = data.get('keyword_domain_value', None)
-            tld_offset = data.get('tld_offset', None)  # This will indicate which 5 TLDs to return
+            keyword_domain = data.get('keyword_domain_value')
+            tld_offset = data.get('tld_offset', 0)  # Default to 0
 
             if not keyword_domain:
                 return JsonResponse({'error': 'No values provided'}, status=400)
-            
+
+            # Call Celery task asynchronously
             available_domains = check_domain_availability(keyword_domain, tld_offset)
-            return JsonResponse({'domain_results': available_domains, 'total': len(available_domains)}, status=200)
+
+            domain_results = []
+            for item in available_domains:
+                tld = item['tld']  # Extract TLD from response
+                try:
+                    pricing = DomainPricing.objects.filter(tld=tld).first()
+                    price = float(20 + pricing.registration_price) if pricing and pricing.registration_price else 'N/A'
+                    if isinstance(price, float):
+                        price = round(price, 2)  # Format to 2 decimal places
+                except Exception as e:
+                    print(f"Error fetching pricing for {item['domain_name']}: {str(e)}")
+                    price = 'N/A'
+
+                domain_results.append({
+                    'index': item['index'],
+                    'domain_name': item['domain_name'],
+                    'tld': tld,
+                    'status': item['status'],
+                    'price': price
+                })
+            
+            return JsonResponse({'domain_results': domain_results, 'total': len(domain_results)}, status=200)
 
         except json.JSONDecodeError:
-            return JsonResponse({'error': 'Invalid JSON'}, status=400)
-
+            return JsonResponse({'error': 'Invalid JSON format in request'}, status=400)
         except Exception as e:
-            return JsonResponse({'error': f'An unexpected error occurred: {str(e)}'}, status=500)
-
-    return JsonResponse({'error': 'Invalid request method'}, status=405)
+            return JsonResponse({'error': f'Unexpected error: {str(e)}'}, status=500)
 #################### End Project Views ########################        
                 
                 

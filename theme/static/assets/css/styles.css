@@ -6308,6 +6308,10 @@ pre {
   margin-top: 25px;
 }
 
+.ml-5 {
+  margin-left: 1.25rem;
+}
+
 .\!block {
   display: block !important;
 }
@@ -11048,6 +11052,11 @@ pre {
   background-color: rgb(37 99 235 / var(--tw-bg-opacity));
 }
 
+.peer:checked ~ .peer-checked\:bg-primary {
+  --tw-bg-opacity: 1;
+  background-color: rgb(67 97 238 / var(--tw-bg-opacity));
+}
+
 .peer:checked ~ .peer-checked\:before\:left-7::before {
   content: var(--tw-content);
   left: 1.75rem;
@@ -11831,6 +11840,12 @@ pre {
 :is(.dark .group:hover .dark\:group-hover\:text-white-dark) {
   --tw-text-opacity: 1;
   color: rgb(136 142 168 / var(--tw-text-opacity));
+}
+
+:is(.dark .peer:checked ~ .dark\:peer-checked\:before\:bg-white)::before {
+  content: var(--tw-content);
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity));
 }
 
 :is(.dark .peer:focus ~ .dark\:peer-focus\:ring-blue-800) {

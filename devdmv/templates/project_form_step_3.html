@@ -50,7 +50,7 @@
                             App Name
                         </label>
                         <div class="flex">
-                            <input x-model="projectName" @input="updateFormData" id="project_name" type="text" placeholder="Ex: DevDMV - Web Development Agency" class="form-input ltr:rounded-r-none rtl:rounded-l-none" />
+                            <input x-model="projectName" @input="updateFormData(), autoUpdateProjectDomain()" id="project_name" type="text" placeholder="Enter the name of your app" class="form-input ltr:rounded-r-none rtl:rounded-l-none" />
                             <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
                                 <!-- Dynamically show different SVG based on input -->
                                 <template x-if="isFieldEmpty('project_name')">
@@ -83,9 +83,9 @@
                     </div>
 
                     <!-- Domain -->
-                    <div class="px-4 py-4 sm:col-span-2">
+                    <div class="px-4 py-4 sm:col-span-2" x-data="{ isLoading: false }">
                         <label class="block text-xl font-semibold text-gray-900 dark:text-white-light text-center" for="organization_name">
-                            App Domain
+                            Custom Domain
                         </label>
                         <div class="flex">
                             <input 
@@ -100,13 +100,13 @@
                                 <button 
                                     type="button"
                                     @click="submitDomainValue"
-                                    x-show="searchDomainQuery.length >= 3"
+                                    x-show="!isLoading"
                                     >        
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">   
                                         <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                                     </svg>      
                                 </button>
-                                <button x-show="searchDomainQuery.length < 3" type="button">
+                                <button x-show="isLoading" type="button">
                                     <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
                                         <line x1="12" y1="2" x2="12" y2="6"></line>
                                         <line x1="12" y1="18" x2="12" y2="22"></line>
@@ -127,7 +127,7 @@
                                 <div class="flex items-start justify-center min-h-screen px-4" @click.self="open = false">
                                     <div class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-5xl my-8">
                                         <div class="flex bg-[#fbfbfb] dark:bg-[#121c2c] items-center justify-between px-5 py-3">
-                                            <h5 class="font-bold text-lg">Available Domains</h5>
+                                            <h5 class="text-3xl font-semibold text-gray-900 dark:text-white">Select a custom domain</h5>
                                             <button type="button" class="text-white-dark hover:text-dark" @click="openDomainDropdown = false">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
                                                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -135,66 +135,106 @@
                                                 </svg>
                                             </button>
                                         </div>
-                                        <div class="panel h-full w-full">
-                                            <div class="mb-5 flex items-center justify-center">
-                                                <h5 class="text-lg font-semibold dark:text-white-light">Available Domains</h5>
-                                            </div>
-                                            <div class="table-responsive">
-                                                 <!-- Domain Table -->
-                                                <table>
+                                        <div class="rounded-xl border border-gray-100 bg-white shadow-2xl shadow-gray-600/20 transition duration-500 dark:border-white/10 dark:bg-gray-900 dark:shadow-none">
+                                            <div class="rounded-xl overflow-y-auto" style="max-height: 35rem;">
+                                                <table id="domainsTable" class="table-auto whitespace-nowrap table-hoverx w-full hover:border-collapse">
                                                     <thead>
-                                                        <tr class="border-b-0">
-                                                            <th class="ltr:rounded-l-md rtl:rounded-r-md">#</th>
-                                                            <th class="ltr:rounded-l-md rtl:rounded-r-md">Domain</th>
-                                                            <th>Price</th>
-                                                            <th>Discount</th>
-                                                            <th>Status</th>
+                                                        <tr>
+                                                            <th></th>
+                                                            <th class="cursor-pointer text-left">
+                                                                <div class="flex items-center">
+                                                                    Domain
+                                                                </div>
+                                                            </th>
+                                                            <th class="cursor-pointer text-left">
+                                                                <div class="flex items-center">
+                                                                    TLD
+                                                                </div>
+                                                            </th>
+                                                            <th class="cursor-pointer text-center">
+                                                                <div class="flex items-center justify-center">
+                                                                    Price
+                                                                </div>
+                                                            </th>
+                                                            <th class="cursor-pointer text-center">
+                                                                <div class="flex items-center justify-center">
+                                                                    Status
+                                                                </div>
+                                                            </th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
                                                         <!-- Loop through the domain list of dictionaries and render the table rows -->
-                                                        <template x-for="item in domainList" :key="item.index">
-                                                            <tr 
-                                                            class="group text-white-dark shadow-[0_0_4px_2px_rgb(31_45_61_/_10%)] transition-all duration-300 hover:scale-[1.01] hover:text-green-500 hover:border-green-500 cursor-pointer"
-                                                            :class="{'border border-green-500 text-green-500': projectDomain === item.domain }"
-                                                            @click=selectDomain(item)
-                                                            >
-                                                                
+                                                        <template x-for="(item, index) in domainList" :key="item.index">
+                                                            <tr class="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 border" 
+                                                                :class="{
+                                                                    'border-blue-500 text-blue-500 bg-primary/10 dark:bg-[#121c2c]': projectDomain === item.domain_name,
+                                                                    'animate__animated animate__zoomInRight': projectDomain === item.domain 
+                                                                }"
+                                                                @click="selectDomain(item)"
+                                                                @animationend="animationItem = null">
                                                                 <td>  
-                                                                    <p class="whitespace-nowrap text-transform: uppercase;">
-                                                                        <span class="block " x-text="item.index"></span>
-                                                                    </p>
-                                                                </td>
-                                                                <td>
-                                                                    <div class="flex">
-                                                                        <p class="whitespace-nowrap">
-                                                                            <span class="block" x-text="item.domain"></span>
+                                                                    <div class="whitespace-nowrap text-center">
+                                                                        <p class="mt-2 text-sm font-semibold"
+                                                                        :class="{'text-blue-500' : projectDomain === item.domain_name}">
+                                                                            <span x-text="item.index"></span>
                                                                         </p>
                                                                     </div>
                                                                 </td>
-                                                                <td>$10/year</td>
-                                                                <td>10% off</td>
                                                                 <td>
+                                                                    <div class="flex items-center whitespace-nowrap">
+                                                                        <div class="ltr:mr-3 rtl:ml-3" x-tooltip="Star" data-placement="top" role="tooltip">
+                                                                            <button 
+                                                                                type="button" 
+                                                                                class="flex items-center enabled:hover:text-warning disabled:opacity-60 text-warning">
+                                                                                <!-- Star icon -->
+                                                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 fill-warning">
+                                                                                    <path d="M9.15316 5.40838C10.4198 3.13613 11.0531 2 12 2C12.9469 2 13.5802 3.13612 14.8468 5.40837L15.1745 5.99623C15.5345 6.64193 15.7144 6.96479 15.9951 7.17781C16.2757 7.39083 16.6251 7.4699 17.3241 7.62805L17.9605 7.77203C20.4201 8.32856 21.65 8.60682 21.9426 9.54773C22.2352 10.4886 21.3968 11.4691 19.7199 13.4299L19.2861 13.9372C18.8096 14.4944 18.5713 14.773 18.4641 15.1177C18.357 15.4624 18.393 15.8341 18.465 16.5776L18.5306 17.2544C18.7841 19.8706 18.9109 21.1787 18.1449 21.7602C17.3788 22.3417 16.2273 21.8115 13.9243 20.7512L13.3285 20.4768C12.6741 20.1755 12.3469 20.0248 12 20.0248C11.6531 20.0248 11.3259 20.1755 10.6715 20.4768L10.0757 20.7512C7.77268 21.8115 6.62118 22.3417 5.85515 21.7602C5.08912 21.1787 5.21588 19.8706 5.4694 17.2544L5.53498 16.5776C5.60703 15.8341 5.64305 15.4624 5.53586 15.1177C5.42868 14.773 5.19043 14.4944 4.71392 13.9372L4.2801 13.4299C2.60325 11.4691 1.76482 10.4886 2.05742 9.54773C2.35002 8.60682 3.57986 8.32856 6.03954 7.77203L6.67589 7.62805C7.37485 7.4699 7.72433 7.39083 8.00494 7.17781C8.28555 6.96479 8.46553 6.64194 8.82547 5.99623L9.15316 5.40838Z" stroke="currentColor" stroke-width="1.5"></path>
+                                                                                </svg>
+                                                                            </button>
+                                                                        </div>
+                                                                        <div class="whitespace-nowrap">
+                                                                            <h3 class="text-xl font-bold"
+                                                                            x-text="item.domain_name"></h3>
+                                                                            <p class="text-sm" x-text="item.domain_name"
+                                                                            class="{'text-blue-500' : projectDomain === item.domain_name}"></p>
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                                <td>
+                                                                    <div class="whitespace-nowrap">
+                                                                        <p class="text-sm" x-text="item.tld"
+                                                                        class="{'text-blue-500' : projectDomain === item.domain_name}"></p>
+                                                                    </div>
+                                                                </td>
+                                                                <td class="text-center">
+                                                                    <span 
+                                                                        class="badge badge-outline-success" 
+                                                                        :class="{'badge-outline-info' : projectDomain === item.domain_name}"
+                                                                        x-text="item.price === 0 ? 'Free' : `$ ${item.price}`">
+                                                                    </span>
+                                                                </td>
+                                                                <td class="text-center">
                                                                     <span 
                                                                         class="badge shadow-md dark:group-hover:bg-transparent"
-                                                                        :class="item.status === 'active' ? 'bg-success' : 'bg-danger'"
-                                                                        x-text="item.status === 'active' ? 'Available' : 'Not Available'">
+                                                                        :class="item.status === 'available' ? 'bg-success' : 'bg-danger'"
+                                                                        x-text="item.status === 'available' ? 'Available' : 'Not Available'">
                                                                     </span>
                                                                 </td>
                                                             </tr>
                                                         </template>
                                                     </tbody>
                                                 </table>
-                                                <div class="mt-5 flex items-center justify-center" x-data="{ isLoading: false }">
-                                                    <button type="button" class="btn btn-info" @click="loadMoreDomains" x-show="!isLoading" :disabled="searchDomainQuery.length < 3" >
+                                                <div class="mt-5 flex items-center justify-center">
+                                                    <button type="button" class="btn btn-info my-5" @click="loadMoreDomains" x-show="!isLoading" :disabled="searchDomainQuery.length < 3" >
                                                         Load more
                                                     </button>
-                                                    <button type="button" class="btn btn-info" x-show="isLoading">
+                                                    <button type="button" class="btn btn-info my-5" x-show="isLoading">
                                                         <span class="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-white border-l-transparent align-middle ltr:mr-4 rtl:ml-4"></span>Loading
                                                     </button>
                                                 </div>
                                             </div>
-                                        </div>
+                                        </div>    
                                     </div>
                                 </div>
                             </div>         
@@ -215,8 +255,8 @@
                         <div class="flex items-center justify-center text-center gap-4">
                             <!-- Icon -->
                             <label class="w-12 h-6 relative">
-                                <input type="checkbox" x-model="isAutoSettingsChecked" class="custom_switch absolute w-full h-full opacity-0 z-10 cursor-pointer peer" id="platform_settings" checked>
-                                <span for="platform_settings" class="outline_checkbox bg-icon border-2 border-[#ebedf2] dark:border-white-dark block h-full before:absolute before:left-1 before:bg-[#ebedf2] dark:before:bg-white-dark before:bottom-1 before:w-4 before:h-4 before:bg-[url('../images/close.svg')] before:bg-no-repeat before:bg-center peer-checked:before:left-7 peer-checked:before:bg-[url('../images/checked.svg')] peer-checked:border-primary peer-checked:before:bg-primary before:transition-all before:duration-300"></span>
+                                <input type="checkbox" x-model="isAutoSettingsChecked" class="custom_switch absolute w-full h-full opacity-0 z-10 cursor-pointer peer" id="platform_settings" checked/>
+                                <span for="platform_settings" class="bg-[#ebedf2] dark:bg-dark block h-full rounded-full before:absolute before:left-1 before:bg-white dark:before:bg-white-dark dark:peer-checked:before:bg-white before:bottom-1 before:w-4 before:h-4 before:rounded-full peer-checked:before:left-7 peer-checked:bg-primary before:transition-all before:duration-300"></span>
                             </label>
                             <div>
                                 <p 

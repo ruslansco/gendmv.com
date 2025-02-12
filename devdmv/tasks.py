@@ -10,7 +10,7 @@ import requests
 import json
 import os
 
-from .choices import DOMAIN_TLD_CHOICES
+from .choices import PORKBUN_TLD_CHOICES
 from .token_helper import token_counter
 from .validator import limit_characters
 from .api_calls import DomainChecker
@@ -201,15 +201,36 @@ def generate_ai_response(user, chat_obj, user_input_text, max_tokens_limit):
             print("uncaught")
     return None
 
+
 @shared_task
 def check_domain_availability(provided_domain, tld_offset):
     # Get the corresponding TLDs based on the offset
     available_domains = []
-    for tld in DOMAIN_TLD_CHOICES[tld_offset:tld_offset + 3]:
-        available_domains.append(f"{provided_domain}{tld['tld']}")
+    selected_tlds = PORKBUN_TLD_CHOICES[tld_offset:tld_offset + 3]
 
-    domain_checker = DomainChecker(available_domains, starting_index = tld_offset + 1)
+    for tld_data in selected_tlds:
+        available_domains.append({
+            "domain_name": f"{provided_domain}{tld_data['tld']}",
+            "rank": tld_data["rank"],
+            "tld": tld_data["tld"],
+            "description": tld_data["description"]
+        })
+
+    domain_checker = DomainChecker(
+        [domain["domain_name"] for domain in available_domains],
+        starting_index=tld_offset + 1
+    )
+
     checked_domains = domain_checker.process_domains()
+
+    # Merge additional TLD data with results
+    for domain in checked_domains:
+        for tld_data in selected_tlds:
+            if domain["domain_name"].endswith(tld_data["tld"]):
+                domain["rank"] = tld_data["rank"]
+                domain["tld"] = tld_data["tld"]
+                domain["description"] = tld_data["description"]
+    print(checked_domains)
     return checked_domains
 
 @shared_task

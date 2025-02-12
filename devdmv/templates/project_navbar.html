@@ -2,7 +2,7 @@
 <ul class="mx-auto flex items-center gap-5 overflow-auto whitespace-nowrap px-3 xl:gap-8">
         <li
             class="group flex min-w-[120px] md:min-w-[150px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
-            :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 1}"
+            :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 1}"
             @click="$store.projectFormStore.switchCurrentStep(1)"
         >
         <svg
@@ -28,7 +28,7 @@
         </li>
         <li x-show="Alpine.store('projectFormStore').projectFormData.organization_type  && Alpine.store('projectFormStore').projectFormData.organization_type !== 'individual'"
             class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
-            :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 2}"
+            :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 2}"
             @click="$store.projectFormStore.switchCurrentStep(2)"
             x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
             x-transition:enter-start="opacity-0 scale-50"
@@ -48,7 +48,7 @@
         </li>
         <li
         class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
-        :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 3}"
+        :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 3}"
         @click="$store.projectFormStore.switchCurrentStep(3)"
             >
             <svg
@@ -80,7 +80,7 @@
             </li>
         <li
         class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
-        :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 4}"
+        :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 4}"
         @click="$store.projectFormStore.switchCurrentStep(4)"
         >
             <svg
@@ -128,7 +128,7 @@
         </li>
     <li
         class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
-        :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 6}"
+        :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 6}"
         @click="$store.projectFormStore.switchCurrentStep(6)"
         >
         <svg
@@ -155,7 +155,7 @@
     </li>
     <li
         class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
-        :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 7}"
+        :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 7}"
         @click="$store.projectFormStore.switchCurrentStep(7)"
     >
         <svg

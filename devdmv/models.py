@@ -421,6 +421,34 @@ class ProjectImage(TimestampAbstract):
         verbose_name_plural = 'Project Images'
 
 
+class DomainPricing(TimestampAbstract):
+    tld = models.CharField(max_length=20, unique=True, help_text="The top-level domain (TLD) part of the domain name (e.g., .com, .net, .org, .photography).")
+    registration_price = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True, help_text="Registration price of the domain in USD.")
+    renewal_price = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True, help_text="Renewal price of the domain in USD.")
+    transfer_price = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True, help_text="Transfer price of the domain in USD.")
+    coupons = models.JSONField(default=list, blank=True, help_text="List of available coupons for this TLD.")
+    special_type = models.CharField(max_length=50, blank=True, null=True, help_text="Special type of the domain (e.g., 'handshake'). Handshake is an experimental and permissionless naming protocol that uses blockchain technology to create a decentralized root zone.")
+    
+    def __str__(self):
+        special = f" ({self.special_type})" if self.special_type else ""
+        return f"{self.tld} - ${self.registration_price or 'N/A'}{special}"
+
+    def is_recent(self):
+        """Check if the price data was updated within the last 24 hours."""
+        return self.updated_at >= timezone.now() - timedelta(hours=24)
+
+    def has_discount(self):
+        """Check if there are any available coupons."""
+        return bool(self.coupons)
+
+    class Meta:
+        db_table = "project_domain_pricing"
+        managed = True
+        verbose_name = "Domain Pricing"
+        verbose_name_plural = "Domain Pricing"
+
+
+
 ### User Subscription Models ###
 class UserSubscription(TimestampAbstract):
     BASIC = 'basic'

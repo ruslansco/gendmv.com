@@ -149,7 +149,7 @@
                             Description
                         </label>
                         <div class="flex">
-                            <textarea x-model="organizationDescription" @input="updateFormData" id="organization_description" type="text" placeholder="Ex: Law firms, legal consultants, and notary services" class="form-input ltr:rounded-r-none rtl:rounded-l-none"></textarea>
+                            <textarea rows="2" x-model="organizationDescription" @input="updateFormData" id="organization_description" type="text" placeholder="Ex: Law firms, legal consultants, and notary services" class="form-input ltr:rounded-r-none rtl:rounded-l-none"></textarea>
                             <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
                                 <!-- Dynamically show different SVG based on input -->
                                 <template x-if="isFieldEmpty('organization_description')">

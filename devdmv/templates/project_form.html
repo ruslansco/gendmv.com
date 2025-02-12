@@ -33,39 +33,40 @@
 
                 {% include 'project_form_step_6.html' %}
 
-                <div class="relative flex items-center justify-center mt-4"> 
+                <div class="relative flex flex-wrap items-center justify-center gap-3 mt-4">
                     <button 
                         x-show="$store.projectFormStore.projectFormData.organization_type"
                         type="button" 
-                        class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
+                        class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
                         @click="$store.projectFormStore.switchCurrentStep(1)"
                     >
                         <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                         </svg>                       
-                        <h2 x-text="$store.projectFormStore.projectFormData.organization_type" class="capitalize text-base font-semibold text-gray-900 dark:text-white"></h2>
+                        <span x-text="$store.projectFormStore.projectFormData.organization_type" class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
                     </button>
+                
                     <button 
                         x-show="$store.projectFormStore.projectFormData.organization_name && $store.projectFormStore.projectFormData.organization_industry && $store.projectFormStore.projectFormData.organization_address"
                         type="button" 
-                        class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
+                        class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
                         @click="$store.projectFormStore.switchCurrentStep(2)"
                     >
                         <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                         </svg>
-                        <h2 class="capitalize text-base font-semibold text-gray-900 dark:text-white">Organization Details</h2>
+                        <span class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap">Organization Details</span>
                     </button>
                     <button 
                         x-show="$store.projectFormStore.projectFormData.project_category"
                         type="button" 
-                        class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
+                        class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
                         @click="$store.projectFormStore.switchCurrentStep(3)"
                     >
                         <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                         </svg>
-                        <h2 x-text="`Category: ${$store.projectFormStore.projectFormData.project_category}`" class="capitalize text-base font-semibold text-gray-900 dark:text-white"></h2>
+                        <span x-text="`Category: ${$store.projectFormStore.projectFormData.project_category}`" class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
                     </button>
                     <button 
                         x-show="$store.projectFormStore.projectFormData.project_template"
@@ -76,7 +77,7 @@
                         <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                         </svg>
-                        <h2 x-text="`Template: ${$store.projectFormStore.projectFormData.project_template}`" class="capitalize text-base font-semibold text-gray-900 dark:text-white"></h2>
+                        <span x-text="`Template: ${$store.projectFormStore.projectFormData.project_template}`"  class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
                     </button>
                     <button 
                         x-show="$store.projectFormStore.projectFormData.selected_features.length > 0 && $store.projectFormStore.projectFormData.project_name"
@@ -87,7 +88,7 @@
                         <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                         </svg>
-                        <h2 x-text="`Features: ${$store.projectFormStore.projectFormData.selected_features.length}`" class="capitalize text-base font-semibold text-gray-900 dark:text-white"></h2>
+                        <span x-text="`Features: ${$store.projectFormStore.projectFormData.selected_features.length}`"  class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
                     </button>
                 </div>
 
@@ -340,6 +341,11 @@
                 Alpine.store('projectFormStore').projectFormData.project_domain = this.projectDomain;
                 Alpine.store('projectFormStore').projectFormData.project_mode = this.isAutoSettingsChecked;
             },
+            autoUpdateProjectDomain() {
+                if (this.projectName.length > 3 || this.searchDomainQuery === '') {
+                    this.searchDomainQuery = `${this.projectName.replace(' ', '_').toLowerCase()}.devdmv.com`; // Assign the label if found
+                }
+            },
 
             handleInputChange() {
                 if (this.searchDomainQuery != this.previousSearchDomainQuery) {
@@ -380,8 +386,12 @@
                     });
                     if (response.ok) {
                         const results = await response.json();
-                        this.domainList = [...this.domainList, ...results.domain_results]; // Store domain list from the response
-                        this.tldOffset += 3; // Increase offset for next call
+                        if (results.domain_results) {
+                            this.domainList = [...this.domainList, ...results.domain_results]; // Store domain list from the response
+                            this.tldOffset += 5;
+                        }
+                        //this.domainList = results.domain_results;  // Correct assignment
+                    
                     } else {
                         const errorData = await response.json();
                         promptAlert('error', `Something went wrong!`, 'Please try again later.');
@@ -427,14 +437,15 @@
             },
 
             selectDomain(domain) {
-                if (domain.status != 'active') {
+                if (domain.status != 'available') {
                     autoCloseAlert('', '', '');
                     autoCloseAlert('error', `Selected domain is not available!`, 'Please select a domain and try again.');
                     return;
                 } else {
                     this.openDomainDropdown = false; // Open domain results div
-                    this.projectDomain = domain.domain;
-                    this.searchDomainQuery = domain.domain;
+                    this.projectDomain = domain.domain_name;
+                    this.searchDomainQuery = domain.domain_name;
+                    Alpine.store('projectFormStore').projectFormData.project_domain_details = domain; // Update the form store with the selected domain
                     Alpine.store('projectFormStore').projectFormData.project_domain = this.projectDomain; // Update the form store with the selected domain
                 }
             },
@@ -788,6 +799,7 @@
                 project_plaform: '',
                 project_platform_slug: '',
                 project_domain: '',
+                project_domain_details: '',
                 project_mode: '',
 
                 project_category: '',
@@ -803,6 +815,16 @@
                 document.body.scrollTop = 0;
                 document.documentElement.scrollTop = 0;
             },
+
+            scrollToActiveStep() {
+                setTimeout(() => {
+                    let activeStep = document.querySelector('.bg-primary\\/10');
+                    if (activeStep) {
+                        activeStep.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    }
+                }, 10); // Small delay to ensure the DOM updates before scrolling
+            },
+
             switchCurrentStep(newStep) {
                 let isStepValid = false;
                 if (newStep > this.step) {
@@ -813,6 +835,7 @@
                             this.step++;
                         }
                         this.goToTop();
+                        this.scrollToActiveStep();
                     }
                 }
                 else if (newStep < this.step) {
@@ -823,6 +846,7 @@
                             this.step--;
                         }
                         this.goToTop();
+                        this.scrollToActiveStep();
                     }
                 }
             },
