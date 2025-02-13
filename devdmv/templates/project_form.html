@@ -8,7 +8,7 @@
 
 {% include 'project_errors.html' %}
 
-<div class="relative">
+<div class="relative" x-data="{ direction: 'right' }">
     <div class="relative flex items-center mt-6">
         {% include 'project_navbar.html' %}
     </div>
@@ -39,6 +39,12 @@
                         type="button" 
                         class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
                         @click="$store.projectFormStore.switchCurrentStep(1)"
+                        x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
+                        x-transition:enter-start="opacity-0 scale-50"
+                        x-transition:enter-end="opacity-100 scale-100"
+                        x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
+                        x-transition:leave-start="opacity-100 scale-100"
+                        x-transition:leave-end="opacity-0 scale-110"
                     >
                         <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -51,6 +57,12 @@
                         type="button" 
                         class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
                         @click="$store.projectFormStore.switchCurrentStep(2)"
+                        x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
+                        x-transition:enter-start="opacity-0 scale-50"
+                        x-transition:enter-end="opacity-100 scale-100"
+                        x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
+                        x-transition:leave-start="opacity-100 scale-100"
+                        x-transition:leave-end="opacity-0 scale-110"
                     >
                         <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -58,10 +70,16 @@
                         <span class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap">Organization Details</span>
                     </button>
                     <button 
-                        x-show="$store.projectFormStore.projectFormData.project_category"
+                        x-show="$store.projectFormStore.projectFormData.project_name && $store.projectFormStore.projectFormData.project_domain && $store.projectFormStore.projectFormData.project_mode"
                         type="button" 
                         class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
                         @click="$store.projectFormStore.switchCurrentStep(3)"
+                        x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
+                        x-transition:enter-start="opacity-0 scale-50"
+                        x-transition:enter-end="opacity-100 scale-100"
+                        x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
+                        x-transition:leave-start="opacity-100 scale-100"
+                        x-transition:leave-end="opacity-0 scale-110"
                     >
                         <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -72,7 +90,13 @@
                         x-show="$store.projectFormStore.projectFormData.project_template"
                         type="button" 
                         class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
-                        @click="$store.projectFormStore.switchCurrentStep(3)"
+                        @click="$store.projectFormStore.switchCurrentStep(4)"
+                        x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
+                        x-transition:enter-start="opacity-0 scale-50"
+                        x-transition:enter-end="opacity-100 scale-100"
+                        x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
+                        x-transition:leave-start="opacity-100 scale-100"
+                        x-transition:leave-end="opacity-0 scale-110"
                     >
                         <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -83,7 +107,13 @@
                         x-show="$store.projectFormStore.projectFormData.selected_features.length > 0 && $store.projectFormStore.projectFormData.project_name"
                         type="button" 
                         class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
-                        @click="$store.projectFormStore.switchCurrentStep(3)"
+                        @click="$store.projectFormStore.switchCurrentStep(5)"
+                        x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
+                        x-transition:enter-start="opacity-0 scale-50"
+                        x-transition:enter-end="opacity-100 scale-100"
+                        x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
+                        x-transition:leave-start="opacity-100 scale-100"
+                        x-transition:leave-end="opacity-0 scale-110"
                     >
                         <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -100,13 +130,13 @@
                 </div>
         
                 <div class="flex justify-around px-2 text-center mt-5">
-                    <button @click="$store.projectFormStore.switchCurrentStep($store.projectFormStore.step - 1)" 
+                    <button @click="direction = 'left'; $store.projectFormStore.switchCurrentStep($store.projectFormStore.step - 1)"
                         :disabled="$store.projectFormStore.step === 1" 
                         type="button" 
                         class="btn btn-outline-primary text-md font-bold md:text-xl lg:text-xl">Previous
                     </button>
                 
-                    <button @click="$store.projectFormStore.switchCurrentStep($store.projectFormStore.step + 1)" 
+                    <button @click="direction = 'right'; $store.projectFormStore.switchCurrentStep($store.projectFormStore.step + 1)"
                         type="button" 
                         x-show="$store.projectFormStore.step <=5" 
                         class="btn btn-primary text-md font-bold md:text-xl lg:text-xl">
