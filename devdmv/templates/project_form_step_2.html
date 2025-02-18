@@ -33,24 +33,15 @@
             </div>
 
             <div class="relative h-full flex flex-col items-center py-5 rounded-[1.25rem] space-y-6">
-                <!-- Title -->
-                <div class="w-full text-center">
-                    <h2 class="text-3xl font-semibold text-gray-900 dark:text-white">
-                        Fill out your organization details
-                    </h2>
-                </div>
-            
-                <hr class="w-1/2 border-gray-300 dark:border-gray-700">
-            
                 <!-- Organization Details -->
                 <div class="grid sm:grid-cols-2 w-full gap-y-6 gap-x-4 rounded-xl dark:shadow-none">            
                     <!-- Organization Name -->
-                    <div class="px-4 py-4">
+                    <div class="px-4 py-4 sm:col-span-2">
                         <label class="block text-xl font-semibold text-gray-900 dark:text-white-light text-center" for="organization_name">
-                            Organization Name
+                            🔖 Organization Name
                         </label>
                         <div class="flex">
-                            <input x-model="organizationName" @input="updateFormData" id="organization_name" type="text" placeholder="Ex: DevDMV Inc." class="form-input ltr:rounded-r-none rtl:rounded-l-none" />
+                            <input x-model="organizationName" @input="updateFormData" id="organization_name" type="text" placeholder="e.g., DevDMV Inc." class="form-input ltr:rounded-r-none rtl:rounded-l-none" />
                             <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
                                 <!-- Dynamically show different SVG based on input -->
                                 <template x-if="isFieldEmpty('organization_name')">
@@ -83,9 +74,9 @@
                     </div>
             
                     <!-- Organization Industry -->
-                    <div class="px-4 py-4">
+                    <div class="px-4 py-4 sm:col-span-2">
                         <label class="block text-xl font-semibold text-gray-900 dark:text-white-light text-center" for="organization_industry">
-                            Organization Industry
+                          🗂️ Industry
                         </label>
                         <select                       
                             id="organization_industry_selectable" 
@@ -102,14 +93,14 @@
                             <p class="text-center text-success mt-1">Looks Good!</p>
                         </template>
                         <template x-if="!isFieldEmpty('organization_industry')">
-                            <p class="text-center text-primary mt-1">Select the industry of your organization</p>
+                            <p class="text-center text-primary mt-1">Select your industry from the list</p>
                         </template>      
                     </div>
 
                       <!-- Organization Address -->
                     <div class="px-4 py-4  sm:col-span-2">
                         <label class="block text-xl font-semibold text-gray-900 dark:text-white-light text-center" for="organization_industry">
-                            Location
+                            📍 Business Location 
                         </label>
                         <div class="flex">
                             <input x-model="organizationAddress" @input="updateFormData" id="organization-address-input" type="text" placeholder="Start typing address..." class="form-input ltr:rounded-r-none rtl:rounded-l-none" />
@@ -140,17 +131,17 @@
                             <p class="text-center text-success mt-1">Looks Good!</p>
                         </template>
                         <template x-if="!isFieldEmpty('organization_address')">
-                            <p class="text-center text-primary mt-1">Provide the address of your organization</p>
+                            <p class="text-center text-primary mt-1">Select your business address</p>
                         </template>
                     </div>
             
                     <!-- Description -->
                     <div class="px-4 py-4 sm:col-span-2">
                         <label class="block text-xl font-semibold text-gray-900 dark:text-white-light text-center" for="organization_description">
-                            Description
+                            ✍️ Quick Description (Optional)
                         </label>
                         <div class="flex">
-                            <textarea rows="2" x-model="organizationDescription" @input="updateFormData" id="organization_description" type="text" placeholder="Ex: Law firms, legal consultants, and notary services" class="form-input ltr:rounded-r-none rtl:rounded-l-none"></textarea>
+                            <textarea rows="2" x-model="organizationDescription" @input="updateFormData" id="organization_description" type="text" placeholder="e.g., Law firms, legal consultants, and notary services" class="form-input ltr:rounded-r-none rtl:rounded-l-none"></textarea>
                             <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
                                 <!-- Dynamically show different SVG based on input -->
                                 <template x-if="isFieldEmpty('organization_description')">
@@ -178,7 +169,7 @@
                             <p class="text-center text-success mt-1">Looks Good!</p>
                         </template>
                         <template x-if="!isFieldEmpty('organization_description')">
-                            <p class="text-center text-primary mt-1">Provide the name description of organization</p>
+                            <p class="text-center text-primary mt-1">Briefly tell us what your organization does</p>
                         </template>
                     </div>
                 </div>

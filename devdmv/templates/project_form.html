@@ -70,7 +70,7 @@
                         <span class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap">Organization Details</span>
                     </button>
                     <button 
-                        x-show="$store.projectFormStore.projectFormData.project_name && $store.projectFormStore.projectFormData.project_domain && $store.projectFormStore.projectFormData.project_mode"
+                        x-show="$store.projectFormStore.projectFormData.project_domain"
                         type="button" 
                         class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
                         @click="$store.projectFormStore.switchCurrentStep(3)"
@@ -84,7 +84,7 @@
                         <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                         </svg>
-                        <span x-text="`Category: ${$store.projectFormStore.projectFormData.project_category}`" class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
+                        <span x-text="`Domain: ${$store.projectFormStore.projectFormData.project_domain}`" class="text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
                     </button>
                     <button 
                         x-show="$store.projectFormStore.projectFormData.project_template"
@@ -104,7 +104,7 @@
                         <span x-text="`Template: ${$store.projectFormStore.projectFormData.project_template}`"  class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
                     </button>
                     <button 
-                        x-show="$store.projectFormStore.projectFormData.selected_features.length > 0 && $store.projectFormStore.projectFormData.project_name"
+                        x-show="$store.projectFormStore.featuresSectionVisited"
                         type="button" 
                         class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
                         @click="$store.projectFormStore.switchCurrentStep(5)"
@@ -204,10 +204,10 @@
         const featureChoices = JSON.parse('{{ selectable_feature_choices|escapejs }}');
 
         Alpine.data('generalInformationSection', () => ({
-            sectionTitle: "General Information",
-            sectionSubTitle: "Whether you're an individual, a business, a non-profit, or a government entity, we’re here to make your journey seamless and exciting.",
-            sectionHelperText1: "Let's start with",
-            sectionHelperText2: "with the essentials!",
+            sectionTitle: "🚀 Let’s Get You Started!",
+            sectionSubTitle: "Your dream website is just a few clicks away. Let’s customize your experience! ",
+            sectionHelperText1: "Let’s get the",
+            sectionHelperText2: "basics in place!",
 
             isUserSignedIn: false,
             organizationType: '',
@@ -221,10 +221,10 @@
         }));
 
         Alpine.data('organizationInformationSection', () => ({
-            sectionTitle: "Organization Information",
-            sectionSubTitle: "Whether you're an individual, a business, a non-profit, or a government entity, we’re here to make your journey seamless and exciting.",
-            sectionHelperText1: "Let's start with",
-            sectionHelperText2: "with the essentials!",
+            sectionTitle: "🏢  Organization Details",
+            sectionSubTitle: "Help us understand your organization so we can build the best experience for you.",
+            sectionHelperText1: "Tell us a bit about",
+            sectionHelperText2: " your organization",
 
             organizationName: '',
             organizationType: '',
@@ -316,10 +316,11 @@
         }));
 
         Alpine.data('projectDetailsSection', () => ({
-            sectionTitle: "App Details",
-            sectionSubTitle: "Provide some basic information and tell us about the app you'd like us to create",
-            sectionHelperText1: "Let's start with",
-            sectionHelperText2: "with the essentials!",
+            sectionTitle: "🎨 Personalize Your App",
+            sectionSubTitle: "Let’s define your website’s identity with a domain makes your brand look more professional!",
+            sectionHelperText1: "Let’s bring your",
+            sectionHelperText2: "vision to life!",
+            sectionSubmitted: false,
 
             projectName: '',
             projectDescription: '',
@@ -330,7 +331,7 @@
             projectDomain: '',
 
             existingWebsiteURL: '',
-            isAutoSettingsChecked: true,
+            customDomainEnabled: true,
 
 
             openDomainDropdown: false,
@@ -361,6 +362,19 @@
                 }
             },
 
+            isFieldValid(value) {
+                if (value === 'project_name') {
+                    return this.projectName.length > 2 && this.projectName !== '';
+                }
+                if (value === 'project_platform') {
+                    return this.projectPlatform.length > 2;
+                }
+                if (value === 'project_domain') {
+                    return this.projectDomain.length > 2;
+                }
+                return false;
+            },
+
             updateFormData() {
                 Alpine.store('projectFormStore').projectFormData.project_name = this.projectName;
                 const selectedPlatform = this.projectPlatformItems.find(
@@ -368,12 +382,12 @@
                     );
                 Alpine.store('projectFormStore').projectFormData.project_platform =  selectedPlatform ? selectedPlatform[1] : ''; // Assign the label if found;
                 Alpine.store('projectFormStore').projectFormData.project_platform_slug = this.projectPlatform;
-                Alpine.store('projectFormStore').projectFormData.project_domain = this.projectDomain;
-                Alpine.store('projectFormStore').projectFormData.project_mode = this.isAutoSettingsChecked;
+                Alpine.store('projectFormStore').projectFormData.project_domain = this.projectDomain.toLowerCase() ;
+                Alpine.store('projectFormStore').projectFormData.custom_domain_enabled = this.customDomainEnabled;
             },
             autoUpdateProjectDomain() {
-                if (this.projectName.length > 3 || this.searchDomainQuery === '') {
-                    this.searchDomainQuery = `${this.projectName.replace(' ', '_').toLowerCase()}.devdmv.com`; // Assign the label if found
+                if (this.projectName.length > 3) {
+                    this.projectDomain = `${this.projectName.replace(' ', '_').toLowerCase()}.devdmv.com`; // Assign the label if found
                 }
             },
 
@@ -482,8 +496,8 @@
         }));
 
         Alpine.data('featuresAddonsSection', () => ({
-            sectionTitle: "Features & Addons",
-            sectionSubTitle: "Enhance your website with features that match your business goals. Choose what’s important for you, and you can always add more later.",
+            sectionTitle: "⚡ Choose Features & Addons",
+            sectionSubTitle: "Enhance your website with powerful features. Pick what’s important now, you can always add more later!",
             sectionHelperText1: "Tailor the app for",
             sectionHelperText2: "your exact needs!",
 
@@ -584,10 +598,10 @@
         }));
 
     Alpine.data('chooseTemplate', () => ({
-        sectionTitle: "Choose a Template",
-        sectionSubTitle: "Select the category that best fits your business and choose a template that fits your vision. If you're unsure, select 'Custom Design,' and we'll help create something unique.",
-        sectionHelperText1: "Tailor the app for",
-        sectionHelperText2: "your exact needs!",
+        sectionTitle: "🎭 Pick a Stunning Design",
+        sectionSubTitle: "Choose from our professionally designed templates or let us build something unique for you!",
+        sectionHelperText1: "Pick a design that",
+        sectionHelperText2: "reflects your brand!",
 
 
         openSearchDropdown: false,
@@ -678,10 +692,18 @@
         }));
 
         Alpine.data('paymentDetails', () => ({
-            sectionTitle: "Payment Details",
-            sectionSubTitle: "Select the category that best fits your business and choose a template that fits your vision.",
-            sectionHelperText1: "Tailor the app for",
-            sectionHelperText2: "your exact needs!",
+            sectionTitle: "💳 Payment & Plan Selection",
+            sectionSubTitle: "You’re almost there! Choose a plan that fits your needs.",
+            sectionHelperText1: "Let’s finalize",
+            sectionHelperText2: " your order!",
+
+            
+        }));
+        Alpine.data('confirmationOrder', () => ({
+            sectionTitle: "🎉 Confirmation",
+            sectionSubTitle: "You’re all set! Your app is now in progress, and our team will reach out shortly with the next steps.",
+            sectionHelperText1: "📩 Check your email for updates.",
+            sectionHelperText2: "💬 Need help? Our support team is here for you anytime.",
 
             selectedFeatures: Alpine.store('projectFormStore').projectFormData.selected_features,
             selectedFile: null,
@@ -766,8 +788,6 @@
                 this.selectedFeatures = this.selectedFeatures.filter((d) => d.id != item.id);
             },
         }));
-        Alpine.data('confirmationOrder', () => ({
-        }));
         Alpine.data("scrollToTop", () => ({
             showTopButton: false,
             init() {
@@ -788,6 +808,7 @@
             isProduction: '{{ is_production }}',
             showCaptcha: false,
             captchaVerified: false ? this.isProduction == 'false' : true,
+            featuresSectionVisited: false,
 
             toggleCaptcha() {
                 console.log(this.showCaptcha);
@@ -830,7 +851,7 @@
                 project_platform_slug: '',
                 project_domain: '',
                 project_domain_details: '',
-                project_mode: '',
+                custom_domain_enabled: true,
 
                 project_category: '',
                 project_category_slug: '',
@@ -884,6 +905,7 @@
                 this.switchCurrentStep(this.step);
             },
             validateCurrentStep(step) {
+                /*
                 // Perform validation before moving to the next step
                 if (this.step === 1) {
                     if (this.projectFormData.organization_type) {
@@ -905,8 +927,10 @@
                     }         
                 }
                 if (this.step === 3) {
+                    const sectionComponent = document.querySelector('[x-data="projectDetailsSection"]');
                     if (!this.projectFormData.project_name || !this.projectFormData.project_domain || !this.projectFormData.project_mode) { //|| !this.projectFormData.organization_address) {// {
-                        showMixin('error', `Oops something went wrong!`, 'Please fill out all required fields and try again.');
+                        showMixin('error', `Oops something went wrong!`, 'Please fill out all required fields and try again.');             
+                        console.log(Alpine.$data(sectionComponent).sectionSubmitted);
                         return; // Stop here if validation fails
                     }        
                     else {
@@ -924,7 +948,7 @@
                         //this.buttonClickers.push({button_text: 'Organization details', step: 2});
                         showMixin('success', 'Great choice!', 'Your organization details have been submitted.');
                     }         
-                        */
+      
                 }
                 if (this.step === 5) {
                     if (!this.projectFormData.project_category || !this.projectFormData.project_template)  {
@@ -936,7 +960,9 @@
                         showMixin('success', 'Great choice!', 'Your app template has been selected.');
                     }
                 }
-                return true;
+   
+                                  */
+                                  return true;
             },
 
             submitStep() {

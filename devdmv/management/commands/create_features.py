@@ -9,169 +9,171 @@ class Command(BaseCommand):
         features = [
             # Free Features
             {
-                "Free Features": {
+                "Free Plan – Get Started for $0": {
                     "price": 0.00,
                     "category": "Free",
                     "order": 1,
-                    "description": "Essential features to help you establish a professional and functional online presence for free.",
+                    "description": "Perfect for individuals and small projects looking for a simple online presence.",
                     "features": {
-                        "Custom Domain": "Guidance on registering and connecting a custom domain.",
-                        "Responsive Website Design": "Ensure optimal display and functionality across devices.",
-                        "Social Media Links": "Basic integration for sharing and connecting social media accounts.",
-                        "SSL Certificate Setup": "Enable secure HTTPS connections for trust and security.",
-                        "SEO Checklist": "A starter guide to improve search engine visibility.",
-                        "Google Analytics Setup": "Basic integration for monitoring website traffic and insights.",
-                        "Basic Contact Form": "Simple form for collecting user inquiries."
+                        "Responsive Theme": "Ensure optimal display and functionality across devices.",
+                        "Social Media Links": "Basic integration to connect your profiles.",
+                        "SSL Certificate Setup": "Secure your website with HTTPS encryption.",
+                        "SEO Checklist": "A beginner’s guide to improving search rankings.",
+                        "Google Analytics Setup": "Monitor website traffic with ease.",
+                        "Basic Contact Form": "Allow visitors to reach you effortlessly."
                     }
                 }
             },
             # General Features
             {
-                "General Features": {
+                "General Features – $250": {
                     "price": 250.00,
                     "category": "General",
                     "order": 2,
-                    "description": "Core features for building a solid foundation for your website.",
+                    "description": "Everything you need to build a professional, functional website.",
                     "features": {
-                        "SEO Optimization": "Boost visibility and improve organic traffic.",
-                        "Content Management System (CMS)": "Efficient tools to create and manage content.",
-                        "Advanced Responsive Design": "Fully optimized experience across all screen sizes.",
-                        "Social Media Integration": "Seamless sharing and interaction with your social platforms.",
-                        "Analytics and Tracking": "Detailed insights into user behavior and site performance.",
-                        "Custom Domain Setup": "End-to-end assistance with domain configuration.",
-                        "SSL Certificate Installation": "Ensure data security with HTTPS encryption.",
-                        "User-Friendly Dashboard": "Centralized management for all site settings.",
-                        "Google Maps Integration": "Embed maps to highlight locations or directions."
+                        "SEO Optimization": "Boost visibility and drive organic traffic.",
+                        "Content Management System (CMS)": "Easily update your site with a user-friendly editor.",
+                        "Advanced Responsive Design": "Optimized performance on all devices.",
+                        "Social Media Integration": "Seamless sharing and engagement across platforms.",
+                        "Analytics & Tracking": "Gain deep insights into visitor behavior.",
+                        "Custom Domain Setup": "Get personalized help in setting up your domain.",
+                        "SSL Certificate Installation": "Secure data with HTTPS encryption.",
+                        "User-Friendly Dashboard": "Manage your entire site effortlessly.",
+                        "Google Maps Integration": "Showcase your location with embedded maps."
                     }
                 }
             },
-            # E-commerce Essentials
+            # E-Commerce Essentials
             {
-                "E-commerce Essentials": {
+                "E-Commerce Essentials – $500": {
                     "price": 500.00,
-                    "category": "E-commerce",
+                    "category": "E-Commerce",
                     "order": 3,
-                    "description": "Comprehensive tools to create and manage an online store.",
+                    "description": "Set up a professional online store and start selling in no time.",
                     "features": {
-                        "Secure Payment Gateways": "Support for PayPal, Stripe, and other payment methods.",
-                        "Product Management System": "Organize and manage your product catalog efficiently.",
-                        "Coupon and Discount Tools": "Attract customers with promotional codes.",
-                        "Shopping Cart Integration": "A seamless checkout experience for users.",
-                        "Abandoned Cart Recovery": "Recover lost sales with automated follow-ups.",
-                        "Inventory Management": "Keep track of stock levels and product availability."
+                        "Secure Payment Gateways": "Accept payments via PayPal, Stripe, and more.",
+                        "Product Management System": "Easily add, edit, and organize products.",
+                        "Coupons & Discounts": "Attract more customers with promotions.",
+                        "Shopping Cart Integration": "Ensure a smooth checkout experience.",
+                        "Abandoned Cart Recovery": "Re-engage lost customers with automated follow-ups.",
+                        "Inventory Management": "Keep track of stock levels and availability."
                     }
                 }
             },
-            # Design and Branding
+            # Design & Branding
             {
-                "Design and Branding": {
+                "Design & Branding – $300": {
                     "price": 300.00,
                     "category": "Design",
                     "order": 4,
-                    "description": "Enhance your brand identity with customized design solutions.",
+                    "description": "Enhance your brand with a polished, professional look.",
                     "features": {
-                        "Custom Logo Creation": "Create a logo tailored to your brand's values.",
-                        "Photo and Video Galleries": "Showcase visuals to attract and engage your audience.",
-                        "Template Customization": "Personalize templates to match your brand's aesthetic.",
-                        "Brand Color Palette Tool": "Define and use colors that represent your brand.",
-                        "Typography Selection": "Choose fonts that align with your brand identity."
+                        "Custom Logo Creation": "Get a tailored logo for your brand.",
+                        "Photo & Video Galleries": "Showcase your visuals beautifully.",
+                        "Template Customization": "Adjust layouts, colors, and fonts.",
+                        "Brand Color Palette Tool": "Maintain a cohesive brand identity.",
+                        "Typography Selection": "Choose fonts that match your brand’s personality."
                     }
                 }
             },
-            # Performance and Security
+            # Performance & Security
             {
-                "Performance and Security": {
+                "Performance & Security – $250": {
                     "price": 250.00,
-                    "category": "Performance & Security",
+                    "category": "Performance",
                     "order": 5,
-                    "description": "Ensure top-notch performance and protection for your website.",
+                    "description": "Optimize speed, reliability, and security to keep your website running smoothly.",
                     "features": {
-                        "Page Speed Optimization": "Faster load times for improved user experience.",
-                        "Daily Backups": "Secure automatic backups to protect data.",
-                        "Accessibility Tools": "Comply with accessibility standards to reach a wider audience.",
-                        "Firewall and Malware Protection": "Defend against cyber threats with advanced tools.",
-                        "Uptime Monitoring": "Ensure your website remains online and functional."
+                        "Page Speed Optimization": "Faster load times for better user experience.",
+                        "Daily Backups": "Secure automatic backups for data protection.",
+                        "Accessibility Tools": "Make your site compliant with accessibility standards.",
+                        "Firewall & Malware Protection": "Advanced security against cyber threats.",
+                        "Uptime Monitoring": "Ensure your website remains online 24/7."
                     }
                 }
             },
             # Advanced Marketing Tools
             {
-                "Advanced Marketing Tools": {
+                "Advanced Marketing Tools – $400": {
                     "price": 400.00,
                     "category": "Marketing",
                     "order": 6,
-                    "description": "Tools to amplify your marketing efforts and drive growth.",
+                    "description": "Take your marketing to the next level and grow your audience.",
                     "features": {
-                        "Email Campaign Management": "Send targeted emails via platforms like Mailchimp.",
-                        "Landing Page Builder": "Design high-converting landing pages with ease.",
-                        "Affiliate Program Features": "Build and manage affiliate marketing campaigns.",
-                        "Social Proof Notifications": "Showcase real-time actions to inspire trust.",
-                        "Retargeting Ads Setup": "Reach out to previous visitors with retargeting campaigns."
+                        "Email Campaign Management": "Send targeted emails via Mailchimp.",
+                        "Landing Page Builder": "Design high-converting landing pages.",
+                        "Affiliate Program Features": "Build and manage an affiliate program.",
+                        "Social Proof Notifications": "Display real-time customer actions for credibility.",
+                        "Retargeting Ads Setup": "Reconnect with previous visitors."
                     }
                 }
             },
-            # Custom Features
+            # Custom Development
             {
-                "Custom Features": {
+                "Custom Development – $400": {
                     "price": 400.00,
-                    "category": "Custom Development",
+                    "category": "Development",
                     "order": 7,
                     "description": "Unique solutions tailored to your business needs.",
                     "features": {
-                        "API Integrations": "Seamlessly integrate with external services.",
-                        "Membership Areas": "Provide exclusive content to registered members.",
-                        "Multi-language Support": "Offer localized content for global users.",
-                        "Custom Widgets": "Add interactive and personalized widgets.",
-                        "Dynamic Forms": "Create forms tailored to collect specific user inputs."
+                        "API Integrations": "Seamlessly connect with third-party services.",
+                        "Membership Areas": "Offer exclusive content for registered users.",
+                        "Multi-language Support": "Cater to a global audience.",
+                        "Custom Widgets": "Add personalized and interactive site elements.",
+                        "Dynamic Forms": "Create customized forms to capture specific data."
                     }
                 }
             },
             # User Engagement Enhancements
             {
-                "User Engagement Enhancements": {
+                "User Engagement Enhancements – $250": {
                     "price": 250.00,
                     "category": "Engagement",
                     "order": 8,
-                    "description": "Engage and interact with your audience effectively.",
+                    "description": "Boost visitor interaction and engagement on your site.",
                     "features": {
-                        "Interactive Polls and Surveys": "Gather feedback with interactive tools.",
-                        "Forum Integration": "Enable community discussions on your site.",
-                        "Gamification Elements": "Add features like badges and points for engagement.",
-                        "Referral Rewards": "Encourage referrals with rewards programs.",
-                        "Live Chat Integration": "Provide real-time support to your users."
+                        "Interactive Polls & Surveys": "Gather valuable customer feedback.",
+                        "Forum Integration": "Create a space for community discussions.",
+                        "Gamification Elements": "Add rewards, points, and badges.",
+                        "Referral Rewards": "Encourage word-of-mouth marketing.",
+                        "Live Chat Integration": "Offer real-time support to customers."
                     }
                 }
             },
-            # Mobile and Progressive Web Apps
+            # Mobile & Progressive Web Apps
             {
-                "Mobile and Progressive Web Apps": {
+                "Mobile & Progressive Web Apps – $350": {
                     "price": 350.00,
                     "category": "Mobile",
                     "order": 9,
-                    "description": "Create app-like experiences for your mobile users.",
+                    "description": "Deliver an app-like experience on mobile devices.",
                     "features": {
-                        "Mobile-First Design": "Prioritize design and functionality for mobile users.",
-                        "Progressive Web App (PWA)": "Enable app-like features directly in the browser.",
-                        "Push Notifications": "Send timely updates and alerts to users."
+                        "Mobile-First Design": "Ensure seamless usability on smartphones.",
+                        "Progressive Web App (PWA)": "Enable offline functionality & push notifications.",
+                        "Push Notifications": "Send timely alerts and updates."
                     }
                 }
             },
-            # Ongoing Maintenance and Support
+            # Ongoing Maintenance & Support
             {
-                "Ongoing Maintenance and Support": {
+                "Ongoing Maintenance & Support – $100": {
                     "price": 100.00,
                     "category": "Maintenance",
                     "order": 10,
-                    "description": "Keep your website secure and up-to-date with continuous support.",
+                    "description": "Keep your website secure, updated, and running smoothly.",
                     "features": {
-                        "Monthly Site Updates": "Ensure your website remains current and secure.",
-                        "Dedicated Support": "Priority access to troubleshooting and assistance.",
-                        "User Training": "Comprehensive tutorials for effective website management.",
-                        "Security Audits": "Regular checks to identify and address vulnerabilities."
+                        "Monthly Site Updates": "Ensure security and performance improvements.",
+                        "Dedicated Support": "Get priority assistance when needed.",
+                        "User Training": "Learn how to manage and optimize your site.",
+                        "Security Audits": "Regular checkups to prevent vulnerabilities."
                     }
                 }
             }
         ]
+
+
+
 
 
         for feature_category in features:
