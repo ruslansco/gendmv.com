@@ -1,11 +1,13 @@
-<section x-data="chooseTemplate"
-x-show="$store.projectFormStore.step === 5" 
-x-transition:leave="transform transition ease-in blur-md opacity-0"
-x-transition:leave-start="opacity-100 blur-none"
-x-transition:leave-end="opacity-0 blur-md"
-x-transition:enter="transform transition ease-out duration-500 translate-x-full"
-x-transition:enter-start="opacity-0 translate-x-full"
-x-transition:enter-end="opacity-100 translate-x-0"
+<!-- Step 2 --> 
+<section  
+    x-show="$store.projectFormStore.step === 5" 
+    x-data="organizationInformationSection"
+    x-transition:leave="transform transition ease-in blur-md opacity-0"
+    x-transition:leave-start="opacity-100 blur-none"
+    x-transition:leave-end="opacity-0 blur-md"
+    x-transition:enter="transform transition ease-out duration-500 translate-x-full"
+    x-transition:enter-start="opacity-0 translate-x-full"
+    x-transition:enter-end="opacity-100 translate-x-0"
 >
     <div class="relative">
         <div class="flex flex-col items-center justify-center sm:-ms-32 sm:flex-row xl:-ms-60 mb-3">
@@ -24,217 +26,154 @@ x-transition:enter-end="opacity-100 translate-x-0"
         <div class="mx-auto text-center max-w-3xl">
             <p x-text="sectionSubTitle" class="text-lg text-gray-600 dark:text-gray-400"></p>
         </div>
-        <div class="items-center max-w-screen-xl mx-auto mt-8">
-            <div class="mx-auto mt-10 md:mt-12 relative grid rounded-3xl transition duration-500 max-w-screen-xl">
-                <div class="relative rounded-3xl border bg-white/75 shadow-lg shadow-black/5 backdrop-blur-sm transition duration-500 dark:border-white/10 dark:bg-gray-900 dark:shadow-none">
-                    <div class="flex flex-col gap-6 divide-y p-6 dark:divide-gray-800 md:flex-row md:divide-y-0 md:divide-x">
-                        <div class="md:w-7/12">
-                            <div class="grid grid-cols-1 justify-center text-center rounded-md">
-                                <div class="divide-y divide-white-light dark:divide-dark">
-                                    <div class="max-w-3xl mx-auto">  
-                                        <div>
-                                                <div class="grid min-h-[140px] w-full place-items-center overflow-x-scroll rounded-lg lg:overflow-visible">
-                                                    <figure class="relative w-full h-96">
-                                                        <img 
-                                                            class="object-cover object-center w-full h-full rounded-xl"
-                                                            src="/media/default_images/default-category-image.png"
-                                                            alt="Category Image" />
-                                                            <template x-if="selectedCategory">
-                                                                <figcaption class="absolute bottom-8 left-2/4 flex w-[calc(100%-4rem)] -translate-x-2/4 justify-center rounded-xl border border-white bg-white/75 py-4 px-6 shadow-lg shadow-black/5 saturate-200 backdrop-blur-sm">
-                                                                    <div>
-                                                                        <h5 class="text-xl font-medium text-slate-800 capitalize" x-text="selectedCategoryDetails.name ? selectedCategoryDetails.name : ''"></h5>
-                                                                        <p class="mt-2 text-slate-600" x-text="selectedCategoryDetails.use_case ? selectedCategoryDetails.use_case : ''"></p>
-                                                                    </div>
-                                                                </figcaption>
-                                                            </template>
-                                                    </figure>
-                                                </div>               
-                                        </div>
-                                    </div>              
-                                </div>
-                            </div>
-                        </div>
-                        <div class="relative md:w-7/12 md:pl-12">
-                            <h3 class="my-4 text-center text-3xl font-bold text-gray-900 dark:text-white">🖼 Select a category</h3>
-                            <div class="dropdown">
-                                <div class="flex justify-center">
-                                    <input
-                                    id="search" 
-                                    type="text"
-                                    class="form-input py-3 ltr:pr-[100px] rtl:pl-[100px]"
-                                    x-model="searchedCategory" 
-                                    autocomplete="off"
-                                    :placeholder="selectedCategoryDetails.name ? `Category: ${selectedCategoryDetails.name}` : 'Type in a category'"
-                                    @change="onSearchInputChange"
-                                />
-                                <button type="button" class="bg-white dark:bg-[#1b2e4b] text-info flex justify-center items-center ltr:rounded-r-md rtl:rounded-l px-3 font-semibold border dark:border-black cursor-pointer" @click="openSearchDropdown = !openSearchDropdown">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5">
-                                        <path d="M19 9L12 15L5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-                                    </svg>
-                                </button>   
-                                </div>
-                                
-                                <ul x-show="openSearchDropdown" class="ltr:left-0 rtl:right-0 mx-auto overflow-y-auto" @click.outside="openSearchDropdown = false" style="width: 90%;max-height: 15rem;">
-                                    <li class="text-dark dark:text-white-dark divide-y dark:divide-white/10 rounded-md" @click=clickAllCategories()>               
-                                        <div 
-                                            :class="{'border border-blue-500 text-blue-500': selectedCategory === '' }"
-                                            class="m-2 flex items-center justify-between rounded-xl p-3 font-semibold text-gray-500 transition-all duration-300 hover:scale-[1.01] hover:text-blue-500 hover:border-blue-500 dark:bg-[#1b2e4b] cursor-pointer"   
-                                        >
-                                            <h5 class="text-center text-l font-bold ltr:sm:text-left rtl:sm:text-right uppercase">All Templates</h5>
-                                        </div>
-                                    </li>
-                                    <template x-for="category in searchCategoryResults" :key="category.slug">
-                                        <li class="text-dark dark:text-white-dark divide-y dark:divide-white/10 rounded-md" @click=clickSelectCategory(category)>               
-                                            <div 
-                                                :class="{'border border-blue-500 text-blue-500': selectedCategory === category.slug }"
-                                                class="m-2 flex items-center justify-between rounded-xl p-3 font-semibold text-gray-500 transition-all duration-300 hover:scale-[1.01] hover:text-blue-500 hover:border-blue-500 dark:bg-[#1b2e4b] cursor-pointer"   
-                                            >
-                                                <h5 class="text-center text-l font-bold ltr:sm:text-left rtl:sm:text-right uppercase" x-text="category.name"></h5>
-                                            </div>
-                                        </li>
-                                    </template>
-                                </ul>
-                            </div>
-    
-                            <div class="relative rounded-[1.25rem] mt-6">   
-                                <div class="relative grid overflow-hidden sm:grid-cols-1 overflow-y-auto" style="max-height: 20rem;">
-                                    <div 
-                                        @click="clickAllCategories()"
-                                        :class="{'border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none': selectedCategory === ''}"
-                                        class="group flex gap-6 px-2 py-4 rounded-2xl transition duration-300 hover:bg-white hover:shadow-2xl hover:shadow-gray-600/10 dark:hover:bg-gray-700/60 dark:hover:shadow-none cursor-pointer">
-                                        <img class="flex h-12 w-12 rounded-full" src="/media/default_images/default-category-image.png"/>
-                                        <div>
-                                            <h2 class="text-xl font-semibold text-slate-800 text-gray-900 dark:text-white capitalize">All Templates</h2>
-                                            <p class="text-base text-slate-600 text-gray-600 dark:text-gray-400">View all available templates across all categories</p>
-                                        </div>     
-                                    </div>
-                            
-                                    <template x-for="category in searchCategoryResults" :key="category.slug">
-                                        <div 
-                                            @click="clickSelectCategory(category)"
-                                            :class="{'border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none': selectedCategory === category.slug}"
-                                            class="my-1 group flex gap-6 px-2 py-4 rounded-2xl transition duration-300 hover:bg-white hover:shadow-2xl hover:shadow-gray-600/10 dark:hover:bg-gray-700/60 dark:hover:shadow-none cursor-pointer">
-                                            <img class="flex h-12 w-12 rounded-full" :src="category.featured_image ? category.featured_image : '/media/default_images/default-category-image.png'"/>
-                                            <div>
-                                                <h2 x-text="category.name" class="text-xl font-semibold text-slate-800 text-gray-900 dark:text-white capitalize"></h2>
-                                                <p x-text="category.description" class="text-base text-slate-600 text-gray-600 dark:text-gray-400"></p>
-                                            </div>     
-                                        </div>
-                                    </template> 
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>    
-            <div class="my-6 mx-auto md:w-3/5">
-                <h2 class="text-center text-3xl font-bold text-gray-900 dark:text-white md:text-3xl lg:text-4xl" x-text="selectedCategoryDetails.name ? selectedCategoryDetails.name : 'Choose a template that matches your vision'"></h2>
+
+        <div class="grid lg:grid-cols-2 gap-3 items-center max-w-screen-xl mx-auto mt-8">
+            <div class="flex items-center justify-center">
+                <img src="/static/assets/images/project_form/step2.png" alt="features_image" class="w-full max-w-sm md:max-w-md lg:max-w-lg" loading="lazy">
             </div>
-            <div class=" flex flex-col items-center my-8">
-                <hr class="w-1/2 border-gray-300 dark:border-gray-700">
-            </div> 
-            <div class="container mx-auto px-6">
-                <div class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 mt-12">
-                    <template x-if="recommendedTemplates.length > 0">          
-                        <template x-for="template in recommendedTemplates" :key="template.uuid">      
-                            <div class="w-full max-w-sm mx-auto rounded-2xl shadow-md dark:bg-gray-900 dark:shadow-none shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none overflow-hidden"
-                            :class="{'border-2 border-blue-500 text-blue-500': selectedTemplate === template.name }">
-                                <div class="flex items-end justify-end h-56 w-full rounded-xl bg-cover hover:scale-125 transition-all duration-500 cursor-pointer"
-                                @click="selectTemplate(template)" 
-                                :style="`background-image: url('${template.featured_image ? template.featured_image : '/static/images/default_image.jpg'}')`">
-                                    <button type="button" @click="selectTemplate(template)" class="p-2 rounded-full bg-blue-600 text-white mx-5 -mb-4 hover:bg-blue-500 focus:outline-none focus:bg-blue-500">
-                                        <svg class="h-5 w-5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor">     
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" />
-                                        </svg>
-                                    </button>
-                                    <button type="button" @click="selectTemplate(template)" class="p-2 rounded-full bg-blue-600 text-white mx-5 -mb-4 hover:bg-blue-500 focus:outline-none focus:bg-blue-500">
-                                        <svg class="h-5 w-5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                                    </button>
-                                </div>
-                                <div class="px-5 py-3">
-                                    <h2 class="text-xl font-semibold text-slate-800 text-gray-900 dark:text-white" x-text="template.name"></h2>
-                                    <p class="mt-1 text-base text-slate-600 text-gray-600 dark:text-gray-400" x-text="template.description"></p>
-                                </div>
-                            </div>       
+
+            <div class="relative h-full flex flex-col items-center py-5 rounded-[1.25rem] space-y-6">
+                <!-- Organization Details -->
+                <div class="grid sm:grid-cols-2 w-full gap-y-6 gap-x-4 rounded-xl dark:shadow-none">            
+                    <!-- Organization Name -->
+                    <div class="px-4 py-4 sm:col-span-2">
+                        <label class="block text-xl font-semibold text-gray-900 dark:text-white-light text-center" for="organization_name">
+                            🔖 Business Name
+                        </label>
+                        <div class="flex">
+                            <input x-model="organizationName" @input="updateFormData" id="organization_name" type="text" placeholder="e.g., DevDMV Inc." class="form-input ltr:rounded-r-none rtl:rounded-l-none" />
+                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                <!-- Dynamically show different SVG based on input -->
+                                <template x-if="isFieldEmpty('organization_name')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
+                                    </svg>
+                                </template>
+                                
+                                <template x-if="!isFieldEmpty('organization_name')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
+                                        <!-- Default spinner SVG -->
+                                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                                    </svg>
+                                </template>
+                            </div>
+                        </div>
+                        <template x-if="isFieldEmpty('organization_name')">
+                            <p class="text-center text-success mt-1">Looks Good!</p>
                         </template>
-                    </template>
-                    <template x-if="recommendedTemplates.length < 1">
-                        <template x-for="item in templateItems" :key="item.uuid">
-                            <div class="w-full max-w-sm mx-auto rounded-2xl shadow-md dark:bg-gray-900 dark:shadow-none shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none overflow-hidden"
-                            :class="{'border-2 border-blue-500 text-blue-500': selectedTemplate === item.name }">
-                                <div class="flex items-end justify-end h-56 w-full rounded-xl bg-cover hover:scale-125 transition-all duration-500 cursor-pointer"
-                                @click="selectTemplate(item)" 
-                                :style="`background-image: url('${item.featured_image ? item.featured_image : '/static/images/default_image.jpg'}')`">
-                                    <button type="button" @click="selectTemplate(item)" class="p-2 rounded-full bg-blue-600 text-white mx-5 -mb-4 hover:bg-blue-500 focus:outline-none focus:bg-blue-500">
-                                        <svg class="h-5 w-5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                                    </button>
-                                    <button type="button" @click="selectTemplate(item)" class="p-2 rounded-full bg-blue-600 text-white mx-5 -mb-4 hover:bg-blue-500 focus:outline-none focus:bg-blue-500">
-                                        <svg class="h-5 w-5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                                    </button>
-                                </div>
-                                <div class="px-5 py-3">
-                                    <h2 class="text-xl font-semibold text-slate-800 text-gray-900 dark:text-white" x-text="item.name"></h2>
-                                    <p class="mt-1 text-base text-slate-600 text-gray-600 dark:text-gray-400" x-text="item.description"></p>
-                                </div>
-                            </div>
+                        <template x-if="!isFieldEmpty('organization_name')">
+                            <p class="text-center text-primary mt-1">Enter your company’s name</p>
                         </template>
-                    </template>
-                </div>
-                <div
-                    class="after:h-px my-24 flex items-center before:h-px before:flex-1  before:bg-gray-300 before:content-[''] after:h-px after:flex-1 after:bg-gray-300  after:content-['']">
-                    <button type="button"
-                        class="flex items-center rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] bg-primary/10 text-primary dark:bg-[#1B2E4B]">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="mr-1 h-4 w-4">
-                            <path fill-rule="evenodd"
-                                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                                clip-rule="evenodd" />
-                        </svg>
-                        <h2 class="text-md font-bold text-gray-900 dark:text-white md:text-xl lg:text-xl">View More</h2>
-                    </button>
-                </div>
-                <div class="my-8 px-6 h-64 mx-auto rounded-md overflow-hidden bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1577655197620-704858b270ac?ixlib=rb-1.2.1&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;auto=format&amp;fit=crop&amp;w=1280&amp;q=144')">
-                    <div class="bg-gray-900 bg-opacity-50 flex items-center h-full">
-                        <div class="px-10 max-w-xl">
-                            <h2 class="text-2xl text-white font-semibold">Sport Shoes</h2>
-                            <p class="mt-2 text-gray-400">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Tempore facere provident molestias ipsam sint voluptatum pariatur.</p>
-                            <button class="flex items-center mt-4 px-3 py-2 bg-blue-600 text-white text-sm uppercase font-medium rounded hover:bg-blue-500 focus:outline-none focus:bg-blue-500">
-                                <span>Shop Now</span>
-                                <svg class="h-5 w-5 mx-2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor"><path d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                            </button>
-                        </div>
                     </div>
-                </div>
-                <div class="md:flex md:-mx-4">
-                    <div class="w-full h-64 md:mx-4 rounded-md overflow-hidden bg-cover bg-center md:w-1/2" style="background-image: url('https://images.unsplash.com/photo-1547949003-9792a18a2601?ixlib=rb-1.2.1&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;auto=format&amp;fit=crop&amp;w=750&amp;q=80')">
-                        <div class="bg-gray-900 bg-opacity-50 flex items-center h-full">
-                            <div class="px-10 max-w-xl">
-                                <h2 class="text-2xl text-white font-semibold">Back Pack</h2>
-                                <p class="mt-2 text-gray-400">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Tempore facere provident molestias ipsam sint voluptatum pariatur.</p>
-                                <button class="flex items-center mt-4 text-white text-sm uppercase font-medium rounded hover:underline focus:outline-none">
-                                    <span>Shop Now</span>
-                                    <svg class="h-5 w-5 mx-2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor"><path d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                                </button>
+            
+                    <!-- Organization Industry -->
+                    <div class="px-4 py-4 sm:col-span-2">
+                        <label class="block text-xl font-semibold text-gray-900 dark:text-white-light text-center" for="organization_industry">
+                          🗂️ Business Industry
+                        </label>
+                        <select                       
+                            id="organization_industry_selectable" 
+                            x-model="organizationIndustry"  
+                            @change="autoUpdateOrganizationDescription(), updateFormData()"
+                            >
+                            <option value="" selected>Choose an industry</option>
+                            <template x-for="[value, label, description] in organizationIndustryItems" :key="value">
+                                <option :value="value" x-text="`${label}`"></option>
+                            </template>
+                        </select>
+    
+                        <template x-if="isFieldEmpty('organization_industry')">
+                            <p class="text-center text-success mt-1">Looks Good!</p>
+                        </template>
+                        <template x-if="!isFieldEmpty('organization_industry')">
+                            <p class="text-center text-primary mt-1">Select your industry from the list</p>
+                        </template>      
+                    </div>
+
+                      <!-- Organization Address -->
+                    <div class="px-4 py-4  sm:col-span-2">
+                        <label class="block text-xl font-semibold text-gray-900 dark:text-white-light text-center" for="organization_industry">
+                            📍 Business Location 
+                        </label>
+                        <div class="flex">
+                            <input x-model="organizationAddress" @input="updateFormData" id="organization-address-input" type="text" placeholder="Start typing your address…" class="form-input ltr:rounded-r-none rtl:rounded-l-none" />
+                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                <!-- Dynamically show different SVG based on input -->
+                                <template x-if="isFieldEmpty('organization_address')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
+                                    </svg>
+                                </template>
+                                
+                                <template x-if="!isFieldEmpty('organization_address')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
+                                        <!-- Default spinner SVG -->
+                                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                                    </svg>
+                                </template>
                             </div>
                         </div>
+                        <template x-if="isFieldEmpty('organization_address')">
+                            <p class="text-center text-success mt-1">Looks Good!</p>
+                        </template>
+                        <template x-if="!isFieldEmpty('organization_address')">
+                            <p class="text-center text-primary mt-1">Select your business address</p>
+                        </template>
                     </div>
-                    <div class="w-full h-64 mt-8 md:mx-4 rounded-md overflow-hidden bg-cover bg-center md:mt-0 md:w-1/2" style="background-image: url('https://images.unsplash.com/photo-1486401899868-0e435ed85128?ixlib=rb-1.2.1&amp;ixid=eyJhcHBfaWQiOjEyMDd9&amp;auto=format&amp;fit=crop&amp;w=1050&amp;q=80')">
-                        <div class="bg-gray-900 bg-opacity-50 flex items-center h-full">
-                            <div class="px-10 max-w-xl">
-                                <h2 class="text-2xl text-white font-semibold">Games</h2>
-                                <p class="mt-2 text-gray-400">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Tempore facere provident molestias ipsam sint voluptatum pariatur.</p>
-                                <button class="flex items-center mt-4 text-white text-sm uppercase font-medium rounded hover:underline focus:outline-none">
-                                    <span>Shop Now</span>
-                                    <svg class="h-5 w-5 mx-2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" stroke="currentColor"><path d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                                </button>
+            
+                    <!-- Description -->
+                    <div class="px-4 py-4 sm:col-span-2">
+                        <label class="block text-xl font-semibold text-gray-900 dark:text-white-light text-center" for="organization_description">
+                            ✍️ Quick Description (Optional)
+                        </label>
+                        <div class="flex">
+                            <textarea rows="2" x-model="organizationDescription" @input="updateFormData" id="organization_description" type="text" placeholder="e.g., Law firms, legal consultants, and notary services" class="form-input ltr:rounded-r-none rtl:rounded-l-none"></textarea>
+                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                <!-- Dynamically show different SVG based on input -->
+                                <template x-if="isFieldEmpty('organization_description')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
+                                    </svg>
+                                </template>
+                                
+                                <template x-if="!isFieldEmpty('organization_description')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
+                                        <!-- Default spinner SVG -->
+                                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                                    </svg>
+                                </template>
                             </div>
                         </div>
+                        <template x-if="isFieldEmpty('organization_description')">
+                            <p class="text-center text-success mt-1">Looks Good!</p>
+                        </template>
+                        <template x-if="!isFieldEmpty('organization_description')">
+                            <p class="text-center text-primary mt-1">Briefly describe what your business does</p>
+                        </template>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
-        
-        
-
 </section>

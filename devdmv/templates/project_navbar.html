@@ -26,30 +26,10 @@
             </svg>
             <h5 class="font-bold text-black dark:text-white">General Info</h5>
         </li>
-        <li x-show="Alpine.store('projectFormStore').projectFormData.organization_type  && Alpine.store('projectFormStore').projectFormData.organization_type !== 'individual'"
-            class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
-            :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 2}"
-            @click="$store.projectFormStore.switchCurrentStep(2)"
-            x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
-            x-transition:enter-start="opacity-0 scale-50"
-            x-transition:enter-end="opacity-100 scale-100"
-            x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
-            x-transition:leave-start="opacity-100 scale-100"
-            x-transition:leave-end="opacity-0 scale-110"
-        >
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="15.9998" cy="7.99984" r="5.33333" fill="currentColor"></circle>
-            <path opacity="0.5" d="M26.6668 23.3335C26.6668 26.6472 26.6668 29.3335 16.0002 29.3335C5.3335 29.3335 5.3335 26.6472 5.3335 23.3335C5.3335 20.0198 10.1091 17.3335 16.0002 17.3335C21.8912 17.3335 26.6668 20.0198 26.6668 23.3335Z" fill="currentColor"></path>
-        </svg>
-
-            <h5 class="font-bold text-black dark:text-white">
-                Organization
-            </h5>
-        </li>
         <li
         class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
-        :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 3}"
-        @click="$store.projectFormStore.switchCurrentStep(3)"
+        :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 2}"
+        @click="$store.projectFormStore.switchCurrentStep(2)"
             >
             <svg
             width="32"
@@ -80,8 +60,8 @@
             </li>
         <li
         class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
-        :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 4}"
-        @click="$store.projectFormStore.switchCurrentStep(4)"
+        :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 3}"
+        @click="$store.projectFormStore.switchCurrentStep(3)"
         >
             <svg
                 width="32"
@@ -100,8 +80,8 @@
         </li>
         <li
             class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
-            :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 5}"
-            @click="$store.projectFormStore.switchCurrentStep(5)"
+            :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 4}"
+            @click="$store.projectFormStore.switchCurrentStep(4)"
         >
             
             <svg
@@ -126,6 +106,26 @@
                 Choose Template
             </h5>
         </li>
+    <li
+        class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
+        :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 5}"
+        @click="$store.projectFormStore.switchCurrentStep(5)"
+        x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
+        x-transition:enter-start="opacity-0 scale-50"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-110"
+    >
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="15.9998" cy="7.99984" r="5.33333" fill="currentColor"></circle>
+        <path opacity="0.5" d="M26.6668 23.3335C26.6668 26.6472 26.6668 29.3335 16.0002 29.3335C5.3335 29.3335 5.3335 26.6472 5.3335 23.3335C5.3335 20.0198 10.1091 17.3335 16.0002 17.3335C21.8912 17.3335 26.6668 20.0198 26.6668 23.3335Z" fill="currentColor"></path>
+    </svg>
+
+        <h5 class="font-bold text-black dark:text-white">
+            Organization
+        </h5>
+    </li>
     <li
         class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
         :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 6}"
@@ -153,6 +153,7 @@
 
         <h5 class="font-bold text-black dark:text-white">Payment Details</h5>
     </li>
+
     <li
         class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
         :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 7}"

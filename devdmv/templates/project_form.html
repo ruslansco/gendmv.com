@@ -9,11 +9,10 @@
 {% include 'project_errors.html' %}
 
 <div class="relative" x-data="{ direction: 'right' }">
-    <div class="relative flex items-center mt-6">
+    <div class="relative pb-5 flex items-center mt-6 border-b border-gray-100 dark:border-gray-800">
         {% include 'project_navbar.html' %}
     </div>
-    
-    <div class="absolute relative transition duration-500 dark:border-white/10 dark:shadow-none bg-[url('../images/knowledge/pattern.png')] bg-contain bg-left-top bg-no-repeat pt-10 md:pt-10">
+    <div class="absolute relative transition duration-500 dark:border-white/10 dark:shadow-none pt-10 md:pt-10">
         <div class="absolute inset-0 grid grid-cols-2 -space-x-52 opacity-40 dark:opacity-20">
             <div class="blur-[106px] h-56 bg-gradient-to-br from-primary to-purple-400 dark:from-blue-700"></div>
             <div class="blur-[106px] h-32 bg-gradient-to-r from-cyan-400 to-sky-300 dark:to-indigo-600"></div>
@@ -32,124 +31,143 @@
                 {% include 'project_form_step_5.html' %}
 
                 {% include 'project_form_step_6.html' %}
+            
+            <!-- Sticky Step Indicator -->
+            <div class="mx-auto w-full sm:w-3/4 md:w-2/3 lg:w-2/3 sticky top-0 z-20 relative my-7 text-center md:mb-9">
+                <span class="absolute inset-x-0 top-1/2 h-px w-full -translate-y-1/2 bg-white-light dark:bg-white-dark"></span>
+                <span x-text="`Step ${$store.projectFormStore.step}`" class="relative bg-white px-2 font-bold uppercase text-white-dark dark:bg-dark dark:text-white-light"></span>
+            </div>
 
-                <div class="relative flex flex-wrap items-center justify-center gap-3 mt-4">
-                    <button 
-                        x-show="$store.projectFormStore.projectFormData.organization_type"
-                        type="button" 
-                        class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
-                        @click="$store.projectFormStore.switchCurrentStep(1)"
-                        x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
-                        x-transition:enter-start="opacity-0 scale-50"
-                        x-transition:enter-end="opacity-100 scale-100"
-                        x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
-                        x-transition:leave-start="opacity-100 scale-100"
-                        x-transition:leave-end="opacity-0 scale-110"
-                    >
-                        <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                        </svg>                       
-                        <span x-text="$store.projectFormStore.projectFormData.organization_type" class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
-                    </button>
-                
-                    <button 
-                        x-show="$store.projectFormStore.projectFormData.organization_name && $store.projectFormStore.projectFormData.organization_industry && $store.projectFormStore.projectFormData.organization_address"
-                        type="button" 
-                        class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
-                        @click="$store.projectFormStore.switchCurrentStep(2)"
-                        x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
-                        x-transition:enter-start="opacity-0 scale-50"
-                        x-transition:enter-end="opacity-100 scale-100"
-                        x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
-                        x-transition:leave-start="opacity-100 scale-100"
-                        x-transition:leave-end="opacity-0 scale-110"
-                    >
-                        <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                        </svg>
-                        <span class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap">Organization Details</span>
-                    </button>
-                    <button 
-                        x-show="$store.projectFormStore.projectFormData.project_domain"
-                        type="button" 
-                        class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
-                        @click="$store.projectFormStore.switchCurrentStep(3)"
-                        x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
-                        x-transition:enter-start="opacity-0 scale-50"
-                        x-transition:enter-end="opacity-100 scale-100"
-                        x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
-                        x-transition:leave-start="opacity-100 scale-100"
-                        x-transition:leave-end="opacity-0 scale-110"
-                    >
-                        <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                        </svg>
-                        <span x-text="`Domain: ${$store.projectFormStore.projectFormData.project_domain}`" class="text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
-                    </button>
-                    <button 
-                        x-show="$store.projectFormStore.projectFormData.project_template"
-                        type="button" 
-                        class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
-                        @click="$store.projectFormStore.switchCurrentStep(4)"
-                        x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
-                        x-transition:enter-start="opacity-0 scale-50"
-                        x-transition:enter-end="opacity-100 scale-100"
-                        x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
-                        x-transition:leave-start="opacity-100 scale-100"
-                        x-transition:leave-end="opacity-0 scale-110"
-                    >
-                        <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                        </svg>
-                        <span x-text="`Template: ${$store.projectFormStore.projectFormData.project_template}`"  class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
-                    </button>
-                    <button 
-                        x-show="$store.projectFormStore.featuresSectionVisited"
-                        type="button" 
-                        class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
-                        @click="$store.projectFormStore.switchCurrentStep(5)"
-                        x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
-                        x-transition:enter-start="opacity-0 scale-50"
-                        x-transition:enter-end="opacity-100 scale-100"
-                        x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
-                        x-transition:leave-start="opacity-100 scale-100"
-                        x-transition:leave-end="opacity-0 scale-110"
-                    >
-                        <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                        </svg>
-                        <span x-text="`Features: ${$store.projectFormStore.projectFormData.selected_features.length}`"  class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
-                    </button>
-                </div>
+            <!-- Sticky Form Navigation -->
+            <div class="mx-auto w-full sm:w-3/4 md:w-2/3 lg:w-1/2 sticky bottom-0 left-0 z-10 flex justify-between p-2 bg-transparent">
+                <!-- Previous Button -->
+                <button @click="direction = 'left'; $store.projectFormStore.switchCurrentStep($store.projectFormStore.step - 1)"
+                    :disabled="$store.projectFormStore.step === 1" 
+                    type="button"
+                    class="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-gray-700 bg-white rounded-lg shadow-md hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 transition duration-300 w-auto border border-gray-200 p-1 dark:border-gray-800"
+                    :class="{'bg-transparent text-gray-500 cursor-not-allowed': $store.projectFormStore.step === 1}">
+                    <!-- Back Icon -->
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                    Previous
+                </button>
 
-            <!-- Footer Form Navigation -->
-            <div class="mx-auto lg:w-2/3 text-center mb-8">
-                <div class="relative my-7 text-center md:mb-9">
-                    <span class="absolute inset-x-0 top-1/2 h-px w-full -translate-y-1/2 bg-white-light dark:bg-white-dark"></span>
-                    <span x-text="`Step ${$store.projectFormStore.step}`" class="relative bg-white px-2 font-bold uppercase text-white-dark dark:bg-dark dark:text-white-light"></span>
-                </div>
-        
-                <div class="flex justify-around px-2 text-center mt-5">
-                    <button @click="direction = 'left'; $store.projectFormStore.switchCurrentStep($store.projectFormStore.step - 1)"
-                        :disabled="$store.projectFormStore.step === 1" 
-                        type="button" 
-                        class="btn btn-outline-primary text-md font-bold md:text-xl lg:text-xl">Previous
-                    </button>
-                
+                <!-- Right-side Buttons (Next & Submit) -->
+                <div class="flex gap-4">
                     <button @click="direction = 'right'; $store.projectFormStore.switchCurrentStep($store.projectFormStore.step + 1)"
                         type="button" 
-                        x-show="$store.projectFormStore.step <=5" 
-                        class="btn btn-primary text-md font-bold md:text-xl lg:text-xl">
+                        x-show="$store.projectFormStore.step <=6" 
+                        class="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-gray-700 bg-white rounded-lg shadow-md hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 transition duration-300 w-auto border border-gray-200 p-1 dark:border-gray-800">
                         Next
+                        <!-- Next Icon -->
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                        </svg>
                     </button>
-                    <button 
-                    type="submit" 
-                    x-show="$store.projectFormStore.step === 6" 
-                    class="btn btn-primary text-md font-bold md:text-xl lg:text-xl">
-                    Submit Order
+                    <button  
+                        type="submit" 
+                        x-show="$store.projectFormStore.step === 7" 
+                        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 
+                            dark:bg-indigo-600 dark:text-white dark:hover:bg-indigo-700 transition-all duration-300 w-auto border border-blue-700 
+                            dark:border-indigo-500">
+                        Submit Order
+                        <!-- Next Icon -->
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                
+                </div>
+            </div>
+            
+            <div class="relative flex flex-wrap items-center justify-center gap-3 mt-4">
+                <button 
+                    x-show="$store.projectFormStore.projectFormData.project_type"
+                    type="button" 
+                    class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
+                    @click="$store.projectFormStore.switchCurrentStep(1)"
+                    x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
+                    x-transition:enter-start="opacity-0 scale-50"
+                    x-transition:enter-end="opacity-100 scale-100"
+                    x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
+                    x-transition:leave-start="opacity-100 scale-100"
+                    x-transition:leave-end="opacity-0 scale-110"
+                >
+                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>                       
+                    <span x-text="$store.projectFormStore.projectFormData.project_type" class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
                 </button>
             
-                </div>    
+                <button 
+                    x-show="$store.projectFormStore.projectFormData.organization_name && $store.projectFormStore.projectFormData.organization_industry && $store.projectFormStore.projectFormData.organization_address"
+                    type="button" 
+                    class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
+                    @click="$store.projectFormStore.switchCurrentStep(2)"
+                    x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
+                    x-transition:enter-start="opacity-0 scale-50"
+                    x-transition:enter-end="opacity-100 scale-100"
+                    x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
+                    x-transition:leave-start="opacity-100 scale-100"
+                    x-transition:leave-end="opacity-0 scale-110"
+                >
+                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <span class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap">Organization Details</span>
+                </button>
+                <button 
+                    x-show="$store.projectFormStore.projectFormData.project_domain"
+                    type="button" 
+                    class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
+                    @click="$store.projectFormStore.switchCurrentStep(3)"
+                    x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
+                    x-transition:enter-start="opacity-0 scale-50"
+                    x-transition:enter-end="opacity-100 scale-100"
+                    x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
+                    x-transition:leave-start="opacity-100 scale-100"
+                    x-transition:leave-end="opacity-0 scale-110"
+                >
+                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <span x-text="`Domain: ${$store.projectFormStore.projectFormData.project_domain}`" class="text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
+                </button>
+                <button 
+                    x-show="$store.projectFormStore.projectFormData.project_template"
+                    type="button" 
+                    class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
+                    @click="$store.projectFormStore.switchCurrentStep(4)"
+                    x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
+                    x-transition:enter-start="opacity-0 scale-50"
+                    x-transition:enter-end="opacity-100 scale-100"
+                    x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
+                    x-transition:leave-start="opacity-100 scale-100"
+                    x-transition:leave-end="opacity-0 scale-110"
+                >
+                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <span x-text="`Template: ${$store.projectFormStore.projectFormData.project_template}`"  class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
+                </button>
+                <button 
+                    x-show="$store.projectFormStore.featuresSectionVisited"
+                    type="button" 
+                    class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
+                    @click="$store.projectFormStore.switchCurrentStep(5)"
+                    x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
+                    x-transition:enter-start="opacity-0 scale-50"
+                    x-transition:enter-end="opacity-100 scale-100"
+                    x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
+                    x-transition:leave-start="opacity-100 scale-100"
+                    x-transition:leave-end="opacity-0 scale-110"
+                >
+                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <span x-text="`Features: ${$store.projectFormStore.projectFormData.selected_features.length}`"  class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
+                </button>
             </div>
         </form>
     </div>  
@@ -196,22 +214,33 @@
         });
 
         const isUserAuthenticated = '{{ is_user_authenticated }}';
+        const projectTypeChoices = JSON.parse('{{ selectable_project_type_choices|escapejs }}');
         const organizationTypeChoices = JSON.parse('{{ selectable_org_type_choices|escapejs }}');
         const industryChoices = JSON.parse('{{ selectable_industry_choices|escapejs }}');
         const webPlatformChoices = JSON.parse('{{ selectable_webplatform_choices|escapejs }}');
         const categoryChoices = JSON.parse('{{ selectable_category_choices|escapejs }}');
         const templateChoices = JSON.parse('{{ selectable_template_choices|escapejs }}');
         const featureChoices = JSON.parse('{{ selectable_feature_choices|escapejs }}');
+        const featureCategoriesChoices = JSON.parse('{{ selectable_feature_categories_choices|escapejs }}');
 
         Alpine.data('generalInformationSection', () => ({
-            sectionTitle: "🚀 Let’s Get You Started!",
-            sectionSubTitle: "Your dream website is just a few clicks away. Let’s customize your experience! ",
-            sectionHelperText1: "Let’s get the",
-            sectionHelperText2: "basics in place!",
+            sectionTitle: "🚀 Choose Your App Type",
+            sectionSubTitle: "Your dream app is just a few clicks away! We’ll guide you step-by-step to bring it to life.",
+            sectionHelperText1: "Let’s Get",
+            sectionHelperText2: "Started!",
 
             isUserSignedIn: false,
+            projectType: '',
+            projectTypeItems: projectTypeChoices,
+
             organizationType: '',
             organizationTypeItems: organizationTypeChoices,
+
+            selectProjectType(projectType) {
+                this.projectType = projectType;
+                Alpine.store('projectFormStore').projectFormData.project_type = projectType;
+                Alpine.store('projectFormStore').toggleCaptcha();
+            },
 
             selectOrganizationType(organizationType) {
                 this.organizationType = organizationType;
@@ -223,9 +252,9 @@
         Alpine.data('organizationInformationSection', () => ({
             sectionTitle: "🏢  Organization Details",
             sectionSubTitle: "Help us understand your organization so we can build the best experience for you.",
-            sectionHelperText1: "Tell us a bit about",
-            sectionHelperText2: " your organization",
-
+            sectionHelperText1: "Tell us",
+            sectionHelperText2: "Abour Your Business!",
+            
             organizationName: '',
             organizationType: '',
             organizationIndustry: '',
@@ -317,18 +346,21 @@
 
         Alpine.data('projectDetailsSection', () => ({
             sectionTitle: "🎨 Personalize Your App",
-            sectionSubTitle: "Let’s define your website’s identity with a domain makes your brand look more professional!",
-            sectionHelperText1: "Let’s bring your",
-            sectionHelperText2: "vision to life!",
+            sectionSubTitle: "Let’s define your app’s identity with a professional domain and unique branding!",
+            sectionHelperText1: "Shape your",
+            sectionHelperText2: "vision!",
             sectionSubmitted: false,
 
             projectName: '',
+            projectTagline: '',
             projectDescription: '',
             projectIndustry: '',
 
             projectPlatform: '',
             projectPlatformItems: webPlatformChoices,
             projectDomain: '',
+            customDomain: '',
+            subDomain: '',
 
             existingWebsiteURL: '',
             customDomainEnabled: true,
@@ -336,7 +368,7 @@
 
             openDomainDropdown: false,
             
-            searchDomainQuery: '', // Bound to the input field
+            customDomain: '', // Bound to the input field
             previousSearchDomainQuery: '', // Store the search results
             tldOffset: 0, // Offset for the TLD
             domainList: [], // Store the list of domains
@@ -353,6 +385,9 @@
             isFieldEmpty(value) {
                 if (value === 'project_name' ) {
                     return this.projectName.length > 2 && this.projectName !== '';
+                } 
+                if (value === 'project_tagline' ) {
+                    return this.projectTagline.length > 2 && this.projectTagline !== '';
                 } 
                 if (value === 'project_platform') {
                     return this.projectPlatform.length > 2 && this.projectPlatform !== '';
@@ -392,7 +427,7 @@
             },
 
             handleInputChange() {
-                if (this.searchDomainQuery != this.previousSearchDomainQuery) {
+                if (this.customDomain != this.previousSearchDomainQuery) {
                     this.tldOffset = 0; // Reset TLD offset for new search
                     this.domainList = []; // Clear previous results
                 }
@@ -405,18 +440,18 @@
                 this.handleInputChange(); // Reset the search results
 
                 // If valid, strip the TLD and store the result
-                this.strippedDomain = this.stripTLD(this.searchDomainQuery.trim());
+                this.strippedDomain = this.stripTLD(this.customDomain.trim());
 
                 // First, validate the domain input
                 const validation = this.validateDomain(this.strippedDomain.trim());
                 if (!validation.valid) {
-                    promptAlert('error', `Failed to search for a domain!`, 'Please remove any special characters and try again.');
+                    promptAlert('error', `Failed to search for a domain!`, 'Please type in more than two characters or remove any special characters and try again.');
                     this.isLoading = false;
                     return;
                 }
 
                 try {
-                    this.previousSearchDomainQuery = this.searchDomainQuery; // Store the previous search query
+                    this.previousSearchDomainQuery = this.customDomain; // Store the previous search query
                     const response = await fetch('/api/search-domain/', {
                         method: 'POST',
                         headers: {
@@ -488,7 +523,7 @@
                 } else {
                     this.openDomainDropdown = false; // Open domain results div
                     this.projectDomain = domain.domain_name;
-                    this.searchDomainQuery = domain.domain_name;
+                    this.customDomain = domain.domain_name;
                     Alpine.store('projectFormStore').projectFormData.project_domain_details = domain; // Update the form store with the selected domain
                     Alpine.store('projectFormStore').projectFormData.project_domain = this.projectDomain; // Update the form store with the selected domain
                 }
@@ -497,13 +532,15 @@
 
         Alpine.data('featuresAddonsSection', () => ({
             sectionTitle: "⚡ Choose Features & Addons",
-            sectionSubTitle: "Enhance your website with powerful features. Pick what’s important now, you can always add more later!",
-            sectionHelperText1: "Tailor the app for",
-            sectionHelperText2: "your exact needs!",
+            sectionSubTitle: "Enhance your app with powerful features. Pick what you need now and add more later!",
+            sectionHelperText1: "Power Up",
+            sectionHelperText2: " Your App!",
 
-
+            displayFeatures: [],
+            selectedFeatureDetails: {},
             selectedFeatures: [],
             searchedFeature: '',
+            // Mapping feature items into a simpler format
             featureItems: featureChoices.map(feature => ({
                 feature_category: feature.feature_category,
                 feature_name: feature.name,
@@ -512,6 +549,9 @@
                 feature_order: feature.order,
                 feature_is_enabled: feature.is_enabled,
             })),
+
+            // Mapping feature categories based on `featureCategoriesChoices`
+            featureCategoryItems: featureCategoriesChoices,
             animationItem: null, // Track the feature being animated
             activeRow: null, 
             sortColumn: null, // Column to sort by
@@ -521,9 +561,31 @@
             init() {
                 // Automatically add items with a price of 0 to selectedFeatures
                 this.selectedFeatures = this.featureItems.filter(item => item.feature_price === 0);
+                console.log(this.featureCategoryItems);
+                console.log(this.featureItems);
                 Alpine.store('projectFormStore').projectFormData.selected_features = this.selectedFeatures;
             },
 
+            selectFeatureCategory(category) {
+                // Find features related to the selected category
+                this.displayFeatures = this.featureItems.filter(feature => feature.feature_category === category.category);
+            },
+            
+            clearDisplayFeatures () {
+                return this.displayFeatures = [];
+            },
+            // Search functionality
+            searchFeatures() {
+                if (this.searchedFeature.trim() === '') {
+                    this.displayFeatures = []; // Show categories if search is empty
+                } else {
+                    const searchQuery = this.searchedFeature.toLowerCase();
+                    this.displayFeatures = this.featureItems.filter(feature =>
+                        feature.feature_name.toLowerCase().includes(searchQuery)
+                    );
+                }
+            },
+            
             toggleSort(column) {
                 if (this.sortColumn === column) {
                     // Toggle sort direction: asc -> desc -> neutral
@@ -546,6 +608,8 @@
 
             // Toggle a feature's selection and move it to the top if selected
             toggleFeature(selectedFeature) {
+                this.selectedFeatureDetails = {}; // Clear the selected feature details
+
                 // Trigger animation
                 this.animationItem = selectedFeature;
 
@@ -556,6 +620,9 @@
                     this.selectedFeatures = [...this.selectedFeatures, selectedFeature];
                 }
                 Alpine.store('projectFormStore').projectFormData.selected_features = this.selectedFeatures;
+
+                this.selectedFeatureDetails = selectedFeature;
+                
             },
 
             // Computed property for filtering and sorting features
@@ -599,9 +666,9 @@
 
     Alpine.data('chooseTemplate', () => ({
         sectionTitle: "🎭 Pick a Stunning Design",
-        sectionSubTitle: "Choose from our professionally designed templates or let us build something unique for you!",
-        sectionHelperText1: "Pick a design that",
-        sectionHelperText2: "reflects your brand!",
+        sectionSubTitle: "Choose from our professionally crafted templates or let us build something unique just for you!",
+        sectionHelperText1: "Find Your",
+        sectionHelperText2: "Style!",
 
 
         openSearchDropdown: false,
@@ -833,6 +900,8 @@
                 user_phone_number: '',
                 user_current_website_url: '',
 
+                project_type: '',
+                
                 organization_type: '',
                 organization_name: '',
                 organization_industry_slug: '',
@@ -847,6 +916,7 @@
                 project_industry: '',
                 
                 project_name: '',
+                project_tagline: '',
                 project_plaform: '',
                 project_platform_slug: '',
                 project_domain: '',
@@ -882,9 +952,11 @@
                     isStepValid = this.validateCurrentStep(newStep);
                     if (isStepValid) {
                         this.step = newStep;
+                        /*
                         if (this.step === 2 && this.projectFormData.organization_type == 'individual') {
                             this.step++;
                         }
+                        */
                         this.goToTop();
                         this.scrollToActiveStep();
                     }
@@ -893,9 +965,11 @@
                     // Move to the previous step
                     if (this.step > 1) {
                         this.step = newStep;
+                        /*
                         if (this.step === 2 && this.projectFormData.organization_type == 'individual') {
                             this.step--;
                         }
+                        */
                         this.goToTop();
                         this.scrollToActiveStep();
                     }

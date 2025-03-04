@@ -34,15 +34,15 @@
 
             <div class="relative flex h-full flex-col items-center gap-6 py-5">       
                 <div class="mx-auto text-center w-full">
-                    <h2 class="mb-1 text-2xl font-semibold text-gray-900 dark:text-white">Who is this for?</h2>
-                    <p class="text-base text-gray-600 dark:text-gray-400">Choose the option that best describes you</p>
+                    <h2 class="mb-1 text-2xl font-semibold text-gray-900 dark:text-white">What kind of app are we building today?</h2>
+                    <p class="text-base text-gray-600 dark:text-gray-400">Select an app type that fits your vision. You can always change it later.</p>
                 </div>
                 <hr class="w-1/2 border-gray-300 dark:border-gray-700">
                 <div class="grid sm:grid-cols-2 gap-4">
-                    <template x-for="type in organizationTypeItems">
+                    <template x-for="type in projectTypeItems">
                         <div
-                            @click=selectOrganizationType(type.org_type)
-                            :class="{'border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60': organizationType === type.org_type}"
+                            @click=selectProjectType(type.project_type)
+                            :class="{'border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60': projectType === type.project_type}"
                             class="group flex gap-4 p-4 rounded-2xl transition duration-300 hover:bg-white hover:shadow-xl dark:hover:bg-gray-700/60 cursor-pointer">
                             <div class="flex items-center justify-center gap-4 text-white rounded-full">
                                 <!-- Icon -->
@@ -51,7 +51,7 @@
             
                                 <!-- Text Content -->
                                 <div>
-                                    <h2 x-text="type.org_type" class="text-xl font-semibold text-gray-900 dark:text-white capitalize">
+                                    <h2 x-text="type.project_type.replace(/[-\/]/g, ' ')" class="text-xl font-semibold text-gray-900 dark:text-white capitalize">
                                     </h2>
                                     <p x-text="type.description" class="mt-2 text-base text-gray-600 dark:text-gray-400">
                                     </p>

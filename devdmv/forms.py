@@ -127,7 +127,7 @@ class SignUpForm(forms.Form):
         max_length=50, 
         widget=forms.EmailInput(attrs={
             'id': 'Email', 
-            'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none', 
+            'class': 'form-input ps-10 ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark', 
             'placeholder': 'Email', 
             'required': True,
             'x-model': 'userEmail',

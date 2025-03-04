@@ -212,7 +212,24 @@ def get_existing_features(features_obj):
             'order': feature.order,
             'is_enabled': feature.is_enabled,
         })
-    return features_list
+
+    # Organizing features by category with pricing and details
+    features_dict = {}
+    for feature in features_obj:
+        category_name = f"{feature.category} – ${feature.price}" if feature.price > 0 else f"{feature.category} – Get Started for $0"
+
+        if category_name not in features_dict:
+            features_dict[category_name] = {
+                "price": float(feature.price),
+                "category": feature.category or "General",
+                "order": feature.order,
+                "description": feature.description,
+                "features": {}
+            }
+        
+        # Add individual feature inside "features" dictionary
+        features_dict[category_name]["features"][feature.name] = feature.description
+    return features_list, features_dict
 
 
 def convert_image_to_png(image_path):

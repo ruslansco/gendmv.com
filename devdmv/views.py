@@ -18,7 +18,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.conf import settings
 from django.views import View
 
-from devdmv.choices import CATEGORY_CHOICES, WEB_PLATFORM_CHOICES, INDUSTRY_CHOICES, ORGANIZATION_TYPE_CHOICES
+from devdmv.choices import CATEGORY_CHOICES, WEB_PLATFORM_CHOICES, INDUSTRY_CHOICES, ORGANIZATION_TYPE_CHOICES, PROJECT_TYPE_CHOICES
 from devdmv.models import User, IPAddress, Notification, Chat, Message, UserSubscription, Category, Project, Template, ProjectFeature, DomainPricing
 from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, ProjectForm, UserProfileImageForm, VerificationForm, PasswordResetForm, NewPasswordForm, SubscriptionForm, CheckoutForm
 from devdmv.signals import user_signed_in
@@ -624,18 +624,22 @@ def create_project(request):
         existing_categories = utils.get_existing_categories(categories)
 
         existing_templates = utils.get_existing_templates(templates)
-        existing_features = utils.get_existing_features(features)
+        existing_features, existing_features_categories = utils.get_existing_features(features)
 
         # Pass the selectable choices to the template as context
         context = {
             'subscription_form': subscription_form,
             'is_user_authenticated': is_user_authenticated,
+            'selectable_project_type_choices':  json.dumps(PROJECT_TYPE_CHOICES),
             'selectable_org_type_choices':  json.dumps(ORGANIZATION_TYPE_CHOICES),
             'selectable_industry_choices':  json.dumps(INDUSTRY_CHOICES),
             'selectable_category_choices': json.dumps(existing_categories, cls=DjangoJSONEncoder),
             'selectable_webplatform_choices': json.dumps(WEB_PLATFORM_CHOICES),
             'selectable_template_choices': json.dumps(existing_templates),
             'selectable_feature_choices': json.dumps(existing_features, cls=DjangoJSONEncoder),
+            'selectable_feature_categories_choices': json.dumps(existing_features_categories, cls=DjangoJSONEncoder),
+            'hide_navbar': True,
+            'hide_floating_commands': True,
         }
         return render(request, 'project_form.html', context)
     
