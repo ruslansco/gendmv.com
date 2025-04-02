@@ -830,7 +830,7 @@ document.addEventListener('alpine:init', () => {
         },
         submitStep() {
             // Adjust the URL depending on the step
-            let endpoint = "{% url 'devdmv:create_project' %}";
+            let endpoint = "{% url 'devdmv:create_project_start' %}";
                         
             if (!this.formData.selected_category || !this.formData.selected_template || !this.formData.selected_domain) {
                 showAutoCloseAlert('Please select all required fields on the page before creating the app.');

@@ -62,53 +62,9 @@
             </button>
         </template>
     </div>
+    {% include 'components/common/notifications.html' %}
 
-    <script>
-        document.addEventListener("alpine:init", () => {
-            Alpine.data('captcha', () => ({
-                isLocalHost: '{{ is_localhost }}',
-                isProduction: '{{ is_production }}',
-                showCaptcha: false,
-                captchaVerified: this.isProduction == 'True' ? false : true,
-                
-                // Initializes the CAPTCHA visibility based on the environment
-                toggleCaptcha() {
-                    if (!this.showCaptcha && this.isProduction == 'True') {
-                        this.showCaptcha = true;
-                    }
-                },
-                markCaptchaVerified() {
-                    this.captchaVerified = true;
-                },
-            }));
-            
-            Alpine.data("scrollToTop", () => ({
-                showTopButton: false,
-                init() {
-                    window.onscroll = () => {
-                        this.scrollFunction();
-                    };
-                },
-
-                scrollFunction() {
-                    if (document.body.scrollTop > 50 || document.documentElement.scrollTop > 50) {
-                        this.showTopButton = true;
-                    } else {
-                        this.showTopButton = false;
-                    }
-                },
-
-                goToTop() {
-                    document.body.scrollTop = 0;
-                    document.documentElement.scrollTop = 0;
-                },
-            }));
-        });
-
-function invalidSignInMethod(signInMethod) {
-    showNotificationlert('warning', `${signInMethod} sign-up method is currently under maintenance. Please try other methods.`, 'top', false, 5000);
-}
-</script>
+    
 
     <div class="main-container text-black dark:text-white-dark min-h-screen">
         {% block content %}
@@ -124,11 +80,57 @@ function invalidSignInMethod(signInMethod) {
     <script defer src="{% static 'assets/js/alpine-focus.min.js' %}"></script>
 
     {% if messages %}
-    <ul style="display:none;" class="messages">
-        {% for message in messages %}
-        <li style="display:none;" id="message_container" class="{{ message.tags }}">{{ message }}</li>
-        {% endfor %}
-    </ul>
+        <ul style="display:none;" class="messages">
+            {% for message in messages %}
+            <li style="display:none;" id="message_container" class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
     {% endif %}
+
+<script>
+    document.addEventListener("alpine:init", () => {
+        Alpine.data('captcha', () => ({
+            isLocalHost: '{{ is_localhost }}',
+            isProduction: '{{ is_production }}',
+            showCaptcha: false,
+            captchaVerified: this.isProduction == 'True' ? false : true,
+            
+            // Initializes the CAPTCHA visibility based on the environment
+            toggleCaptcha() {
+                if (!this.showCaptcha && this.isProduction == 'True') {
+                    this.showCaptcha = true;
+                }
+            },
+            markCaptchaVerified() {
+                this.captchaVerified = true;
+            },
+        }));
+        
+        Alpine.data("scrollToTop", () => ({
+            showTopButton: false,
+            init() {
+                window.onscroll = () => {
+                    this.scrollFunction();
+                };
+            },
+
+            scrollFunction() {
+                if (document.body.scrollTop > 50 || document.documentElement.scrollTop > 50) {
+                    this.showTopButton = true;
+                } else {
+                    this.showTopButton = false;
+                }
+            },
+
+            goToTop() {
+                document.body.scrollTop = 0;
+                document.documentElement.scrollTop = 0;
+            },
+        }));
+    });
+    function invalidSignInMethod(signInMethod) {
+        showNotificationlert('warning', `${signInMethod} sign-up method is currently under maintenance. Please try other methods.`, 'top', false, 5000);
+    }
+</script>
 </body>
 </html>

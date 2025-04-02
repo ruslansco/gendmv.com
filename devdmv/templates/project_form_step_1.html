@@ -11,54 +11,73 @@
     >
     <div class="relative">
         <div class="flex flex-col items-center justify-center sm:-ms-32 sm:flex-row xl:-ms-60 mb-3">
-            <div class="mb-2 flex gap-1 text-end text-base leading-5 sm:flex-col xl:text-xl">
+            <div class="mb-2 flex gap-1 text-end text-base leading-5 sm:flex-col xl:text-xl tracking-tight bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent 
+            dark:from-gray-300 dark:to-gray-500">
                 <span x-text="sectionHelperText1"></span>
                 <span x-text="sectionHelperText2"></span>
             </div>
-            <div class="me-4 ms-2 hidden sm:block text-[#0E1726] dark:text-white rtl:rotate-y-180">
+            <div class="me-4 ms-2 hidden sm:block text-[#0E1726] dark:text-gray-400 rtl:rotate-y-180">
                 <svg width="111" height="22" viewBox="0 0 116 22" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-16 xl:w-28">
                     <path d="M0.645796 11.44C0.215273 11.6829 0.0631375 12.2287 0.305991 12.6593C0.548845 13.0898 1.09472 13.2419 1.52525 12.9991L0.645796 11.44ZM49.0622 20.4639L48.9765 19.5731L48.9765 19.5731L49.0622 20.4639ZM115.315 2.33429L105.013 3.14964L110.87 11.6641L115.315 2.33429ZM1.52525 12.9991C10.3971 7.99452 17.8696 10.3011 25.3913 13.8345C29.1125 15.5825 32.9505 17.6894 36.8117 19.2153C40.7121 20.7566 44.7862 21.7747 49.148 21.3548L48.9765 19.5731C45.0058 19.9553 41.2324 19.0375 37.4695 17.5505C33.6675 16.0481 30.0265 14.0342 26.1524 12.2143C18.4834 8.61181 10.3 5.99417 0.645796 11.44L1.52525 12.9991ZM49.148 21.3548C52.4593 21.0362 54.7308 19.6545 56.4362 17.7498C58.1039 15.8872 59.2195 13.5306 60.2695 11.3266C61.3434 9.07217 62.3508 6.97234 63.8065 5.35233C65.2231 3.77575 67.0736 2.6484 69.8869 2.40495L69.7326 0.62162C66.4361 0.906877 64.1742 2.26491 62.475 4.15595C60.8148 6.00356 59.703 8.35359 58.6534 10.5568C57.5799 12.8105 56.5678 14.9194 55.1027 16.5557C53.6753 18.1499 51.809 19.3005 48.9765 19.5731L49.148 21.3548ZM69.8869 2.40495C72.2392 2.2014 75.0889 2.61953 78.2858 3.35001C81.4816 4.08027 84.9116 5.09374 88.4614 6.04603C91.9873 6.99189 95.6026 7.86868 99.0694 8.28693C102.533 8.70483 105.908 8.67299 108.936 7.75734L108.418 6.04396C105.72 6.85988 102.621 6.91239 99.2838 6.50981C95.9496 6.10757 92.4363 5.25904 88.9252 4.31715C85.4382 3.38169 81.9229 2.34497 78.6845 1.60499C75.4471 0.865243 72.3735 0.393097 69.7326 0.62162L69.8869 2.40495Z" fill="currentColor"></path>
                 </svg>
             </div>
-            <div x-text="sectionTitle" class="text-center text-4xl font-bold dark:text-white md:text-5xl">
-            </div>
+      
+            <h1 class="text-center text-4xl sm:text-3xl md:text-4xl xl:text-5xl font-extrabold">
+                <span x-text="sectionTitle" class="relative tracking-tight bg-gradient-to-r from-cyan-600 to-fuchsia-700 bg-clip-text text-transparent dark:from-cyan-500 dark:to-fuchsia-900 brightness-125 hover:brightness-150">
+                </span>
+            </h1>
         </div>
         <div class="mx-auto text-center max-w-3xl">
-            <p x-text="sectionSubTitle" class="text-lg text-gray-600 dark:text-gray-400"></p>
+            <p x-text="sectionSubTitle" class="font-bold text-lg sm:text-md md:text-xl font-extrabold tracking-tight bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent 
+            dark:from-gray-300 dark:to-gray-500"></p>
+        </div>
+        <div class="mx-auto text-center max-w-3xl">
+            <div class="flex items-center justify-center gap-2 sm:gap-5 mt-5">
+                <div class="group relative">
+                    <div 
+                    type="button" 
+                    x-show="$store.projectFormStore.projectFormData.project_type" 
+                    class="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-gray-700 bg-white rounded-lg shadow-md hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 transition duration-300 w-auto border border-gray-200 p-1 dark:border-gray-800"
+                    x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
+                    x-transition:enter-start="opacity-0 scale-50"
+                    x-transition:enter-end="opacity-100 scale-100"
+                    x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
+                    x-transition:leave-start="opacity-100 scale-100"
+                    x-transition:leave-end="opacity-0 scale-110"
+                    >
+                        <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                        <span x-text="$store.projectFormStore.projectFormData.project_type.name"  class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div class="grid lg:grid-cols-2 gap-3 items-center max-w-screen-xl mx-auto mt-8">
-            <div class="flex items-center justify-center">
-                <img src="/static/assets/images/author.png" alt="features_image" class="w-full max-w-sm md:max-w-md lg:max-w-lg" loading="lazy">
-            </div>
-
-            <div class="relative flex h-full flex-col items-center gap-6 py-5">       
-                <div class="mx-auto text-center w-full">
-                    <h2 class="mb-1 text-2xl font-semibold text-gray-900 dark:text-white">What kind of app are we building today?</h2>
-                    <p class="text-base text-gray-600 dark:text-gray-400">Select an app type that fits your vision. You can always change it later.</p>
-                </div>
-                <hr class="w-1/2 border-gray-300 dark:border-gray-700">
-                <div class="grid sm:grid-cols-2 gap-4">
-                    <template x-for="type in projectTypeItems">
-                        <div
-                            @click=selectProjectType(type.project_type)
-                            :class="{'border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60': projectType === type.project_type}"
-                            class="group flex gap-4 p-4 rounded-2xl transition duration-300 hover:bg-white hover:shadow-xl dark:hover:bg-gray-700/60 cursor-pointer">
-                            <div class="flex items-center justify-center gap-4 text-white rounded-full">
-                                <!-- Icon -->
-                                <div class="flex h-10 w-10 rounded" x-html="type.icon">
-                                </div>
-            
-                                <!-- Text Content -->
-                                <div>
-                                    <h2 x-text="type.project_type.replace(/[-\/]/g, ' ')" class="text-xl font-semibold text-gray-900 dark:text-white capitalize">
-                                    </h2>
-                                    <p x-text="type.description" class="mt-2 text-base text-gray-600 dark:text-gray-400">
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </template>
+        <div class="max-w-screen-2xl mx-auto mt-8 sm:mt-12 md:mt-16">
+            <div class="overflow-y-auto max-h-[39rem] rounded-3xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-800/50 shadow-2xl shadow-gray-600/20 transition duration-500 dark:shadow-none">
+                <!-- Steps -->
+                <div class="group flex max-md:flex-col justify-center gap-1">
+                    <template x-for="project_type in projectTypeItems">
+                        <figure 
+                            @click=selectProjectType(project_type)
+                            :class="{'border border-gray-300 dark:border-gray-700': projectType === project_type}"
+                            class="group/article relative w-full overflow-hidden md:group-hover:[&amp;:not(:hover)]:w-[20%] md:group-focus-within:[&amp;:not(:focus-within):not(:hover)]:w-[20%] transition-all duration-300 ease-[cubic-bezier(.5,.85,.25,1.15)] before:absolute before:inset-x-0 before:bottom-0 before:h-1/3 before:bg-gradient-to-t before:from-black/50 before:transition-opacity md:before:opacity-0 md:hover:before:opacity-100 focus-within:before:opacity-100 after:opacity-0 md:group-hover:[&amp;:not(:hover)]:after:opacity-100 md:group-focus-within:[&amp;:not(:focus-within):not(:hover)]:after:opacity-100 after:absolute after:inset-0 after:bg-white/30 after:backdrop-blur after:transition-all focus-within:ring focus-within:ring-indigo-300 cursor-pointer">
+                            <div class="absolute inset-0 text-white z-10" :class="{'bg-gray-700/60': projectType === project_type}">
+                                <div class="absolute inset-x-0 bottom-0 p-6 md:px-12 md:py-8 md:whitespace-nowrap md:truncate md:opacity-0 group-hover/article:opacity-100 group-focus-within/article:opacity-100 md:translate-y-2 group-hover/article:translate-y-0 group-focus-within/article:translate-y-0 transition duration-200 ease-[cubic-bezier(.5,.85,.25,1.8)] group-hover/article:delay-300 group-focus-within/article:delay-300">
+                                    <div class="grid min-h-[140px] w-full place-items-center overflow-x-scroll rounded-lg lg:overflow-visible">             
+                                        <figcaption class="mx-auto absolute bottom-1 left-2/4 flex w-[calc(100%-4rem)] -translate-x-2/4 justify-center rounded-xl rounded-2xl border border-gray-800 dark:border-gray-800 bg-slate-900 py-4 px-6 shadow-lg shadow-black/5 saturate-200 backdrop-blur-sm">
+                                            <div class="inset-0 z-10 flex flex-col items-center justify-end gap-2 bg-linear-to-t from-neutral-950/85 to-transparent text-center">
+                                                <h3 x-text="project_type.name.replace(/[-\/]/g, ' ')" class="w-full text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-gray-400 to-cyan-400 dark:from-cyan-600 dark:to-gray-600 bg-clip-text text-transparent" ></h3>
+                                                <p x-text="project_type.description.replace(/[-\/.]/g, '')" class="w-full font-bold text-lg sm:text-md md:text-xl font-extrabold tracking-tight bg-gradient-to-r from-gray-400 to-gray-400 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-500" ></p>
+                                            </div>
+                                        </figcaption>  
+                                    </div>     
+                                </div>        
+                            </div>   
+                            <img class="object-cover h-72 md:h-[480px] md:w-auto" src="https://cruip-tutorials.vercel.app/image-accordion/image-01.jpg" width="960" height="480" alt="Image 01">
+                        </figure>
+                    </template> 
                 </div>
             </div>
         </div>

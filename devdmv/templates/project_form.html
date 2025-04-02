@@ -1,13 +1,12 @@
 {% extends 'components/layouts/default.html' %}
-{% load static %} 
-<link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/simple-datatables.css' %}"/>
+{% load static %}
+<link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/simple-datatables.css' %}" />
 
 {% block content %}
-<link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/swiper-bundle.min.css' %}"/>
-<link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/nice-select2.css' %}"/>
+<link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/swiper-bundle.min.css' %}" />
+<link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/nice-select2.css' %}" />
 
 {% include 'project_errors.html' %}
-
 <div class="relative" x-data="{ direction: 'right' }">
     <div class="relative pb-5 flex items-center mt-6 border-b border-gray-100 dark:border-gray-800">
         {% include 'project_navbar.html' %}
@@ -16,38 +15,42 @@
         <div class="absolute inset-0 grid grid-cols-2 -space-x-52 opacity-40 dark:opacity-20">
             <div class="blur-[106px] h-56 bg-gradient-to-br from-primary to-purple-400 dark:from-blue-700"></div>
             <div class="blur-[106px] h-32 bg-gradient-to-r from-cyan-400 to-sky-300 dark:to-indigo-600"></div>
-        </div>  
+        </div>
         <form @submit.prevent="$store.projectFormStore.submitStep()">
             <!-- Steps -->
-        
-                {% include 'project_form_step_1.html' %}
 
-                {% include 'project_form_step_2.html' %}
+            {% include 'project_form_step_1.html' %}
 
-                {% include 'project_form_step_3.html' %}
+            {% include 'project_form_step_2.html' %}
 
-                {% include 'project_form_step_4.html' %}
+            {% include 'project_form_step_3.html' %}
 
-                {% include 'project_form_step_5.html' %}
+            {% include 'project_form_step_4.html' %}
 
-                {% include 'project_form_step_6.html' %}
-            
+            {% include 'project_form_step_5.html' %}
+
+            {% include 'project_form_step_6.html' %}
+
             <!-- Sticky Step Indicator -->
             <div class="mx-auto w-full sm:w-3/4 md:w-2/3 lg:w-2/3 sticky top-0 z-20 relative my-7 text-center md:mb-9">
-                <span class="absolute inset-x-0 top-1/2 h-px w-full -translate-y-1/2 bg-white-light dark:bg-white-dark"></span>
-                <span x-text="`Step ${$store.projectFormStore.step}`" class="relative bg-white px-2 font-bold uppercase text-white-dark dark:bg-dark dark:text-white-light"></span>
+                <span
+                    class="absolute inset-x-0 top-1/2 h-px w-full -translate-y-1/2 bg-white-light dark:bg-white-dark"></span>
+                <span x-text="`Step ${$store.projectFormStore.step}`"
+                    class="relative bg-white px-2 font-bold uppercase text-white-dark dark:bg-dark dark:text-white-light"></span>
             </div>
 
             <!-- Sticky Form Navigation -->
-            <div class="mx-auto w-full sm:w-3/4 md:w-2/3 lg:w-1/2 sticky bottom-0 left-0 z-10 flex justify-between p-2 bg-transparent">
+            <div
+                class="mx-auto w-full sm:w-3/4 md:w-2/3 lg:w-1/2 sticky bottom-0 left-0 z-10 flex justify-between p-2 bg-transparent">
                 <!-- Previous Button -->
-                <button @click="direction = 'left'; $store.projectFormStore.switchCurrentStep($store.projectFormStore.step - 1)"
-                    :disabled="$store.projectFormStore.step === 1" 
-                    type="button"
+                <button
+                    @click="direction = 'left'; $store.projectFormStore.switchCurrentStep($store.projectFormStore.step - 1)"
+                    :disabled="$store.projectFormStore.step === 1" type="button"
                     class="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-gray-700 bg-white rounded-lg shadow-md hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 transition duration-300 w-auto border border-gray-200 p-1 dark:border-gray-800"
                     :class="{'bg-transparent text-gray-500 cursor-not-allowed': $store.projectFormStore.step === 1}">
                     <!-- Back Icon -->
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
                     </svg>
                     Previous
@@ -55,181 +58,151 @@
 
                 <!-- Right-side Buttons (Next & Submit) -->
                 <div class="flex gap-4">
-                    <button @click="direction = 'right'; $store.projectFormStore.switchCurrentStep($store.projectFormStore.step + 1)"
-                        type="button" 
-                        x-show="$store.projectFormStore.step <=6" 
+                    <button
+                        @click="direction = 'right'; $store.projectFormStore.switchCurrentStep($store.projectFormStore.step + 1)"
+                        type="button" x-show="$store.projectFormStore.step <=6"
                         class="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-gray-700 bg-white rounded-lg shadow-md hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 transition duration-300 w-auto border border-gray-200 p-1 dark:border-gray-800">
                         Next
                         <!-- Next Icon -->
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
                         </svg>
                     </button>
-                    <button  
-                        type="submit" 
-                        x-show="$store.projectFormStore.step === 7" 
-                        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 
+                    <button type="submit" x-show="$store.projectFormStore.step === 7" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 
                             dark:bg-indigo-600 dark:text-white dark:hover:bg-indigo-700 transition-all duration-300 w-auto border border-blue-700 
                             dark:border-indigo-500">
                         Submit Order
                         <!-- Next Icon -->
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
                         </svg>
                     </button>
-                
+
                 </div>
             </div>
-            
+
             <div class="relative flex flex-wrap items-center justify-center gap-3 mt-4">
-                <button 
-                    x-show="$store.projectFormStore.projectFormData.project_type"
-                    type="button" 
-                    class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
-                    @click="$store.projectFormStore.switchCurrentStep(1)"
-                    x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
-                    x-transition:enter-start="opacity-0 scale-50"
-                    x-transition:enter-end="opacity-100 scale-100"
-                    x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
-                    x-transition:leave-start="opacity-100 scale-100"
-                    x-transition:leave-end="opacity-0 scale-110"
-                >
-                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                    </svg>                       
-                    <span x-text="$store.projectFormStore.projectFormData.project_type" class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
-                </button>
-            
-                <button 
+                <button
                     x-show="$store.projectFormStore.projectFormData.organization_name && $store.projectFormStore.projectFormData.organization_industry && $store.projectFormStore.projectFormData.organization_address"
-                    type="button" 
-                    class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
+                    type="button"
+                    class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2"
                     @click="$store.projectFormStore.switchCurrentStep(2)"
                     x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
-                    x-transition:enter-start="opacity-0 scale-50"
-                    x-transition:enter-end="opacity-100 scale-100"
+                    x-transition:enter-start="opacity-0 scale-50" x-transition:enter-end="opacity-100 scale-100"
                     x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
-                    x-transition:leave-start="opacity-100 scale-100"
-                    x-transition:leave-end="opacity-0 scale-110"
-                >
-                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-110">
+                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                     </svg>
-                    <span class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap">Organization Details</span>
+                    <span
+                        class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap">Organization
+                        Details</span>
                 </button>
-                <button 
-                    x-show="$store.projectFormStore.projectFormData.project_domain"
-                    type="button" 
-                    class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2" 
+                <button x-show="$store.projectFormStore.projectFormData.project_domain" type="button"
+                    class="btn flex items-center justify-center ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none px-4 py-2"
                     @click="$store.projectFormStore.switchCurrentStep(3)"
                     x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
-                    x-transition:enter-start="opacity-0 scale-50"
-                    x-transition:enter-end="opacity-100 scale-100"
+                    x-transition:enter-start="opacity-0 scale-50" x-transition:enter-end="opacity-100 scale-100"
                     x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
-                    x-transition:leave-start="opacity-100 scale-100"
-                    x-transition:leave-end="opacity-0 scale-110"
-                >
-                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-110">
+                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                     </svg>
-                    <span x-text="`Domain: ${$store.projectFormStore.projectFormData.project_domain}`" class="text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
+                    <span x-text="`Domain: ${$store.projectFormStore.projectFormData.project_domain}`"
+                        class="text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
                 </button>
-                <button 
-                    x-show="$store.projectFormStore.projectFormData.project_template"
-                    type="button" 
-                    class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
+                <button x-show="$store.projectFormStore.projectFormData.project_template" type="button"
+                    class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none"
                     @click="$store.projectFormStore.switchCurrentStep(4)"
                     x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
-                    x-transition:enter-start="opacity-0 scale-50"
-                    x-transition:enter-end="opacity-100 scale-100"
+                    x-transition:enter-start="opacity-0 scale-50" x-transition:enter-end="opacity-100 scale-100"
                     x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
-                    x-transition:leave-start="opacity-100 scale-100"
-                    x-transition:leave-end="opacity-0 scale-110"
-                >
-                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-110">
+                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                     </svg>
-                    <span x-text="`Template: ${$store.projectFormStore.projectFormData.project_template}`"  class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
+                    <span x-text="`Template: ${$store.projectFormStore.projectFormData.project_template}`"
+                        class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
                 </button>
-                <button 
-                    x-show="$store.projectFormStore.featuresSectionVisited"
-                    type="button" 
-                    class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none" 
+                <button x-show="$store.projectFormStore.featuresSectionVisited" type="button"
+                    class="btn ltr:mr-3 rtl:ml-3 border border-gray-300 dark:border-gray-700 shadow-lg bg-white dark:bg-gray-700/60 dark:shadow-none"
                     @click="$store.projectFormStore.switchCurrentStep(5)"
                     x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
-                    x-transition:enter-start="opacity-0 scale-50"
-                    x-transition:enter-end="opacity-100 scale-100"
+                    x-transition:enter-start="opacity-0 scale-50" x-transition:enter-end="opacity-100 scale-100"
                     x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
-                    x-transition:leave-start="opacity-100 scale-100"
-                    x-transition:leave-end="opacity-0 scale-110"
-                >
-                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-110">
+                    <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                     </svg>
-                    <span x-text="`Features: ${$store.projectFormStore.projectFormData.selected_features.length}`"  class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
+                    <span x-text="`Features: ${$store.projectFormStore.projectFormData.selected_features.length}`"
+                        class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
                 </button>
             </div>
         </form>
-    </div>  
+    </div>
 </div>
 
 
 <script src="{% static 'assets/js/simple-datatables.js' %}"></script>
 <script defer src="{% static 'assets/js/swiper-bundle.min.js' %}"></script>
 <script defer src="{% static 'assets/js/nice-select2.js' %}"></script>
+<!-- Load Stripe.js -->
+<script src="https://js.stripe.com/v3/"></script>
 {% if google_maps_site_key %}
-<script  
-    src="https://maps.googleapis.com/maps/api/js?key={{google_maps_site_key}}&loading=async&libraries=places">
+<script src="https://maps.googleapis.com/maps/api/js?key={{google_maps_site_key}}&loading=async&libraries=places">
 </script>
 {% endif %}
 <script>
-    document.addEventListener("DOMContentLoaded", function(e) {
-        // seachable 
-        let industryOptions = {
-            searchable: true
-        };
-        NiceSelect.bind(document.getElementById("organization_industry_selectable"), industryOptions);
+    document.addEventListener("DOMContentLoaded", function () {
+        NiceSelect.bind(document.getElementById("organization_industry_selectable"), { searchable: true });
+        document.querySelectorAll(".selectize").forEach(select => NiceSelect.bind(select));
+
         //NiceSelect.bind(document.getElementById("project_platform_selectable"), industryOptions);
-        
+
         //NiceSelect.bind(document.getElementById("project_industry"), industryOptions);
+        new Swiper("#templateImagesSlider", {
+            navigation: { nextEl: '.swiper-button-next-ex2', prevEl: '.swiper-button-prev-ex2' },
+            autoplay: { delay: 2000 },
+            pagination: { el: ".swiper-pagination", clickable: true },
+        });
     });
-    document.addEventListener('alpine:init', () => {    
-        const projectPlatformSelector = document.querySelectorAll(".selectize");
-        projectPlatformSelector.forEach(function(select) {
-            NiceSelect.bind(select);
-        });
-
-        const categoryImagesSwiper = new Swiper("#templateImagesSlider", {
-            navigation: {
-                nextEl: '.swiper-button-next-ex2',
-                prevEl: '.swiper-button-prev-ex2',
-            },
-            autoplay: {
-                delay: 2000,
-            },
-            pagination: {
-                el: ".swiper-pagination",
-                clickable: true,
-            },
-        });
-
-        const isUserAuthenticated = '{{ is_user_authenticated }}';
+    document.addEventListener('alpine:init', () => {
         const projectTypeChoices = JSON.parse('{{ selectable_project_type_choices|escapejs }}');
         const organizationTypeChoices = JSON.parse('{{ selectable_org_type_choices|escapejs }}');
         const industryChoices = JSON.parse('{{ selectable_industry_choices|escapejs }}');
         const webPlatformChoices = JSON.parse('{{ selectable_webplatform_choices|escapejs }}');
-        const categoryChoices = JSON.parse('{{ selectable_category_choices|escapejs }}');
+        const templateCategoryChoices = JSON.parse('{{ selectable_template_category_choices|escapejs }}');
         const templateChoices = JSON.parse('{{ selectable_template_choices|escapejs }}');
         const featureChoices = JSON.parse('{{ selectable_feature_choices|escapejs }}');
         const featureCategoriesChoices = JSON.parse('{{ selectable_feature_categories_choices|escapejs }}');
 
+        const choices = {
+            projectType: JSON.parse('{{ selectable_project_type_choices|escapejs }}'),
+            orgType: JSON.parse('{{ selectable_org_type_choices|escapejs }}'),
+            industry: JSON.parse('{{ selectable_industry_choices|escapejs }}'),
+            webPlatform: JSON.parse('{{ selectable_webplatform_choices|escapejs }}'),
+            templateCategories: JSON.parse('{{ selectable_template_category_choices|escapejs }}'),
+            templates: JSON.parse('{{ selectable_template_choices|escapejs }}'),
+            features: JSON.parse('{{ selectable_feature_choices|escapejs }}'),
+            featureCategories: JSON.parse('{{ selectable_feature_categories_choices|escapejs }}'),
+        };
+
         Alpine.data('generalInformationSection', () => ({
             sectionTitle: "🚀 Choose Your App Type",
-            sectionSubTitle: "Your dream app is just a few clicks away! We’ll guide you step-by-step to bring it to life.",
-            sectionHelperText1: "Let’s Get",
-            sectionHelperText2: "Started!",
+            sectionSubTitle: "What kind of app are we building today? Select an app type that fits your vision.",
+            sectionHelperText1: "Let’s get",
+            sectionHelperText2: "started!",
 
-            isUserSignedIn: false,
             projectType: '',
             projectTypeItems: projectTypeChoices,
 
@@ -244,7 +217,7 @@
 
             selectOrganizationType(organizationType) {
                 this.organizationType = organizationType;
-                Alpine.store('projectFormStore').projectFormData.organization_type = organizationType;
+                Alpine.store('projectFormStore').projectFormData.organization.type = organizationType;
                 Alpine.store('projectFormStore').toggleCaptcha();
             },
         }));
@@ -254,7 +227,11 @@
             sectionSubTitle: "Help us understand your organization so we can build the best experience for you.",
             sectionHelperText1: "Tell us",
             sectionHelperText2: "Abour Your Business!",
-            
+
+            organization: {
+                name: '', type: '', industry: '', description: '', phone: '', address: '', fullAddress: '',
+                placeId: '', lat: '', lng: ''
+            },
             organizationName: '',
             organizationType: '',
             organizationIndustry: '',
@@ -271,33 +248,24 @@
             hasCurrentWebsite: true,
 
             init() {
-                // Check if Google Maps API is loaded
-                if (typeof google !== 'undefined' && google.maps && google.maps.places) {
-                    this.initializeAutocomplete();
-                } else {
-                    const interval = setInterval(() => {
-                        if (typeof google !== 'undefined' && google.maps && google.maps.places) {
-                            clearInterval(interval);
-                            this.initializeAutocomplete();
-                        }
-                    }, 100); // Check every 100ms
-                }
+                const waitForGoogle = setInterval(() => {
+                    if (typeof google !== 'undefined' && google.maps && google.maps.places) {
+                        clearInterval(waitForGoogle);
+                        this.initializeAutocomplete();
+                    }
+                }, 100);
             },
             initializeAutocomplete() {
-                const addressInput = document.getElementById('organization-address-input');
-                if (addressInput) {
-                    const autocomplete = new google.maps.places.Autocomplete(addressInput);
-                    autocomplete.setComponentRestrictions({ country: ['us'] }); // Restrict to US
+                const input = document.getElementById('organization-address-input');
+                if (input) {
+                    const autocomplete = new google.maps.places.Autocomplete(input, { componentRestrictions: { country: 'us' } });
                     autocomplete.addListener('place_changed', () => {
                         const place = autocomplete.getPlace();
                         if (place && place.geometry) {
-                             // Update hidden fields with selected place data
-                            this.organizationAddressPlaceId = place.place_id;
-                            this.organizationAddressLatitude = place.geometry.location.lat();
-                            this.organizationAddressLongitude = place.geometry.location.lng();
-                            
-                            this.organizationAddress = place.formatted_address;
-                            //this.organizationFullAddress = place;
+                            this.organization.address = place.formatted_address;
+                            this.organization.placeId = place.place_id;
+                            this.organization.lat = place.geometry.location.lat();
+                            this.organization.lng = place.geometry.location.lng();
                             this.updateFormData();
                         }
                     });
@@ -308,8 +276,8 @@
                 Alpine.store('projectFormStore').projectFormData.organization_industry_slug = this.organizationIndustry;
 
                 const selectedIndustry = this.organizationIndustryItems.find(
-                        ([value]) => value === this.organizationIndustry
-                    );
+                    ([value]) => value === this.organizationIndustry
+                );
                 Alpine.store('projectFormStore').projectFormData.organization_industry = selectedIndustry ? selectedIndustry[1] : ''; // Assign the label if found
                 Alpine.store('projectFormStore').projectFormData.organization_description = this.organizationDescription;
                 //Alpine.store('projectFormStore').projectFormData.organization_phonenumber = this.organizationPhoneNumber;
@@ -351,6 +319,9 @@
             sectionHelperText2: "vision!",
             sectionSubmitted: false,
 
+            project: { name: '', platform: choices.webPlatform[0]?.[0] || '', domain: '', customDomainEnabled: true },
+            domain: { query: '', list: [], offset: 0, loading: false, dropdownOpen: false },
+
             projectName: '',
             projectTagline: '',
             projectDescription: '',
@@ -367,7 +338,7 @@
 
 
             openDomainDropdown: false,
-            
+
             customDomain: '', // Bound to the input field
             previousSearchDomainQuery: '', // Store the search results
             tldOffset: 0, // Offset for the TLD
@@ -383,12 +354,12 @@
             },
 
             isFieldEmpty(value) {
-                if (value === 'project_name' ) {
+                if (value === 'project_name') {
                     return this.projectName.length > 2 && this.projectName !== '';
-                } 
-                if (value === 'project_tagline' ) {
+                }
+                if (value === 'project_tagline') {
                     return this.projectTagline.length > 2 && this.projectTagline !== '';
-                } 
+                }
                 if (value === 'project_platform') {
                     return this.projectPlatform.length > 2 && this.projectPlatform !== '';
                 }
@@ -413,11 +384,11 @@
             updateFormData() {
                 Alpine.store('projectFormStore').projectFormData.project_name = this.projectName;
                 const selectedPlatform = this.projectPlatformItems.find(
-                        ([value]) => value === this.projectPlatform
-                    );
-                Alpine.store('projectFormStore').projectFormData.project_platform =  selectedPlatform ? selectedPlatform[1] : ''; // Assign the label if found;
+                    ([value]) => value === this.projectPlatform
+                );
+                Alpine.store('projectFormStore').projectFormData.project_platform = selectedPlatform ? selectedPlatform[1] : ''; // Assign the label if found;
                 Alpine.store('projectFormStore').projectFormData.project_platform_slug = this.projectPlatform;
-                Alpine.store('projectFormStore').projectFormData.project_domain = this.projectDomain.toLowerCase() ;
+                Alpine.store('projectFormStore').projectFormData.project_domain = this.projectDomain.toLowerCase();
                 Alpine.store('projectFormStore').projectFormData.custom_domain_enabled = this.customDomainEnabled;
             },
             autoUpdateProjectDomain() {
@@ -433,7 +404,8 @@
                 }
             },
 
-            async submitDomainValue() {
+            async searchDomain() {
+                //if (this.customDomain === this.previousSearchDomainQuery) return;
                 //this.domainList = []; // Clear previous results
                 this.isLoading = true;  // Show loading button and hide search button
 
@@ -445,20 +417,24 @@
                 // First, validate the domain input
                 const validation = this.validateDomain(this.strippedDomain.trim());
                 if (!validation.valid) {
-                    promptAlert('error', `Failed to search for a domain!`, 'Please type in more than two characters or remove any special characters and try again.');
+                    this.$dispatch('notify', {
+                        variant: 'error',
+                        title: `Failed to search for a domain!`,
+                        message: `Please type in more than two characters or remove any special characters and try again.`
+                    });
                     this.isLoading = false;
                     return;
                 }
 
                 try {
                     this.previousSearchDomainQuery = this.customDomain; // Store the previous search query
-                    const response = await fetch('/api/search-domain/', {
+                    const response = await fetch("{% url 'devdmv:search_domain' %}", {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
                             'X-CSRFToken': '{{ csrf_token }}',
                         },
-                        body: JSON.stringify({ 
+                        body: JSON.stringify({
                             keyword_domain_value: this.strippedDomain,
                             tld_offset: this.tldOffset,
                         })
@@ -470,14 +446,22 @@
                             this.tldOffset += 5;
                         }
                         //this.domainList = results.domain_results;  // Correct assignment
-                    
+
                     } else {
                         const errorData = await response.json();
-                        promptAlert('error', `Something went wrong!`, 'Please try again later.');
+                        this.$dispatch('notify', {
+                            variant: 'error',
+                            title: `Something went wrong!`,
+                            message: `Please try again later.`
+                        });
                         //this.errorMessage = errorData.error || 'Something went wrong'; // Display error message
                     }
                 } catch (error) {
-                    promptAlert('error', `Network error or server is down!`, 'Please try again later.');
+                    this.$dispatch('notify', {
+                        variant: 'error',
+                        title: `Something went wrong!`,
+                        message: `Please type in more than two characters or remove any special characters and try again.`
+                    });
                     //this.errorMessage = 'Network error or server is down'; // Catch and display network errors
                 } finally {
                     this.isLoading = false;  // Hide loading button and show search button
@@ -511,8 +495,12 @@
 
             async loadMoreDomains() {
                 //this.tldOffset = 0; // Reset TLD offset for new search
-                await this.submitDomainValue(); // Load initial domains
-                //showAutoAlert('Searching domains. Please hang tight...');
+                await this.searchDomain(); // Load initial domains
+                this.$dispatch('notify', {
+                    variant: 'info',
+                    title: `More Domains`,
+                    message: `Loading more domains. Please hang tight..`
+                });
             },
 
             selectDomain(domain) {
@@ -536,10 +524,11 @@
             sectionHelperText1: "Power Up",
             sectionHelperText2: " Your App!",
 
-            displayFeatures: [],
+            expandedFeaturesList: [],
             selectedFeatureDetails: {},
             selectedFeatures: [],
             searchedFeature: '',
+
             // Mapping feature items into a simpler format
             featureItems: featureChoices.map(feature => ({
                 feature_category: feature.feature_category,
@@ -553,47 +542,57 @@
             // Mapping feature categories based on `featureCategoriesChoices`
             featureCategoryItems: featureCategoriesChoices,
             animationItem: null, // Track the feature being animated
-            activeRow: null, 
+            activeRow: null,
             sortColumn: null, // Column to sort by
             sortDirection: null, // 'asc', 'desc', or null (neutral)
 
 
             init() {
-                // Automatically add items with a price of 0 to selectedFeatures
-                this.selectedFeatures = this.featureItems.filter(item => item.feature_price === 0);
-                console.log(this.featureCategoryItems);
-                console.log(this.featureItems);
+                // Initialize with included features (price = 0)
+                this.selectedFeatures = featureChoices
+                    .filter(f => f.price === 0)
+                    .map(f => ({ uuid: f.uuid, name: f.name, price: f.price, pricing_type: f.pricing_type }));
                 Alpine.store('projectFormStore').projectFormData.selected_features = this.selectedFeatures;
             },
 
             selectFeatureCategory(category) {
-                // Find features related to the selected category
-                this.displayFeatures = this.featureItems.filter(feature => feature.feature_category === category.category);
+                this.selectedFeatureDetails = {}; // Clear the selected feature details
+
+                if (!category || !category.features) {
+                    this.$dispatch('notify', {
+                            variant: 'error',
+                            title: `Something went wrong!`,
+                            message: `Invalid category or no features available.`
+                        });
+                    return;
+                }
+                this.selectedFeatureDetails = { title: category.category, ...category };
+                this.expandedFeaturesList = category.features;
             },
-            
-            clearDisplayFeatures () {
-                return this.displayFeatures = [];
+
+            clearExpandedFeaturesList() {
+                this.selectedFeatureDetails = {}; // Clear the selected feature details
+                return this.expandedFeaturesList = [];
             },
             // Search functionality
             searchFeatures() {
                 if (this.searchedFeature.trim() === '') {
-                    this.displayFeatures = []; // Show categories if search is empty
+                    this.expandedFeaturesList = [];
                 } else {
                     const searchQuery = this.searchedFeature.toLowerCase();
-                    this.displayFeatures = this.featureItems.filter(feature =>
-                        feature.feature_name.toLowerCase().includes(searchQuery)
+                    this.expandedFeaturesList = this.featureItems.filter(feature =>
+                        feature.name.toLowerCase().includes(searchQuery)
                     );
                 }
             },
-            
             toggleSort(column) {
                 if (this.sortColumn === column) {
                     // Toggle sort direction: asc -> desc -> neutral
                     this.sortDirection = this.sortDirection === 'asc'
                         ? 'desc'
                         : this.sortDirection === 'desc'
-                        ? null
-                        : 'asc';
+                            ? null
+                            : 'asc';
                 } else {
                     // Change column and set ascending order
                     this.sortColumn = column;
@@ -608,23 +607,57 @@
 
             // Toggle a feature's selection and move it to the top if selected
             toggleFeature(selectedFeature) {
-                this.selectedFeatureDetails = {}; // Clear the selected feature details
+                this.selectedFeatureDetails = {};
+                this.animationItem = selectedFeature.uuid;
 
-                // Trigger animation
-                this.animationItem = selectedFeature;
-
-                if (this.selectedFeatures.includes(selectedFeature)) {
-                    this.selectedFeatures = this.selectedFeatures.filter(name => name !== selectedFeature);
-                    
+                const index = this.selectedFeatures.findIndex(f => f.uuid === selectedFeature.uuid);
+                if (index > -1) {
+                    this.selectedFeatures.splice(index, 1);
+                    this.$dispatch('notify', {
+                        variant: 'info',
+                        title: `Feature Removed`,
+                        message: `${selectedFeature.name} has been removed from the cart.`
+                    });
                 } else {
-                    this.selectedFeatures = [...this.selectedFeatures, selectedFeature];
+                    this.selectedFeatures.push({
+                        uuid: selectedFeature.uuid,
+                        name: selectedFeature.name,
+                        price: selectedFeature.price,
+                        pricing_type: selectedFeature.pricing_type
+                    });
+                    this.$dispatch('notify', {
+                        variant: 'success',
+                        title: `Feature Added`,
+                        message: `${selectedFeature.name} has been successfully added to cart.`
+                    });
                 }
+
                 Alpine.store('projectFormStore').projectFormData.selected_features = this.selectedFeatures;
+                const totals = this.calculate_selected_features_prices(this.selectedFeatures);
 
-                this.selectedFeatureDetails = selectedFeature;
-                
+                // Update payment details in the store
+                Alpine.store('projectFormStore').projectFormData.total_one_time_cost = totals.oneTime;
+                Alpine.store('projectFormStore').projectFormData.total_recurring_cost = totals.recurring;
+
+                this.selectedFeatureDetails = {
+                    title: selectedFeature.name,
+                    description: selectedFeature.description,
+                    price: selectedFeature.price,
+                    ...selectedFeature,
+                    total_selected_features_price: totals
+                };
+      
             },
-
+            calculate_selected_features_prices(selectedFeatures) {
+                return selectedFeatures.reduce((acc, feature) => {
+                    if (feature.pricing_type === 'one-time') {
+                        acc.oneTime += feature.price;
+                    } else if (feature.pricing_type === 'recurring') {
+                        acc.recurring += feature.price;
+                    }
+                    return acc;
+                }, { oneTime: 0, recurring: 0 });
+            },
             // Computed property for filtering and sorting features
             get searchResults() {
                 const search = this.searchedFeature.toLowerCase();
@@ -664,98 +697,111 @@
             },
         }));
 
-    Alpine.data('chooseTemplate', () => ({
-        sectionTitle: "🎭 Pick a Stunning Design",
-        sectionSubTitle: "Choose from our professionally crafted templates or let us build something unique just for you!",
-        sectionHelperText1: "Find Your",
-        sectionHelperText2: "Style!",
+        Alpine.data('chooseTemplate', () => ({
+            sectionTitle: "🎭 Pick a Stunning Design",
+            sectionSubTitle: "Choose from our professionally crafted templates or let us build something unique just for you!",
+            sectionHelperText1: "Find Your",
+            sectionHelperText2: "Style!",
 
+            openSearchDropdown: false,
+            searchedCategory: '',
+            previousSearchedQuery: '', // Store the search results
+            isShowCategoryMenu: false,
 
-        openSearchDropdown: false,
-        searchedCategory: '',
-        previousSearchedQuery: '', // Store the search results
+            selectedCategory: '',
+            selectedCategoryDetails: {}, // Initialize as an empty object
+            recommendedTemplates: [],
+            selectedCategories: [],
 
-        selectedCategory: '',
-        selectedCategoryDetails: {}, // Initialize as an empty object
-        recommendedTemplates: [],
-        selectedCategories: [],
+            templateCategoryChoicesItems: templateCategoryChoices.map(category => ({
+                slug: category.slug,
+                name: category.name,
+                featured_image: category.featured_image,
+                use_case: category.use_case,
+                description: category.description,
+                recommended_templates: category.recommended_templates,
+            })),
 
-        categoryChoicesItems: categoryChoices.map(category => ({
-            slug: category.slug, 
-            name: category.name,
-            use_case: category.use_case,
-            description: category.description,
-            recommended_templates: category.recommended_templates,
-        })),
+            searchedTemplate: '',
+            selectedTemplate: '',
+            selectedTemplateFeaturedImage: '',
+            selectedTemplateImages: [],
+            selectedTemplateDetails: {}, // Initialize as an empty object
 
-        searchedTemplate: '',
-        selectedTemplate: '',
-        selectedTemplateFeaturedImage: '',
-        selectedTemplateImages: [],
-        selectedTemplateDetails: {}, // Initialize as an empty object
+            templateItems: templateChoices.map(template => ({
+                uuid: template.uuid,
+                name: template.name,
+                description: template.description,
+                featured_image: template.featured_image,
+                additional_images: template.additional_images,
+                demo_url: template.demo_url,
+                category: template.category,
+                category_slug: template.category_slug,
+            })),
 
-        templateItems: templateChoices.map(template => ({
-            uuid: template.uuid,
-            name: template.name,
-            description: template.description,
-            featured_image: template.featured_image,
-            additional_images: template.additional_images,
-        })),
+            init() {
+                console.log(this.templateItems);
+            },
 
-        init() {
-            //console.log(this.categoryChoicesItems);
-        },
+            onSearchInputChange() {
+                if (this.searchedCategory != this.previousSearchedQuery) {
+                    this.selectedCategory = ''; // Clear previous results
+                    this.selectedCategoryDetails = {}; // Clear previous results
+                }
+                // Store the previous search query
+                this.previousSearchedQuery = this.searchedCategory;
+            },
 
-        onSearchInputChange() {
-            if (this.searchedCategory != this.previousSearchedQuery) {
-                this.selectedCategory = ''; // Clear previous results
-                this.selectedCategoryDetails = {}; // Clear previous results
-            }
-            // Store the previous search query
-            this.previousSearchedQuery = this.searchedCategory;
-        },
+            get searchCategoryResults() {
+                this.openSearchDropdown = true; // Open the dropdown
+                const search = this.searchedCategory.toLowerCase();
+                const results = this.templateCategoryChoicesItems.filter(item => item.slug.toLowerCase().includes(search));
 
-        get searchCategoryResults() {
-            this.openSearchDropdown = true; // Open the dropdown
-            const search = this.searchedCategory.toLowerCase();
-            const results = this.categoryChoicesItems.filter(item => item.slug.toLowerCase().includes(search));
+                // Add default option if no results are found
+                if (results.length === 0 && this.searchedCategory.length > 0) {
+                    return [{ slug: 'other', name: 'OTHER CATEGORY' }];
+                }
+                return results;
+            },
+            clickAllCategories() {
+                this.openSearchDropdown = false; // Open the dropdown
+                this.selectedCategory = ''; // Clear the selected category
+                this.selectedCategoryDetails = {}; // Clear the selected category details
 
-            // Add default option if no results are found
-            if (results.length === 0 && this.searchedCategory.length > 0) {
-                return [{ slug: 'other', name: 'OTHER CATEGORY' }];
-            }
-            return results;
-        },
-        clickAllCategories(){
-            this.openSearchDropdown = false; // Open the dropdown
-            this.selectedCategory = ''; // Clear the selected category
-            this.selectedCategoryDetails = {}; // Clear the selected category details
-            
-        },
+            },
 
-        clickSelectCategory(selected_category) {
-            this.openSearchDropdown = false; // Open the dropdown
-            this.selectedCategoryDetails = {}; // Clear the selected category details
-            this.recommendedTemplates = []; // Clear the selected template images
+            clickSelectCategory(selected_category) {
+                this.openSearchDropdown = false; // Open the dropdown
+                this.selectedCategoryDetails = {}; // Clear the selected category details
+                this.recommendedTemplates = []; // Clear the selected template images
+                this.selectedTemplate = ''; // Clear the selected template
 
-            this.selectedCategory = selected_category.slug;
-            this.selectedCategoryDetails = categoryChoices.find(category => category.slug === selected_category.slug) || {}; 
-            this.recommendedTemplates = this.selectedCategoryDetails.recommended_templates;
+                this.selectedCategory = selected_category.slug;
+                this.selectedCategoryDetails = templateCategoryChoices.find(category => category.slug === selected_category.slug) || {};
+                this.recommendedTemplates = this.selectedCategoryDetails.recommended_templates;
 
-            Alpine.store('projectFormStore').projectFormData.project_category = selected_category.name;
-            Alpine.store('projectFormStore').projectFormData.project_category_slug = selected_category.slug; // Update the form store with the selected category
-        },
+                Alpine.store('projectFormStore').projectFormData.project_category = selected_category.name;
+                Alpine.store('projectFormStore').projectFormData.project_category_slug = selected_category.slug; // Update the form store with the selected category
+            },
+            clickRemoveCategory(){
+                this.selectedCategory = ''; // Clear the selected category
+                this.selectedCategoryDetails = {}; // Clear the selected category details
+                this.recommendedTemplates = []; // Clear the selected template images
+                this.selectedTemplate = ''; // Clear the selected template
+                Alpine.store('projectFormStore').projectFormData.project_category = '';
+                Alpine.store('projectFormStore').projectFormData.project_category_slug = ''; // Update the form store with the selected category
+            },
 
-        selectTemplate(template) {
-            this.selectedTemplate = template.name;
-            this.selectedTemplateFeaturedImage = template.featured_image ? template.featured_image : '/media/default_images/default-category-image.png'
-            this.selectedTemplateImages = template.additional_images;
+            selectTemplate(template) {
+                this.selectedTemplate = template;
+                this.selectedTemplateFeaturedImage = template.featured_image ? template.featured_image : '/media/default_images/default-category-image.png'
+                this.selectedTemplateImages = template.additional_images;
 
-            // add featured_image to the list selected images
-            //this.selectedTemplateImages.unshift(template.featured_image);
-            Alpine.store('projectFormStore').projectFormData.project_template_uuid = template.uuid;
-            Alpine.store('projectFormStore').projectFormData.project_template = template.name;
-        },
+                // add featured_image to the list selected images
+                //this.selectedTemplateImages.unshift(template.featured_image);
+                Alpine.store('projectFormStore').projectFormData.project_template_uuid = template.uuid;
+                Alpine.store('projectFormStore').projectFormData.project_template = template.name;
+            },
         }));
 
         Alpine.data('paymentDetails', () => ({
@@ -764,7 +810,112 @@
             sectionHelperText1: "Let’s finalize",
             sectionHelperText2: " your order!",
 
-            
+            stripe: null,
+            elements: null,
+            card: null,
+            cardError: '',
+            paymentType: 'recurring', // Default to recurring
+            isSubmitting: false,
+
+            init() {
+                // Initialize Stripe
+                this.stripe = Stripe('{{ STRIPE_PUBLISHABLE_KEY }}'); // Replace with your publishable key from Django template
+                console.log(this.stripe);
+                this.elements = this.stripe.elements();
+                this.card = this.elements.create('card', {
+                    style: {
+                        base: {
+                            fontSize: '16px',
+                            color: '#32325d',
+                        },
+                    },
+                });
+                this.card.mount('#card-element');
+
+                // Handle real-time validation errors
+                this.card.on('change', (event) => {
+                    this.cardError = event.error ? event.error.message : '';
+                });
+
+                // Prepopulate plan if already selected
+                this.$store.projectFormStore.projectFormDataNew.payment.plan = this.$store.projectFormStore.projectFormDataNew.project_type || '';
+                this.updateCosts();
+            },
+            updateCosts() {
+                const plan = this.$store.projectFormStore.projectFormDataNew.payment.plan;
+                const features = this.$store.projectFormStore.projectFormDataNew.features.selected_features;
+
+                // Base package costs
+                const baseCosts = {
+                    'Starter': { oneTime: 99.00, recurring: 9.00 },
+                    'Pro': { oneTime: 249.00, recurring: 19.00 },
+                    'E-Commerce': { oneTime: 499.00, recurring: 49.00 },
+                };
+
+                // Calculate costs
+                let oneTimeCost = 0;
+                let recurringCost = 0;
+
+                if (plan && baseCosts[plan]) {
+                    oneTimeCost += this.paymentType === 'one-time' ? baseCosts[plan].oneTime : 0;
+                    recurringCost += this.paymentType === 'recurring' ? baseCosts[plan].recurring : 0;
+                }
+
+                features.forEach(feature => {
+                    if (feature.pricing_type === 'one-time') {
+                        oneTimeCost += feature.price;
+                    } else if (feature.pricing_type === 'recurring') {
+                        recurringCost += feature.price;
+                    }
+                });
+
+                // Update store
+                this.$store.projectFormStore.projectFormDataNew.payment.total_one_time_cost = oneTimeCost;
+                this.$store.projectFormStore.projectFormDataNew.payment.total_recurring_cost = recurringCost;
+                this.$store.projectFormStore.projectFormDataNew.payment.recurring_upgrades = features
+                    .filter(f => f.pricing_type === 'recurring')
+                    .map(f => f.uuid);
+            },
+            async submitPayment() {
+                this.isSubmitting = true;
+                this.cardError = '';
+
+                try {
+                    // Create Stripe token for one-time payment
+                    const { token, error } = await this.stripe.createToken(this.card);
+                    if (error) {
+                        this.cardError = error.message;
+                        this.isSubmitting = false;
+                        return;
+                    }
+
+                    // Update projectFormData with Stripe token
+                    this.$store.projectFormStore.projectFormDataNew.payment.stripe_token = token.id;
+
+                    // Submit to backend
+                    const response = await fetch('/api/create-project/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                        },
+                        body: JSON.stringify({ projectFormData: this.$store.projectFormStore.projectFormDataNew }),
+                    });
+
+                    const result = await response.json();
+                    if (result.success) {
+                        // Move to confirmation step
+                        this.$store.projectFormStore.step = 7; // Assuming step 7 is confirmation
+                    } else {
+                        this.cardError = result.error || 'Payment failed. Please try again.';
+                    }
+                } catch (err) {
+                    this.cardError = 'An error occurred. Please try again.';
+                    console.error(err);
+                } finally {
+                    this.isSubmitting = false;
+                }
+            },
         }));
         Alpine.data('confirmationOrder', () => ({
             sectionTitle: "🎉 Confirmation",
@@ -772,88 +923,7 @@
             sectionHelperText1: "📩 Check your email for updates.",
             sectionHelperText2: "💬 Need help? Our support team is here for you anytime.",
 
-            selectedFeatures: Alpine.store('projectFormStore').projectFormData.selected_features,
-            selectedFile: null,
-            params: {
-                title: Alpine.store('projectFormStore').projectFormData.project_name,
-                invoiceNo: '#0001',
-                to: {
-                    name: '{{request.user.full_name}}',
-                    email: '{{request.user.email}}',
-                    address: '',
-                    phone: ''
-                },
 
-                invoiceDate: new Date(),
-                dueDate: '',
-                bankInfo: {
-                    no: '1234567890',
-                    name: 'Bank of America',
-                    swiftCode: 'VS70134',
-                    country: 'United States',
-                    ibanNo: 'K456G'
-                },
-                notes: 'It was a pleasure working with you and your team. We hope you will keep us in mind for future freelance projects. Thank You!',
-            },
-            currencyList: [
-                'GBP - British Pound',
-                'EUR - Euro',
-                'USD - US Dollar',
-                'CAD - Canadian Dollar',
-            ],
-            selectedCurrency: 'USD - US Dollar',
-            tax: 0,
-            discount: 0,
-            shippingCharge: 0,
-            paymentMethod: 'bank',
-
-            init() {
-                console.log(this.selectedFeatures);
-                /*
-                //set default data
-                this.selectedFeatures.push({
-                    id: 1,
-                    title: 'Calendar App Customization',
-                    description: 'Make Calendar App Dynamic',
-                    quantity: 2,
-                    amount: 120,
-                    isTax: false
-                }, {
-                    id: 2,
-                    title: 'Chat App Customization',
-                    description: 'Customized Chat Application to resolve some Bug Fixes',
-                    quantity: 1,
-                    amount: 25,
-                    isTax: false,
-                });
-   */
-                let dt = new Date();
-                const month = dt.getMonth() + 1 < 10 ? '0' + (dt.getMonth() + 1) : dt.getMonth() +
-                    1;
-                let date = dt.getDate() < 10 ? '0' + dt.getDate() : dt.getDate();
-                this.params.invoiceDate = dt.getFullYear() + '-' + month + '-' + date;
-                this.params.dueDate = dt.getFullYear() + '-' + month + '-' + date;
-            },
-
-            addItem() {
-                let maxId = 0;
-                if (this.selectedFeatures && this.selectedFeatures.length) {
-                    maxId = this.selectedFeatures.reduce((max, character) => (character.id > max ? character
-                        .id : max), this.selectedFeatures[0].id);
-                }
-                this.selectedFeatures.push({
-                    id: maxId + 1,
-                    title: '',
-                    description: '',
-                    rate: 0,
-                    quantity: 0,
-                    amount: 0
-                });
-            },
-
-            removeItem(item) {
-                this.selectedFeatures = this.selectedFeatures.filter((d) => d.id != item.id);
-            },
         }));
         Alpine.data("scrollToTop", () => ({
             showTopButton: false,
@@ -888,11 +958,84 @@
                 this.captchaVerified = true;
                 console.log(this.captchaVerified);
             },
-            
+
             step: 1,
             buttonClickers: [],
             projectCartData: {
                 total_price: 0,
+            },
+            projectFormDataNew: {
+                // Step 1: General Info (Mapped to Category and User)
+                user: {
+                    email: '', // Required, maps to Project.organization_email and User.email
+                    phone: '', // Optional, maps to Project.organization_phone
+                    current_website_url: '', // Optional, maps to Project.organization_url if applicable
+                },
+                project_type: '', // Maps to Category.default_plan (e.g., 'Starter', 'Pro', 'E-Commerce')
+
+                // Step 2: App Details (Mapped to Project)
+                project: {
+                    name: '', // Required, maps to Project.project_name
+                    description: '', // Optional, maps to Project.description
+                    platform: '', // Maps to Project.platform (e.g., 'Django', 'WordPress')
+                    domain: '', // Optional, maps to Project.domain
+                    custom_domain_enabled: false, // Boolean to indicate if custom domain is used
+                },
+
+                // Step 3: Features (Mapped to ProjectFeatureSelection)
+                features: {
+                    default_plan: '', // e.g., 'Starter', 'Pro', 'E-Commerce' (redundant with project_type but explicit)
+                    selected_features: [ // Array of selected features (base + upgrades)
+                        {
+                            uuid: '', // ProjectFeature.uuid
+                            name: '', // ProjectFeature.name (for display, optional)
+                            pricing_type: '', // 'included', 'one-time', 'recurring'
+                            price: 0.00, // Decimal, price at selection time
+                        },
+                        // Example: { uuid: '123e4567-e89b-12d3-a456-426614174000', name: 'Daily Backups', pricing_type: 'recurring', price: 5.00 }
+                    ],
+                },
+
+                // Step 4: Choose Template (Mapped to Template)
+                template: {
+                    uuid: '', // Required, maps to Template.uuid
+                    name: '', // Optional, for confirmation display
+                },
+
+                // Step 5: Organization (Mapped to Project.organization_*)
+                organization: {
+                    type: '', // Optional, maps to Project.organization_type (e.g., 'Business', 'Nonprofit')
+                    name: '', // Optional, maps to Project.organization_name
+                    industry: '', // Maps to Project.organization_industry
+                    description: '', // Optional, could be merged into Project.description if not distinct
+                    address: '', // Maps to Project.organization_address
+                    email: '', // Maps to Project.organization_email (redundant with user.email, choose one)
+                    phone: '', // Maps to Project.organization_phone (redundant with user.phone, choose one)
+                },
+
+                // Step 6: Payment Details (Mapped to UserSubscription and Project)
+                payment: {
+                    plan: '', // 'Starter', 'Pro', 'E-Commerce' (base package subscription)
+                    stripe_token: '', // Stripe payment token for one-time or subscription setup
+                    recurring_upgrades: [ // Array of recurring feature UUIDs from selected_features
+                        // Example: ['123e4567-e89b-12d3-a456-426614174000'] (Daily Backups)
+                    ],
+                    total_one_time_cost: 0.00, // Calculated sum of one-time features + base package (if one-time)
+                    total_recurring_cost: 0.00, // Calculated sum of recurring features + base package (if monthly)
+                },
+
+                // Step 7: Confirmation (Metadata for Backend)
+                metadata: {
+                    server_config: { // Optional, maps to ServerConfig
+                        location: '',
+                        ram: '',
+                        cpu: '',
+                        ssd: '',
+                        bandwidth: '',
+                        os: '',
+                    },
+                    timestamp: '', // ISO timestamp of submission (e.g., '2025-03-04T12:00:00Z')
+                },
             },
             projectFormData: {
                 user_full_name: '',
@@ -901,7 +1044,7 @@
                 user_current_website_url: '',
 
                 project_type: '',
-                
+
                 organization_type: '',
                 organization_name: '',
                 organization_industry_slug: '',
@@ -910,11 +1053,11 @@
                 organization_phonenumber: '',
                 organization_address: '',
                 organization_full_address: '',
-                
+
 
                 project_description: '',
                 project_industry: '',
-                
+
                 project_name: '',
                 project_tagline: '',
                 project_plaform: '',
@@ -931,6 +1074,8 @@
                 project_template_details: {},
 
                 selected_features: [],
+                total_recurring_cost: 0.00,
+                total_one_time_cost: 0.00,
             },
             goToTop() {
                 document.body.scrollTop = 0;
@@ -945,6 +1090,8 @@
                     }
                 }, 10); // Small delay to ensure the DOM updates before scrolling
             },
+
+            toggleCaptcha() { if ('{{ is_production }}' === 'True') this.showCaptcha = true; },
 
             switchCurrentStep(newStep) {
                 let isStepValid = false;
@@ -975,7 +1122,7 @@
                     }
                 }
             },
-            nextStep() {          
+            nextStep() {
                 this.switchCurrentStep(this.step);
             },
             validateCurrentStep(step) {
@@ -1036,17 +1183,17 @@
                 }
    
                                   */
-                                  return true;
+                return true;
             },
 
             submitStep() {
                 // Adjust the URL depending on the step
-                let endpoint = "{% url 'devdmv:create_project' %}";
-                 /*           
-                if (!this.projectFormData.organization_type || !this.projectFormData.project_template || !this.projectFormData.project_domain) {
-                    promptAlert('error', `Oops something went wrong!`, 'Please select all required fields on the page before creating the app.');
-                    return
-                }
+                let endpoint = "{% url 'devdmv:create_project_start' %}";
+                /*           
+               if (!this.projectFormData.organization_type || !this.projectFormData.project_template || !this.projectFormData.project_domain) {
+                   promptAlert('error', `Oops something went wrong!`, 'Please select all required fields on the page before creating the app.');
+                   return
+               }
 */
                 fetch(endpoint, {
                     method: 'POST',
@@ -1056,20 +1203,20 @@
                     },
                     body: JSON.stringify(this.projectFormData),
                 })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        promptAlert('Awesome', 'Project details have been submitted successfully');
-                        // Redirect to the project page
-                        window.location.href = '/apps' + '/' + data.project_result_uuid;
-                    } else {
-                        // Handle errors
-                        promptAlert('error', `Error occured`, '{lease try again later.');
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                });
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            promptAlert('Awesome', 'Project details have been submitted successfully');
+                            // Redirect to the project page
+                            window.location.href = '/apps' + '/' + data.project_result_uuid;
+                        } else {
+                            // Handle errors
+                            promptAlert('error', `Error occured`, '{lease try again later.');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                    });
             }
         });
     });

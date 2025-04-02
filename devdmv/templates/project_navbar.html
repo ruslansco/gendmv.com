@@ -1,7 +1,7 @@
 {% load static %}
 <ul class="mx-auto flex items-center gap-5 overflow-auto whitespace-nowrap px-3 xl:gap-8">
         <li
-            class="group flex min-w-[120px] md:min-w-[150px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
+            class="group flex min-w-[120px] md:min-w-[150px] cursor-pointer flex-col items-center justify-center gap-2 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
             :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 1}"
             @click="$store.projectFormStore.switchCurrentStep(1)"
         >
@@ -24,10 +24,11 @@
                     fill="currentColor"
                 />
             </svg>
-            <h5 class="font-bold text-black dark:text-white">General Info</h5>
+            <h5 class="font-bold sm:text-sm md:text-lg font-extrabold tracking-tight bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent 
+            dark:from-gray-300 dark:to-gray-400">General Info</h5>
         </li>
         <li
-        class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
+        class="group flex min-w-[120px] md:min-w-[150px] cursor-pointer flex-col items-center justify-center gap-2 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
         :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 2}"
         @click="$store.projectFormStore.switchCurrentStep(2)"
             >
@@ -53,13 +54,11 @@
                 fill="currentColor"
             />
             </svg> 
-    
-                <h5 class="font-bold text-black dark:text-white">
-                    App Details
-                </h5>
+                <h5 class="font-bold sm:text-md md:text-lg font-extrabold tracking-tight bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent 
+                dark:from-gray-300 dark:to-gray-400"> App Details</h5>
             </li>
         <li
-        class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
+        class="group flex min-w-[120px] md:min-w-[150px] cursor-pointer flex-col items-center justify-center gap-2 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
         :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 3}"
         @click="$store.projectFormStore.switchCurrentStep(3)"
         >
@@ -73,13 +72,11 @@
             <path d="M18.2857 22C20.3371 22 22 20.4198 22 18.4706C22 16.9257 20.9554 15.6126 19.5008 15.1344C19.2941 13.3711 17.7203 12 15.8095 12C13.7582 12 12.0952 13.5802 12.0952 15.5294C12.0952 15.9605 12.1766 16.3736 12.3255 16.7555C12.1509 16.723 11.9704 16.7059 11.7857 16.7059C10.2472 16.7059 9 17.891 9 19.3529C9 20.8149 10.2472 22 11.7857 22H18.2857Z" fill="currentColor"></path>
             <path d="M21.5512 14.5503C21.3158 14.3677 21.0642 14.2048 20.7996 14.0639C20.1404 11.9627 18.114 10.5 15.8095 10.5C13.0557 10.5 10.6861 12.5991 10.5978 15.3691C9.2768 15.7395 8.18723 16.7123 7.73072 18H6.28571C3.91878 18 2 16.1038 2 13.7647C2 11.4256 3.91878 9.52941 6.28571 9.52941C6.56983 9.52941 6.8475 9.55673 7.11616 9.60887C6.88706 8.9978 6.7619 8.33687 6.7619 7.64706C6.7619 4.52827 9.32028 2 12.4762 2C15.4159 2 17.8371 4.19371 18.1551 7.01498C20.393 7.78024 22 9.88113 22 12.3529C22 13.1324 21.8402 13.8749 21.5512 14.5503Z" fill="currentColor"></path>
             </svg>
-
-            <h5 class="font-bold text-black dark:text-white">
-                Features
-            </h5>
+            <h5 class="font-bold sm:text-sm md:text-lg font-extrabold tracking-tight bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent 
+            dark:from-gray-300 dark:to-gray-400">Features</h5>
         </li>
         <li
-            class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
+        class="group flex min-w-[120px] md:min-w-[150px] cursor-pointer flex-col items-center justify-center gap-2 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
             :class="{'bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 4}"
             @click="$store.projectFormStore.switchCurrentStep(4)"
         >
@@ -101,13 +98,11 @@
                 fill="currentColor"
             />
         </svg>
-
-            <h5 class="font-bold text-black dark:text-white">
-                Choose Template
-            </h5>
+        <h5 class="font-bold sm:text-sm md:text-lg font-extrabold tracking-tight bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent 
+        dark:from-gray-300 dark:to-gray-400">Choose Template</h5>
         </li>
     <li
-        class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
+    class="group flex min-w-[120px] md:min-w-[150px] cursor-pointer flex-col items-center justify-center gap-2 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
         :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 5}"
         @click="$store.projectFormStore.switchCurrentStep(5)"
         x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
@@ -121,13 +116,11 @@
         <circle cx="15.9998" cy="7.99984" r="5.33333" fill="currentColor"></circle>
         <path opacity="0.5" d="M26.6668 23.3335C26.6668 26.6472 26.6668 29.3335 16.0002 29.3335C5.3335 29.3335 5.3335 26.6472 5.3335 23.3335C5.3335 20.0198 10.1091 17.3335 16.0002 17.3335C21.8912 17.3335 26.6668 20.0198 26.6668 23.3335Z" fill="currentColor"></path>
     </svg>
-
-        <h5 class="font-bold text-black dark:text-white">
-            Organization
-        </h5>
+    <h5 class="font-bold sm:text-sm md:text-lg font-extrabold tracking-tight bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent 
+    dark:from-gray-300 dark:to-gray-400">Organization</h5>
     </li>
     <li
-        class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
+    class="group flex min-w-[120px] md:min-w-[150px] cursor-pointer flex-col items-center justify-center gap-2 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
         :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 6}"
         @click="$store.projectFormStore.switchCurrentStep(6)"
         >
@@ -150,12 +143,12 @@
                 fill="currentColor"
             />
         </svg>
-
-        <h5 class="font-bold text-black dark:text-white">Payment Details</h5>
+        <h5 class="font-bold sm:text-sm md:text-lg font-extrabold tracking-tight bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent 
+        dark:from-gray-300 dark:to-gray-400">Payment Details</h5>
     </li>
 
     <li
-        class="group flex min-w-[120px] cursor-pointer flex-col items-center justify-center gap-4 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
+         class="group flex min-w-[120px] md:min-w-[150px] cursor-pointer flex-col items-center justify-center gap-2 rounded-md px-8 py-2.5 text-center text-[#506690] duration-300 hover:bg-white hover:text-primary dark:hover:bg-[#1B2E4B] mb-2"
         :class="{'current-navbar-item bg-primary/10 text-primary dark:bg-[#1B2E4B]': $store.projectFormStore.step === 7}"
         @click="$store.projectFormStore.switchCurrentStep(7)"
     >
@@ -205,6 +198,7 @@
                 fill="currentColor"
             />
         </svg>
-        <h5 class="font-bold text-black dark:text-white">Confirmation Order</h5>
+        <h5 class="font-bold sm:text-sm md:text-lg font-extrabold tracking-tight bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent 
+        dark:from-gray-300 dark:to-gray-400">Confirmation</h5>
     </li>
 </ul>

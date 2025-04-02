@@ -3,25 +3,38 @@ from django.contrib.auth.models import Group
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.contrib.auth.password_validation import validate_password
 from django.core.validators import RegexValidator, validate_email
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
-from .models import User, Category, Project, Template, Category, TemplateImage, UserSubscription
+from decimal import Decimal
+from .models import User, Project, Template, ProjectType, TemplateImage, UserSubscription, ProjectFeature, ProjectFeatureSelection
 from .choices import CATEGORY_CHOICES, PROJECT_STATUS_CHOICES, WEB_PLATFORM_CHOICES, SUBSCRIPTION_CHOICES
 import re
-from django.conf import settings
+import json
 import requests
 import stripe
-
-"""
-    def clean_email(self):
-        username = self.cleaned_data.get('username')
-        email = self.cleaned_data.get('email')
-
-        if email and User.objects.filter(email=email).exclude(username=username).count():
-            raise forms.ValidationError('This email address is already in use. Please supply a different email address.')
-        return email
-"""
    
+def validate_recaptcha(data, debug=settings.DEBUG):
+    if debug:
+        return True
+    recaptcha_response = data.get('g-recaptcha-response')
+    if not recaptcha_response:
+        raise ValidationError('reCAPTCHA response missing.')
+    response = requests.post('https://www.google.com/recaptcha/api/siteverify', data={
+        'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
+        'response': recaptcha_response
+    })
+    result = response.json()
+    if not result.get('success'):
+        raise ValidationError('Invalid reCAPTCHA. Please try again.')
+    return True
+
+class RecaptchaFormMixin:
+    def clean(self):
+        cleaned_data = super().clean()
+        validate_recaptcha(self.data)
+        return cleaned_data
+    
 class HeaderSignInForm(forms.Form):
     email = forms.EmailField(
         label='Email',
@@ -283,7 +296,11 @@ class EditUserForm(forms.ModelForm):
     username = forms.CharField(label='Username', min_length=3, max_length=50, required=False, widget=forms.TextInput(attrs={'id': 'userUsername', 'class': 'form-input', 'placeholder': '(Enter New Username)', 'required': ''}))
     phone_number = forms.CharField(label='Phone Number', validators=[RegexValidator(r'^\+?1?\d{9,15}$', 'Enter a valid phone number.')],
                                 required=False, widget=forms.TextInput(attrs={'id': 'UserPhoneNumber', 'class': 'form-input', 'placeholder': '(XXX) XXX-XXXX'}))
-    role = forms.ModelChoiceField(queryset=Group.objects.all(), required=False, widget=forms.Select(attrs={'id': 'userRole', 'class': 'selectize', 'required': ''}))
+    role = forms.ModelMultipleChoiceField(
+        queryset=Group.objects.all(),
+        required=False,
+        widget=forms.SelectMultiple(attrs={'id': 'userRole', 'class': 'selectize'})
+    )
     
     class Meta:
         model = User
@@ -325,21 +342,14 @@ class EditUserForm(forms.ModelForm):
     
     def save(self, commit=True):
         user = super().save(commit=False)
-        update_fields = []
+        update_fields = [field for field in self.cleaned_data if self.cleaned_data[field]]
 
-        for field in self.cleaned_data:
-            if field in self.cleaned_data and self.cleaned_data[field]:
-                setattr(user, field, self.cleaned_data[field])
-                update_fields.append(field)
-
-        if 'role' in self.cleaned_data and self.cleaned_data['role']:
-            role = self.cleaned_data['role']
-            user.groups.set([role])
-            
-        # Update full_name field
         user.full_name = f"{user.first_name} {user.last_name}".strip()
         update_fields.append('full_name')
-        
+
+        if 'role' in self.cleaned_data and self.cleaned_data['role']:
+            user.groups.set(self.cleaned_data['role'])
+
         if commit:
             with transaction.atomic():
                 user.save(update_fields=update_fields)
@@ -388,6 +398,101 @@ class NewMessageForm(forms.Form):
     
     
 ############ Project Forms ############
+class Step1Form(forms.ModelForm):
+    class Meta:
+        model = Project
+        fields = ['project_name', 'project_type', 'description', 'template', 'platform', 'domain',
+                  'organization_name', 'organization_type', 'organization_industry', 'organization_address',
+                  'organization_email', 'organization_phone', 'organization_url', 'payment_type']
+
+    def __init__(self, *args, **kwargs):
+        self.owner = kwargs.pop('owner', None)
+        super().__init__(*args, **kwargs)
+
+    def clean_project_type(self):
+        project_type = self.cleaned_data.get('project_type')
+        if not isinstance(project_type, ProjectType):
+            project_type = ProjectType.objects.get(id=project_type)
+        return project_type
+
+    def clean_template(self):
+        template = self.cleaned_data.get('template')
+        project_type = self.cleaned_data.get('project_type')
+        if project_type and project_type.default_plan not in (template.compatible_plans or []):
+            raise ValidationError('Template incompatible with project type’s plan.')
+        return template
+
+    def clean_domain(self):
+        domain = self.cleaned_data.get('domain')
+        if domain and not re.match(r'^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,6}$', domain):
+            raise ValidationError('Enter a valid domain name.')
+        return domain
+
+    def save(self, commit=True):
+        project = super().save(commit=False)
+        project.owner = self.owner
+        project.status = 'pending'
+        if commit:
+            project.save()
+        return project
+
+class Step2Form(forms.Form):
+    selected_features = forms.JSONField(required=False)
+
+    def clean_selected_features(self):
+        features = self.cleaned_data.get('selected_features', [])
+        if not isinstance(features, list):
+            raise ValidationError('Features must be a list.')
+        for feature in features:
+            try:
+                ProjectFeature.objects.get(uuid=feature['uuid'])
+                Decimal(str(feature['price']))
+            except (ProjectFeature.DoesNotExist, KeyError, ValueError):
+                raise ValidationError(f'Invalid feature data: {feature}')
+        return features
+
+    def save(self, project):
+        features = self.cleaned_data['selected_features']
+        for feature_data in features:
+            feature = ProjectFeature.objects.get(uuid=feature_data['uuid'])
+            ProjectFeatureSelection.objects.update_or_create(
+                project=project, feature=feature,
+                defaults={'price_at_selection': Decimal(str(feature_data['price'])), 'pricing_type': feature.pricing_type}
+            )
+        project.save()
+
+class Step3Form(forms.ModelForm):
+    class Meta:
+        model = UserSubscription
+        fields = ['subscription_plan', 'base_price', 'features']
+
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)
+        self.project = kwargs.pop('project', None)
+        super().__init__(*args, **kwargs)
+
+    def clean_features(self):
+        features = self.cleaned_data.get('features', {})
+        for uuid, price in features.items():
+            if not ProjectFeature.objects.filter(uuid=uuid, pricing_type='recurring').exists():
+                raise ValidationError(f'Invalid recurring feature UUID: {uuid}')
+            if price < 0:
+                raise ValidationError(f'Price for feature {uuid} cannot be negative.')
+        return features
+
+    def save(self, commit=True):
+        subscription = super().save(commit=False)
+        subscription.user = self.user
+        subscription.subscription_start_date = timezone.now()
+        subscription.subscription_end_date = timezone.now() + timezone.timedelta(days=30)
+        subscription.payment_status = 'active'
+        if commit:
+            subscription.save()
+            self.project.subscription_plan = subscription
+            self.project.save()
+        return subscription
+
+
 class CategorySearchForm(forms.Form):
     query = forms.CharField(
         max_length=100,
@@ -402,34 +507,17 @@ class CategorySearchForm(forms.Form):
     def filter_queryset(self):
         query = self.cleaned_data.get('query', '')
         if query:
-            return Category.objects.filter(name__icontains=query)
-        return Category.objects.all()
-    
-    
-class NewProjectStep1(forms.Form):
-    selected_category = forms.CharField()
-
-    def clean_selected_category(self):
-        selected_category = self.cleaned_data.get('selected_category')
-        if not Category.objects.filter(slug=selected_category).exists():
-            raise forms.ValidationError('Invalid category selected.')
-        return selected_category
-
-
-class NewProjectStep2(forms.Form):
-    address = forms.CharField(max_length=200)
-    city = forms.CharField(max_length=100)
-
-
-class NewProjectStep3(forms.Form):
-    confirm = forms.BooleanField()
-
+            return ProjectType.objects.filter(name__icontains=query)
+        return ProjectType.objects.all()
 
 class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
         fields = [
-            'category', 'template', 'domain', 'platform', 'status'
+            'project_name', 'project_type', 'description', 'template', 'platform', 'domain',
+            'status', 'organization_name', 'organization_type', 'organization_industry',
+            'organization_address', 'organization_email', 'organization_phone', 'organization_url',
+            'payment_type'
         ]
 
     def __init__(self, *args, **kwargs):
@@ -439,20 +527,27 @@ class ProjectForm(forms.ModelForm):
 
         # Automatically set the published date and default status
         self.initial['published_date'] = timezone.now()
-        self.initial['status'] = 'draft'
+        self.initial['status'] = 'pending'
 
-    # Validation for category
-    def clean_category(self):
-        category = self.cleaned_data.get('category')
-        if not Category.objects.filter(slug=category.slug).exists():
-            raise forms.ValidationError('Invalid category selected.')
-        return category
-
+    # Validation for project_type
+    def clean_project_type(self):
+        project_type_id = self.cleaned_data.get('project_type')
+        try:
+            return ProjectType.objects.get(id=project_type_id)
+        except ProjectType.DoesNotExist:
+            raise forms.ValidationError('Invalid project type selected.')
+    
     # Validation for template
     def clean_template(self):
         template = self.cleaned_data.get('template')
-        if not Template.objects.filter(uuid=template.uuid).exists():
+        project_type = self.cleaned_data.get('project_type')
+        if not Template.objects.filter(id=template.id).exists():
             raise forms.ValidationError('Invalid template selected.')
+        if project_type:
+            if project_type.default_plan not in (template.compatible_plans or []):
+                raise forms.ValidationError('Template incompatible with project type’s plan.')
+            if project_type not in template.compatible_project_types.all():
+                raise forms.ValidationError('Template incompatible with project type.')
         return template
 
     # Validation for custom domain
@@ -466,11 +561,9 @@ class ProjectForm(forms.ModelForm):
                 r'[a-zA-Z]{2,6}$'  # Top-level domain (like .com, .net)
             )
             if not domain_regex.match(domain):
-                raise forms.ValidationError("Enter a valid domain name (e.g., example.com).")
-
-            # Ensure domain is unique
-            if Project.objects.filter(domain=domain).exists():
-                raise forms.ValidationError('Custom domain must be unique.')
+                raise forms.ValidationError('Enter a valid domain name (e.g., example.com).')
+            if Project.objects.filter(domain=domain).exclude(id=self.instance.id).exists():
+                raise forms.ValidationError('This domain is already in use.')
         return domain
 
     # Validation for platform
@@ -480,7 +573,20 @@ class ProjectForm(forms.ModelForm):
         if platform and platform not in valid_platforms:
             raise forms.ValidationError(f"Invalid platform: {platform}. Must be one of {valid_platforms}.")
         return platform
+    
+    # Allow status='draft' as a valid option and skip payment validation if draft.
+    def clean_status(self):
+        status = self.cleaned_data.get('status')
+        if status not in ['pending', 'draft']:
+            raise forms.ValidationError("Status must be 'pending' or 'draft'.")
+        return status
 
+    def clean_payment_type(self):
+        payment_type = self.cleaned_data.get('payment_type')
+        if payment_type not in ['one-time', 'recurring']:
+            raise forms.ValidationError("Invalid payment type. Must be 'one-time' or 'recurring'.")
+        return payment_type
+    
     # Override clean method to ensure published date isn't in the past
     def clean(self):
         cleaned_data = super().clean()
@@ -488,14 +594,13 @@ class ProjectForm(forms.ModelForm):
         published_date = cleaned_data.get('published_date')
         if published_date and published_date < timezone.now():
             self.add_error('published_date', 'Published date cannot be in the past.')
-
         return cleaned_data
 
     def save(self, commit=True):
         instance = super().save(commit=False)
 
         # Automatically set the published date if not already set
-        if not instance.published_date:
+        if not instance.published_date and instance.status == 'pending':
             instance.published_date = timezone.now()
 
         # Automatically assign the owner
@@ -504,105 +609,368 @@ class ProjectForm(forms.ModelForm):
 
         # Automatically generate a project name if it's not provided
         if not instance.project_name:
-            instance.project_name = self.generate_project_name()
-
-        # Set default project status if not provided
-        if not instance.status:
-            instance.status = 'draft'
+           instance.project_name = instance.owner.generate_project_name()  # Move to User model
 
         if commit:
             instance.save()
         return instance
-
+    
     def generate_project_name(self):
-        """
-        Generate the project name based on the owner's previous projects.
-        It will generate a name like 'Untitled App 1', 'Untitled App 2', etc.
-        """
-        project_count = Project.objects.filter(
-            owner=self.owner,
-            status__in=['draft', 'published']
-        ).count()
+        project_count = Project.objects.filter(owner=self).count()
         return f"Untitled App {project_count + 1}"
 
-    
+        
 ##################  Stripe Payment Form ##################
-class CheckoutForm(forms.Form):
-    project_uuid = forms.UUIDField()
-    subscription_plan = forms.ChoiceField(choices=UserSubscription.SUBSCRIPTION_CHOICES)
-
-    def clean_project_uuid(self):
-        uuid = self.cleaned_data.get('project_uuid')
-        if not Project.objects.filter(uuid=uuid).exists():
-            raise forms.ValidationError("Invalid project UUID.")
-        return uuid
-
-    def clean_subscription_plan(self):
-        plan = self.cleaned_data.get('subscription_plan')
-        if plan not in dict(UserSubscription.SUBSCRIPTION_CHOICES).keys():
-            raise forms.ValidationError("Invalid subscription plan.")
-        return plan
-    
 class SubscriptionForm(forms.ModelForm):
     class Meta:
         model = UserSubscription
-        fields = ['subscription_plan', 'price', 'features']
+        fields = ['subscription_plan', 'base_price', 'features']  # Changed 'price' to 'base_price'
+        
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+        
+    def clean(self):
+        cleaned_data = super().clean()
+        subscription = UserSubscription(**cleaned_data)
+        if subscription.is_renewal_due_soon(days=3):
+            self.add_error(None, 'Subscription renewal is due soon. Please review.')
+        return cleaned_data
+    
+    def clean_subscription_plan(self):
+        plan = self.cleaned_data.get('subscription_plan')
+        if plan not in dict(UserSubscription.SUBSCRIPTION_CHOICES):
+            raise forms.ValidationError("Invalid subscription plan.")
+        return plan
+    
+    def clean_base_price(self):  # Changed from clean_price to clean_base_price
+        base_price = self.cleaned_data.get('base_price')
+        if base_price < 0:  # Adjusted to < 0 to match model validator
+            raise forms.ValidationError("Base price cannot be negative.")
+        # Ensure base_price is 0 for one-time base packages, handled elsewhere
+        return base_price
+    
+    def clean_features(self):
+        features = self.cleaned_data.get('features')
+        try:
+            features_dict = features if isinstance(features, dict) else json.loads(features)
+            for uuid, price in features_dict.items():
+                if not ProjectFeature.objects.filter(uuid=uuid, pricing_type='recurring').exists():
+                    raise forms.ValidationError(f"Invalid recurring feature UUID: {uuid}")
+                if price < 0:
+                    raise forms.ValidationError(f"Price for feature {uuid} cannot be negative.")
+            return features_dict
+        except json.JSONDecodeError:
+            raise forms.ValidationError("Features must be a valid JSON object.")
+        
+    def save(self, commit=True):
+        subscription = super().save(commit=False)
+        # User must be set by the view beforehand
+        if not subscription.user:
+            raise ValidationError("User must be specified.")
+        
+        # Set subscription user, dates and status
+        subscription.user = self.user
+        subscription.subscription_start_date = timezone.now()
+        subscription.subscription_end_date = timezone.now() + timezone.timedelta(days=30)
+        subscription.payment_status = 'active'
+        
+        # Features are already cleaned and set via form data
+        subscription.features = self.cleaned_data['features']
+        
+        # Base price is set from form data
+        subscription.base_price = self.cleaned_data['base_price']
+        
+        # Total price calculated based on base + recurring features (handled by model save)
+        if commit:
+            subscription.save()  # Model's save method calculates total_price
+        return subscription
+    
+class CategorySearchForm(forms.Form):
+    query = forms.CharField(
+        max_length=100,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Search Categories...',
+            'class': 'form-control',
+            'autocomplete': 'off'
+        })
+    )
 
-    def clean_price(self):
-        price = self.cleaned_data['price']
-        if price <= 0:
-            raise forms.ValidationError("The price must be a positive number.")
-        return price
+    def filter_queryset(self):
+        query = self.cleaned_data.get('query', '')
+        if query:
+            return ProjectType.objects.filter(name__icontains=query)
+        return ProjectType.objects.all()
+
+class ProjectForm(forms.ModelForm):
+    class Meta:
+        model = Project
+        fields = [
+            'project_name', 'project_type', 'description', 'template', 'platform', 'domain',
+            'status', 'organization_name', 'organization_type', 'organization_industry',
+            'organization_address', 'organization_email', 'organization_phone', 'organization_url',
+            'payment_type'
+        ]
+
+    def __init__(self, *args, **kwargs):
+        # The `owner` should be passed as an additional parameter
+        self.owner = kwargs.pop('owner', None)
+        super().__init__(*args, **kwargs)
+
+        # Automatically set the published date and default status
+        self.initial['published_date'] = timezone.now()
+        self.initial['status'] = 'pending'
+
+    # Validation for project_type
+    def clean_project_type(self):
+        project_type_id = self.cleaned_data.get('project_type')
+        try:
+            return ProjectType.objects.get(id=project_type_id)
+        except ProjectType.DoesNotExist:
+            raise forms.ValidationError('Invalid project type selected.')
+    
+    # Validation for template
+    def clean_template(self):
+        template = self.cleaned_data.get('template')
+        project_type = self.cleaned_data.get('project_type')
+        if not Template.objects.filter(id=template.id).exists():
+            raise forms.ValidationError('Invalid template selected.')
+        if project_type:
+            if project_type.default_plan not in (template.compatible_plans or []):
+                raise forms.ValidationError('Template incompatible with project type’s plan.')
+            if project_type not in template.compatible_project_types.all():
+                raise forms.ValidationError('Template incompatible with project type.')
+        return template
+
+    # Validation for custom domain
+    def clean_domain(self):
+        domain = self.cleaned_data.get('domain')
+        if domain:
+            # Basic domain validation using a regex
+            domain_regex = re.compile(
+                r'^(?:[a-zA-Z0-9]'  # First character of the domain
+                r'(?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+'  # Subdomain + Domain name
+                r'[a-zA-Z]{2,6}$'  # Top-level domain (like .com, .net)
+            )
+            if not domain_regex.match(domain):
+                raise forms.ValidationError('Enter a valid domain name (e.g., example.com).')
+            if Project.objects.filter(domain=domain).exclude(id=self.instance.id).exists():
+                raise forms.ValidationError('This domain is already in use.')
+        return domain
+
+    # Validation for platform
+    def clean_platform(self):
+        platform = self.cleaned_data.get('platform')
+        valid_platforms = [choice[0] for choice in WEB_PLATFORM_CHOICES]
+        if platform and platform not in valid_platforms:
+            raise forms.ValidationError(f"Invalid platform: {platform}. Must be one of {valid_platforms}.")
+        return platform
+    
+    # Allow status='draft' as a valid option and skip payment validation if draft.
+    def clean_status(self):
+        status = self.cleaned_data.get('status')
+        if status not in ['pending', 'draft']:
+            raise forms.ValidationError("Status must be 'pending' or 'draft'.")
+        return status
+
+    def clean_payment_type(self):
+        payment_type = self.cleaned_data.get('payment_type')
+        if payment_type not in ['one-time', 'recurring']:
+            raise forms.ValidationError("Invalid payment type. Must be 'one-time' or 'recurring'.")
+        return payment_type
+    
+    # Override clean method to ensure published date isn't in the past
+    def clean(self):
+        cleaned_data = super().clean()
+
+        published_date = cleaned_data.get('published_date')
+        if published_date and published_date < timezone.now():
+            self.add_error('published_date', 'Published date cannot be in the past.')
+        return cleaned_data
 
     def save(self, commit=True):
-        # First, retrieve the user from the session or context
-        user = self.data.get('user')  # Ensure that the user is passed in the form context
+        instance = super().save(commit=False)
 
-        if not user:
-            raise ValidationError("User must be specified.")
+        # Automatically set the published date if not already set
+        if not instance.published_date and instance.status == 'pending':
+            instance.published_date = timezone.now()
 
-        # Create or retrieve a Stripe customer
-        stripe.api_key = settings.STRIPE_SECRET_KEY
-        try:
-            customer = stripe.Customer.create(
-                email=user.email,
-                name=user.username,
-            )
-        except Exception as e:
-            raise ValidationError(f"Error creating Stripe customer: {e}")
+        # Automatically assign the owner
+        if self.owner:
+            instance.owner = self.owner
 
-        # Create a subscription for the customer
-        subscription_data = {
-            'customer': customer.id,
-            'items': [{'price': self.cleaned_data['price']}],  # Replace with your Stripe price ID
-            'expand': ['latest_invoice.payment_intent'],
-        }
-
-        try:
-            stripe_subscription = stripe.Subscription.create(**subscription_data)
-        except Exception as e:
-            raise ValidationError(f"Error creating Stripe subscription: {e}")
-
-        # Create the UserSubscription instance
-        subscription = super().save(commit=False)
-        subscription.stripe_subscription_id = stripe_subscription.id
-        subscription.user = user  # Assign the user to the subscription
-        subscription.subscription_start_date = timezone.now()
-        subscription.subscription_end_date = timezone.now() + timezone.timedelta(days=30)  # Adjust as necessary
-        subscription.payment_status = 'active'
+        # Automatically generate a project name if it's not provided
+        if not instance.project_name:
+           instance.project_name = instance.owner.generate_project_name()  # Move to User model
 
         if commit:
-            subscription.save()
+            instance.save()
+        return instance
+    
+    def generate_project_name(self):
+        project_count = Project.objects.filter(owner=self).count()
+        return f"Untitled App {project_count + 1}"
 
+        
+##################  Stripe Payment Form ##################
+class SubscriptionForm(forms.ModelForm):
+    class Meta:
+        model = UserSubscription
+        fields = ['subscription_plan', 'base_price', 'features']  # Changed 'price' to 'base_price'
+        
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+        
+    def clean(self):
+        cleaned_data = super().clean()
+        subscription = UserSubscription(**cleaned_data)
+        if subscription.is_renewal_due_soon(days=3):
+            self.add_error(None, 'Subscription renewal is due soon. Please review.')
+        return cleaned_data
+    
+    def clean_subscription_plan(self):
+        plan = self.cleaned_data.get('subscription_plan')
+        if plan not in dict(UserSubscription.SUBSCRIPTION_CHOICES):
+            raise forms.ValidationError("Invalid subscription plan.")
+        return plan
+    
+    def clean_base_price(self):  # Changed from clean_price to clean_base_price
+        base_price = self.cleaned_data.get('base_price')
+        if base_price < 0:  # Adjusted to < 0 to match model validator
+            raise forms.ValidationError("Base price cannot be negative.")
+        # Ensure base_price is 0 for one-time base packages, handled elsewhere
+        return base_price
+    
+    def clean_features(self):
+        features = self.cleaned_data.get('features')
+        try:
+            features_dict = features if isinstance(features, dict) else json.loads(features)
+            for uuid, price in features_dict.items():
+                if not ProjectFeature.objects.filter(uuid=uuid, pricing_type='recurring').exists():
+                    raise forms.ValidationError(f"Invalid recurring feature UUID: {uuid}")
+                if price < 0:
+                    raise forms.ValidationError(f"Price for feature {uuid} cannot be negative.")
+            return features_dict
+        except json.JSONDecodeError:
+            raise forms.ValidationError("Features must be a valid JSON object.")
+        
+    def save(self, commit=True):
+        subscription = super().save(commit=False)
+        # User must be set by the view beforehand
+        if not subscription.user:
+            raise ValidationError("User must be specified.")
+        
+        # Set subscription user, dates and status
+        subscription.user = self.user
+        subscription.subscription_start_date = timezone.now()
+        subscription.subscription_end_date = timezone.now() + timezone.timedelta(days=30)
+        subscription.payment_status = 'active'
+        
+        # Features are already cleaned and set via form data
+        subscription.features = self.cleaned_data['features']
+        
+        # Base price is set from form data
+        subscription.base_price = self.cleaned_data['base_price']
+        
+        # Total price calculated based on base + recurring features (handled by model save)
+        if commit:
+            subscription.save()  # Model's save method calculates total_price
         return subscription
+""" 
+    class CheckoutForm(forms.Form):
+        project_uuid = forms.UUIDField()
+        subscription_plan = forms.ChoiceField(choices=UserSubscription.SUBSCRIPTION_CHOICES)
+
+        def clean_project_uuid(self):
+            uuid = self.cleaned_data.get('project_uuid')
+            if not Project.objects.filter(uuid=uuid).exists():
+                raise forms.ValidationError("Invalid project UUID.")
+            return uuid
+
+        def clean_subscription_plan(self):
+            plan = self.cleaned_data.get('subscription_plan')
+            if plan not in dict(UserSubscription.SUBSCRIPTION_CHOICES).keys():
+                raise forms.ValidationError("Invalid subscription plan.")
+            return plan
+        
+    class SubscriptionForm(forms.ModelForm):
+        class Meta:
+            model = UserSubscription
+            fields = ['subscription_plan', 'price', 'features']
+
+        def clean_subscription_plan(self):
+            plan = self.cleaned_data.get('subscription_plan')
+            if plan not in dict(UserSubscription.SUBSCRIPTION_CHOICES):
+                raise forms.ValidationError("Invalid subscription plan.")
+            return plan
+        
+        def clean_price(self):
+            price = self.cleaned_data['price']
+            if price <= 0:
+                raise forms.ValidationError("Price cannot be negative.")
+            return price
+        
+        def clean_features(self):
+            features = self.cleaned_data.get('features')
+            try:
+                features_dict = json.loads(features) if isinstance(features, str) else features
+                for uuid, price in features_dict.items():
+                    if not ProjectFeature.objects.filter(uuid=uuid, pricing_type='recurring').exists():
+                        raise forms.ValidationError(f"Invalid recurring feature UUID: {uuid}")
+                    if price < 0:
+                        raise forms.ValidationError(f"Price for feature {uuid} cannot be negative.")
+                return features_dict
+            except json.JSONDecodeError:
+                raise forms.ValidationError("Features must be a valid JSON object.")
+            
+        def save(self, commit=True):
+            # First, retrieve the user from the session or context
+            user = self.data.get('user')  # Ensure that the user is passed in the form context
+
+            if not user:
+                raise ValidationError("User must be specified.")
+
+            # Create or retrieve a Stripe customer
+            stripe.api_key = settings.STRIPE_SECRET_KEY
+            try:
+                customer = stripe.Customer.create(
+                    email=user.email,
+                    name=user.username,
+                )
+            except Exception as e:
+                raise ValidationError(f"Error creating Stripe customer: {e}")
+
+            # Create a subscription for the customer
+            subscription_data = {
+                'customer': customer.id,
+                'items': [{'price': self.cleaned_data['price']}],  # Replace with your Stripe price ID
+                'expand': ['latest_invoice.payment_intent'],
+            }
+
+            try:
+                stripe_subscription = stripe.Subscription.create(**subscription_data)
+            except Exception as e:
+                raise ValidationError(f"Error creating Stripe subscription: {e}")
+
+            # Create the UserSubscription instance
+            subscription = super().save(commit=False)
+            subscription.stripe_subscription_id = stripe_subscription.id
+            subscription.user = user  # Assign the user to the subscription
+            subscription.subscription_start_date = timezone.now()
+            subscription.subscription_end_date = timezone.now() + timezone.timedelta(days=30)  # Adjust as necessary
+            subscription.payment_status = 'active'
+
+            if commit:
+                subscription.save()
+
+            return subscription
+"""
 
 
-    
-    
-    
-    
     ################## Temp Code ##################
-    """
+"""
         def clean_status(self):
         status = self.cleaned_data.get('selected_project_status')
         valid_statuses = [choice[0] for choice in PROJECT_STATUS_CHOICES]
@@ -642,4 +1010,4 @@ class SubscriptionForm(forms.ModelForm):
         required=False,
         widget=forms.URLInput(attrs={'id':'project_custom_domain', 'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none', 'placeholder': 'Ex: yourwebsite.com'})
     )
-    """
+"""

@@ -161,75 +161,97 @@ def get_user_chat_history(user):
         current_user_history_list.append(chat_history)
     return current_user_history_list
 
-def get_existing_categories(categories_obj):
-    categories_list = []
-
-    for category in categories_obj:
-        categories_list.append({
-            'slug': category.slug,
-            'name': category.name,
-            'description': category.description,
-            'use_case': category.use_case,
-            'featured_image': category.featured_image.url if category.featured_image else None,
-            'recommended_templates': [
-                {
-                    'uuid': str(template.uuid),
-                    'name': template.name,
-                    'description': template.description,
-                    'featured_image': template.featured_image.url if template.featured_image else 'default-template.png',
-                    'web_platform': template.web_platform,
-                    'is_premium': template.is_premium,
-                    'additional_images': [image.image_path.url for image in template.additional_images.all()],
-                } for template in category.recommended_templates.all()
-            ],
-        })
-    return categories_list
-
-def get_existing_templates(templates_obj):
-    templates_list = []
-    
-    for template in templates_obj:
-        templates_list.append({
+def get_existing_template_categories(categories_obj):
+    return [{
+        'slug': category.slug,
+        'name': category.name,
+        'description': category.description,
+        'use_case': category.use_case,
+        'featured_image': category.featured_image.url if category.featured_image else None,
+        'parent': category.parent.slug if category.parent else None,
+        'recommended_templates': [{
             'uuid': str(template.uuid),
             'name': template.name,
             'description': template.description,
-            'featured_image': template.featured_image.url if template.featured_image else 'default-template.png',
+            'featured_image': template.featured_image.url if template.featured_image else None,
             'web_platform': template.web_platform,
+            'version': template.version,
+            'tags': template.tags,
             'is_premium': template.is_premium,
             'additional_images': [image.image_path.url for image in template.additional_images.all()],
-        })
-    return templates_list
+        } for template in category.recommended_templates.all()]
+    } for category in categories_obj]
+
+def get_existing_templates(templates_obj):
+    return [{
+        'uuid': str(template.uuid),
+        'name': template.name,
+        'description': template.description,
+        'featured_image': template.featured_image.url if template.featured_image else None,
+        'web_platform': template.web_platform,
+        'version': template.version,
+        'tags': template.tags if template.tags else [],  # Ensure tags is a list
+        'is_premium': template.is_premium,
+        'additional_images': [image.image_path.url for image in template.additional_images.all()],
+        'demo_url': template.demo_url,  # New field for preview link
+        'preview_mode': template.preview_mode,  # New field for preview type
+        'template_dependencies': template.template_dependencies if template.template_dependencies else [],  # New field for assets
+    } for template in templates_obj]
+
+def get_existing_project_types(projecttypes_obj):
+    return [{
+        'name': project_type.name,
+        'slug': project_type.slug,
+        'description': project_type.description,
+        'use_case': project_type.use_case,
+        'category': project_type.category,
+        'order': project_type.order,
+        'default_plan': project_type.default_plan,
+        'is_active': project_type.is_active,
+        'icon': project_type.icon,
+        'compatible_pages': project_type.compatible_pages,
+        'suggested_features': [str(feature.uuid) for feature in project_type.suggested_features.all()],
+        'recommended_templates': [str(template.uuid) for template in project_type.recommended_templates.all()],
+    } for project_type in projecttypes_obj]
 
 def get_existing_features(features_obj):
-    features_list = []
-    
+    """
+    Returns a list of features and a dictionary organized by category for frontend display.
+    """
+    features_list = [{
+        'uuid': str(feature.uuid),
+        'name': feature.name,
+        'description': feature.description,
+        'category': feature.category.name if feature.category else 'Uncategorized',
+        'price': float(feature.price),
+        'pricing_type': feature.pricing_type,
+        'order': feature.order,
+        'is_enabled': feature.is_enabled,
+        'availability': feature.availability,
+    } for feature in features_obj]
+
+    features_by_category = {}
     for feature in features_obj:
-        features_list.append({
-            'feature_category': feature.category,
+        category_key = feature.category.name if feature.category else 'Uncategorized'
+        if category_key not in features_by_category:
+            features_by_category[category_key] = {
+                'category': category_key,
+                'description': feature.category.description if feature.category else '',
+                'icon': feature.category.icon if feature.category else '',
+                'order': feature.category.order if feature.category else 0,
+                'features': []
+            }
+        features_by_category[category_key]['features'].append({
+            'uuid': str(feature.uuid),
             'name': feature.name,
             'description': feature.description,
+            'icon': feature.category.icon if feature.category else '',
             'price': float(feature.price),
+            'pricing_type': feature.pricing_type,
             'order': feature.order,
-            'is_enabled': feature.is_enabled,
         })
-
-    # Organizing features by category with pricing and details
-    features_dict = {}
-    for feature in features_obj:
-        category_name = f"{feature.category} – ${feature.price}" if feature.price > 0 else f"{feature.category} – Get Started for $0"
-
-        if category_name not in features_dict:
-            features_dict[category_name] = {
-                "price": float(feature.price),
-                "category": feature.category or "General",
-                "order": feature.order,
-                "description": feature.description,
-                "features": {}
-            }
-        
-        # Add individual feature inside "features" dictionary
-        features_dict[category_name]["features"][feature.name] = feature.description
-    return features_list, features_dict
+    #print(features_by_category)
+    return features_list, features_by_category
 
 
 def convert_image_to_png(image_path):

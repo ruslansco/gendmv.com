@@ -17,11 +17,13 @@ from django.contrib.sites.shortcuts import get_current_site
 from django.contrib.admin.views.decorators import staff_member_required
 from django.conf import settings
 from django.views import View
+from django.db import transaction
 
 from devdmv.choices import CATEGORY_CHOICES, WEB_PLATFORM_CHOICES, INDUSTRY_CHOICES, ORGANIZATION_TYPE_CHOICES, PROJECT_TYPE_CHOICES
-from devdmv.models import User, IPAddress, Notification, Chat, Message, UserSubscription, Category, Project, Template, ProjectFeature, DomainPricing
-from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, ProjectForm, UserProfileImageForm, VerificationForm, PasswordResetForm, NewPasswordForm, SubscriptionForm, CheckoutForm
+from devdmv.models import User, IPAddress, Notification, Chat, Message, UserSubscription, ProjectType, Project, TemplateCategory, Template, ProjectFeature, DomainPricing, ProjectFeatureSelection, ServerConfig
+from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, ProjectForm, UserProfileImageForm, VerificationForm, PasswordResetForm, NewPasswordForm, SubscriptionForm, Step1Form 
 from devdmv.signals import user_signed_in
+from decimal import Decimal
 import json
 import requests
 import stripe
@@ -95,7 +97,6 @@ class GoogleLoginRedirectApi(View):
     def get(self, request, *args, **kwargs):
         google_login_flow = GoogleRawLoginFlowService()
         authorization_url, state = google_login_flow.get_authorization_url()
-        print()
         request.session["google_oauth2_state"] = state
         return redirect(authorization_url)
 
@@ -212,7 +213,6 @@ def auth_signup(request):
 def auth_signin(request):
     if request.user.is_authenticated:
         return redirect('devdmv:index')
-    
     if request.method == 'POST':
         form = SignInForm(request.POST)
         if form.is_valid():
@@ -221,20 +221,19 @@ def auth_signin(request):
             try:
                 user = User.objects.get(email=email)
                 user = authenticate(request, username=user.username, password=password)
-                if user is not None:
+                if user:
                     login(request, user)
-                    #user_signed_in.send(sender=None, email=user.email)
+                    user_signed_in.send(sender=None, user=user, request=request)  # Trigger custom signal
                     messages.success(request, "Successfully signed in")
                     return redirect('devdmv:index')
                 else:
-                    messages.error(request, "Unable to sign in. Please check your email and password and try again.")
+                    messages.error(request, "Invalid credentials.")
                     return redirect('devdmv:auth_signin')
             except User.DoesNotExist:
-                messages.error(request, "Unable to sign in. Please check your email and password and try again.")
+                messages.error(request, "User not found.")
                 return redirect('devdmv:auth_signin')
         else:
-            for error in form.errors.values():
-                messages.error(request, error)
+            messages.error(request, form.errors.as_text())
     else:
         form = SignInForm()
     return render(request, 'auth/signin.html', {'sign_in_form': form})
@@ -516,6 +515,11 @@ def index(request):
     else:
         if request.user.is_authenticated or ('localhost' in request.get_host() or '127.0.0.1' in request.get_host()):
             form = HeaderSignInForm()
+            #messages.success(request, "Welcome to the website builder!")
+            #messages.error(request, "Test error message.")
+            #messages.warning(request, "Test warning message.")
+            #messages.info(request, "Test info message.")
+            #messages.add_message(request, messages.INFO, "Welcome to the website builder!", extra_tags="message")
             return render(request, 'index.html', {'header_sign_in_form': form})
         else:
             return render(request, 'pages/coming-soon.html')
@@ -538,93 +542,421 @@ def display_about(request):
 
 
 
-#################### Project Views ########################             
+#################### Project Views ########################   
+def create_project_start(request):
+    if request.method == "POST":
+        if not request.user.is_authenticated:
+            return JsonResponse({'success': False, 'error': 'Authentication required'}, status=401)
+        #if not request.user.has_active_subscription():  # Add this check
+        #    return JsonResponse({'success': False, 'error': 'Active subscription required'}, status=403)
+        project = Project.objects.create(owner=request.user, status='draft')
+        return JsonResponse({'success': True, 'project_id': str(project.uuid), 'next_step': f'/apps/{project.uuid}/step/1/'}, status=201)
+    
+    context = _get_form_context(request)
+    context['step'] = 0  # Indicate start step
+    return render(request, 'project_form_step_0.html', context)
+
+def _get_form_context(request):
+    is_user_authenticated = request.user.is_authenticated
+    subscription_form = SubscriptionForm()
+    template_categories = TemplateCategory.objects.filter(is_active=True)
+    templates = Template.objects.filter(is_active=True)
+    project_types = ProjectType.objects.filter(is_active=True).order_by('order')
+    features = ProjectFeature.objects.filter(is_active=True).prefetch_related('category')
+    # Fetch selectable choices via utility functions
+    existing_template_categories = utils.get_existing_template_categories(template_categories)
+    existing_templates = utils.get_existing_templates(templates)
+    
+    existing_project_types = utils.get_existing_project_types(project_types)  # New function
+    existing_features, existing_features_categories = utils.get_existing_features(features)
+
+    return {
+        'subscription_form': subscription_form,
+        'is_user_authenticated': request.user.is_authenticated,
+        'selectable_project_type_choices': json.dumps(PROJECT_TYPE_CHOICES),
+        'selectable_org_type_choices': json.dumps(ORGANIZATION_TYPE_CHOICES),
+        'selectable_industry_choices': json.dumps(INDUSTRY_CHOICES),
+        'selectable_template_category_choices': json.dumps(existing_template_categories, cls=DjangoJSONEncoder),
+        'selectable_webplatform_choices': json.dumps(WEB_PLATFORM_CHOICES),
+        'selectable_template_choices': json.dumps(existing_templates),
+        'selectable_project_type_choices': json.dumps(existing_project_types, cls=DjangoJSONEncoder),
+        'selectable_feature_choices': json.dumps(existing_features, cls=DjangoJSONEncoder),
+        'selectable_feature_categories_choices': json.dumps(existing_features_categories, cls=DjangoJSONEncoder),
+        'hide_navbar': True,
+        'hide_floating_commands': True,
+        'STRIPE_PUBLISHABLE_KEY': settings.STRIPE_PUBLISHABLE_KEY,
+    }
+   
+    
+def create_project_step(request, project_id, step):
+    try:
+        project = Project.objects.get(uuid=project_id, owner=request.user)
+    except Project.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Project not found'}, status=404)
+
+    if request.method == "POST":
+        if step not in range(1, 7):  # Assuming 6 steps total
+            return JsonResponse({'success': False, 'error': 'Invalid step'}, status=400)
+        handlers = {
+            1: _handle_step_1,
+            2: _handle_step_2,
+            3: _handle_step_3,
+            # Add more handlers as steps are implemented
+        }
+        handler = handlers.get(step, lambda r, p: JsonResponse({'success': False, 'error': 'Step not implemented'}, status=501))
+        try:
+            return handler(request, project)
+        except Exception as e:
+            print(f"Error in step {step} for project {project_id}: {str(e)}")
+            return JsonResponse({'success': False, 'error': 'Internal server error'}, status=500)
+    
+    context = _get_form_context(request)
+    context.update({'project_id': str(project_id), 'step': step})
+    return render(request, 'project_form.html', context)
+
+def _handle_step_1(request, project):
+    try:
+        data = json.loads(request.body).get('projectFormData', {})
+        project_data = data.get('project', {})
+        org_data = data.get('organization', {})
+        payment_data = data.get('payment', {})
+        template_data = data.get('template', {})
+
+        project_type = get_object_or_404(ProjectType, default_plan=project_data.get('project_type', ''))
+        template = get_object_or_404(Template, uuid=template_data.get('uuid', ''))
+        if project_type.default_plan not in template.compatible_plans:  # Updated check
+            return JsonResponse({'success': False, 'error': 'Template incompatible with plan'}, status=400)
+
+        form_data = {
+            'project_name': project_data.get('name', ''),
+            'description': project_data.get('description', ''),
+            'project_type': project_type.id,
+            'template': template.id,
+            'platform': project_data.get('platform', ''),
+            'domain': project_data.get('domain') if project_data.get('custom_domain_enabled', False) else None,
+            'status': 'pending',
+            'organization_name': org_data.get('name', ''),
+            'organization_type': org_data.get('type', ''),
+            'organization_industry': org_data.get('industry', ''),
+            'organization_address': org_data.get('address', ''),
+            'organization_email': data.get('user', {}).get('email', ''),
+            'organization_phone': data.get('user', {}).get('phone', ''),
+            'organization_url': data.get('user', {}).get('current_website_url', ''),
+            'payment_type': payment_data.get('payment_type', 'recurring'),
+        }
+        project_form = Step1Form(data=form_data, instance=project, owner=request.user)
+        #project_form = ProjectForm(data=form_data, instance=project, owner=request.user)
+        if not project_form.is_valid():
+            return JsonResponse({'success': False, 'errors': project_form.errors.as_json()}, status=400)
+
+        project = project_form.save()
+        return JsonResponse({'success': True, 'next_step': f'/apps/{project.uuid}/step/2/'}, status=200)
+
+    except (json.JSONDecodeError, KeyError) as e:
+        return JsonResponse({'success': False, 'error': f'Invalid data: {str(e)}'}, status=400)
+    except Exception as e:
+        print(f"Step 1 error: {str(e)}")
+        return JsonResponse({'success': False, 'error': f'Invalid data: {str(e)}'}, status=400)
+    
+def _handle_step_2(request, project):
+    try:
+        data = json.loads(request.body).get('projectFormData', {})
+        selected_features = data.get('features', {}).get('selected_features', [])
+
+        for feature_data in selected_features:
+            feature = get_object_or_404(ProjectFeature, uuid=feature_data['uuid'])
+            if not feature.has_prerequisites_met(project):
+                return JsonResponse({'success': False, 'error': f'Prerequisite missing for {feature.name}'}, status=400)
+            
+            ProjectFeatureSelection.objects.update_or_create(
+                project=project, feature=feature,
+                defaults={'price_at_selection': Decimal(str(feature_data['price'])), 'pricing_type': feature.pricing_type}
+            )
+
+        project.save()  # Update pricing_summary
+        return JsonResponse({'success': True, 'next_step': f'/apps/{project.uuid}/step/3/'}, status=200)
+
+    except (json.JSONDecodeError, KeyError, ProjectFeature.DoesNotExist) as e:
+        return JsonResponse({'success': False, 'error': f'Invalid feature data: {str(e)}'}, status=400)
+
+def _handle_step_3(request, project):
+    try:
+        data = json.loads(request.body).get('projectFormData', {})
+        payment_data = data.get('payment', {})
+        selected_features = data.get('features', {}).get('selected_features', [])
+
+        base_prices = {'Starter': Decimal('9.00'), 'Pro': Decimal('19.00'), 'E-Commerce': Decimal('49.00')}
+        one_time_base_prices = {'Starter': Decimal('99.00'), 'Pro': Decimal('249.00'), 'E-Commerce': Decimal('499.00')}
+        payment_type = project.payment_type  # From Step 1
+        expected_one_time_cost = one_time_base_prices[project.project_type.default_plan] if payment_type == 'one-time' else Decimal('0.00')
+        expected_recurring_cost = base_prices[project.project_type.default_plan] if payment_type == 'recurring' else Decimal('0.00')
+
+        for feature in selected_features:
+            price = Decimal(str(feature['price']))
+            if feature['pricing_type'] == 'one-time':
+                expected_one_time_cost += price
+            elif feature['pricing_type'] == 'recurring':
+                expected_recurring_cost += price
+
+        if Decimal(str(payment_data.get('total_one_time_cost', '0'))) != expected_one_time_cost or \
+           Decimal(str(payment_data.get('total_recurring_cost', '0'))) != expected_recurring_cost:
+            return JsonResponse({'success': False, 'error': 'Cost mismatch'}, status=400)
+
+        with transaction.atomic():
+            subscription = UserSubscription.objects.create(
+                user=request.user,
+                subscription_plan=project.project_type.default_plan,
+                base_price=base_prices[project.project_type.default_plan] if project.payment_type == 'recurring' else Decimal('0.00'),
+                features={f['uuid']: Decimal(str(f['price'])) for f in selected_features if f['pricing_type'] == 'recurring'}
+            )
+            
+            subscription_data = {
+                'subscription_plan': project.project_type.default_plan,
+                'base_price': base_prices[project.project_type.default_plan] if payment_type == 'recurring' else Decimal('0.00'),
+                'features': {f['uuid']: Decimal(str(f['price'])) for f in selected_features if f['pricing_type'] == 'recurring'}
+            }
+            subscription_form = SubscriptionForm(data=subscription_data, user=request.user)
+            if not subscription_form.is_valid():
+                return JsonResponse({'success': False, 'errors': subscription_form.errors.as_json()}, status=400)
+
+            #subscription = subscription_form.save()
+
+            stripe.api_key = settings.STRIPE_SECRET_KEY
+            customer = stripe.Customer.create(email=request.user.email, name=request.user.username)
+
+            if expected_one_time_cost > 0:
+                charge = stripe.Charge.create(
+                    amount=int(expected_one_time_cost * 100),
+                    currency='usd',
+                    customer=customer.id,
+                    source=payment_data.get('stripe_token'),
+                    description=f"One-time payment for {project.project_name}"
+                )
+                project.payment_transaction_id = charge.id
+
+            if expected_recurring_cost > 0:
+                items = [{'price': settings.STRIPE_PRICE_IDS[project.project_type.default_plan]}] if payment_type == 'recurring' else []
+                for feature in selected_features:
+                    if feature['pricing_type'] == 'recurring' and Decimal(str(feature['price'])) > 0:
+                        feature_obj = ProjectFeature.objects.get(uuid=feature['uuid'])
+                        if feature_obj.stripe_price_id:
+                            items.append({'price': feature_obj.stripe_price_id})
+                if items:
+                    stripe_subscription = stripe.Subscription.create(
+                        customer=customer.id,
+                        items=items,
+                        expand=['latest_invoice.payment_intent'],
+                    )
+                    subscription.stripe_subscription_id = stripe_subscription.id
+                    subscription.save()
+                    project.subscription_plan = subscription
+
+            project.pricing_summary = {'one_time': float(expected_one_time_cost), 'recurring': float(expected_recurring_cost)}
+            project.status = 'pending'  # Ready for generation
+            project.save()
+
+        return JsonResponse({'success': True, 'next_step': f'/apps/{project.uuid}/complete/'}, status=200)
+
+    except stripe.error.StripeError as e:
+        return JsonResponse({'success': False, 'error': f'Payment error: {str(e)}'}, status=400)
+    except (json.JSONDecodeError, KeyError) as e:
+        return JsonResponse({'success': False, 'error': f'Invalid payment data: {str(e)}'}, status=400)
+    
+    
+def create_project_complete(request, project_id):
+    try:
+        project = Project.objects.get(uuid=project_id, owner=request.user)
+        project.status = 'completed'  # Update status
+        project.save()
+        # call_command('generate_website', str(project.uuid))
+        messages.success(request, 'New app has been created successfully!')
+        return JsonResponse({'success': True, 'project_uuid': str(project.uuid)}, status=201)
+    except Project.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Project not found'}, status=404)
+    
+
+###
 def create_project(request):
     if request.method == 'POST':
         try:
             # Parse incoming JSON data
             incoming_data = json.loads(request.body)
-            print(incoming_data)
-            selected_category_slug = incoming_data.get('selected_category', None)
-            selected_template_uuid = incoming_data.get('selected_template', None)
-            selected_domain_name = incoming_data.get('selected_domain', None)
-            
-            # Retrieve the Category and Template objects based on incoming data
-            category = get_object_or_404(Category, slug=selected_category_slug)
-            template = get_object_or_404(Template, uuid=selected_template_uuid)
+            project_data = incoming_data.get('projectFormData', {})
 
-            # Prepare form data
+            # Ensure user is authenticated
+            if not request.user.is_authenticated:
+                return JsonResponse({'success': False, 'error': 'Authentication required'}, status=401)
+                        
+            ### Step 1: Validate and Extract Core Data
+            project_type = get_object_or_404(ProjectType, default_plan=project_data['project_type'])
+            template = get_object_or_404(Template, uuid=project_data.get('template', {}).get('uuid', ''))
+            payment_data = project_data.get('payment', {})
+            
+            plan = project_type.default_plan  # Use this for payment logic
+            # Validate plan consistency
+            if project_type.default_plan != payment_data.get('plan'):
+                return JsonResponse({'success': False, 'error': 'Plan does not match project type.'}, status=400)
+
+            # Prepare Project Form Data
             form_data = {
-                'category': category.id,  # Use the Category object's ID
-                'template': template.id,  # Use the Template object's ID
-                'domain': selected_domain_name,
-                'platform': incoming_data.get('selected_platform', 'static'),
-                'status': 'draft',
+                'project_name': project_data.get('project', {}).get('name', ''),
+                'description': project_data.get('project', {}).get('description', ''),
+                'project_type': project_type.id,
+                'template': template.id,
+                'platform': project_data.get('project', {}).get('platform', ''),
+                'domain': project_data.get('project', {}).get('domain') if project_data.get('project', {}).get('custom_domain_enabled', False) else None,
+                'status': 'pending',
+                'organization_name': project_data.get('organization', {}).get('name', ''),
+                'organization_type': project_data.get('organization', {}).get('type', ''),
+                'organization_industry': project_data.get('organization', {}).get('industry', ''),
+                'organization_address': project_data.get('organization', {}).get('address', ''),
+                'organization_email': project_data.get('user', {}).get('email', ''),
+                'organization_phone': project_data.get('user', {}).get('phone', ''),
+                'organization_url': project_data.get('user', {}).get('current_website_url', ''),
+                'payment_type': payment_data.get('payment_type', 'recurring'),
             }
-
-            # Initialize the form with the prepared data and pass the user as the owner
-            project_form = ProjectForm(data=form_data, owner=request.user)
-            subscription_form = SubscriptionForm(form_data)
+            print(f'Formed DATA for Forms.py: {form_data}')
             
-            if project_form.is_valid() and subscription_form.is_valid():
-                 # Create the project and link it to the user
-                project = project_form.save(commit=False)
-                project.owner = request.user
-                project_form.save()
-                project_uuid = project_form.instance.uuid
-
-                # Now handle subscription
-                subscription = subscription_form.save(commit=False)
-                subscription.user = request.user
-                subscription.save()
-                
-                # Create Stripe customer and subscription
-                customer = stripe.Customer.create(
-                    email=request.user.email,
-                    name=request.user.username,
+            # Initialize and Validate Project Form
+            project_form = ProjectForm(data=form_data, owner=request.user)
+            if not project_form.is_valid():
+                return JsonResponse({'success': False, 'errors': project_form.errors.as_json()}, status=400)
+            
+            # Save Project (without committing yet)
+            project = project_form.save(commit=False)
+            project.owner = request.user
+            project.project_type = project_type
+            project.save()
+            
+            ### Step 2: Handle Features
+            selected_features = project_data.get('features', {}).get('selected_features', [])
+            for feature_data in selected_features:
+                feature = get_object_or_404(ProjectFeature, uuid=feature_data['uuid'])
+                ProjectFeatureSelection.objects.create(
+                    project=project,
+                    feature=feature,
+                    price_at_selection=Decimal(str(feature_data['price'])),
+                    pricing_type=feature_data['pricing_type']
                 )
-                # Assume that you have a price ID from Stripe that corresponds to your plan
-                subscription_data = stripe.Subscription.create(
+                
+            ### Step 3: Handle Subscription and Payment
+            #payment_data = project_data.get('payment', {})
+            #payment_type = payment_data.get('payment_type', 'recurring')  # Default to recurring
+            
+            base_prices = {'Starter': Decimal('9.00'), 'Pro': Decimal('19.00'), 'E-Commerce': Decimal('49.00')}
+            one_time_base_prices = {'Starter': Decimal('99.00'), 'Pro': Decimal('249.00'), 'E-Commerce': Decimal('499.00')}
+            expected_one_time_cost = one_time_base_prices[project_type.default_plan] if form_data['payment_type'] == 'one-time' else Decimal('0.00')
+            expected_recurring_cost = base_prices[project_type.default_plan] if form_data['payment_type'] == 'recurring' else Decimal('0.00')
+
+            for feature in selected_features:
+                price = Decimal(str(feature['price']))
+                if feature['pricing_type'] == 'one-time':
+                    expected_one_time_cost += price
+                elif feature['pricing_type'] == 'recurring':
+                    expected_recurring_cost += price
+                # Included features (price=0) are skipped
+                    
+            provided_one_time_cost = Decimal(str(payment_data.get('total_one_time_cost', '0')))
+            provided_recurring_cost = Decimal(str(payment_data.get('total_recurring_cost', '0')))     
+            if expected_one_time_cost != provided_one_time_cost or expected_recurring_cost != provided_recurring_cost:
+                return JsonResponse({'success': False, 'error': 'Cost mismatch detected.'}, status=400)
+
+            # Subscription setup
+            subscription_data = {
+                'subscription_plan': project_type.default_plan,
+                'base_price': base_prices[project_type.default_plan] if form_data['payment_type'] == 'recurring' else Decimal('0.00'),
+                'features': {f['uuid']: Decimal(str(f['price'])) for f in selected_features if f['pricing_type'] == 'recurring'}
+            }
+            subscription_form = SubscriptionForm(data=subscription_data)
+            if not subscription_form.is_valid():
+                return JsonResponse({'success': False, 'errors': subscription_form.errors.as_json()}, status=400)
+            
+            # Save Subscription (without committing yet)
+            subscription = subscription_form.save(commit=False)
+            subscription.user = request.user # Set user here
+            project.pricing_summary = {'one_time': float(expected_one_time_cost), 'recurring': float(expected_recurring_cost)}
+
+            ### STEP 4: Stripe Payment Processing
+            stripe.api_key = settings.STRIPE_SECRET_KEY
+            customer = stripe.Customer.create(
+                email=request.user.email,
+                name=request.user.username,
+            )
+            
+            # Handle One-Time Payment (if applicable)
+            if expected_one_time_cost > 0:
+                charge = stripe.Charge.create(
+                    amount=int(expected_one_time_cost * 100),
+                    currency='usd',
                     customer=customer.id,
-                    items=[{'price': 'your_price_id_here'}],  # Replace with your Stripe price ID
+                    source=payment_data.get('stripe_token'),
+                    description=f"One-time payment for {project.project_name}"
                 )
-                # Store Stripe subscription ID and other details in the UserSubscription model
-                subscription.stripe_subscription_id = subscription_data['id']
-                subscription.save()
+                project.payment_transaction_id = charge.id
+            
+            # Handle Recurring Subscription
+            if expected_recurring_cost > 0:
+                items = []
+                if form_data['payment_type'] == 'recurring':
+                    items.append({'price': settings.STRIPE_PRICE_IDS[project_type.default_plan]})
+                for feature in selected_features:
+                    if feature['pricing_type'] == 'recurring' and Decimal(str(feature['price'])) > 0:
+                        feature_obj = ProjectFeature.objects.get(uuid=feature['uuid'])
+                        if feature_obj.stripe_price_id:
+                            items.append({'price': feature_obj.stripe_price_id})
                 
-                # Display success message and return the project UUID
-                messages.success(request, 'New app has been created successfully!')
-                return JsonResponse({'success':True, 'project_result_uuid': project_uuid}, status=200)
-                # Redirect to a confirmation page
-                #return redirect('project_confirmation', project_id=project.id)
+                if items:
+                    stripe_subscription = stripe.Subscription.create(
+                        customer=customer.id,
+                        items=items,
+                        expand=['latest_invoice.payment_intent'],
+                    )
+                    subscription.stripe_subscription_id = stripe_subscription.id
+                    subscription.save()
+                    project.subscription_plan = subscription
+                
+            # Save Server Config (if provided)
+            server_config = project_data.get('metadata', {}).get('server_config', {})
+            if server_config:
+                ServerConfig.objects.create(project=project, **server_config)
+                    
+            ### STEP 5 Finalize Project Save
+            project.save()
 
-            else:
-                # Return the form errors in the response
-                return JsonResponse({'success': False, 'error': project_form.errors}, status=400)
-                # If the forms are not valid, render the same page with error messages
-                #return render(request, 'project/create_project.html', {'project_form': project_form, 'subscription_form': subscription_form})
+            ### Step Final: Trigger Management Command
+            #call_command('generate_website', str(project.uuid))
+
+            # Success Response
+            messages.success(request, 'New app has been created successfully!')
+            return JsonResponse({'success': True, 'project_uuid': str(project.uuid)}, status=201)   
 
         except json.JSONDecodeError:
-            return JsonResponse({'success': False, 'error': 'Invalid JSON format.'}, status=400)
-        except Category.DoesNotExist:
-            return JsonResponse({'success': False, 'error': 'Invalid category selected.'}, status=400)
-        except Template.DoesNotExist:
-            return JsonResponse({'success': False, 'error': 'Invalid template selected.'}, status=400)
+            return JsonResponse({'success': False, 'error': 'Invalid JSON format'}, status=400)
+        except (ProjectType.DoesNotExist, Template.DoesNotExist, ProjectFeature.DoesNotExist):
+            return JsonResponse({'success': False, 'error': 'Invalid selection (category, template, or feature)'}, status=400)
+        except stripe.error.StripeError as e:
+            return JsonResponse({'success': False, 'error': f'Payment error: {str(e)}'}, status=400)
+        except KeyError as e:
+            return JsonResponse({'success': False, 'error': f'Missing data: {str(e)}'}, status=400)
+        except Exception as e:
+            return JsonResponse({'success': False, 'error': f'Unexpected error: {str(e)}'}, status=500)
 
-    else:
+    else: # GET Request
         subscription_form = SubscriptionForm()
-          
         is_user_authenticated = request.user.is_authenticated
-        # Handle the GET request for rendering the form
-        categories = Category.objects.filter(is_active=True)
+        template_categories = TemplateCategory.objects.filter(is_active=True)
         templates = Template.objects.filter(is_active=True)
+        
+        project_types = ProjectType.objects.filter(is_active=True).order_by('order')
         features = ProjectFeature.objects.filter(is_active=True)
 
         # Fetch selectable choices via utility functions
-        existing_categories = utils.get_existing_categories(categories)
-
+        existing_template_categories = utils.get_existing_template_categories(template_categories)
         existing_templates = utils.get_existing_templates(templates)
+        
+        existing_project_types = utils.get_existing_project_types(project_types)  # New function
         existing_features, existing_features_categories = utils.get_existing_features(features)
+        
 
         # Pass the selectable choices to the template as context
         context = {
@@ -633,62 +965,19 @@ def create_project(request):
             'selectable_project_type_choices':  json.dumps(PROJECT_TYPE_CHOICES),
             'selectable_org_type_choices':  json.dumps(ORGANIZATION_TYPE_CHOICES),
             'selectable_industry_choices':  json.dumps(INDUSTRY_CHOICES),
-            'selectable_category_choices': json.dumps(existing_categories, cls=DjangoJSONEncoder),
+            'selectable_template_category_choices': json.dumps(existing_template_categories, cls=DjangoJSONEncoder),
             'selectable_webplatform_choices': json.dumps(WEB_PLATFORM_CHOICES),
             'selectable_template_choices': json.dumps(existing_templates),
+            'selectable_project_type_choices': json.dumps(existing_project_types, cls=DjangoJSONEncoder),
             'selectable_feature_choices': json.dumps(existing_features, cls=DjangoJSONEncoder),
             'selectable_feature_categories_choices': json.dumps(existing_features_categories, cls=DjangoJSONEncoder),
             'hide_navbar': True,
             'hide_floating_commands': True,
+            'STRIPE_PUBLISHABLE_KEY': settings.STRIPE_PUBLISHABLE_KEY,
         }
         return render(request, 'project_form.html', context)
     
-@group_required('admin', 'support', 'enterpise', 'pro', 'basic', 'free')
-def checkout(request):
-    from datetime import timedelta
-    from django.utils.timezone import now
-    if request.method == 'POST':
-        try:
-            form = CheckoutForm(data=request.POST)
-            if form.is_valid():
-                project_uuid = form.cleaned_data['project_uuid']
-                subscription_plan = form.cleaned_data['subscription_plan']
 
-                # Retrieve the project
-                project = get_object_or_404(Project, uuid=project_uuid, owner=request.user)
-
-                # Retrieve or create Stripe customer
-                customer = stripe.Customer.create(email=request.user.email, name=request.user.username)
-
-                # Create Stripe subscription
-                price_id = settings.STRIPE_PRICE_IDS[subscription_plan]
-                subscription = stripe.Subscription.create(
-                    customer=customer.id,
-                    items=[{'price': price_id}],
-                )
-
-                # Save subscription details
-                UserSubscription.objects.update_or_create(
-                    user=request.user,
-                    defaults={
-                        'subscription_plan': subscription_plan,
-                        'stripe_subscription_id': subscription.id,
-                        'subscription_start_date': now(),
-                        'subscription_end_date': now() + timedelta(days=30),
-                        'payment_status': 'active',
-                    }
-                )
-                project.subscription_plan = UserSubscription.objects.get(user=request.user)
-                project.save()
-
-                return JsonResponse({'success': True, 'subscription_id': subscription.id}, status=200)
-
-            return JsonResponse({'success': False, 'errors': form.errors}, status=400)
-
-        except stripe.error.StripeError as e:
-            return JsonResponse({'success': False, 'error': str(e)}, status=400)
-
-    return JsonResponse({'success': False, 'error': 'GET method not allowed.'}, status=405)
 
 @group_required('admin', 'support', 'enterpise', 'pro', 'basic', 'free')
 def view_project(request, project_uuid):
@@ -714,7 +1003,7 @@ def view_projects(request, user_uuid=None):
     context = {
         'projects': projects,
     }
-    return render(request, 'pages/apps.html', context)
+    return render(request, 'index3.html', context)
 
 @group_required('admin', 'support', 'enterprise', 'pro', 'basic', 'free')
 def search_domain(request):
@@ -762,10 +1051,17 @@ def search_domain(request):
 
 ################### Subscription Views ##########################           
 def view_subscription(request):
-    user = request.user
-    subscription = UserSubscription.objects.get(user=user)
-    return render(request, 'pages/subscription.html', {'subscription': subscription})
-
+    if not request.user.has_active_subscription():
+        messages.warning(request, "No active subscription found.")
+        return redirect('devdmv:index')
+    try:
+        subscription = UserSubscription.objects.get(user=request.user, is_active=True)
+        if subscription.is_renewal_due_soon(days=7):
+            messages.info(request, "Your subscription renews soon!")
+        return render(request, 'pages/subscription.html', {'subscription': subscription})
+    except UserSubscription.DoesNotExist:
+        messages.error(request, "Subscription not found.")
+        return redirect('devdmv:index')
     """ 
 def handle_subscription(request):
     user = request.user
@@ -979,11 +1275,11 @@ def update_notification_status(request):
 def view_test(request):
     is_user_authenticated = request.user.is_authenticated
     # Handle the GET request for rendering the form
-    categories = Category.objects.filter(is_active=True)
+    project_types = ProjectType.objects.filter(is_active=True)
     templates = Template.objects.filter(is_active=True)
 
     # Fetch selectable choices via utility functions
-    existing_categories = utils.get_existing_categories(categories)
+    existing_categories = utils.get_existing_categories(project_types)
     existing_templates = utils.get_existing_templates(templates)
 
     # Pass the selectable choices to the template as context
@@ -997,6 +1293,157 @@ def view_test(request):
 
 ################### Archived Code ###################     
 """ 
+@group_required('admin', 'support', 'enterpise', 'pro', 'basic', 'free')
+def checkout(request):
+    from datetime import timedelta
+    from django.utils.timezone import now
+    if request.method == 'POST':
+        try:
+            form = CheckoutForm(data=request.POST)
+            if form.is_valid():
+                project_uuid = form.cleaned_data['project_uuid']
+                subscription_plan = form.cleaned_data['subscription_plan']
+
+                # Retrieve the project
+                project = get_object_or_404(Project, uuid=project_uuid, owner=request.user)
+
+                # Retrieve or create Stripe customer
+                customer = stripe.Customer.create(email=request.user.email, name=request.user.username)
+
+                # Create Stripe subscription
+                price_id = settings.STRIPE_PRICE_IDS[subscription_plan]
+                subscription = stripe.Subscription.create(
+                    customer=customer.id,
+                    items=[{'price': price_id}],
+                )
+
+                # Save subscription details
+                UserSubscription.objects.update_or_create(
+                    user=request.user,
+                    defaults={
+                        'subscription_plan': subscription_plan,
+                        'stripe_subscription_id': subscription.id,
+                        'subscription_start_date': now(),
+                        'subscription_end_date': now() + timedelta(days=30),
+                        'payment_status': 'active',
+                    }
+                )
+                project.subscription_plan = UserSubscription.objects.get(user=request.user)
+                project.save()
+
+                return JsonResponse({'success': True, 'subscription_id': subscription.id}, status=200)
+
+            return JsonResponse({'success': False, 'errors': form.errors}, status=400)
+
+        except stripe.error.StripeError as e:
+            return JsonResponse({'success': False, 'error': str(e)}, status=400)
+
+    return JsonResponse({'success': False, 'error': 'GET method not allowed.'}, status=405)
+    
+def create_project(request):
+    if request.method == 'POST':
+        try:
+            # Parse incoming JSON data
+            incoming_data = json.loads(request.body)
+            print(incoming_data)
+            selected_category_slug = incoming_data.get('selected_category', None)
+            selected_template_uuid = incoming_data.get('selected_template', None)
+            selected_domain_name = incoming_data.get('selected_domain', None)
+            
+            # Retrieve the Category and Template objects based on incoming data
+            category = get_object_or_404(Category, slug=selected_category_slug)
+            template = get_object_or_404(Template, uuid=selected_template_uuid)
+
+            # Prepare form data
+            form_data = {
+                'category': category.id,  # Use the Category object's ID
+                'template': template.id,  # Use the Template object's ID
+                'domain': selected_domain_name,
+                'platform': incoming_data.get('selected_platform', 'static'),
+                'status': 'draft',
+            }
+
+            # Initialize the form with the prepared data and pass the user as the owner
+            project_form = ProjectForm(data=form_data, owner=request.user)
+            subscription_form = SubscriptionForm(form_data)
+            
+            if project_form.is_valid() and subscription_form.is_valid():
+                 # Create the project and link it to the user
+                project = project_form.save(commit=False)
+                project.owner = request.user
+                project_form.save()
+                project_uuid = project_form.instance.uuid
+
+                # Now handle subscription
+                subscription = subscription_form.save(commit=False)
+                subscription.user = request.user
+                subscription.save()
+                
+                # Create Stripe customer and subscription
+                customer = stripe.Customer.create(
+                    email=request.user.email,
+                    name=request.user.username,
+                )
+                # Assume that you have a price ID from Stripe that corresponds to your plan
+                subscription_data = stripe.Subscription.create(
+                    customer=customer.id,
+                    items=[{'price': 'your_price_id_here'}],  # Replace with your Stripe price ID
+                )
+                # Store Stripe subscription ID and other details in the UserSubscription model
+                subscription.stripe_subscription_id = subscription_data['id']
+                subscription.save()
+                
+                # Display success message and return the project UUID
+                messages.success(request, 'New app has been created successfully!')
+                return JsonResponse({'success':True, 'project_result_uuid': project_uuid}, status=200)
+                # Redirect to a confirmation page
+                #return redirect('project_confirmation', project_id=project.id)
+
+            else:
+                # Return the form errors in the response
+                return JsonResponse({'success': False, 'error': project_form.errors}, status=400)
+                # If the forms are not valid, render the same page with error messages
+                #return render(request, 'project/create_project.html', {'project_form': project_form, 'subscription_form': subscription_form})
+
+        except json.JSONDecodeError:
+            return JsonResponse({'success': False, 'error': 'Invalid JSON format.'}, status=400)
+        except Category.DoesNotExist:
+            return JsonResponse({'success': False, 'error': 'Invalid category selected.'}, status=400)
+        except Template.DoesNotExist:
+            return JsonResponse({'success': False, 'error': 'Invalid template selected.'}, status=400)
+
+    else:
+        subscription_form = SubscriptionForm()
+          
+        is_user_authenticated = request.user.is_authenticated
+        # Handle the GET request for rendering the form
+        categories = Category.objects.filter(is_active=True)
+        templates = Template.objects.filter(is_active=True)
+        features = ProjectFeature.objects.filter(is_active=True)
+
+        # Fetch selectable choices via utility functions
+        existing_categories = utils.get_existing_categories(categories)
+
+        existing_templates = utils.get_existing_templates(templates)
+        existing_features, existing_features_categories = utils.get_existing_features(features)
+
+        # Pass the selectable choices to the template as context
+        context = {
+            'subscription_form': subscription_form,
+            'is_user_authenticated': is_user_authenticated,
+            'selectable_project_type_choices':  json.dumps(PROJECT_TYPE_CHOICES),
+            'selectable_org_type_choices':  json.dumps(ORGANIZATION_TYPE_CHOICES),
+            'selectable_industry_choices':  json.dumps(INDUSTRY_CHOICES),
+            'selectable_category_choices': json.dumps(existing_categories, cls=DjangoJSONEncoder),
+            'selectable_webplatform_choices': json.dumps(WEB_PLATFORM_CHOICES),
+            'selectable_template_choices': json.dumps(existing_templates),
+            'selectable_feature_choices': json.dumps(existing_features, cls=DjangoJSONEncoder),
+            'selectable_feature_categories_choices': json.dumps(existing_features_categories, cls=DjangoJSONEncoder),
+            'hide_navbar': True,
+            'hide_floating_commands': True,
+        }
+        return render(request, 'project_form.html', context)
+        
 
 @group_required('admin', 'support', 'premium', 'free')
 def search_category(request):

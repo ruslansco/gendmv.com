@@ -63,6 +63,7 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'conf.urls'
 
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -217,7 +218,7 @@ else:
     
 TIME_ZONE = 'America/New_York'
 AUTH_USER_MODEL = "devdmv.User"
-LOGIN_URL = "/signin/"
+LOGIN_URL = "/auth/signin/"
 LOGIN_REDIRECT_URL = "/xxx/"
 
 # CORS settings
@@ -226,7 +227,8 @@ CORS_ALLOW_CREDENTIALS = True
 #    'DJANGO_CORS_ORIGIN_WHITELIST',
 #    default=[BASE_FRONTEND_URL]
 #)
-
+# Paths to skip in activity logging
+SKIP_ACTIVITY_LOG_PATHS = ['/ajax/', '/heartbeat/']
 
 #Secret Keys
 if not DEBUG:
@@ -237,12 +239,13 @@ if not DEBUG:
 GOOGLE_MAPS_API_KEY = config('GOOGLE_PLACES_API_KEY')
 #Stripe Keys    
 
-STRIPE_PUBLIC_KEY = config('STRIPE_PUBLIC_KEY')
+STRIPE_PUBLISHABLE_KEY = config('STRIPE_PUBLISHABLE_KEY')
 STRIPE_SECRET_KEY = config('STRIPE_SECRET_KEY')
 STRIPE_PRICE_IDS = {
-    'basic': 'price_12345',
-    'pro': 'price_67890',
-    'enterprise': 'price_abcde',
+    'Starter': 'prod_RsskU5024sYWa4',  # Replace with actual IDs
+    'Pro': 'prod_RsslOHKPNcIw6S',
+    'E-Commerce': 'prod_RsslXIgruTsP1G',
+    # Add other recurring upgrades
 }
 
 OPENAI_KEY = config('OPENAI_KEY')

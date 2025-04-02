@@ -1,11 +1,25 @@
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import Group
+from django.db import transaction
+from django.utils import timezone
 from ...models import User
 
-class Command(BaseCommand):
-    help = 'Creates new groups'
+import logging
+logger = logging.getLogger(__name__)
 
+class Command(BaseCommand):
+    help = 'Creates default groups and assigns initial users'
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--groups',
+            nargs='+',
+            default=['admin', 'support', 'enterprise', 'pro', 'basic', 'free'],
+            help='List of group names to create (default: admin support enterprise pro basic free)'
+        )
+        
     def handle(self, *args, **options):
+        group_names = options['groups']
         support_users = [
             {
                 "first_name": "David",
@@ -123,71 +137,94 @@ class Command(BaseCommand):
                 "telegram_url": ""
             }
         ]
-        group_names = ['admin', 'support', 'enterprise', 'pro', 'basic', 'free']  # Specify the names of the groups
-        
+        # Create groups
         for group_name in group_names:
-            # Check if the group already exists
-            if not Group.objects.filter(name=group_name).exists():
-                group = Group.objects.create(name=group_name)
-                self.stdout.write(self.style.SUCCESS(f"Group '{group.name}' created successfully."))
-            else:
-                self.stdout.write(self.style.WARNING(f"Group '{group_name}' already exists."))
+            try:
+                group, created = Group.objects.get_or_create(name=group_name)
+                if created:
+                    self.stdout.write(self.style.SUCCESS(f"Created group '{group_name}'"))
+                else:
+                    self.stdout.write(self.style.WARNING(f"Group '{group_name}' already exists"))
+            except Exception as e:
+                logger.error(f"Error creating group '{group_name}': {str(e)}")
+                self.stdout.write(self.style.ERROR(f"Failed to create group '{group_name}': {str(e)}"))
                 
-        #Assign super_admin to 'admin'
-        try:
-            super_admin, created = User.objects.get_or_create(
-                email='rshak0007@gmail.com',
-                defaults= {
-                    'first_name': 'Russ',
-                    'last_name': 'Admin',
-                    'username': 'rshak0001',
-                }
-            )
-            if created:
-                self.stdout.write(self.style.SUCCESS(f'User "{super_admin}" created successfully.'))
-            else:
-                self.stdout.write(self.style.SUCCESS(f'Feature "{super_admin}" already exists.'))
-
-            admin_group = Group.objects.get(name='admin')
-            super_admin.groups.clear() 
-            super_admin.groups.add(admin_group)
-            super_admin.is_superuser = True
-            super_admin.is_staff = True
-            super_admin.save()
-            self.stdout.write(self.style.WARNING(f"User: '{super_admin}' has been added to 'admin' group."))
-        except User.DoesNotExist:
-            self.stdout.write(self.style.WARNING(f"User Super Admin is not found."))
-        
-
-        support_group = Group.objects.get(name='support')
-        for user_data in support_users:
-            username = user_data['username']
-            email = user_data['email']
-            if not User.objects.filter(username=username).exists():
-                user = User.objects.create_user(
-                    first_name = user_data['first_name'],
-                    last_name = user_data['last_name'],
-                    username=user_data['username'],
-                    email=user_data['email'],
-                    full_name=user_data.get('full_name', ''),
-                    phone_number=user_data.get('phone_number', ''),
-                    profile_picture=user_data.get('profile_picture', 'ai-avatar.jpeg'),
-                    date_of_birth=user_data.get('date_of_birth', None),
-                    city=user_data.get('city', ''),
-                    state=user_data.get('state', ''),
-                    country=user_data.get('country', 'US'),
-                    zipcode=user_data.get('zipcode', ''),
-                    website=user_data.get('website', ''),
-                    preferred_contact_method=user_data.get('preferred_contact_method', 'email'),
-                    is_email_verified=user_data.get('is_email_verified', False),
-                    is_phone_verified=user_data.get('is_phone_verified', False),
-                    job=user_data.get('job', ''),
-                    job_occupation=user_data.get('job_occupation', ''),
-                    work_place=user_data.get('work_place', ''),
-                    bio=user_data.get('bio', ''),
-                    telegram_url=user_data.get('telegram_url', ''),
+        # Create and assign super admin
+        with transaction.atomic():
+            try:
+                super_admin, created = User.objects.get_or_create(
+                    email='rshak0007@gmail.com',
+                    defaults={
+                        'first_name': 'Russ',
+                        'last_name': 'Admin',
+                        'username': 'rshak0001',
+                        'profile_picture': 'default_images/face_images/default-user-image.png',
+                        'is_email_verified': True,
+                        'is_phone_verified': True,
+                        'date_joined': timezone.now(),
+                    }
                 )
-                user.groups.add(support_group)
-                self.stdout.write(self.style.SUCCESS(f"Support user '{username}' created successfully."))
-            else:
-                self.stdout.write(self.style.WARNING(f"Support user '{username}' already exists."))
+                if created:
+                    super_admin.set_password('default_password123')  # Set a default password
+                    self.stdout.write(self.style.SUCCESS(f"Created super admin '{super_admin.username}'"))
+                else:
+                    self.stdout.write(self.style.WARNING(f"Super admin '{super_admin.username}' already exists"))
+
+                admin_group = Group.objects.get(name='admin')
+                super_admin.groups.clear()
+                super_admin.groups.add(admin_group)
+                super_admin.is_superuser = True
+                super_admin.is_staff = True
+                super_admin.save()
+                self.stdout.write(self.style.SUCCESS(f"Assigned '{super_admin.username}' to 'admin' group"))
+            except Exception as e:
+                logger.error(f"Error processing super admin: {str(e)}", exc_info=True)
+                self.stdout.write(self.style.ERROR(f"Failed to process super admin: {str(e)}"))
+
+        # Create and assign support users
+        try:
+            support_group = Group.objects.get(name='support')
+            for user_data in support_users:
+                with transaction.atomic():
+                    username = user_data['username']
+                    user, created = User.objects.get_or_create(
+                        username=username,
+                        email=user_data['email'],
+                        defaults={
+                            'first_name': user_data['first_name'],
+                            'last_name': user_data['last_name'],
+                            'full_name': user_data.get('full_name', ''),
+                            'phone_number': user_data.get('phone_number', ''),
+                            'profile_picture': user_data.get('profile_picture', 'default_images/face_images/default-user-image.png'),
+                            'date_of_birth': user_data.get('date_of_birth'),
+                            'city': user_data.get('city', ''),
+                            'state': user_data.get('state', ''),
+                            'country': user_data.get('country', 'US'),
+                            'zipcode': user_data.get('zipcode', ''),
+                            'website': user_data.get('website', ''),
+                            'preferred_contact_method': user_data.get('preferred_contact_method', 'email'),
+                            'is_email_verified': user_data.get('is_email_verified', False),
+                            'is_phone_verified': user_data.get('is_phone_verified', False),
+                            'job': user_data.get('job', ''),
+                            'job_occupation': user_data.get('job_occupation', ''),
+                            'work_place': user_data.get('work_place', ''),
+                            'bio': user_data.get('bio', ''),
+                            'telegram_url': user_data.get('telegram_url', ''),
+                            'date_joined': timezone.now(),
+                        }
+                    )
+                    if created:
+                        user.set_password('default_password123')  # Set a default password
+                        user.groups.add(support_group)
+                        user.save()
+                        self.stdout.write(self.style.SUCCESS(f"Created support user '{username}' and added to 'support' group"))
+                    else:
+                        if support_group not in user.groups.all():
+                            user.groups.add(support_group)
+                            user.save()
+                            self.stdout.write(self.style.SUCCESS(f"Added existing user '{username}' to 'support' group"))
+                        else:
+                            self.stdout.write(self.style.WARNING(f"Support user '{username}' already exists and is in 'support' group"))
+        except Exception as e:
+            logger.error(f"Error processing support users: {str(e)}", exc_info=True)
+            self.stdout.write(self.style.ERROR(f"Failed to process support users: {str(e)}"))

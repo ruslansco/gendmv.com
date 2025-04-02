@@ -2,8 +2,11 @@
 {% load custom_filters %}
 <header class="z-40" :class="{ 'dark': $store.app.dark && $store.app.menu === 'collapsible-vertical' }">
     <div class="shadow-sm">
+        {% if promo_isactive %}
+        <div class="relative flex justify-center px-3 sm:px-5 py-3 text-sm text-center bg-gray-900 overflow-hidden"> <svg class="absolute top-0" xmlns="http://www.w3.org/2000/svg" width="2000" height="120" fill="none"><g clip-path="url(#tpa)"><g filter="url(#tpb)" style="mix-blend-mode:plus-lighter"><path fill="#F0BB33" d="m1288 3-12-43v51l109 102-97-110Z"></path></g><g filter="url(#tpc)" style="mix-blend-mode:plus-lighter"><path fill="#F0BB33" d="m1288 3-12-43v51l109 102-97-110Z"></path></g><g filter="url(#tpd)" style="mix-blend-mode:plus-lighter"><path fill="#F0BB33" d="m1585 3-12-43v51l109 102-97-110Z"></path></g><g filter="url(#tpe)" style="mix-blend-mode:plus-lighter"><path fill="#F0BB33" d="m1585 3-12-43v51l109 102-97-110Z"></path></g><g filter="url(#tpf)"><path fill="url(#tpg)" fill-rule="evenodd" d="m1384-135 461 369-284 58-177-427Z" clip-rule="evenodd"></path></g><g filter="url(#tph)"><path fill="url(#tpi)" d="m1591 129-153-231-236-89 93 290 296 30Z"></path></g><g filter="url(#tpj)" style="mix-blend-mode:plus-lighter"><path fill="url(#tpk)" d="M1659.88-164.919c-.37.479-8.74 13.152-21.31 31.937-12.54 18.923-29.14 44.646-45.9 71.512-33.65 53.332-67.75 112.327-74.06 120.067-1.66 2.012-2.8-.155-1.22-4.25 5.02-13.312 38.03-77.227 70.85-134.39 16.38-28.643 32.66-55.881 45.01-75.767 12.37-19.749 20.61-32.961 21-33.452 6.03-9.117 11.66 15.226 5.65 24.331l-.02.012Z"></path></g><g filter="url(#tpl)"><path fill="url(#tpm)" fill-rule="evenodd" d="m380-135 461 369-284 58-177-427Z" clip-rule="evenodd"></path></g><g filter="url(#tpn)" style="mix-blend-mode:plus-lighter"><path fill="url(#tpo)" d="M734 209 599-37 434-174 599 90l135 119Z"></path></g><g filter="url(#tpp)" style="mix-blend-mode:plus-lighter"><path fill="#F0BB33" d="m702 3-12-43v51l109 102L702 3Z"></path></g><g filter="url(#tpq)" style="mix-blend-mode:plus-lighter"><path fill="#F0BB33" d="m430 3-12-43v51l109 102L430 3Z"></path></g><g filter="url(#tpr)" style="mix-blend-mode:plus-lighter"><path fill="#F0BB33" d="m430 3-12-43v51l109 102L430 3Z"></path></g><g filter="url(#tps)" style="mix-blend-mode:plus-lighter"><path fill="url(#tpt)" d="M1054.32-117.777c-.36.479-8.74 13.152-21.31 31.937-12.54 18.923-29.13 44.646-45.9 71.513-33.647 53.331-67.747 112.326-74.055 120.066-1.656 2.012-2.803-.155-1.217-4.249 5.012-13.313 38.029-77.227 70.843-134.39 16.381-28.644 32.669-55.882 45.009-75.768 12.38-19.749 20.62-32.961 21-33.451 6.03-9.118 11.66 15.225 5.66 24.33l-.03.012Z"></path></g></g><defs><filter id="tpb" width="237" height="281" x="1212" y="-104" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="32"></feGaussianBlur></filter><filter id="tpc" width="237" height="281" x="1212" y="-104" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="32"></feGaussianBlur></filter><filter id="tpd" width="237" height="281" x="1509" y="-104" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="32"></feGaussianBlur></filter><filter id="tpe" width="237" height="281" x="1509" y="-104" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="32"></feGaussianBlur></filter><filter id="tpf" width="645.843" height="611.843" x="1291.58" y="-227.422" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="46.211"></feGaussianBlur></filter><filter id="tph" width="645" height="576" x="1074" y="-319" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="64"></feGaussianBlur></filter><filter id="tpj" width="241.834" height="346.63" x="1468.64" y="-239.271" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="24"></feGaussianBlur></filter><filter id="tpl" width="645.843" height="611.843" x="287.578" y="-227.422" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="46.211"></feGaussianBlur></filter><filter id="tpn" width="556" height="639" x="306" y="-302" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="64"></feGaussianBlur></filter><filter id="tpp" width="237" height="281" x="626" y="-104" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="32"></feGaussianBlur></filter><filter id="tpq" width="237" height="281" x="354" y="-104" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="32"></feGaussianBlur></filter><filter id="tpr" width="237" height="281" x="354" y="-104" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="32"></feGaussianBlur></filter><filter id="tps" width="241.834" height="346.63" x="863.08" y="-192.129" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="24"></feGaussianBlur></filter><linearGradient id="tpg" x1="1277.42" x2="1399.57" y1="-8.014" y2="362.799" gradientUnits="userSpaceOnUse"><stop stop-color="#7E5FFB"></stop><stop offset="1" stop-color="#7E5FFB" stop-opacity=".01"></stop></linearGradient><linearGradient id="tpi" x1="1181" x2="1703" y1="-93" y2="78" gradientUnits="userSpaceOnUse"><stop stop-color="#7E5FFB"></stop><stop offset=".494" stop-color="#7E5FFB" stop-opacity=".12"></stop><stop offset="1" stop-color="#7E5FFB"></stop></linearGradient><linearGradient id="tpk" x1="1571.39" x2="1643.32" y1="-150.075" y2="-1.468" gradientUnits="userSpaceOnUse"><stop stop-color="#F0BB33"></stop><stop offset="1" stop-color="#F0BB33" stop-opacity="0"></stop></linearGradient><linearGradient id="tpm" x1="273.422" x2="395.568" y1="-8.014" y2="362.799" gradientUnits="userSpaceOnUse"><stop stop-color="#7E5FFB"></stop><stop offset="1" stop-color="#7E5FFB" stop-opacity=".01"></stop></linearGradient><linearGradient id="tpo" x1="413" x2="935" y1="-76" y2="95" gradientUnits="userSpaceOnUse"><stop stop-color="#7E5FFB"></stop><stop offset=".494" stop-color="#7E5FFB"></stop><stop offset="1" stop-color="#7E5FFB"></stop></linearGradient><linearGradient id="tpt" x1="965.837" x2="1037.76" y1="-102.933" y2="45.675" gradientUnits="userSpaceOnUse"><stop stop-color="#F0BB33"></stop><stop offset="1" stop-color="#F0BB33"></stop></linearGradient><clipPath id="tpa"><path fill="#fff" d="M0 0h2000v120H0z"></path></clipPath></defs></svg> <a href="https://cruip.com/unlimited-access/" class="text-white font-medium before:absolute before:inset-0" style="outline: none;">✨️ BUNDLE &amp; SALE! Get all templates for $89 (40% OFF) ✨</a></div>
+        {% endif %}
         {% if not hide_navbar %}
-            <div class="relative flex w-full items-center px-5 py-2.5 bg-white/60 dark:bg-black/50 dark:text-gray-900 border border-gray-300 dark:border-white/10">
+            <div class="relative flex w-full items-center px-5 py-2 bg-white/60 dark:bg-black/50 dark:text-gray-900 border border-gray-300 dark:border-white/10">
                 <div class="horizontal-logo flex justify-between items-center ltr:mr-2 rtl:ml-2 backdrop-blur-md">
                     <a href="javascript:;" class="collapse-icon flex-none dark:text-[#d0d2d6] hover:text-primary dark:hover:text-primary flex ltr:ml-2 rtl:mr-2 p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:bg-white-light/90 dark:hover:bg-dark/60" @click="$store.app.toggleSidebar()">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -20,17 +23,196 @@
                             <ul class="flex items-center space-x-2 rtl:space-x-reverse dark:text-[#d0d2d6]"> 
                                 <ul class="horizontal-menu hidden shadow-none lg:col-span-3 lg:flex font-semibold px-3 lg:space-x-1.5 xl:space-x-1.5 rtl:space-x-reverse text-black dark:text-white-dark">
                                     <li class="menu nav-item relative">
-                                        <a href="{% url 'devdmv:create_project' %}" class="nav-link bg-purple-100 border-purple-200 border dark:border-gray-800">
+                                        <a href="{% url 'devdmv:index' %}" class="nav-link">
                                             <div class="flex items-center">
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0 text-purple-600">
-                                                    <path d="M16.9456 2.84731C18.3542 2.14979 19.0585 1.80104 19.5345 2.11769C20.0104 2.43435 19.9427 3.20671 19.8074 4.75143L19.7724 5.15106C19.7339 5.59003 19.7147 5.80951 19.7834 6.00845C19.852 6.2074 20.0008 6.36329 20.2984 6.67507L20.5694 6.95892C21.6166 8.05609 22.1402 8.60468 21.9676 9.16677C21.795 9.72887 21.0405 9.93221 19.5315 10.3389L19.1411 10.4441C18.7123 10.5597 18.4979 10.6175 18.3269 10.7517C18.156 10.8859 18.0478 11.0814 17.8314 11.4723L17.6344 11.8281C16.873 13.2038 16.4924 13.8916 15.9098 13.9223C15.3272 13.953 14.9285 13.3063 14.1312 12.013L13.925 11.6784C13.6984 11.3108 13.5851 11.1271 13.4108 11.0111C13.2365 10.8951 13.0208 10.86 12.5895 10.7898L12.1968 10.7259C10.6791 10.4789 9.92016 10.3554 9.7327 9.81228C9.54524 9.26918 10.0534 8.66616 11.0696 7.46012L11.3325 7.14811C11.6213 6.80539 11.7657 6.63403 11.8289 6.42812C11.8921 6.22222 11.867 6.00508 11.8168 5.57079L11.7711 5.17542C11.5945 3.64716 11.5062 2.88303 11.9729 2.51664C12.4396 2.15025 13.1523 2.42425 14.5776 2.97224L14.9464 3.11402C15.3514 3.26974 15.554 3.3476 15.7674 3.33634C15.9808 3.32508 16.1809 3.22598 16.5812 3.02776L16.9456 2.84731Z" fill="currentColor"></path>
-                                                    <g opacity="0.5">
-                                                        <path d="M9.04452 11.3203C5.99048 13.2697 3.27111 16.7967 2.0908 20.0321C1.70785 21.0818 2.59069 22.0006 3.71668 22.0006H4.75C4.75007 21.6498 4.83224 21.2139 4.95372 20.7564C5.07876 20.2855 5.25886 19.743 5.48334 19.1616C5.93221 17.9992 6.57058 16.6505 7.33621 15.3652C8.09909 14.0845 9.0062 12.8366 10.0012 11.8992C10.0258 11.876 10.0506 11.853 10.0754 11.83C10.052 11.8229 10.0289 11.8157 10.0062 11.8084C9.72191 11.7169 9.36664 11.5713 9.04452 11.3203Z" fill="currentColor"></path>
-                                                        <path d="M12.0202 12.2173C11.7015 12.4123 11.3705 12.67 11.0298 12.991C10.1729 13.7983 9.34809 14.9188 8.62489 16.1329C7.90444 17.3423 7.30253 18.6146 6.88264 19.7019C6.67275 20.2455 6.51136 20.7351 6.40349 21.1413C6.29223 21.5604 6.25008 21.8464 6.25 22.0006H9.08304C9.08314 20.8766 9.47243 18.7949 10.1769 16.7088C10.6939 15.1781 11.4097 13.5555 12.3322 12.2681L12.0202 12.2173Z" fill="currentColor"></path>
-                                                        <path d="M13.2982 13.5134C12.6225 14.5571 12.0472 15.8587 11.5981 17.1888C10.9202 19.1961 10.5832 21.1042 10.583 22.0006H11.8718C12.9978 22.0006 13.9043 21.0942 13.9793 19.9804C14.1081 18.0663 14.4036 16.3411 14.7411 15.1142C14.407 14.918 14.1488 14.6602 13.9589 14.4372C13.7399 14.1801 13.5196 13.859 13.2982 13.5134Z" fill="currentColor"></path>
-                                                    </g>
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+                                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M2.02783 11.25C2.41136 6.07745 6.72957 2 12.0001 2C11.1693 2 10.4295 2.36421 9.82093 2.92113C9.21541 3.47525 8.70371 4.24878 8.28983 5.16315C7.87352 6.08292 7.55013 7.15868 7.33126 8.32611C7.1558 9.26194 7.04903 10.2485 7.01344 11.25H2.02783ZM2.02783 12.75H7.01344C7.04903 13.7515 7.1558 14.7381 7.33126 15.6739C7.55013 16.8413 7.87351 17.9171 8.28983 18.8368C8.70371 19.7512 9.21541 20.5247 9.82093 21.0789C10.4295 21.6358 11.1693 22 12.0001 22C6.72957 22 2.41136 17.9226 2.02783 12.75Z" fill="currentColor"></path>
+                                                    <path d="M12.0001 3.39535C11.7251 3.39535 11.3699 3.51236 10.9567 3.89042C10.5406 4.27126 10.1239 4.86815 9.75585 5.68137C9.3902 6.4892 9.09329 7.46441 8.88897 8.55419C8.72806 9.41242 8.62824 10.3222 8.59321 11.25H15.4071C15.372 10.3222 15.2722 9.41242 15.1113 8.5542C14.907 7.46441 14.6101 6.48921 14.2444 5.68137C13.8763 4.86815 13.4597 4.27126 13.0435 3.89042C12.6304 3.51236 12.2751 3.39535 12.0001 3.39535Z" fill="currentColor"></path>
+                                                    <path d="M8.88897 15.4458C9.09329 16.5356 9.3902 17.5108 9.75585 18.3186C10.1239 19.1319 10.5406 19.7287 10.9567 20.1096C11.3698 20.4876 11.7251 20.6047 12.0001 20.6047C12.2751 20.6047 12.6304 20.4876 13.0435 20.1096C13.4597 19.7287 13.8763 19.1319 14.2444 18.3186C14.6101 17.5108 14.907 16.5356 15.1113 15.4458C15.2722 14.5876 15.372 13.6778 15.4071 12.75H8.59321C8.62824 13.6778 8.72806 14.5876 8.88897 15.4458Z" fill="currentColor"></path>
+                                                    <path d="M12.0001 2C12.831 2 13.5708 2.36421 14.1793 2.92113C14.7849 3.47525 15.2966 4.24878 15.7104 5.16315C16.1267 6.08292 16.4501 7.15868 16.669 8.32612C16.8445 9.26194 16.9512 10.2485 16.9868 11.25H21.9724C21.5889 6.07745 17.2707 2 12.0001 2Z" fill="currentColor"></path>
+                                                    <path d="M16.669 15.6739C16.4501 16.8413 16.1267 17.9171 15.7104 18.8368C15.2966 19.7512 14.7849 20.5247 14.1793 21.0789C13.5708 21.6358 12.831 22 12.0001 22C17.2707 22 21.5889 17.9226 21.9724 12.75H16.9868C16.9512 13.7515 16.8445 14.7381 16.669 15.6739Z" fill="currentColor"></path>
                                                 </svg>
-                                                <span class="px-1 mt-1 text-purple-600">Launch Your Dream App</span>
+                                                <span class="px-1 mt-1">Dashboard</span>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li
+                                        class="nav-item relative cursor-pointer"
+                                        x-data="{ open: false }"
+                                        @mouseenter="open = true"
+                                        @mouseleave="open = false"                            
+                                    >
+                                        <div
+                                            class="nav-link"
+                                            :aria-expanded="open"
+                                        >
+                                            <div class="relative flex items-center">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+                                                    <path d="M18.2857 22C20.3371 22 22 20.4198 22 18.4706C22 16.9257 20.9554 15.6126 19.5008 15.1344C19.2941 13.3711 17.7203 12 15.8095 12C13.7582 12 12.0952 13.5802 12.0952 15.5294C12.0952 15.9605 12.1766 16.3736 12.3255 16.7555C12.1509 16.723 11.9704 16.7059 11.7857 16.7059C10.2472 16.7059 9 17.891 9 19.3529C9 20.8149 10.2472 22 11.7857 22H18.2857Z" fill="currentColor"></path>
+                                                    <path d="M21.5512 14.5503C21.3158 14.3677 21.0642 14.2048 20.7996 14.0639C20.1404 11.9627 18.114 10.5 15.8095 10.5C13.0557 10.5 10.6861 12.5991 10.5978 15.3691C9.2768 15.7395 8.18723 16.7123 7.73072 18H6.28571C3.91878 18 2 16.1038 2 13.7647C2 11.4256 3.91878 9.52941 6.28571 9.52941C6.56983 9.52941 6.8475 9.55673 7.11616 9.60887C6.88706 8.9978 6.7619 8.33687 6.7619 7.64706C6.7619 4.52827 9.32028 2 12.4762 2C15.4159 2 17.8371 4.19371 18.1551 7.01498C20.393 7.78024 22 9.88113 22 12.3529C22 13.1324 21.8402 13.8749 21.5512 14.5503Z" fill="currentColor"></path>
+                                                </svg>
+                                                <span class="px-1 mt-1">Products</span>
+                                                <button
+                                                    class="shrink-0 p-1 pt-2"
+                                                    :aria-expanded="open"
+                                                    @click.prevent="open = !open"
+                                                >
+  
+                                                    <svg class="w-3 h-3 fill-slate-500" xmlns="http://www.w3.org/2000/svg" width="12" height="12">
+                                                        <path d="M10 2.586 11.414 4 6 9.414.586 4 2 2.586l4 4z" />
+                                                    </svg>
+                                                </button>
+                                                <!-- 2nd level menu -->
+                                                <ul
+                                                    class="origin-top-right absolute top-full left-1/2 -translate-x-1/2 min-w-[240px] bg-white/60 dark:bg-black/50 dark:text-gray-900 border border-gray-300 dark:border-white/10 p-2 rounded-lg shadow-xl z-50"
+                                                    x-show="open"
+                                                    x-transition:enter="transition ease-out duration-200 transform"
+                                                    x-transition:enter-start="opacity-0 -translate-y-2"
+                                                    x-transition:enter-end="opacity-100 translate-y-0"
+                                                    x-transition:leave="transition ease-out duration-200"
+                                                    x-transition:leave-start="opacity-100"
+                                                    x-transition:leave-end="opacity-0"
+                                                    x-cloak
+                                                    @focusout="await $nextTick();!$el.contains($focus.focused()) && (open = false)"
+                                                >
+                                                    <li>
+                                                        <a class="text-slate-800 hover:bg-slate-50 flex items-center p-2" href="#">
+                                                            <div class="flex items-center justify-center rounded shadow-sm h-7 w-7 shrink-0 mr-3">
+                                                                <svg class="fill-indigo-500" xmlns="http://www.w3.org/2000/svg" width="9" height="12">
+                                                                    <path d="M8.724.053A.5.5 0 0 0 8.2.1L4.333 3H1.5A1.5 1.5 0 0 0 0 4.5v3A1.5 1.5 0 0 0 1.5 9h2.833L8.2 11.9a.5.5 0 0 0 .8-.4V.5a.5.5 0 0 0-.276-.447Z" />
+                                                                </svg>
+                                                            </div>
+                                                            <span class="whitespace-nowrap tracking-tight bg-gradient-to-r from-gray-700 to-gray-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-400">Priority Ratings</span>
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="text-slate-800 hover:bg-slate-50 flex items-center p-2" href="#">
+                                                            <div class="flex items-center justify-center rounded shadow-sm h-7 w-7 shrink-0 mr-3">
+                                                                <svg class="fill-indigo-500" xmlns="http://www.w3.org/2000/svg" width="12" height="12">
+                                                                    <path d="M11.953 4.29a.5.5 0 0 0-.454-.292H6.14L6.984.62A.5.5 0 0 0 6.12.173l-6 7a.5.5 0 0 0 .379.825h5.359l-.844 3.38a.5.5 0 0 0 .864.445l6-7a.5.5 0 0 0 .075-.534Z" />
+                                                                </svg>
+                                                            </div>
+                                                            <span class="whitespace-nowrap tracking-tight bg-gradient-to-r from-gray-700 to-gray-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-400">Insights</span>
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="text-slate-800 hover:bg-slate-50 flex items-center p-2" href="#">
+                                                            <div class="flex items-center justify-center rounded shadow-sm h-7 w-7 shrink-0 mr-3">
+                                                                <svg class="fill-indigo-500" xmlns="http://www.w3.org/2000/svg" width="12" height="12">
+                                                                    <path d="M6 0a6 6 0 1 0 0 12A6 6 0 0 0 6 0ZM2 6a4 4 0 0 1 4-4v8a4 4 0 0 1-4-4Z" />
+                                                                </svg>
+                                                            </div>
+                                                            <span class="whitespace-nowrap tracking-tight bg-gradient-to-r from-gray-700 to-gray-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-400">Item Mirror</span>
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="text-slate-800 hover:bg-slate-50 flex items-center p-2" href="#">
+                                                            <div class="flex items-center justify-center rounded shadow-sm h-7 w-7 shrink-0 mr-3">
+                                                                <svg class="fill-indigo-500" xmlns="http://www.w3.org/2000/svg" width="11" height="11">
+                                                                    <path d="M10.866.134a.458.458 0 0 0-.481-.106L.302 3.695a.458.458 0 0 0-.014.856l4.4 1.76 1.76 4.4c.07.175.24.29.427.29h.007a.458.458 0 0 0 .424-.302L10.973.615a.458.458 0 0 0-.107-.48Z" />
+                                                                </svg>
+                                                            </div>
+                                                            <span class="whitespace-nowrap tracking-tight bg-gradient-to-r from-gray-700 to-gray-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-400">Support Center</span>
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>  
+                                    </li>
+                                    <li
+                                        class="nav-item relative cursor-pointer"
+                                        x-data="{ open: false }"
+                                        @mouseenter="open = true"
+                                        @mouseleave="open = false"                            
+                                    >
+                                        <div
+                                            class="nav-link"
+                                            :aria-expanded="open"
+                                        >
+                                            <div class="relative flex items-center">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+                                                    <path d="M18.2857 22C20.3371 22 22 20.4198 22 18.4706C22 16.9257 20.9554 15.6126 19.5008 15.1344C19.2941 13.3711 17.7203 12 15.8095 12C13.7582 12 12.0952 13.5802 12.0952 15.5294C12.0952 15.9605 12.1766 16.3736 12.3255 16.7555C12.1509 16.723 11.9704 16.7059 11.7857 16.7059C10.2472 16.7059 9 17.891 9 19.3529C9 20.8149 10.2472 22 11.7857 22H18.2857Z" fill="currentColor"></path>
+                                                    <path d="M21.5512 14.5503C21.3158 14.3677 21.0642 14.2048 20.7996 14.0639C20.1404 11.9627 18.114 10.5 15.8095 10.5C13.0557 10.5 10.6861 12.5991 10.5978 15.3691C9.2768 15.7395 8.18723 16.7123 7.73072 18H6.28571C3.91878 18 2 16.1038 2 13.7647C2 11.4256 3.91878 9.52941 6.28571 9.52941C6.56983 9.52941 6.8475 9.55673 7.11616 9.60887C6.88706 8.9978 6.7619 8.33687 6.7619 7.64706C6.7619 4.52827 9.32028 2 12.4762 2C15.4159 2 17.8371 4.19371 18.1551 7.01498C20.393 7.78024 22 9.88113 22 12.3529C22 13.1324 21.8402 13.8749 21.5512 14.5503Z" fill="currentColor"></path>
+                                                </svg>
+                                                <span class="px-1 mt-1">Company</span>
+                                                <button
+                                                    class="shrink-0 p-1 pt-2"
+                                                    :aria-expanded="open"
+                                                    @click.prevent="open = !open"
+                                                >
+
+                                                    <svg class="w-3 h-3 fill-slate-500" xmlns="http://www.w3.org/2000/svg" width="12" height="12">
+                                                        <path d="M10 2.586 11.414 4 6 9.414.586 4 2 2.586l4 4z" />
+                                                    </svg>
+                                                </button>
+                                                <!-- 2nd level menu -->
+                                                <ul
+                                                    class="origin-top-right absolute top-full left-1/2 -translate-x-1/2 min-w-[240px] bg-white/60 dark:bg-black/50 dark:text-gray-900 border border-gray-300 dark:border-white/10 p-2 rounded-lg shadow-xl z-50"
+                                                    x-show="open"
+                                                    x-transition:enter="transition ease-out duration-200 transform"
+                                                    x-transition:enter-start="opacity-0 -translate-y-2"
+                                                    x-transition:enter-end="opacity-100 translate-y-0"
+                                                    x-transition:leave="transition ease-out duration-200"
+                                                    x-transition:leave-start="opacity-100"
+                                                    x-transition:leave-end="opacity-0"
+                                                    x-cloak
+                                                    @focusout="await $nextTick();!$el.contains($focus.focused()) && (open = false)"
+                                                >
+                                                    <li>
+                                                        <a class="text-slate-800 hover:bg-slate-50 flex items-center p-2" href="#">
+                                                            <div class="flex items-center justify-center rounded shadow-sm h-7 w-7 shrink-0 mr-3">
+                                                                <svg class="fill-indigo-500" xmlns="http://www.w3.org/2000/svg" width="9" height="12">
+                                                                    <path d="M8.724.053A.5.5 0 0 0 8.2.1L4.333 3H1.5A1.5 1.5 0 0 0 0 4.5v3A1.5 1.5 0 0 0 1.5 9h2.833L8.2 11.9a.5.5 0 0 0 .8-.4V.5a.5.5 0 0 0-.276-.447Z" />
+                                                                </svg>
+                                                            </div>
+                                                            <span class="whitespace-nowrap tracking-tight bg-gradient-to-r from-gray-700 to-gray-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-400">Priority Ratings</span>
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="text-slate-800 hover:bg-slate-50 flex items-center p-2" href="#">
+                                                            <div class="flex items-center justify-center rounded shadow-sm h-7 w-7 shrink-0 mr-3">
+                                                                <svg class="fill-indigo-500" xmlns="http://www.w3.org/2000/svg" width="12" height="12">
+                                                                    <path d="M11.953 4.29a.5.5 0 0 0-.454-.292H6.14L6.984.62A.5.5 0 0 0 6.12.173l-6 7a.5.5 0 0 0 .379.825h5.359l-.844 3.38a.5.5 0 0 0 .864.445l6-7a.5.5 0 0 0 .075-.534Z" />
+                                                                </svg>
+                                                            </div>
+                                                            <span class="whitespace-nowrap tracking-tight bg-gradient-to-r from-gray-700 to-gray-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-400">Insights</span>
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="text-slate-800 hover:bg-slate-50 flex items-center p-2" href="#">
+                                                            <div class="flex items-center justify-center rounded shadow-sm h-7 w-7 shrink-0 mr-3">
+                                                                <svg class="fill-indigo-500" xmlns="http://www.w3.org/2000/svg" width="12" height="12">
+                                                                    <path d="M6 0a6 6 0 1 0 0 12A6 6 0 0 0 6 0ZM2 6a4 4 0 0 1 4-4v8a4 4 0 0 1-4-4Z" />
+                                                                </svg>
+                                                            </div>
+                                                            <span class="whitespace-nowrap tracking-tight bg-gradient-to-r from-gray-700 to-gray-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-400">Item Mirror</span>
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="text-slate-800 hover:bg-slate-50 flex items-center p-2" href="#">
+                                                            <div class="flex items-center justify-center rounded shadow-sm h-7 w-7 shrink-0 mr-3">
+                                                                <svg class="fill-indigo-500" xmlns="http://www.w3.org/2000/svg" width="11" height="11">
+                                                                    <path d="M10.866.134a.458.458 0 0 0-.481-.106L.302 3.695a.458.458 0 0 0-.014.856l4.4 1.76 1.76 4.4c.07.175.24.29.427.29h.007a.458.458 0 0 0 .424-.302L10.973.615a.458.458 0 0 0-.107-.48Z" />
+                                                                </svg>
+                                                            </div>
+                                                            <span class="whitespace-nowrap tracking-tight bg-gradient-to-r from-gray-700 to-gray-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-400">Support Center</span>
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>  
+                                    </li>
+                                    <li class="menu nav-item relative">
+                                        <a href="{% url 'devdmv:create_project_start' %}" class="nav-link">
+                                            <div class="flex items-center">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+                                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M2.02783 11.25C2.41136 6.07745 6.72957 2 12.0001 2C11.1693 2 10.4295 2.36421 9.82093 2.92113C9.21541 3.47525 8.70371 4.24878 8.28983 5.16315C7.87352 6.08292 7.55013 7.15868 7.33126 8.32611C7.1558 9.26194 7.04903 10.2485 7.01344 11.25H2.02783ZM2.02783 12.75H7.01344C7.04903 13.7515 7.1558 14.7381 7.33126 15.6739C7.55013 16.8413 7.87351 17.9171 8.28983 18.8368C8.70371 19.7512 9.21541 20.5247 9.82093 21.0789C10.4295 21.6358 11.1693 22 12.0001 22C6.72957 22 2.41136 17.9226 2.02783 12.75Z" fill="currentColor"></path>
+                                                    <path d="M12.0001 3.39535C11.7251 3.39535 11.3699 3.51236 10.9567 3.89042C10.5406 4.27126 10.1239 4.86815 9.75585 5.68137C9.3902 6.4892 9.09329 7.46441 8.88897 8.55419C8.72806 9.41242 8.62824 10.3222 8.59321 11.25H15.4071C15.372 10.3222 15.2722 9.41242 15.1113 8.5542C14.907 7.46441 14.6101 6.48921 14.2444 5.68137C13.8763 4.86815 13.4597 4.27126 13.0435 3.89042C12.6304 3.51236 12.2751 3.39535 12.0001 3.39535Z" fill="currentColor"></path>
+                                                    <path d="M8.88897 15.4458C9.09329 16.5356 9.3902 17.5108 9.75585 18.3186C10.1239 19.1319 10.5406 19.7287 10.9567 20.1096C11.3698 20.4876 11.7251 20.6047 12.0001 20.6047C12.2751 20.6047 12.6304 20.4876 13.0435 20.1096C13.4597 19.7287 13.8763 19.1319 14.2444 18.3186C14.6101 17.5108 14.907 16.5356 15.1113 15.4458C15.2722 14.5876 15.372 13.6778 15.4071 12.75H8.59321C8.62824 13.6778 8.72806 14.5876 8.88897 15.4458Z" fill="currentColor"></path>
+                                                    <path d="M12.0001 2C12.831 2 13.5708 2.36421 14.1793 2.92113C14.7849 3.47525 15.2966 4.24878 15.7104 5.16315C16.1267 6.08292 16.4501 7.15868 16.669 8.32612C16.8445 9.26194 16.9512 10.2485 16.9868 11.25H21.9724C21.5889 6.07745 17.2707 2 12.0001 2Z" fill="currentColor"></path>
+                                                    <path d="M16.669 15.6739C16.4501 16.8413 16.1267 17.9171 15.7104 18.8368C15.2966 19.7512 14.7849 20.5247 14.1793 21.0789C13.5708 21.6358 12.831 22 12.0001 22C17.2707 22 21.5889 17.9226 21.9724 12.75H16.9868C16.9512 13.7515 16.8445 14.7381 16.669 15.6739Z" fill="currentColor"></path>
+                                                </svg>
+                                                <span class="px-1 mt-1">Form</span>
                                             </div>
                                         </a>
                                     </li>
@@ -44,7 +226,7 @@
                                                     <path d="M12.0001 2C12.831 2 13.5708 2.36421 14.1793 2.92113C14.7849 3.47525 15.2966 4.24878 15.7104 5.16315C16.1267 6.08292 16.4501 7.15868 16.669 8.32612C16.8445 9.26194 16.9512 10.2485 16.9868 11.25H21.9724C21.5889 6.07745 17.2707 2 12.0001 2Z" fill="currentColor"></path>
                                                     <path d="M16.669 15.6739C16.4501 16.8413 16.1267 17.9171 15.7104 18.8368C15.2966 19.7512 14.7849 20.5247 14.1793 21.0789C13.5708 21.6358 12.831 22 12.0001 22C17.2707 22 21.5889 17.9226 21.9724 12.75H16.9868C16.9512 13.7515 16.8445 14.7381 16.669 15.6739Z" fill="currentColor"></path>
                                                 </svg>
-                                                <span class="px-1 mt-1">Dashboard</span>
+                                                <span class="px-1 mt-1">Contact Us</span>
                                             </div>
                                         </a>
                                     </li>
@@ -55,9 +237,88 @@
                                                     <path d="M18.2857 22C20.3371 22 22 20.4198 22 18.4706C22 16.9257 20.9554 15.6126 19.5008 15.1344C19.2941 13.3711 17.7203 12 15.8095 12C13.7582 12 12.0952 13.5802 12.0952 15.5294C12.0952 15.9605 12.1766 16.3736 12.3255 16.7555C12.1509 16.723 11.9704 16.7059 11.7857 16.7059C10.2472 16.7059 9 17.891 9 19.3529C9 20.8149 10.2472 22 11.7857 22H18.2857Z" fill="currentColor"></path>
                                                     <path d="M21.5512 14.5503C21.3158 14.3677 21.0642 14.2048 20.7996 14.0639C20.1404 11.9627 18.114 10.5 15.8095 10.5C13.0557 10.5 10.6861 12.5991 10.5978 15.3691C9.2768 15.7395 8.18723 16.7123 7.73072 18H6.28571C3.91878 18 2 16.1038 2 13.7647C2 11.4256 3.91878 9.52941 6.28571 9.52941C6.56983 9.52941 6.8475 9.55673 7.11616 9.60887C6.88706 8.9978 6.7619 8.33687 6.7619 7.64706C6.7619 4.52827 9.32028 2 12.4762 2C15.4159 2 17.8371 4.19371 18.1551 7.01498C20.393 7.78024 22 9.88113 22 12.3529C22 13.1324 21.8402 13.8749 21.5512 14.5503Z" fill="currentColor"></path>
                                                 </svg>
-                                                <span class="px-1 mt-1">View Apps</span>
+                                                <span class="px-1 mt-1">Documentation</span>
                                             </div>
                                         </a>
+                                    </li>
+                                    <li
+                                        class="nav-item relative cursor-pointer"
+                                        x-data="{ open: false }"
+                                        @mouseenter="open = true"
+                                        @mouseleave="open = false"                            
+                                    >
+                                        <div
+                                            class="nav-link"
+                                            :aria-expanded="open"
+                                        >
+                                            <div class="relative flex items-center">
+                                                <span class="px-1 mt-1">View Apps</span>
+                                                <button
+                                                    class="shrink-0 p-1 pt-2"
+                                                    :aria-expanded="open"
+                                                    @click.prevent="open = !open"
+                                                >
+  
+                                                    <svg class="w-3 h-3 fill-slate-500" xmlns="http://www.w3.org/2000/svg" width="12" height="12">
+                                                        <path d="M10 2.586 11.414 4 6 9.414.586 4 2 2.586l4 4z" />
+                                                    </svg>
+                                                </button>
+                                                <!-- 2nd level menu -->
+                                                <ul
+                                                    class="origin-top-right absolute top-full left-1/2 -translate-x-1/2 min-w-[240px] bg-white border border-slate-200 p-2 rounded-lg shadow-xl z-50"
+                                                    x-show="open"
+                                                    x-transition:enter="transition ease-out duration-200 transform"
+                                                    x-transition:enter-start="opacity-0 -translate-y-2"
+                                                    x-transition:enter-end="opacity-100 translate-y-0"
+                                                    x-transition:leave="transition ease-out duration-200"
+                                                    x-transition:leave-start="opacity-100"
+                                                    x-transition:leave-end="opacity-0"
+                                                    x-cloak
+                                                    @focusout="await $nextTick();!$el.contains($focus.focused()) && (open = false)"
+                                                >
+                                                    <li>
+                                                        <a class="text-slate-800 hover:bg-slate-50 flex items-center p-2" href="#">
+                                                            <div class="flex items-center justify-center bg-white border border-slate-200 rounded shadow-sm h-7 w-7 shrink-0 mr-3">
+                                                                <svg class="fill-indigo-500" xmlns="http://www.w3.org/2000/svg" width="9" height="12">
+                                                                    <path d="M8.724.053A.5.5 0 0 0 8.2.1L4.333 3H1.5A1.5 1.5 0 0 0 0 4.5v3A1.5 1.5 0 0 0 1.5 9h2.833L8.2 11.9a.5.5 0 0 0 .8-.4V.5a.5.5 0 0 0-.276-.447Z" />
+                                                                </svg>
+                                                            </div>
+                                                            <span class="whitespace-nowrap">Priority Ratings</span>
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="text-slate-800 hover:bg-slate-50 flex items-center p-2" href="#">
+                                                            <div class="flex items-center justify-center bg-white border border-slate-200 rounded shadow-sm h-7 w-7 shrink-0 mr-3">
+                                                                <svg class="fill-indigo-500" xmlns="http://www.w3.org/2000/svg" width="12" height="12">
+                                                                    <path d="M11.953 4.29a.5.5 0 0 0-.454-.292H6.14L6.984.62A.5.5 0 0 0 6.12.173l-6 7a.5.5 0 0 0 .379.825h5.359l-.844 3.38a.5.5 0 0 0 .864.445l6-7a.5.5 0 0 0 .075-.534Z" />
+                                                                </svg>
+                                                            </div>
+                                                            <span class="whitespace-nowrap">Insights</span>
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="text-slate-800 hover:bg-slate-50 flex items-center p-2" href="#">
+                                                            <div class="flex items-center justify-center bg-white border border-slate-200 rounded shadow-sm h-7 w-7 shrink-0 mr-3">
+                                                                <svg class="fill-indigo-500" xmlns="http://www.w3.org/2000/svg" width="12" height="12">
+                                                                    <path d="M6 0a6 6 0 1 0 0 12A6 6 0 0 0 6 0ZM2 6a4 4 0 0 1 4-4v8a4 4 0 0 1-4-4Z" />
+                                                                </svg>
+                                                            </div>
+                                                            <span class="whitespace-nowrap">Item Mirror</span>
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="text-slate-800 hover:bg-slate-50 flex items-center p-2" href="#">
+                                                            <div class="flex items-center justify-center bg-white border border-slate-200 rounded shadow-sm h-7 w-7 shrink-0 mr-3">
+                                                                <svg class="fill-indigo-500" xmlns="http://www.w3.org/2000/svg" width="11" height="11">
+                                                                    <path d="M10.866.134a.458.458 0 0 0-.481-.106L.302 3.695a.458.458 0 0 0-.014.856l4.4 1.76 1.76 4.4c.07.175.24.29.427.29h.007a.458.458 0 0 0 .424-.302L10.973.615a.458.458 0 0 0-.107-.48Z" />
+                                                                </svg>
+                                                            </div>
+                                                            <span class="whitespace-nowrap">Support Center</span>
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>  
                                     </li>
                                 </ul>   
                             </ul>
@@ -65,55 +326,51 @@
                     </div>
                     
                 <div>
+
                 <div x-data="header" class="sm:flex-1 ltr:sm:ml-0 ltr:ml-auto sm:rtl:mr-0 rtl:mr-auto flex items-center space-x-1.5 lg:space-x-2 rtl:space-x-reverse dark:text-[#d0d2d6]">
-                    <!--  
-                    <div class="sm:ltr:mr-auto sm:rtl:ml-auto" x-data="{ search: false }" @click.outside="search = false">
-                        <button type="button" class="search_btn sm:hidden p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:bg-white-light/90 dark:hover:bg-dark/60" @click="search = ! search">
-                            <svg class="w-4.5 h-4.5 mx-auto dark:text-[#d0d2d6]" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <circle cx="11.5" cy="11.5" r="9.5" stroke="currentColor" stroke-width="1.5" opacity="0.5" />
-                                <path d="M18.5 18.5L22 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                            </svg>
-                        </button>
-                    </div>
-                    -->
                     <div>
-                        <a href="https://www.facebook.com/ai.devdmv" target="_blank" class="flex items-center p-2 rounded-full hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60"> 
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="m-auto w-5" viewBox="0 0 16 16">
-                                <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951z"></path>
-                            </svg>
+                        <a 
+                          href="https://www.x.com/devdmv_com" 
+                          target="_blank" 
+                          class="group flex items-center justify-center h-9 w-9 rounded-full hover:bg-white-light/90 dark:hover:bg-dark/60 transition duration-300"
+                        >
+                          <svg 
+                            xmlns="http://www.w3.org/2000/svg" 
+                            fill="currentColor" 
+                            class="h-5 w-5 text-gray-600 group-hover:text-primary dark:text-gray-300 dark:group-hover:text-amber-500 transition duration-300" 
+                            viewBox="0 0 16 16"
+                          >
+                            <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/>
+                          </svg>
                         </a>
-                    </div>
-                    <div>
-                        <a href="https://www.x.com/devdmv_com" target="_blank" class="flex items-center p-2 rounded-full hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60">
-                            <svg class="w-4.5 h-4.5 mx-auto dark:text-[#d0d2d6]" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-twitter-x" viewBox="0 0 16 16">
-                                <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/>
+                      </div>
+                
+                <button 
+                    aria-label="switch theme" 
+                    class="switcher group relative h-9 w-9 rounded-full before:absolute before:inset-0 before:rounded-full before:border before:border-gray-200 dark:before:border-gray-700 before:transition-transform before:duration-300 hover:before:scale-105 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60 active:before:scale-95 active:duration-75 flex items-center justify-center"
+                    x-data="{}"
+                    @click="$store.app.toggleTheme($store.app.theme === 'light' ? 'dark' : 'light')"
+                        >
+                        <svg 
+                        xmlns="http://www.w3.org/2000/svg" 
+                        class="relative h-5 w-5 fill-gray-500 transition duration-300 group-hover:-rotate-90 group-hover:fill-blue-900 dark:hidden" 
+                        viewBox="0 0 20 20" 
+                        fill="currentColor"
+                        x-show="$store.app.theme === 'light'"
+                        >
+                        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
                         </svg>
-                        </a>
-                    </div>
-                    
+                        <svg 
+                        xmlns="http://www.w3.org/2000/svg" 
+                        class="relative h-5 w-5 fill-gray-500 transition duration-300 group-hover:rotate-180 group-hover:fill-yellow-400 hidden dark:block dark:fill-gray-300" 
+                        viewBox="0 0 20 20" 
+                        fill="currentColor"
+                        x-show="$store.app.theme === 'dark'"
+                        >
+                        <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
+                        </svg>
+                </button>
 
-                    <div>
-                        <a href="javascript:;" x-show="$store.app.theme === 'light'" class="flex items-center rounded-full bg-white-light/40 p-2 hover:bg-white-light/90 hover:text-primary dark:bg-dark/40 dark:hover:bg-dark/60" @click="$store.app.toggleTheme('dark')">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.5"></circle>
-                                <path d="M12 2V4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                <path d="M12 20V22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                <path d="M4 12L2 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                <path d="M22 12L20 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                <path opacity="0.5" d="M19.7778 4.22266L17.5558 6.25424" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                <path opacity="0.5" d="M4.22217 4.22266L6.44418 6.25424" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                <path opacity="0.5" d="M6.44434 17.5557L4.22211 19.7779" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                <path opacity="0.5" d="M19.7778 19.7773L17.5558 17.5551" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                            </svg>
-                        </a>
-
-                        <a href="javascript:;" x-show="$store.app.theme === 'dark'" class="flex items-center rounded-full bg-white-light/40 p-2 hover:bg-white-light/90 hover:text-primary dark:bg-dark/40 dark:hover:bg-dark/60" @click="$store.app.toggleTheme('light')">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M21.0672 11.8568L20.4253 11.469L21.0672 11.8568ZM12.1432 2.93276L11.7553 2.29085V2.29085L12.1432 2.93276ZM21.25 12C21.25 17.1086 17.1086 21.25 12 21.25V22.75C17.9371 22.75 22.75 17.9371 22.75 12H21.25ZM12 21.25C6.89137 21.25 2.75 17.1086 2.75 12H1.25C1.25 17.9371 6.06294 22.75 12 22.75V21.25ZM2.75 12C2.75 6.89137 6.89137 2.75 12 2.75V1.25C6.06294 1.25 1.25 6.06294 1.25 12H2.75ZM15.5 14.25C12.3244 14.25 9.75 11.6756 9.75 8.5H8.25C8.25 12.5041 11.4959 15.75 15.5 15.75V14.25ZM20.4253 11.469C19.4172 13.1373 17.5882 14.25 15.5 14.25V15.75C18.1349 15.75 20.4407 14.3439 21.7092 12.2447L20.4253 11.469ZM9.75 8.5C9.75 6.41182 10.8627 4.5828 12.531 3.57467L11.7553 2.29085C9.65609 3.5593 8.25 5.86509 8.25 8.5H9.75ZM12 2.75C11.9115 2.75 11.8077 2.71008 11.7324 2.63168C11.6686 2.56527 11.6538 2.50244 11.6503 2.47703C11.6461 2.44587 11.6482 2.35557 11.7553 2.29085L12.531 3.57467C13.0342 3.27065 13.196 2.71398 13.1368 2.27627C13.0754 1.82126 12.7166 1.25 12 1.25V2.75ZM21.7092 12.2447C21.6444 12.3518 21.5541 12.3539 21.523 12.3497C21.4976 12.3462 21.4347 12.3314 21.3683 12.2676C21.2899 12.1923 21.25 12.0885 21.25 12H22.75C22.75 11.2834 22.1787 10.9246 21.7237 10.8632C21.286 10.804 20.7293 10.9658 20.4253 11.469L21.7092 12.2447Z" fill="currentColor"></path>
-                            </svg>
-                        </a>
-                        
-                    </div>
 
                     <!-- 
                     <div class="dropdown" x-data="dropdown" @click.outside="open = false">
@@ -177,20 +434,47 @@
                         </ul>
                     </div>
                     -->
+                  
                     {% if user.is_authenticated %}
                     <div class="dropdown" x-data="dropdown" @click.outside="open = false">
-                        <a href="javascript:;" class="relative block p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60" @click="toggle">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M19.0001 9.7041V9C19.0001 5.13401 15.8661 2 12.0001 2C8.13407 2 5.00006 5.13401 5.00006 9V9.7041C5.00006 10.5491 4.74995 11.3752 4.28123 12.0783L3.13263 13.8012C2.08349 15.3749 2.88442 17.5139 4.70913 18.0116C9.48258 19.3134 14.5175 19.3134 19.291 18.0116C21.1157 17.5139 21.9166 15.3749 20.8675 13.8012L19.7189 12.0783C19.2502 11.3752 19.0001 10.5491 19.0001 9.7041Z" stroke="currentColor" stroke-width="1.5" />
-                                <path d="M7.5 19C8.15503 20.7478 9.92246 22 12 22C14.0775 22 15.845 20.7478 16.5 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                                <path d="M12 6V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                            </svg>
+                        <a 
+                        href="javascript:;" 
+                        class="group relative block h-9 w-9 p-2 rounded-full before:absolute before:inset-0 before:rounded-full before:border before:border-gray-200 dark:before:border-gray-700 before:bg-gradient-to-b before:transition-transform before:duration-300 hover:before:scale-105 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60 active:before:scale-95 active:duration-75" 
+                        @click="toggle"
+                      >
+                        <svg 
+                          width="20" 
+                          height="20" 
+                          viewBox="0 0 24 24" 
+                          fill="none" 
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="transition duration-300 text-gray-600 group-hover:text-primary dark:text-gray-300 group-hover:rotate-180 dark:group-hover:text-yellow-400 group-hover:fill-yellow-400 "
 
-                            <span class="flex absolute w-3 h-3 ltr:right-0 rtl:left-0 top-0">
-                                <span class="animate-ping absolute ltr:-left-[3px] rtl:-right-[3px] -top-[3px] inline-flex h-full w-full rounded-full bg-success/50 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full w-[6px] h-[6px] bg-success"></span>
-                            </span>
-                        </a>
+                        >
+                          <path 
+                            d="M19.0001 9.7041V9C19.0001 5.13401 15.8661 2 12.0001 2C8.13407 2 5.00006 5.13401 5.00006 9V9.7041C5.00006 10.5491 4.74995 11.3752 4.28123 12.0783L3.13263 13.8012C2.08349 15.3749 2.88442 17.5139 4.70913 18.0116C9.48258 19.3134 14.5175 19.3134 19.291 18.0116C21.1157 17.5139 21.9166 15.3749 20.8675 13.8012L19.7189 12.0783C19.2502 11.3752 19.0001 10.5491 19.0001 9.7041Z" 
+                            stroke="currentColor" 
+                            stroke-width="1.5" 
+                          />
+                          <path 
+                            d="M7.5 19C8.15503 20.7478 9.92246 22 12 22C14.0775 22 15.845 20.7478 16.5 19" 
+                            stroke="currentColor" 
+                            stroke-width="1.5" 
+                            stroke-linecap="round" 
+                          />
+                          <path 
+                            d="M12 6V10" 
+                            stroke="currentColor" 
+                            stroke-width="1.5" 
+                            stroke-linecap="round" 
+                          />
+                        </svg>
+                        
+                        <span class="flex absolute w-3 h-3 ltr:right-0 rtl:left-0 top-0">
+                          <span class="animate-ping absolute ltr:-left-[3px] rtl:-right-[3px] -top-[3px] inline-flex h-full w-full rounded-full bg-success/50 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full w-[6px] h-[6px] bg-success"></span>
+                        </span>
+                      </a>
                         <ul x-cloak x-show="open" x-transition x-transition.duration.300ms class="ltr:-right-2 rtl:-left-2 top-11 !py-0 text-dark dark:text-white-dark w-[300px] sm:w-[350px] divide-y dark:divide-white/10">
                             <li>
                                 <div class="flex items-center px-4 py-2 justify-between font-semibold hover:!bg-transparent">
@@ -338,8 +622,11 @@
                     <div x-data="modal">
                         <!-- button -->
                         <div class="flex items-center justify-center">
-                            <button @click="toggle" type="button" class="bg-indigo-600 hover:bg-[#050708]/80 focus:ring-4 focus:outline-none focus:ring-[#050708]/50 font-medium rounded-lg px-3 py-2 text-xs text-center inline-flex items-center dark:hover:bg-[#050708]/40 dark:focus:ring-gray-600 text-white">
-                                Get Started
+                            <button @click="toggle" type="button" href="{% url 'devdmv:create_project_start' %}" class="relative inline-flex items-center px-3 py-2 text-md font-semibold text-white 
+                                    bg-gradient-to-r from-gray-700 to-gray-500 text-white rounded-full shadow-lg 
+                                    transition-all duration-500 ease-in-out transform hover:scale-105 hover:shadow-xl 
+                                    focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2">
+                                    🚀 Get Started
                             </button>
                         </div>
                     

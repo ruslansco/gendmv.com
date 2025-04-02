@@ -298,7 +298,9 @@
                     </div>
                     <div class="p-4 absolute bottom-0 left-0 w-full">
                         <div class="sm:flex w-full space-x-3 rtl:space-x-reverse items-center">
+                           
                             <div class="relative flex-1">
+                                
                                 <textarea id="chat" x-ref="chat" rows="1" class="form-input rounded-lg border border-gray-300 bg-white px-12 focus:outline-none py-2 w-full" placeholder="Type a message" x-model="textMessage" @keyup.enter="sendMessage()"></textarea>
                                 <button type="button" class="absolute ltr:right-4 rtl:left-4 top-1/2 -translate-y-1/2 hover:text-primary" @click="sendMessage()">
                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">

@@ -23,7 +23,7 @@ pip3 install -r requirements.txt
 # Apply database migrations (if needed)
 python manage.py migrate
 #Run management command to create groups
-python manage.py run_command create_groups create_categories create_features create_templates assign_recommended_templates update_domain_pricing
+python manage.py run_command create_groups create_features create_project_types  create_template_categories create_templates assign_recommended_templates update_domain_pricing
 #python manage.py create_categories
 # Collect static files (if needed)
 #python manage.py collectstatic --noinput

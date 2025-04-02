@@ -890,7 +890,7 @@
             },
             submitStep() {
                 // Adjust the URL depending on the step
-                let endpoint = "{% url 'devdmv:create_project' %}";
+                let endpoint = "{% url 'devdmv:create_project_start' %}";
                             
                 if (!this.projectFormData.selected_category || !this.projectFormData.selected_template || !this.projectFormData.selected_domain) {
                     showAutoCloseAlert('Please select all required fields on the page before creating the app.');

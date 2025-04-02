@@ -1,5 +1,5 @@
 from django.core.management.base import BaseCommand
-from ...models import Category, Template
+from ...models import TemplateCategory, Template
 
 class Command(BaseCommand):
     help = 'Assign relevant templates to each category in the recommended_templates field.'
@@ -99,24 +99,29 @@ class Command(BaseCommand):
             "YOGA INSTRUCTOR": ["Yoga", "Fitness", "Personal"]
         }
 
+        # Cache all templates
+        all_templates = {t.name: t for t in Template.objects.all()}
+        
+        # Check for missing templates
+        missing_templates = set()
+        for template_names in category_template_map.values():
+            missing_templates.update(name for name in template_names if name not in all_templates)
+        if missing_templates:
+            self.stdout.write(self.style.WARNING(f"Missing templates: {', '.join(missing_templates)}"))
+
+        # Assign templates to categories
         for category_name, template_names in category_template_map.items():
             try:
-                category = Category.objects.get(name__iexact=category_name.lower().capitalize())
-                templates = self.get_templates(template_names)
-
-                if templates.exists():
+                category = TemplateCategory.objects.get(name__iexact=category_name)
+                templates = [all_templates[name] for name in template_names if name in all_templates]
+                if templates:
                     category.recommended_templates.set(templates)
-                    category.save()
-                    self.stdout.write(self.style.SUCCESS(
-                        f"Assigned templates {', '.join(templates.values_list('name', flat=True))} to category '{category_name}'"
-                    ))
+                    self.stdout.write(self.style.SUCCESS(f"Assigned {', '.join(t.name for t in templates)} to '{category_name}'"))
                 else:
-                    self.stderr.write(self.style.WARNING(
-                        f"No templates found for category '{category_name}' with template names: {', '.join(template_names)}"
-                    ))
-            except Category.DoesNotExist:
-                self.stderr.write(self.style.WARNING(f"Category '{category_name}' does not exist."))
+                    self.stdout.write(self.style.WARNING(f"No templates found for '{category_name}': {', '.join(template_names)}"))
+            except TemplateCategory.DoesNotExist:
+                self.stdout.write(self.style.WARNING(f"Category '{category_name}' does not exist"))
             except Exception as e:
-                self.stderr.write(self.style.ERROR(f"Error processing category '{category_name}': {e}"))
+                self.stdout.write(self.style.ERROR(f"Error processing '{category_name}': {e}"))
 
-        self.stdout.write(self.style.SUCCESS("Finished assigning templates to categories."))
+        self.stdout.write(self.style.SUCCESS("Finished assigning templates to categories"))

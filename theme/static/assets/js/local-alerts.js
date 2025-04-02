@@ -1,35 +1,5 @@
-document.addEventListener("alpine:init", () => {
-    const djangoMessage = document.getElementById('message_container');
-    if (djangoMessage) {
-        let classValue = djangoMessage.classList.item(0);
-        let innerHTMLValue = djangoMessage.innerHTML;
-        if (classValue === 'success') {
-            djangoToast("success", innerHTMLValue);
-        } else if (classValue === 'error') {
-            djangoToast("danger", innerHTMLValue);
-        } else if (classValue === 'warning') {
-            djangoToast('warning', innerHTMLValue);
-        }
-    }
-
-    async function djangoToast(type, message) {
-        const toast = window.Swal.mixin({
-            toast: true,
-            position: 'bottom-start',
-            showConfirmButton: false,
-            timer: 4000,
-            showCloseButton: true,
-            customClass: {
-                popup: `color-${type}`
-            },
-            target: document.getElementById(type + '-toast')
-        });
-        toast.fire({
-            title: message,
-        });
-    }
-});
-
+// static/assets/js/notifications.js
+document.addEventListener('alpine:init', () => {
 async function promptAlert(icon, title, text) {
     Swal.fire({
         heightAuto: false,
@@ -118,3 +88,4 @@ async function showAnimatedAlert(title, animation = false, animateShowClass = 'a
         // animateShowClass: 'animate__animated animate__fadeIn', // Fade in animation
     */
 }
+});
