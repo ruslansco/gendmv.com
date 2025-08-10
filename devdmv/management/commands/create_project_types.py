@@ -27,8 +27,8 @@ class Command(BaseCommand):
             {
                 "name": "Professional Resume",
                 "slug": "professional-resume",
-                "description": "Showcase your career journey and skills.",
-                "use_case": "Build an online CV for job seekers and professionals.",
+                "description": "Create a sleek, modern resume website to highlight your career journey, experience, and professional achievements.",
+                "use_case": "Ideal for job seekers and professionals looking to build an online presence and showcase their qualifications to potential employers or clients.",
                 "category": "Personal",
                 "order": 1,
                 "default_plan": "Starter",
@@ -47,8 +47,8 @@ class Command(BaseCommand):
             {
                 "name": "Creative Portfolio",
                 "slug": "creative-portfolio",
-                "description": "Display your artwork or projects stylishly.",
-                "use_case": "Showcase work for artists, photographers, and designers.",
+                "description": "Showcase your creative work with a stylish and visual-first online portfolio.",
+                "use_case": "Designed for artists, photographers, and designers who want to professionally present their visual projects and attract clients or collaborators.",
                 "category": "Personal",
                 "order": 2,
                 "default_plan": "Basic",  # Changed from Starter for variety
@@ -67,8 +67,8 @@ class Command(BaseCommand):
             {
                 "name": "Personal Blog",
                 "slug": "personal-blog",
-                "description": "Create a platform to share your ideas.",
-                "use_case": "Engage readers with articles as a writer or influencer.",
+                "description": "Launch a personal blog to share stories, ideas, or expert insights in a clean, readable format.",
+                "use_case": "Perfect for writers, influencers, or content creators looking to engage readers with thoughtful articles and build a following.",
                 "category": "Personal",
                 "order": 3,
                 "default_plan": "Pro",
@@ -89,8 +89,8 @@ class Command(BaseCommand):
             {
                 "name": "Business Website",
                 "slug": "business-website",
-                "description": "Promote your services and attract clients.",
-                "use_case": "Grow your online presence as a startup or freelancer.",
+                "description": "Establish your brand online with a polished, responsive website for your business.",
+                "use_case": "Ideal for startups, freelancers, or service providers who want to generate leads, share offerings, and boost credibility online.",
                 "category": "Business",
                 "order": 4,
                 "default_plan": "Pro",
@@ -109,8 +109,8 @@ class Command(BaseCommand):
             {
                 "name": "News Hub",
                 "slug": "news-hub",
-                "description": "Publish and manage news articles efficiently.",
-                "use_case": "Distribute content for journalists or media outlets.",
+                "description": "Build a dynamic news portal to manage, categorize, and publish editorial content.",
+                "use_case": "Great for media outlets, journalists, or publishers who need a structured system to distribute news and stories to a broad audience.",
                 "category": "Business",
                 "order": 5,
                 "default_plan": "Pro",
@@ -129,8 +129,8 @@ class Command(BaseCommand):
             {
                 "name": "Landing Page",
                 "slug": "landing-page",
-                "description": "Capture leads with a focused single-page site.",
-                "use_case": "Drive conversions for campaigns or product launches.",
+                "description": "Create a high-conversion landing page to promote a campaign, service, or event.",
+                "use_case": "Best for marketers, startups, or campaign teams aiming to drive sign-ups, sales, or awareness from targeted traffic.",
                 "category": "Business",
                 "order": 6,
                 "default_plan": "Pro",
@@ -151,8 +151,8 @@ class Command(BaseCommand):
             {
                 "name": "Online Store",
                 "slug": "online-store",
-                "description": "Sell products effortlessly online.",
-                "use_case": "Launch an e-commerce site for retailers or entrepreneurs.",
+                "description": "Launch a full-featured e-commerce website to sell physical products.",
+                "use_case": "Ideal for retailers, small businesses, or entrepreneurs who want to sell products online with payment integration, inventory, and promotions.",
                 "category": "E-Commerce",
                 "order": 7,
                 "default_plan": "E-Commerce",
@@ -171,8 +171,8 @@ class Command(BaseCommand):
             {
                 "name": "Digital Downloads",
                 "slug": "digital-downloads",
-                "description": "Distribute digital goods securely.",
-                "use_case": "Sell e-books, music, or software online.",
+                "description": "Sell and securely deliver downloadable digital products.",
+                "use_case": "Perfect for authors, musicians, developers, or creatives offering e-books, software, music, or templates online.",
                 "category": "E-Commerce",
                 "order": 8,
                 "default_plan": "E-Commerce",
@@ -193,8 +193,8 @@ class Command(BaseCommand):
             {
                 "name": "Booking System",
                 "slug": "booking-system",
-                "description": "Manage appointments and reservations easily.",
-                "use_case": "Streamline scheduling for service providers.",
+                "description": "Offer clients an intuitive booking experience with real-time scheduling.",
+                "use_case": "Great for salons, consultants, and service providers who need to automate appointment bookings, manage availability, and accept payments.",
                 "category": "Advanced",
                 "order": 9,
                 "default_plan": "E-Commerce",  # Consider a dedicated "Advanced" plan in the future

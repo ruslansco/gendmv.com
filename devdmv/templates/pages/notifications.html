@@ -131,7 +131,7 @@
 <script>
 const notificationsArray = JSON.parse('{{ all_notifications |escapejs }}');
 document.addEventListener("alpine:init", () => {
-    Alpine.data("notifications", () => ({
+    Alpine.store('notifications', {
         defaultParams: {
             uuid: null,
             created_date: '',
@@ -160,6 +160,7 @@ document.addEventListener("alpine:init", () => {
         modalData: {},
 
         init() {
+            console.log('Notifications component initialized');
             this.searchNotifications();
         },
         searchNotifications() {
@@ -244,7 +245,7 @@ document.addEventListener("alpine:init", () => {
             this.isModalOpen = false;
             this.modalData = [];
         }
-    }));
+    });
 });
 </script>
 {% endblock %}

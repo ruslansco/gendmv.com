@@ -208,6 +208,7 @@ def get_existing_project_types(projecttypes_obj):
         'order': project_type.order,
         'default_plan': project_type.default_plan,
         'is_active': project_type.is_active,
+        'featured_image': project_type.featured_image.url if project_type.featured_image else None,
         'icon': project_type.icon,
         'compatible_pages': project_type.compatible_pages,
         'suggested_features': [str(feature.uuid) for feature in project_type.suggested_features.all()],
@@ -239,6 +240,7 @@ def get_existing_features(features_obj):
                 'description': feature.category.description if feature.category else '',
                 'icon': feature.category.icon if feature.category else '',
                 'order': feature.category.order if feature.category else 0,
+                'is_premium': feature.category.is_premium if feature.category else '',
                 'features': []
             }
         features_by_category[category_key]['features'].append({
@@ -253,7 +255,28 @@ def get_existing_features(features_obj):
     #print(features_by_category)
     return features_list, features_by_category
 
-
+def get_selected_project_type(selected_project_type):
+    """
+    Returns the selected project type details.
+    """
+    if selected_project_type:
+        return {
+            'name': selected_project_type.name,
+            'slug': selected_project_type.slug,
+            'description': selected_project_type.description,
+            'use_case': selected_project_type.use_case,
+            'category': selected_project_type.category,
+            'order': selected_project_type.order,
+            'default_plan': selected_project_type.default_plan,
+            'is_active': selected_project_type.is_active,
+            'featured_image': selected_project_type.featured_image.url if selected_project_type.featured_image else None,
+            'icon': selected_project_type.icon,
+            'compatible_pages': selected_project_type.compatible_pages,
+            'suggested_features': [str(feature.uuid) for feature in selected_project_type.suggested_features.all()],
+            'recommended_templates': [str(template.uuid) for template in selected_project_type.recommended_templates.all()],
+        }
+    return None
+    
 def convert_image_to_png(image_path):
     # Open the image using Pillow
     image = Image.open(image_path)
@@ -312,6 +335,7 @@ def generate_user_token(user):
 
 def generate_user_uid(user_uuid):
     return urlsafe_base64_encode(force_bytes(user_uuid)),
+
 
 """
 def create_stripe_customer_and_subscription(user, subscription_obj):

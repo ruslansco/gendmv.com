@@ -206,7 +206,7 @@ def generate_ai_response(user, chat_obj, user_input_text, max_tokens_limit):
 def check_domain_availability(provided_domain, tld_offset):
     # Get the corresponding TLDs based on the offset
     available_domains = []
-    selected_tlds = PORKBUN_TLD_CHOICES[tld_offset:tld_offset + 3]
+    selected_tlds = PORKBUN_TLD_CHOICES[tld_offset:tld_offset + 4]
 
     for tld_data in selected_tlds:
         available_domains.append({

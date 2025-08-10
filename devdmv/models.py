@@ -8,22 +8,33 @@ import uuid
 import os
 from datetime import datetime, timedelta
 from decimal import Decimal
-from .choices import COUNTRY_CHOICES, STATE_CHOICES, OCCUPATION_CHOICES, JOB_CHOICES, MESSAGE_STATUS_CHOICES, PROJECT_STATUS_CHOICES, CATEGORY_CHOICES, NOTIFICATION_STATUS_CHOICES, WEB_PLATFORM_CHOICES
-from .utils import compress_image
+#import pytz # Added for timezone field
 
+# Ensure these choices are robust and imported correctly from your choices.py
+from .choices import (
+    COUNTRY_CHOICES, STATE_CHOICES, OCCUPATION_CHOICES, JOB_CHOICES,
+    MESSAGE_STATUS_CHOICES, PROJECT_STATUS_CHOICES, ORG_TYPE_CHOICES,
+    PROJECT_GOAL_CHOICES, NOTIFICATION_STATUS_CHOICES, WEB_PLATFORM_CHOICES, 
+    PREFERRED_CONTACT_CHOICES, LEAD_STATUS_CHOICES, ESTIMATED_TIMELINE_CHOICES,
+    ESTIMATED_BUDGET_CHOICES, HOW_HEARD_ABOUT_US_CHOICES, INDUSTRY_CHOICES
+)
+from .utils import compress_image # Assuming this utility is correctly implemented
+
+
+# --- Upload Path Functions ---
 def get_profile_image_upload_path(instance, filename):
     now = timezone.now()
     return f'user_images/{instance.username}/{now.year}/{now.month:02d}/{filename}'
 
 def get_project_image_upload_path(instance, filename):
-    return f'project_images/{instance.project.uuid}/{filename}'
+    return f'project_images/{instance.uuid}/{filename}' # Use project UUID for uniqueness
 
 def get_category_image_upload_path(instance, filename):
     return f'category_images/{instance.slug}/{filename}'
 
-
 def get_template_featured_image_upload_path(instance, filename):
-    return f'default_images/featured_images/{filename}'
+    # Changed to use instance.slug for unique paths per template
+    return f'template_featured_images/{instance.slug}/{filename}'
 
 def get_template_image_upload_path(instance, filename):
     now = timezone.now()
@@ -33,7 +44,7 @@ def get_template_file_upload_path(instance, filename):
     now = timezone.now()
     return f'template_files/{now.year}/{now.month:02d}/{filename}'
 
-
+# --- Abstract Base Model ---
 class TimestampAbstract(models.Model):
     created_date = models.DateTimeField(auto_now_add=True, help_text="Date and time when the record was created.")
     updated_date = models.DateTimeField(auto_now=True, help_text="Date and time when the record was last updated.")
@@ -42,6 +53,7 @@ class TimestampAbstract(models.Model):
         abstract = True
 
 
+# --- User & Authentication Models ---
 class User(AbstractUser, TimestampAbstract):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True, help_text="Unique identifier for the user.")
     full_name = models.CharField(max_length=255, blank=True, help_text="User's full name.")
@@ -56,7 +68,13 @@ class User(AbstractUser, TimestampAbstract):
     zipcode = models.CharField(max_length=10, blank=True, null=True, help_text="User's ZIP code.")
     
     website = models.URLField(blank=True, null=True, help_text="User's personal website URL.")
-    preferred_contact_method = models.CharField(max_length=20, blank=True, help_text="User's preferred method of contact.")
+    # Added choices for preferred_contact_method
+    preferred_contact_method = models.CharField(
+        max_length=20,
+        choices=PREFERRED_CONTACT_CHOICES, # Define these choices in choices.py
+        blank=True,
+        help_text="User's preferred method of contact (e.g., Email, Phone, Chat)."
+    )
     
     is_email_verified = models.BooleanField(default=False, help_text="Indicates if the user's email has been verified.")
     is_phone_verified = models.BooleanField(default=False, help_text="Indicates if the user's phone number has been verified.")
@@ -76,6 +94,13 @@ class User(AbstractUser, TimestampAbstract):
     
     last_activity = models.DateTimeField(default=timezone.now, help_text="Date and time of the user's last activity.")
     last_seen = models.DateTimeField(blank=True, null=True, help_text="Date and time when the user was last seen online.")
+
+    # New fields
+    #timezone = models.CharField(max_length=50, blank=True, null=True, choices=[(tz, tz) for tz in pytz.common_timezones], help_text="User's preferred timezone.")
+    language_preference = models.CharField(max_length=10, default='en-us', help_text="User's preferred language (e.g., 'en-us', 'es').")
+    marketing_consent = models.BooleanField(default=False, help_text="User consents to receive marketing communications.")
+    referral_code_used = models.CharField(max_length=50, blank=True, null=True, help_text="Referral code used during sign-up, if any.")
+
 
     def __str__(self):
         return self.username
@@ -112,10 +137,13 @@ class User(AbstractUser, TimestampAbstract):
     
     def save(self, *args, **kwargs):
         is_new = self.pk is None
-        #if self.profile_picture and self.profile_picture != 'default_images/face_images/default-user-image.png':
-        #    self.profile_picture = compress_image(self.profile_picture)  # Compress image on save
+        # Uncomment and ensure compress_image is working as expected
+        # if self.profile_picture and self.profile_picture.name != 'default_images/face_images/default-user-image.png':
+        #     self.profile_picture = compress_image(self.profile_picture)
         super().save(*args, **kwargs)
         
+        # Recommendation: Consider moving notification and UserActivity creation to Django signals
+        # (e.g., post_save for User) to decouple them from the model's save method.
         if is_new and not self.groups.exists():
             free_group, created = Group.objects.get_or_create(name='free')
             self.groups.add(free_group)
@@ -129,6 +157,7 @@ class User(AbstractUser, TimestampAbstract):
                 sender='DevDMV.com',
                 #link="/projects/new/"
             )
+        
         
 class IPAddress(TimestampAbstract):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='ip_addresses', help_text="User associated with this IP address.")
@@ -217,13 +246,13 @@ class Notification(TimestampAbstract):
     
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        # Optional: Log user activity when a notification is created
-        if self.pk is None:
-            UserActivity.objects.create(
-                user=self.user,
-                performed_action="Received Notification",
-                performed_action_details=f"Notification: {self.message[:50]}",
-            )
+        # Recommendation: Consider moving UserActivity creation to a Django signal (e.g., post_save for Notification)
+        # if self.pk is None: # This check means it only logs on initial creation
+        #     UserActivity.objects.create(
+        #         user=self.user,
+        #         performed_action="Received Notification",
+        #         performed_action_details=f"Notification: {self.message[:50]}",
+        #     )
             
     class Meta:
         db_table = 'auth_notification'
@@ -250,20 +279,22 @@ class Chat(TimestampAbstract):
     def save(self, *args, **kwargs):
         is_new = self.pk is None
         super().save(*args, **kwargs)
-        if is_new:
-            chat_name = self.name if self.is_group_chat and self.name else "a new chat"
-            notification_message = (
-                f"{self.creator.username} started {chat_name}. "
-                f"Join the conversation <a href='/chat/{self.uuid}/' class='text-success'>here</a>."
-            )
-            for participant in self.participants.exclude(id=self.creator.id):
-                Notification.objects.create(
-                    user=participant,
-                    message=notification_message,
-                    notification_type='chat',
-                    sender=self.creator.username,
-                    link=f"/chat/{self.uuid}/"
-                )
+        # Recommendation: Consider moving notification creation to a Django signal (e.g., post_save for Chat)
+        # if is_new:
+        #     chat_name = self.name if self.is_group_chat and self.name else "a new chat"
+        #     notification_message = (
+        #         f"{self.creator.username} started {chat_name}. "
+        #         f"Join the conversation <a href='/chat/{self.uuid}/' class='text-success'>here</a>."
+        #     )
+        #     for participant in self.participants.exclude(id=self.creator.id):
+        #         Notification.objects.create(
+        #             user=participant,
+        #             message=notification_message,
+        #             notification_type='chat',
+        #             sender=self.creator.username,
+        #             link=f"/chat/{self.uuid}/"
+        #         )
+
     class Meta:
         db_table = 'chat'
         managed = True
@@ -285,40 +316,39 @@ class Message(TimestampAbstract):
         return f"{self.sender.username}: {self.content[:20]}"
 
     def save(self, *args, **kwargs):
-        is_new = self.pk is None  # Check if this is a new message
+        is_new = self.pk is None
         super().save(*args, **kwargs)
 
-        if is_new:  # Only trigger notifications for new messages, not edits
-            chat_name = self.chat.name if self.chat.is_group_chat and self.chat.name else "your chat"
-            notification_message = (
-                f"{self.sender.username} sent a new message in "
-                f"<a href='/chat/{self.chat.uuid}/' class='text-success'>{chat_name}</a>: "
-                f"'{self.content[:50]}{'...' if len(self.content) > 50 else ''}'"
-            )
-            # Notify all participants except the sender
-            for participant in self.chat.participants.exclude(id=self.sender.id):
-                Notification.objects.create(
-                    user=participant,
-                    message=notification_message,
-                    notification_type='message',
-                    sender=self.sender.username,
-                    link=f"/chat/{self.chat.uuid}/"
-                )
+        # Recommendation: Consider moving notification creation to a Django signal (e.g., post_save for Message)
+        # if is_new:
+        #     chat_name = self.chat.name if self.chat.is_group_chat and self.chat.name else "your chat"
+        #     notification_message = (
+        #         f"{self.sender.username} sent a new message in "
+        #         f"<a href='/chat/{self.chat.uuid}/' class='text-success'>{chat_name}</a>: "
+        #         f"'{self.content[:50]}{'...' if len(self.content) > 50 else ''}'"
+        #     )
+        #     for participant in self.chat.participants.exclude(id=self.sender.id):
+        #         Notification.objects.create(
+        #             user=participant,
+        #             message=notification_message,
+        #             notification_type='message',
+        #             sender=self.sender.username,
+        #             link=f"/chat/{self.chat.uuid}/"
+        #         )
 
-            # If it's a reply, notify the original sender
-            if self.reply_to and self.reply_to.sender != self.sender:
-                reply_notification_message = (
-                    f"{self.sender.username} replied to your message in "
-                    f"<a href='/chat/{self.chat.uuid}/' class='text-success'>{chat_name}</a>: "
-                    f"'{self.content[:50]}{'...' if len(self.content) > 50 else ''}'"
-                )
-                Notification.objects.create(
-                    user=self.reply_to.sender,
-                    message=reply_notification_message,
-                    notification_type='message_reply',
-                    sender=self.sender.username,
-                    link=f"/chat/{self.chat.uuid}/"
-                )
+        #     if self.reply_to and self.reply_to.sender != self.sender:
+        #         reply_notification_message = (
+        #             f"{self.sender.username} replied to your message in "
+        #             f"<a href='/chat/{self.chat.uuid}/' class='text-success'>{chat_name}</a>: "
+        #             f"'{self.content[:50]}{'...' if len(self.content) > 50 else ''}'"
+        #         )
+        #         Notification.objects.create(
+        #             user=self.reply_to.sender,
+        #             message=reply_notification_message,
+        #             notification_type='message_reply',
+        #             sender=self.sender.username,
+        #             link=f"/chat/{self.chat.uuid}/"
+        #         )
 
     class Meta:
         db_table = 'message'
@@ -326,8 +356,7 @@ class Message(TimestampAbstract):
         verbose_name = 'Message'
         verbose_name_plural = 'Messages'
 
-
-### User Project Models ###
+# --- User Project Models ---
 class TemplateCategory(TimestampAbstract):
     slug = models.SlugField(max_length=255, unique=True, blank=True, help_text="Unique slug for the category.")
     name = models.CharField(max_length=255, null=True, help_text="The name of the template category.")
@@ -337,12 +366,14 @@ class TemplateCategory(TimestampAbstract):
     is_active = models.BooleanField(default=True, help_text="Indicates if the template category is active.")
     recommended_templates = models.ManyToManyField('Template', related_name='template_category_recommendations', blank=True, help_text="Templates recommended for this template category.")
     parent = models.ForeignKey('self', null=True, blank=True, on_delete=models.CASCADE, help_text="Parent category for nesting.")
-    
+
     keywords = models.JSONField(default=list)
     complexity = models.CharField(max_length=20, choices=[("Beginner", "Beginner"), ("Intermediate", "Intermediate"), ("Advanced", "Advanced")], default="Beginner")
     target_audience = models.JSONField(default=list)
     version = models.CharField(max_length=10, default="1.0")
-    
+    # This 'order' field is the one causing the E108 error in TemplateCategoryAdmin
+    order = models.PositiveIntegerField(default=0, help_text="The order in which the template category will appear in lists.")
+
     def save(self, *args, **kwargs):
         if not self.slug:
             base_slug = slugify(self.name)
@@ -367,7 +398,6 @@ class TemplateCategory(TimestampAbstract):
             models.Index(fields=['slug']),
         ]
         
-# Supports Step 4 (Choose Template).
 class Template(TimestampAbstract):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True, help_text="Unique identifier for the template.")
     name = models.CharField(max_length=255, help_text="The name of the template.")
@@ -382,7 +412,7 @@ class Template(TimestampAbstract):
     tags = models.JSONField(default=list, blank=True, help_text="Tags for search and filtering, e.g., ['minimalist', 'e-commerce'].")
     
     compatible_project_types = models.ManyToManyField('ProjectType', related_name='compatible_templates', blank=True)
-    compatible_plans = models.JSONField(default=list, blank=True)  # Changed to JSONField
+    compatible_plans = models.JSONField(default=list, blank=True)
 
     is_premium = models.BooleanField(default=False, blank=True, null=True, help_text="Indicates if the template is premium.")
     is_active = models.BooleanField(default=True, help_text="Indicates if the template is active.")
@@ -412,7 +442,6 @@ class Template(TimestampAbstract):
         verbose_name = 'Template'
         verbose_name_plural = 'Templates'
 
-# Supports Step 4 (Choose Template).
 class TemplateImage(TimestampAbstract):
     image_path = models.ImageField(upload_to=get_template_image_upload_path, default='default_images/default-template-additional-image.png', help_text="The path to the image.")
     caption = models.CharField(max_length=255, blank=True, null=True, help_text="Optional caption for the image.")
@@ -434,7 +463,6 @@ class TemplateImage(TimestampAbstract):
         verbose_name = 'Template Image'
         verbose_name_plural = 'Template Images'
         
-# Supports Step 1 (General Info - App Type)
 class ProjectType(TimestampAbstract):
     name = models.CharField(max_length=255, null=True, help_text="The name of the project type.")
     slug = models.SlugField(max_length=255, unique=True, blank=True, help_text="Unique slug for the project type.")
@@ -450,7 +478,7 @@ class ProjectType(TimestampAbstract):
 
     featured_image = models.ImageField(upload_to=get_category_image_upload_path, blank=True, default='default_images/default-category-image.png', help_text="The featured image representing the project type.")
     is_active = models.BooleanField(default=True, help_text="Indicates if the project type is active.")
-    is_premium = models.BooleanField(default=False, blank=True, null=True, help_text="Indicates if the template is premium.")
+    is_premium = models.BooleanField(default=False, blank=True, null=True, help_text="Indicates if the template is premium.") # This refers to the ProjectType itself, not template
     
     recommended_templates = models.ManyToManyField('Template', related_name='project_type_recommendations', blank=True, help_text="Templates recommended for this project type.")
     compatible_pages = models.JSONField(default=list, help_text="Default pages for this app type")
@@ -477,7 +505,11 @@ class ProjectType(TimestampAbstract):
             # Get all categories up to and including the base package
             cutoff_index = package_hierarchy.index(self.default_plan) + 1
             included_categories = package_hierarchy[:cutoff_index]
-            return ProjectFeature.objects.filter(category__in=included_categories, pricing_type="included")
+            # This logic assumes ProjectFeature.category maps to ProjectFeatureCategory.name
+            return ProjectFeature.objects.filter(
+                category__name__in=[cat_name for cat_name, _ in ProjectFeatureCategory.objects.filter(name__in=included_categories).values_list('name', 'pk')],
+                pricing_type="included"
+            )
         
     class Meta:
         ordering = ['name']
@@ -491,8 +523,7 @@ class ProjectType(TimestampAbstract):
             models.Index(fields=['slug']),
         ]
     
-# Supports Step 3 (Features).
-class ProjectFeatureCategory(TimestampAbstract):  # New model
+class ProjectFeatureCategory(TimestampAbstract):
     name = models.CharField(max_length=255, unique=True, help_text="e.g., Design, Performance")
     slug = models.SlugField(max_length=255, unique=True, blank=True, help_text="URL-friendly identifier")
     description = models.TextField(blank=True, null=True, help_text="Brief description of what the category is about.")
@@ -518,43 +549,45 @@ class ProjectFeatureCategory(TimestampAbstract):  # New model
 class ProjectFeature(TimestampAbstract):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True, help_text="Unique identifier for the project feature.")
     name = models.CharField(max_length=255, unique=True, help_text="Name of the feature or add-on.")
-    slug = models.SlugField(max_length=255, unique=True, blank=True, help_text="Slug of the feature or add-on.")  # New
+    slug = models.SlugField(max_length=255, unique=True, blank=True, help_text="Slug of the feature or add-on.")
     description = models.TextField(help_text="Brief description of what the feature does.")
     category = models.ForeignKey(ProjectFeatureCategory, on_delete=models.SET_NULL, null=True, help_text="Feature category.")
-    icon = models.TextField(blank=True, null=True, help_text="SVG icon for frontend display")  # New
-    availability = models.CharField(max_length=20, choices=[('included', 'Included'), ('freemium', 'Freemium'), ('one-time', 'One-Time'), ('recurring', 'Recurring')], default='stable', help_text="Feature availability status.")
-    order = models.PositiveIntegerField(default=0, help_text="Order of this feature in the list.")
-    is_popular = models.BooleanField(default=False, help_text="Highlight as a popular feature")  # New
-    
+    icon = models.TextField(blank=True, null=True, help_text="SVG icon for frontend display")
+
     price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, help_text="Price of the feature (if applicable).")
-    pricing_type = models.CharField(max_length=20, choices=[('included', 'Included'), ('one-time', 'One-Time'), ('recurring', 'Recurring')], default='included', help_text="Pricing model for the feature")  # New
-    stripe_price_id = models.CharField(max_length=50, blank=True, null=True, help_text="Stripe Price ID for recurring features")
+    pricing_type = models.CharField(max_length=20, choices=[('included', 'Included'), ('one-time', 'One-Time'), ('recurring', 'Recurring'), ('freemium', 'Freemium')], default='included', help_text="Pricing model for the feature")
+    stripe_price_id = models.CharField(max_length=50, blank=True, null=True, help_text="Stripe Price ID for recurring features (and one-time products if applicable).")
     tier_level = models.CharField(
-        max_length=20, 
-        choices=[('basic', 'Basic'), ('advanced', 'Advanced'), ('premium', 'Premium')], 
-        default='basic', 
-        help_text="Feature complexity/value tier"  # New
+        max_length=20,
+        choices=[('basic', 'Basic'), ('advanced', 'Advanced'), ('premium', 'Premium')],
+        default='basic',
+        help_text="Feature complexity/value tier"
     )
-    
-    is_enabled = models.BooleanField(default=False, help_text="Is this feature enabled for the project?")
-    is_active = models.BooleanField(default=True, help_text="Indicates if the feature is currently available for sale.")
+
+    # This 'is_popular' field is one of the fields causing E108/E116 errors
+    is_popular = models.BooleanField(default=False, help_text="Highlight as a popular feature")
+    is_active = models.BooleanField(default=True, help_text="Indicates if the feature is currently available for selection/sale.")
     is_beta = models.BooleanField(default=False, help_text="Indicates if the feature is currently in beta mode.")
-        
-    prerequisites = models.ManyToManyField('self', symmetrical=False, blank=True, help_text="Features required before enabling this one")  # Renamed from dependencies
-    recommended_for = models.ManyToManyField('ProjectType', blank=True, help_text="Project types this feature is recommended for.") #new
-    
+    # This 'order' field is the other one causing E033/E108 errors
+    order = models.PositiveIntegerField(default=0, help_text="Order of this feature in the list.") # THIS IS THE FIELD
+
+    prerequisites = models.ManyToManyField('self', symmetrical=False, blank=True, help_text="Features required before enabling this one")
+    recommended_for = models.ManyToManyField('ProjectType', blank=True, help_text="Project types this feature is recommended for.")
+
     def __str__(self):
         return self.name
-    
+
     def has_prerequisites_met(self, project):
         """Check if all prerequisites are met for this feature in a given project."""
+        if not project or not hasattr(project, 'features'):
+            return False
         return all(prereq in project.features.all() for prereq in self.prerequisites.all())
-    
+
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            self.slug = slugify(self.name) or f"feature-{uuid.uuid4().hex[:6]}"
         if self.pricing_type == 'recurring' and not self.stripe_price_id:
-            self.stripe_price_id = f"price_{self.slug}"
+            self.stripe_price_id = f"price_{self.slug.replace('-', '_')}"
         super().save(*args, **kwargs)
 
     class Meta:
@@ -563,12 +596,11 @@ class ProjectFeature(TimestampAbstract):
         verbose_name = 'Project Feature'
         verbose_name_plural = 'Project Features'
 
-
-class ProjectFeatureSelection(TimestampAbstract):  # New
+class ProjectFeatureSelection(TimestampAbstract):
     project = models.ForeignKey('Project', on_delete=models.CASCADE, related_name='feature_selections')
     feature = models.ForeignKey('ProjectFeature', on_delete=models.CASCADE)
     price_at_selection = models.DecimalField(max_digits=10, decimal_places=2, help_text="Price of the feature at the time of selection")
-    pricing_type = models.CharField(max_length=20, choices=[('included', 'Included'), ('one-time', 'One-Time'), ('recurring', 'Recurring')])
+    pricing_type = models.CharField(max_length=20, choices=[('included', 'Included'), ('one-time', 'One-Time'), ('recurring', 'Recurring'), ('freemium', 'Freemium')]) # Keep pricing type for historical record
 
     class Meta:
         db_table = 'project_feature_selection'
@@ -582,40 +614,50 @@ class ProjectFeatureSelection(TimestampAbstract):  # New
 # Central model storing all form data (Steps 1–6).
 class Project(TimestampAbstract):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True, help_text="Unique identifier for the project.")
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='user_projects', help_text="Owner of the project.")
-    project_name = models.CharField(max_length=255, help_text="Name of the project.")
+    project_name = models.CharField(max_length=255, blank=True, null=True, help_text="Name of the project. Can be the proposed name from form.") # Made blank/null true to accommodate initial form state
     project_type = models.ForeignKey(ProjectType, on_delete=models.SET_NULL, null=True, blank=True, related_name='projects', help_text="Category of the project.")
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='user_projects', help_text="Owner of the project.")
+
+    goal = models.CharField(max_length=255, choices=PROJECT_GOAL_CHOICES, blank=True, null=True, help_text="Primary goal of the project.") # blank=True, null=True to match form structure
     description = models.TextField(blank=True, null=True, help_text="Detailed description of the project.")
     status = models.CharField(max_length=25, choices=PROJECT_STATUS_CHOICES, default='draft', help_text="Current status of the project.")
     
+    # New fields from form
+    estimated_timeline = models.CharField(max_length=50, choices=ESTIMATED_TIMELINE_CHOICES, blank=True, null=True, help_text="Estimated project timeline from form.")
+    estimated_budget = models.CharField(max_length=50, choices=ESTIMATED_BUDGET_CHOICES, blank=True, null=True, help_text="Estimated project budget from form.")
+    how_heard_about_us = models.CharField(max_length=50, choices=HOW_HEARD_ABOUT_US_CHOICES, blank=True, null=True, help_text="How the client heard about DevDMV.")
+    source_ip = models.GenericIPAddressField(blank=True, null=True, help_text="IP address from which the project inquiry was submitted.")
+    lead_status = models.CharField(max_length=20, choices=LEAD_STATUS_CHOICES, default='new_inquiry', help_text="Status of the project lead in the sales pipeline.") # Define LEAD_STATUS_CHOICES
+    target_launch_date = models.DateField(blank=True, null=True, help_text="Desired project launch date.")
+    project_manager = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='managed_projects', help_text="Internal project manager assigned to this project.")
+
+
     subscription_plan = models.ForeignKey('UserSubscription', on_delete=models.SET_NULL, null=True, blank=True, help_text="Subscription plan associated with the project.")
     
     template = models.ForeignKey(Template, on_delete=models.SET_NULL, null=True, blank=True, related_name='projects_using_template', help_text="Template used for the project.")
-    platform = models.CharField(max_length=255, choices=WEB_PLATFORM_CHOICES, null=True, blank=True, help_text="Platform used for this project.")
+    platform = models.CharField(max_length=255, default='static', choices=WEB_PLATFORM_CHOICES, null=True, blank=True, help_text="Platform used for this project.")
     domain = models.CharField(max_length=255, blank=True, null=True, help_text="Domain used for the project, if any.")
     subdomain = models.CharField(max_length=100, unique=True, blank=True, null=True, help_text="Subdomain for the project (e.g., 'user1')")
     
-    #features = models.ManyToManyField(ProjectFeature, blank=True, help_text="Features selected for the website.")
     pages = models.JSONField(default=list, help_text="Selected pages for the project")
     features = models.ManyToManyField(ProjectFeature, through='ProjectFeatureSelection', blank=True)
     custom_features = models.TextField(blank=True, null=True, help_text="Any custom features specified by the user.")
-    #feature_costs = models.JSONField(default=dict, help_text="Breakdown of feature costs, e.g., {'one_time': 150.00, 'recurring': 25.00}")  # New
 
-
-    organization_type = models.CharField(max_length=25, blank=True, null=True, help_text="Type of organization (if applicable).")
+    organization_type = models.CharField(max_length=255, choices=ORG_TYPE_CHOICES, blank=True, null=True, help_text="Type of organization (if applicable).")
     organization_name = models.CharField(max_length=255, blank=True, null=True, help_text="Name of the organization (if applicable).")
-    organization_industry = models.CharField(max_length=255, blank=True, null=True, help_text="Industry of the organization (if applicable).")
+    organization_industry = models.CharField(max_length=255, choices=INDUSTRY_CHOICES, blank=True, null=True, help_text="Industry of the organization (if applicable).")
     organization_address = models.CharField(max_length=512, blank=True, null=True, help_text="Address of the organization (if applicable).")
-    organization_fulladdress = models.JSONField(blank=True, null=True, help_text="Full address of the organization (if applicable).")
+    organization_fulladdress = models.JSONField(blank=True, null=True, help_text="Full address of the organization (if applicable).") # For structured address
     
-    organization_email = models.EmailField(max_length=255, help_text="Email address for project contact.")
-    organization_phone = models.CharField(max_length=20, blank=True, null=True, help_text="Phone number for project contact (optional).")
+    # Renamed from organization_email/phone for clarity given form context
+    contact_email = models.EmailField(max_length=255, help_text="Primary email address for project contact.")
+    contact_phone = models.CharField(max_length=20, blank=True, null=True, help_text="Primary phone number for project contact (optional).")
+    
     organization_url = models.URLField(max_length=255, blank=True, null=True, help_text="Website URL for the organization (if applicable).")
     
-    payment_transaction_id = models.CharField(max_length=255, blank=True, null=True, help_text="Stripe transaction ID for payment")  # New
-    payment_type = models.CharField(max_length=20, choices=[('one-time', 'One-Time'), ('recurring', 'Recurring')], null=True, blank=True, help_text="Indicates if the base package is one-time or recurring.") # New
-    pricing_summary = models.JSONField(default=dict, blank=True, help_text="Stores calculated one-time and recurring costs, e.g., {'one_time': 99.00, 'recurring': 15.00}")
-    pricing_summary = models.JSONField(default=dict, blank=True)  # Merged feature_costs into this
+    payment_transaction_id = models.CharField(max_length=255, blank=True, null=True, help_text="Stripe transaction ID for payment")
+    payment_type = models.CharField(max_length=20, choices=[('one-time', 'One-Time'), ('recurring', 'Recurring')], null=True, blank=True, help_text="Indicates if the base package is one-time or recurring.")
+    pricing_summary = models.JSONField(default=dict, blank=True, help_text="Stores calculated one-time and recurring costs, e.g., {'one_time': 99.00, 'recurring': 15.00}") # Removed duplicate definition
     
     published_date = models.DateTimeField(blank=True, null=True, help_text="Date the project was published.")
     featured_image = models.ImageField(upload_to=get_project_image_upload_path, blank=True, null=True, default='default_images/default-project-image.png', help_text="Featured image for the project.")
@@ -625,18 +667,22 @@ class Project(TimestampAbstract):
     share_count = models.PositiveIntegerField(default=0, help_text="Number of times this project has been shared.")
     is_active = models.BooleanField(default=True, help_text="Is the project active?")
     
-    generation_status = models.CharField(max_length=20, choices=[('pending', 'Pending'), ('building', 'Building'), ('completed', 'Completed'), ('failed', 'Failed')], default='pending')  # New
-    completion_progress = models.FloatField(default=0.0, validators=[MinValueValidator(0.0), MaxValueValidator(100.0)], help_text="Generation progress percentage")  # New
-    generated_files = models.JSONField(default=dict, help_text="Paths to generated files, e.g., {'html': '/path/to/index.html', 'css': '/path/to/styles.css'}")  # Replaces output
-    output = models.CharField(max_length=255, blank=True, null=True, help_text="Path or URL to the generated site")  # New
+    generation_status = models.CharField(max_length=20, choices=[('pending', 'Pending'), ('building', 'Building'), ('completed', 'Completed'), ('failed', 'Failed')], default='pending')
+    completion_progress = models.FloatField(default=0.0, validators=[MinValueValidator(0.0), MaxValueValidator(100.0)], help_text="Generation progress percentage")
+    generated_files = models.JSONField(default=dict, help_text="Paths to generated files, e.g., {'html': '/path/to/index.html', 'css': '/path/to/styles.css'}")
+    output = models.CharField(max_length=255, blank=True, null=True, help_text="Path or URL to the generated site")
     customizations = models.JSONField(default=dict, blank=True, help_text="Custom Settings")
     
     preview_url = models.URLField(blank=True, null=True, help_text="URL to preview the generated site")
     staging_url = models.URLField(max_length=255, blank=True, null=True, help_text="URL for staging/preview environment.")
     revision_history = models.JSONField(default=list, blank=True, help_text="List of revisions, e.g., [{'version': '1.0', 'date': '2025-03-05', 'changes': '...'}].")
-               
+    
+    current_step = models.PositiveIntegerField(default=1, help_text="Current step in the project creation process (1-6).")
+    total_steps = models.PositiveIntegerField(default=6, help_text="Total number of steps in the project creation process.")
+    completed_steps = models.JSONField(default=list, blank=True, help_text="List of steps already visited by the user, e.g., [1, 2, 3].")
+    
     def __str__(self):
-        return self.project_name
+        return self.project_name if self.project_name else f"Project {self.uuid}"
 
     def increase_views(self):
         self.views += 1
@@ -652,13 +698,14 @@ class Project(TimestampAbstract):
         
     def save(self, *args, **kwargs):
         is_new = self.pk is None
-        old_instance = Project.objects.get(pk=self.pk) if not is_new else None
-        
-        # Calculate feature costs
-        #features = self.features.all()
-        #one_time = sum(f.price for f in features if f.pricing_type == 'one-time')
-        #recurring = sum(f.price for f in features if f.pricing_type == 'recurring')
-        #self.feature_costs = {'one_time': float(one_time), 'recurring': float(recurring)}
+        old_instance = None
+        if not is_new:
+            try:
+                old_instance = Project.objects.get(pk=self.pk)
+            except Project.DoesNotExist:
+                pass # Instance not found, treat as new or handle appropriately
+
+        # Generate subdomain if not present and project_name exists
         if not self.subdomain and self.project_name:
             base_subdomain = slugify(self.project_name)
             subdomain = base_subdomain
@@ -668,78 +715,40 @@ class Project(TimestampAbstract):
                 counter += 1
             self.subdomain = subdomain
             
-        super().save(*args, **kwargs)
-        
-        if not self.pricing_summary:
-            one_time = sum(fs.price_at_selection for fs in self.feature_selections.filter(pricing_type='one-time'))
+        super().save(*args, **kwargs) # Save the instance first to get a PK for M2M relations
+
+        # Recommendation: Move pricing_summary calculation and notifications to signals or a separate service method
+        # This ensures M2M (features) are fully saved before calculation and avoids recursive saves.
+        if not self.pricing_summary or 'recalculate_pricing_summary' in kwargs: # Recalculate on demand or if empty
+            one_time = sum(fs.price_at_selection for fs in self.feature_selections.filter(pricing_type__in=['one-time', 'freemium'])) # Include freemium if it has a one-time cost
             recurring = sum(fs.price_at_selection for fs in self.feature_selections.filter(pricing_type='recurring'))
-            self.pricing_summary = {'one_time': float(one_time), 'recurring': float(recurring)}
-            
-        # Notifications
-        if is_new:
-            notification_message = (
-                f"Your new project '<a href='/project/{self.uuid}/' class='text-success'>{self.project_name}</a>' "
-                f"has been created successfully."
-            )
-            Notification.objects.create(
-                user=self.owner,
-                message=notification_message,
-                notification_type='project',
-                sender='DevDMV.com',
-                link=f"/project/{self.uuid}/"
-            )
-            UserActivity.objects.create(
-                user=self.owner,
-                performed_action="New Project",
-                performed_action_details=f"Project '{self.project_name}' submitted by {self.owner}",
-            )
-        elif old_instance:
-            if old_instance.generation_status != self.generation_status:
-                if self.generation_status == 'completed':
-                    notification_message = (
-                        f"Your project '<a href='/project/{self.uuid}/' class='text-success'>{self.project_name}</a>' "
-                        f"has been generated successfully! Check it out."
-                    )
-                    Notification.objects.create(
-                        user=self.owner,
-                        message=notification_message,
-                        notification_type='project',
-                        sender='DevDMV.com',
-                        link=f"/project/{self.uuid}/"
-                    )
-                elif self.generation_status == 'failed':
-                    notification_message = (
-                        f"Generation of '<a href='/project/{self.uuid}/' class='text-success'>{self.project_name}</a>' "
-                        f"failed. Please contact support."
-                    )
-                    Notification.objects.create(
-                        user=self.owner,
-                        message=notification_message,
-                        notification_type='project',
-                        sender='DevDMV.com',
-                        link=f"/project/{self.uuid}/"
-                    )
-            # Check for feature changes
-            if old_instance.features.count() != self.features.count():
-                new_features = self.features.exclude(id__in=old_instance.features.values_list('id', flat=True))
-                if new_features.exists():
-                    feature_names = ", ".join(f.name for f in new_features)
-                    notification_message = (
-                        f"New features added to '<a href='/project/{self.uuid}/' class='text-success'>{self.project_name}</a>': {feature_names}."
-                    )
-                    Notification.objects.create(
-                        user=self.owner,
-                        message=notification_message,
-                        notification_type='project',
-                        sender='DevDMV.com',
-                        link=f"/project/{self.uuid}/"
-                    )
+            # Use update_fields to avoid re-saving the entire model and triggering save() again unnecessarily
+            Project.objects.filter(pk=self.pk).update(pricing_summary={'one_time': float(one_time), 'recurring': float(recurring)})
+            self.pricing_summary = {'one_time': float(one_time), 'recurring': float(recurring)} # Update in-memory instance
+
+        # The notification and UserActivity creation logic is better placed in Django signals (e.g., post_save)
+        # for Project, ProjectFeatureSelection, etc. This makes the save method cleaner and prevents issues.
+        # Example:
+        # from django.db.models.signals import post_save
+        # from django.dispatch import receiver
+        #
+        # @receiver(post_save, sender=Project)
+        # def project_post_save_actions(sender, instance, created, **kwargs):
+        #     if created:
+        #         # Logic for new project notifications and UserActivity
+        #     else:
+        #         # Logic for status changes, feature changes etc.
+        # pass # Placeholder for existing notification logic that would be in signals
+
 
     class Meta:
         ordering = ['-published_date']
         indexes = [
             models.Index(fields=['status', 'published_date']),
             models.Index(fields=['project_name']),
+            models.Index(fields=['owner']), # Added for efficient user project lookup
+            models.Index(fields=['organization_type']), # Added for efficient filtering
+            models.Index(fields=['lead_status']), # Added for lead management
         ]
         db_table = 'project'
         managed = True
@@ -789,7 +798,7 @@ class DomainPricing(TimestampAbstract):
         verbose_name_plural = "Domain Pricing"
 
 
-class ServerConfig(TimestampAbstract):  # New
+class ServerConfig(TimestampAbstract):
     project = models.OneToOneField('Project', on_delete=models.CASCADE, related_name='server_config')
     location = models.CharField(max_length=255, blank=True, null=True)
     ram = models.CharField(max_length=10, blank=True, null=True)
@@ -804,8 +813,7 @@ class ServerConfig(TimestampAbstract):  # New
     class Meta:
         db_table = 'server_config'
 
-### User Subscription Models ###
-# Supports Step 6 (Payment Details) and recurring upgrades.
+# --- User Subscription Models ---
 class UserSubscription(TimestampAbstract):
     BASIC = 'Starter'
     PRO = 'Pro'
@@ -820,9 +828,11 @@ class UserSubscription(TimestampAbstract):
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='subscriptions', help_text="The user who owns this subscription.")
     subscription_plan = models.CharField(max_length=20, choices=SUBSCRIPTION_CHOICES, default=BASIC, help_text="The subscription plan selected by the user.")
-    features = models.JSONField(default=dict, help_text="Stores recurring features, e.g., {'Daily Backups': 5.00, 'Email Campaigns': 10.00}")
-    custom_features = models.JSONField(default=dict, help_text="Custom feature upgrades, e.g., {'Custom API': 50.00}")  # New
-    renewal_date = models.DateTimeField(blank=True, null=True, help_text="Next billing date")  # New
+    
+    # Combined recurring features and custom features for simplicity in a single JSONField
+    features_and_upgrades = models.JSONField(default=dict, help_text="Stores details of all recurring features and custom upgrades (e.g., {'Daily Backups': 5.00, 'Custom API': 50.00}).")
+    
+    renewal_date = models.DateTimeField(blank=True, null=True, help_text="Next billing date")
     
     stripe_subscription_id = models.CharField(max_length=255, blank=True, null=True, help_text="Stripe subscription ID for this subscription.")
     payment_status = models.CharField(max_length=20, choices=[
@@ -830,10 +840,11 @@ class UserSubscription(TimestampAbstract):
         ('canceled', 'Canceled'),
         ('past_due', 'Past Due'),
         ('incomplete', 'Incomplete'),
+        ('trialing', 'Trialing'), # Added trialing status
     ], default='active', help_text="Current payment status of the subscription.")
     
     base_price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)], help_text="Base price of the subscription plan")
-    total_price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)], help_text="Total price including recurring upgrades")  # New
+    total_price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)], help_text="Total price including recurring upgrades")
 
     billing_cycle = models.CharField(max_length=20, choices=BILLING_CYCLE_CHOICES, default='monthly', help_text="Billing frequency.")
     subscription_start_date = models.DateTimeField(blank=True, null=True, help_text="Date when the subscription starts.")
@@ -847,13 +858,13 @@ class UserSubscription(TimestampAbstract):
         return f"{self.user.username} - {self.get_subscription_plan_display()}"
 
     def is_subscription_active(self):
-        """Check if the subscription is currently active based on end date."""
-        return self.subscription_end_date and self.subscription_end_date > timezone.now()
+        """Check if the subscription is currently active based on end date and payment status."""
+        return self.is_active and self.payment_status == 'active' and (self.subscription_end_date is None or self.subscription_end_date > timezone.now())
     
     def calculate_total_price(self):
-            """Calculate total price including recurring features."""
-            feature_cost = sum(self.features.values()) + sum(self.custom_features.values())
-            return self.base_price + Decimal(str(feature_cost))
+            """Calculate total price including recurring features and custom upgrades."""
+            feature_cost = sum(Decimal(str(v)) for v in self.features_and_upgrades.values()) # Summing all values in the combined JSONField
+            return self.base_price + feature_cost
         
     def extend_subscription(self, days=30):
         """Extend the subscription for a specified number of days."""
@@ -866,7 +877,8 @@ class UserSubscription(TimestampAbstract):
     def cancel_subscription(self):
         """Cancel the subscription and mark it as inactive."""
         self.payment_status = 'canceled'
-        self.subscription_end_date = timezone.now()
+        self.is_active = False # Explicitly set to inactive
+        self.subscription_end_date = timezone.now() # Set end date to now
         self.save()
     
     def is_renewal_due_soon(self, days=7):
@@ -875,69 +887,42 @@ class UserSubscription(TimestampAbstract):
     
     def save(self, *args, **kwargs):
         is_new = self.pk is None
-        old_instance = UserSubscription.objects.get(pk=self.pk) if not is_new else None
+        old_instance = None
+        if not is_new:
+            try:
+                old_instance = UserSubscription.objects.get(pk=self.pk)
+            except UserSubscription.DoesNotExist:
+                pass # Instance not found, handle as appropriate
+
         if not self.subscription_start_date:
             self.subscription_start_date = timezone.now()
-        if not self.subscription_end_date:
-            days = 30 if self.billing_cycle == 'monthly' else 365
-            self.subscription_end_date = self.subscription_start_date + timezone.timedelta(days=days)
-        self.total_price = self.base_price + sum(Decimal(str(v)) for v in self.features.values())
+        
+        # Calculate renewal_date and subscription_end_date based on billing cycle if not set
+        if not self.renewal_date and not self.subscription_end_date:
+            duration_days = 30 if self.billing_cycle == 'monthly' else 365
+            self.renewal_date = self.subscription_start_date + timezone.timedelta(days=duration_days)
+            self.subscription_end_date = self.renewal_date # For initial calculation, can be extended later
+
+        # Always ensure total_price is current
+        self.total_price = self.calculate_total_price()
         super().save(*args, **kwargs)
 
-        if is_new:
-            notification_message = (
-                f"Your subscription to the {self.subscription_plan} plan has started! "
-                f"Explore your features <a href='/subscription/' class='text-success'>here</a>."
-            )
-            Notification.objects.create(
-                user=self.user,
-                message=notification_message,
-                notification_type='subscription',
-                sender='DevDMV.com',
-                link="/subscription/"
-            )
-        elif old_instance:
-            if old_instance.payment_status != self.payment_status:
-                if self.payment_status == 'active':
-                    notification_message = (
-                        f"Your subscription payment was successful! "
-                        f"View details <a href='/subscription/' class='text-success'>here</a>."
-                    )
-                    Notification.objects.create(
-                        user=self.user,
-                        message=notification_message,
-                        notification_type='subscription',
-                        sender='DevDMV.com',
-                        link="/subscription/"
-                    )
-                elif self.payment_status == 'failed':
-                    notification_message = (
-                        f"Payment for your subscription failed. "
-                        f"Please update your payment method <a href='/subscription/' class='text-success'>here</a>."
-                    )
-                    Notification.objects.create(
-                        user=self.user,
-                        message=notification_message,
-                        notification_type='subscription',
-                        sender='DevDMV.com',
-                        link="/subscription/"
-                    )
-            # Notify on renewal
-            if old_instance.renewal_date != self.renewal_date and self.payment_status == 'active':
-                notification_message = (
-                    f"Your {self.subscription_plan} subscription has been renewed! "
-                    f"Next renewal: {self.renewal_date.strftime('%Y-%m-%d')}. "
-                    f"View details <a href='/subscription/' class='text-success'>here</a>."
-                )
-                Notification.objects.create(
-                    user=self.user,
-                    message=notification_message,
-                    notification_type='subscription',
-                    sender='DevDMV.com',
-                    link="/subscription/"
-                )
+        # Recommendation: Move notification logic to Django signals (post_save for UserSubscription)
+        # to ensure decoupling and correct behavior in all scenarios.
+        #
+        # if is_new:
+        #     # New subscription notification
+        # elif old_instance:
+        #     # Payment status change notifications
+        #     # Renewal notifications
+        pass # Placeholder for existing notification logic that would be in signals
                 
     class Meta:
         db_table = 'user_subscription'
         verbose_name = 'User Subscription'
         verbose_name_plural = 'User Subscriptions'
+        indexes = [
+            models.Index(fields=['user', 'is_active']),
+            models.Index(fields=['subscription_plan']),
+            models.Index(fields=['payment_status']),
+        ] # Added indexes for common lookups

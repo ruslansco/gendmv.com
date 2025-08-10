@@ -1,101 +1,271 @@
- <!-- Step 3 --> 
- <section  
-    x-show="$store.projectFormStore.step === 2" 
-    x-data="projectDetailsSection"
-    x-transition:leave="transform transition ease-in blur-md opacity-0"
-    x-transition:leave-start="opacity-100 blur-none"
-    x-transition:leave-end="opacity-0 blur-md"
-    x-transition:enter="transform transition ease-out duration-500 translate-x-full"
-    x-transition:enter-start="opacity-0 translate-x-full"
-    x-transition:enter-end="opacity-100 translate-x-0"
-    >
-    <div class="relative">
-        <div class="flex flex-col items-center justify-center sm:-ms-32 sm:flex-row xl:-ms-60 mb-3">
-            <div class="mb-2 flex gap-1 text-end text-base leading-5 sm:flex-col xl:text-xl tracking-tight bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent 
-            dark:from-gray-300 dark:to-gray-500">
-                <span x-text="sectionHelperText1"></span>
-                <span x-text="sectionHelperText2"></span>
-            </div>
-            <div class="me-4 ms-2 hidden sm:block text-[#0E1726] dark:text-gray-400 rtl:rotate-y-180">
-                <svg width="111" height="22" viewBox="0 0 116 22" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-16 xl:w-28">
-                    <path d="M0.645796 11.44C0.215273 11.6829 0.0631375 12.2287 0.305991 12.6593C0.548845 13.0898 1.09472 13.2419 1.52525 12.9991L0.645796 11.44ZM49.0622 20.4639L48.9765 19.5731L48.9765 19.5731L49.0622 20.4639ZM115.315 2.33429L105.013 3.14964L110.87 11.6641L115.315 2.33429ZM1.52525 12.9991C10.3971 7.99452 17.8696 10.3011 25.3913 13.8345C29.1125 15.5825 32.9505 17.6894 36.8117 19.2153C40.7121 20.7566 44.7862 21.7747 49.148 21.3548L48.9765 19.5731C45.0058 19.9553 41.2324 19.0375 37.4695 17.5505C33.6675 16.0481 30.0265 14.0342 26.1524 12.2143C18.4834 8.61181 10.3 5.99417 0.645796 11.44L1.52525 12.9991ZM49.148 21.3548C52.4593 21.0362 54.7308 19.6545 56.4362 17.7498C58.1039 15.8872 59.2195 13.5306 60.2695 11.3266C61.3434 9.07217 62.3508 6.97234 63.8065 5.35233C65.2231 3.77575 67.0736 2.6484 69.8869 2.40495L69.7326 0.62162C66.4361 0.906877 64.1742 2.26491 62.475 4.15595C60.8148 6.00356 59.703 8.35359 58.6534 10.5568C57.5799 12.8105 56.5678 14.9194 55.1027 16.5557C53.6753 18.1499 51.809 19.3005 48.9765 19.5731L49.148 21.3548ZM69.8869 2.40495C72.2392 2.2014 75.0889 2.61953 78.2858 3.35001C81.4816 4.08027 84.9116 5.09374 88.4614 6.04603C91.9873 6.99189 95.6026 7.86868 99.0694 8.28693C102.533 8.70483 105.908 8.67299 108.936 7.75734L108.418 6.04396C105.72 6.85988 102.621 6.91239 99.2838 6.50981C95.9496 6.10757 92.4363 5.25904 88.9252 4.31715C85.4382 3.38169 81.9229 2.34497 78.6845 1.60499C75.4471 0.865243 72.3735 0.393097 69.7326 0.62162L69.8869 2.40495Z" fill="currentColor"></path>
-                </svg>
-            </div>
-      
-            <h1 class="text-center text-4xl sm:text-3xl md:text-4xl xl:text-5xl font-extrabold">
-                <span x-text="sectionTitle" class="relative tracking-tight  bg-gradient-to-r from-cyan-600 to-fuchsia-700 bg-clip-text text-transparent dark:from-cyan-500 dark:to-fuchsia-900 brightness-125 hover:brightness-150"></span>
+{% load static %}
+<section
+	x-show="$store.projectFormStore.projectFormData.project_form.current_step === 2" 
+	x-data="projectDetailsSection"
+	x-transition:leave="transform transition ease-in blur-md opacity-0"
+	x-transition:leave-start="opacity-100 blur-none"
+	x-transition:leave-end="opacity-0 blur-md"
+	x-transition:enter="transform transition ease-out duration-500 translate-x-full"
+	x-transition:enter-start="opacity-0 translate-x-full"
+	x-transition:enter-end="opacity-100 translate-x-0">
+	<!-- Pricing Card -->
+	<div class="relative">
+		<div
+			class="flex flex-col items-center justify-center sm:-ms-32 sm:flex-row xl:-ms-60 mb-3">
+			<div
+				class="mb-2 flex gap-1 text-end text-base leading-5 sm:flex-col xl:text-xl tracking-tight bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-500">
+				<span x-text="sectionHelperText1"></span>
+				<span x-text="sectionHelperText2"></span>
+			</div>
+			<div
+				class="me-4 ms-2 hidden sm:block text-[#0E1726] dark:text-gray-400 rtl:rotate-y-180">
+				<svg
+					width="111"
+					height="22"
+					viewBox="0 0 116 22"
+					fill="none"
+					xmlns="http://www.w3.org/2000/svg"
+					class="w-16 xl:w-28">
+					<path
+						d="M0.645796 11.44C0.215273 11.6829 0.0631375 12.2287 0.305991 12.6593C0.548845 13.0898 1.09472 13.2419 1.52525 12.9991L0.645796 11.44ZM49.0622 20.4639L48.9765 19.5731L48.9765 19.5731L49.0622 20.4639ZM115.315 2.33429L105.013 3.14964L110.87 11.6641L115.315 2.33429ZM1.52525 12.9991C10.3971 7.99452 17.8696 10.3011 25.3913 13.8345C29.1125 15.5825 32.9505 17.6894 36.8117 19.2153C40.7121 20.7566 44.7862 21.7747 49.148 21.3548L48.9765 19.5731C45.0058 19.9553 41.2324 19.0375 37.4695 17.5505C33.6675 16.0481 30.0265 14.0342 26.1524 12.2143C18.4834 8.61181 10.3 5.99417 0.645796 11.44L1.52525 12.9991ZM49.148 21.3548C52.4593 21.0362 54.7308 19.6545 56.4362 17.7498C58.1039 15.8872 59.2195 13.5306 60.2695 11.3266C61.3434 9.07217 62.3508 6.97234 63.8065 5.35233C65.2231 3.77575 67.0736 2.6484 69.8869 2.40495L69.7326 0.62162C66.4361 0.906877 64.1742 2.26491 62.475 4.15595C60.8148 6.00356 59.703 8.35359 58.6534 10.5568C57.5799 12.8105 56.5678 14.9194 55.1027 16.5557C53.6753 18.1499 51.809 19.3005 48.9765 19.5731L49.148 21.3548ZM69.8869 2.40495C72.2392 2.2014 75.0889 2.61953 78.2858 3.35001C81.4816 4.08027 84.9116 5.09374 88.4614 6.04603C91.9873 6.99189 95.6026 7.86868 99.0694 8.28693C102.533 8.70483 105.908 8.67299 108.936 7.75734L108.418 6.04396C105.72 6.85988 102.621 6.91239 99.2838 6.50981C95.9496 6.10757 92.4363 5.25904 88.9252 4.31715C85.4382 3.38169 81.9229 2.34497 78.6845 1.60499C75.4471 0.865243 72.3735 0.393097 69.7326 0.62162L69.8869 2.40495Z"
+						fill="currentColor"></path>
+				</svg>
+			</div>
+
+			<h1 class="text-center text-4xl sm:text-3xl md:text-4xl xl:text-5xl font-extrabold">
+                <span x-text="sectionTitle" class="relative tracking-tight bg-gradient-to-r from-cyan-500 to-fuchsia-500 bg-clip-text text-transparent dark:from-cyan-400 dark:to-fuchsia-700 hover:brightness-125"></span>
             </h1>
-        </div>
-      
-        <div class="mx-auto text-center max-w-3xl">
-            <p x-text="sectionSubTitle" class="font-bold text-lg sm:text-md md:text-xl font-extrabold tracking-tight bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent 
-            dark:from-gray-300 dark:to-gray-500"></p>
+		</div>
+		<div class="mx-auto text-center max-w-3xl">
+            <p x-text="sectionSubTitle" class="font-bold text-lg sm:text-md md:text-2xl tracking-tight bg-gradient-to-r from-gray-700 to-gray-900 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-300"></p>
         </div>
 
-        <div class="mx-auto text-center max-w-3xl">
-            <div class="flex items-center justify-center gap-2 sm:gap-5 mt-5">
-                <div class="group relative">
-                    <div 
-                    type="button" 
-                    x-show="$store.projectFormStore.projectFormData.project_name" 
-                    class="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-gray-700 bg-white rounded-lg shadow-md hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 transition duration-300 w-auto border border-gray-200 p-1 dark:border-gray-800"
-                    x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
-                    x-transition:enter-start="opacity-0 scale-50"
-                    x-transition:enter-end="opacity-100 scale-100"
-                    x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
-                    x-transition:leave-start="opacity-100 scale-100"
-                    x-transition:leave-end="opacity-0 scale-110"
-                    >
-                        <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                        </svg>
-                        <span x-text="$store.projectFormStore.projectFormData.project_name"  class="capitalize text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
-                    </div>
-                    <div 
-                    type="button" 
-                    x-show="$store.projectFormStore.projectFormData.project_domain" 
-                    class="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-gray-700 bg-white rounded-lg shadow-md hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 transition duration-300 w-auto border border-gray-200 p-1 dark:border-gray-800"
-                    x-transition:enter="transform transition ease-out duration-500 scale-50 opacity-0"
-                    x-transition:enter-start="opacity-0 scale-50"
-                    x-transition:enter-end="opacity-100 scale-100"
-                    x-transition:leave="transform transition ease-in duration-300 scale-110 opacity-0"
-                    x-transition:leave-start="opacity-100 scale-100"
-                    x-transition:leave-end="opacity-0 scale-110"
-                    >
-                        <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 ltr:mr-2 rtl:ml-2 text-green-500">              
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                        </svg>
-                        <span x-text="$store.projectFormStore.projectFormData.project_domain"  class="lower text-base font-semibold text-gray-900 dark:text-white whitespace-nowrap"></span>
-                    </div>
-                </div>
-            </div>
-        </div>
+		<div class="relative mx-auto max-w-7xl sm:px-4 md:px-6 lg:px-8 xl:px-0 mt-4 sm:mt-6 md:mt-8 lg:mt-10 xl:mt-12 px-2">
+			<div class="grid rounded-3xl border border-gray-200 p-1 dark:border-gray-800 lg:grid-cols-2 bg-white shadow-2xl shadow-gray-600/20 transition duration-500 dark:border-white/10 dark:bg-gray-900 dark:shadow-none">
+				<div class="absolute inset-0 hidden h-max dark:block lg:my-auto">
+					<div aria-hidden="true"
+						class="grid grid-cols-2 -space-x-52 opacity-50 dark:opacity-70 2xl:mx-auto 2xl:max-w-6xl">
+						<div class="h-60 bg-gradient-to-br from-primary to-purple-400 blur-3xl dark:from-blue-700"></div>
+						<div class="h-72 rounded-full bg-gradient-to-r from-cyan-400 to-sky-300 blur-3xl dark:from-transparent dark:to-indigo-600"></div>
+					</div>
+				</div>
 
-        <div class="relative max-w-screen-2xl mx-auto mt-8 sm:mt-12 md:mt-16">
-            <div class="mx-auto max-w-screen-2xl grid rounded-3xl transition duration-500">
-                <div class="relative rounded-3xl border border-gray-200 dark:border-gray-800 bg-slate-900 dark:bg-gray-800/50  shadow-lg shadow-black/5 backdrop-blur-sm transition duration-500 dark:border-white/10 dark:bg-gray-900 dark:shadow-none">
-                    <div class="flex flex-col gap-6 divide-y p-6 dark:divide-gray-800 md:flex-row md:divide-y-0 md:divide-x" x-data="{ isLoading: false }">
-                        <div class="md:w-7/12">
-                             <!-- Platform Details -->
-                            <div class="grid sm:grid-cols-2 w-full gap-y-6 gap-x-4 rounded-xl dark:shadow-none">            
-                                <!-- App Name -->
-                                <div class="px-4 py-4 sm:col-span-2">
-                                    <label class="block text-center text-2xl font-extrabold sm:text-xl md:text-2xl tracking-tight text-black dark:text-white mb-2">
-                                        ⭐ App Name
+				<div class="relative rounded-[1.25rem] bg-gray-100 dark:bg-gray-900">
+                    <div class="min-h-[33rem] max-h-[33rem] flex items-center px-2">
+                        <div class="w-full space-y-3">
+                            <!-- Organization Name -->
+                            <div class="px-4 py-4 sm:col-span-2">
+                                <label class="block text-center font-bold text-lg sm:text-md md:text-xl tracking-tight bg-gradient-to-r from-cyan-600 to-fuchsia-700 bg-clip-text text-transparent dark:from-cyan-600 dark:to-cyan-700 mb-2">
+                                <span class="text-red-500 text-sm font-bold animate-pulse mr-1">*</span>
+                                 Organization Name
+                                </label>
+                                <div class="flex">
+                                    <input x-model="organizationName" @input="updateFormData(); $store.projectFormStore.clearFieldError($el)" name="organization_name" placeholder="Enter your organization name" type="text" 
+                                    class="form-input ltr:rounded-r-none rtl:rounded-l-none autofill:!bg-yellow-200"
+                                    :class="{'border border-green-500 text-green-500': organizationName.length > 0}" 
+                                    />
+                                    <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                        <!-- Dynamically show different SVG based on input -->
+                                        <template x-if="isFieldEmpty('organization_name')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 text-green-500">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
+                                            </svg>
+                                        </template>
+                                        
+                                        <template x-if="!isFieldEmpty('organization_name')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
+                                                <!-- Default spinner SVG -->
+                                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                                            </svg>
+                                        </template>
+                                    </div>
+                                </div>
+                                <template x-if="isFieldEmpty('organization_name')"> 
+                                    <p class="text-center text-base text-success mt-1">Looks Good!</p>
+                                </template>
+                                <template x-if="!isFieldEmpty('organization_name')">
+                                    <p class="text-center text-base bg-gradient-to-r from-indigo-700 to-cyan-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-300 mt-1">Full legal or common name of your organization</p>
+                                </template>
+                            </div>
+                            <hr class="border-gray-200 dark:border-gray-700 my-4" />
+                            <!-- Organization Industry -->
+                            <div class="px-4 py-4 sm:col-span-2">
+                                <label class="block text-center font-bold text-lg sm:text-md md:text-xl tracking-tight bg-gradient-to-r from-cyan-600 to-fuchsia-700 bg-clip-text text-transparent dark:from-cyan-600 dark:to-cyan-700 mb-2">
+                                <span class="text-red-500 text-sm font-bold animate-pulse mr-1">*</span>
+                                Business Industry
+                                </label>
+                                <select                       
+                                    id="organization_industry_selectable" 
+                                    name="organization_industry"
+                                    x-model="organizationIndustrySlug"  
+                                    @change="selectOrganizationIndustry($event); $store.projectFormStore.clearFieldError($el)"
+                                    >
+                                    <template x-for="[value, label, description] in organizationIndustryItems" :key="value">
+                                        <option :value="value" x-text="`${label}`"></option>
+                                    </template>
+                                </select>
+            
+                                <template x-if="isFieldEmpty('organization_industry')">
+                                    <p class="text-center text-base text-success mt-1">Looks Good!</p>
+                                </template>
+                                <template x-if="!isFieldEmpty('organization_industry')">
+                                    <p class="text-center text-base bg-gradient-to-r from-indigo-700 to-cyan-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-300 mt-1">Select your industry from the list</p>
+                                </template>      
+                            </div>
+                            <hr class="border-gray-200 dark:border-gray-700 my-4" />
+                            <!-- organizationURL -->
+                            <div class="px-4 py-4 sm:col-span-2">
+                                <label class="block text-center font-bold text-lg sm:text-md md:text-xl tracking-tight bg-gradient-to-r from-cyan-600 to-fuchsia-700 bg-clip-text text-transparent dark:from-cyan-600 dark:to-cyan-700 mb-2">
+                                Website URL (Optional)
+                                </label>
+                                <div class="flex">
+                                    <input 
+                                        x-model="organizationURL" 
+                                        @change="checkOrganizationURL(), updateFormData(); $store.projectFormStore.clearFieldError($el)" 
+                                        @input="$store.projectFormStore.clearFieldError($el)"
+                                        name="organization_url"
+                                        type="text" 
+                                        placeholder="Enter your website URL"
+                                        autocomplete="off"
+                                        required
+                                        class="form-input ltr:rounded-r-none rtl:rounded-l-none autofill:!bg-yellow-200"
+                                        :class="{'border border-green-500 text-green-500': organizationURL.length > 0}" 
+                                        />
+                                    <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                        <!-- Dynamically show different SVG based on input -->
+                                        <template x-if="isFieldEmpty('organization_url')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 text-green-500">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
+                                            </svg>
+                                        </template>
+                                        
+                                        <template x-if="!isFieldEmpty('organization_url')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
+                                                <!-- Default spinner SVG -->
+                                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                                            </svg>
+                                        </template>
+                                    </div>
+                                </div>
+                                <template x-if="isFieldEmpty('organization_url')">
+                                    <p class="text-center text-base text-success mt-1">Looks Good!</p>
+                                </template>
+                                <template x-if="!isFieldEmpty('organization_url')">
+                                    <p class="text-center text-base bg-gradient-to-r from-indigo-700 to-cyan-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-300 mt-1">Your organization's current public website, if applicable</p>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+				</div>
+
+                <div class="relative rounded-[1.25rem] bg-gray-100 dark:bg-gray-900">
+                    <div class="min-h-[33rem] max-h-[33rem] flex items-center px-2">
+                        <div class="w-full space-y-3">
+                            <!-- Project Name -->
+                            <div class="px-4 py-4 sm:col-span-2">
+                                <label class="block text-center font-bold text-lg sm:text-md md:text-xl tracking-tight bg-gradient-to-r from-cyan-600 to-fuchsia-700 bg-clip-text text-transparent dark:from-cyan-600 dark:to-cyan-700 mb-2">
+                                <span class="text-red-500 text-sm font-bold animate-pulse mr-1">*</span>
+                                Proposed Project Name
+                                </label>
+                                <div class="flex">
+                                    <input x-model="projectName" @input="updateFormData(); $store.projectFormStore.clearFieldError($el)" name="project_name" placeholder="Enter your project name" type="text" class="form-input ltr:rounded-r-none rtl:rounded-l-none autofill:!bg-yellow-200"/>
+                                    <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                        <!-- Dynamically show different SVG based on input -->
+                                        <template x-if="isFieldEmpty('project_name')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 text-green-500">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
+                                            </svg>
+                                        </template>
+
+                                        <template x-if="!isFieldEmpty('project_name')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
+                                                <!-- Default spinner SVG -->
+                                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                                            </svg>
+                                        </template>
+                                    </div>
+                                </div>
+                                <template x-if="isFieldEmpty('project_name')">
+                                    <p class="text-center text-base text-success mt-1">Looks Good!</p>
+                                </template>
+                                <template x-if="!isFieldEmpty('project_name')">
+                                    <p class="text-center text-base bg-gradient-to-r from-indigo-700 to-cyan-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-300 mt-1">A working title for your proposed application or system</p>
+                                </template>
+                            </div>
+                            <hr class="border-gray-200 dark:border-gray-700 my-4" />
+                            <div class="px-4 py-4 sm:col-span-2">
+                                <label class="block text-center font-bold text-lg sm:text-md md:text-xl tracking-tight bg-gradient-to-r from-cyan-600 to-fuchsia-700 bg-clip-text text-transparent dark:from-cyan-600 dark:to-cyan-700 mb-2">
+                                Estimated Project Budget (Optional)
+                                </label>
+                                <select                       
+                                    id="project_budget_selectable" 
+                                    x-model="projectBudget"  
+                                    @change="updateFormData()"
+                                    >
+                                    <template x-for="[value, label, description] in projectBudgetItems" :key="value">
+                                        <option :value="value" x-text="`${label}`"></option>
+                                    </template>
+                                </select>
+                                <template x-if="isFieldEmpty('project_budget')">
+                                    <p class="text-center text-base text-success mt-1">Looks Good!</p>
+                                </template>
+                                <template x-if="!isFieldEmpty('project_budget')">
+                                    <p class="text-center text-base bg-gradient-to-r from-indigo-700 to-cyan-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-300 mt-1">This helps us tailor our initial discussion more effectively</p>
+                                </template>
+                            </div>
+                            <hr class="border-gray-200 dark:border-gray-700 my-4" />
+                            <!-- Domain -->
+                            <div class="px-4 py-4 sm:col-span-2">
+                                <div 
+                                    x-transition:leave="transform transition ease-in blur-md opacity-0"
+                                    x-transition:leave-start="opacity-100 blur-none"
+                                    x-transition:leave-end="opacity-0 blur-md"
+                                    x-transition:enter="transform transition ease-out duration-500 translate-x-full"
+                                    x-transition:enter-start="opacity-0 translate-x-full"
+                                    x-transition:enter-end="opacity-100 translate-x-0"
+                                    >
+                                    <label class="block text-center font-bold text-lg sm:text-md md:text-xl tracking-tight bg-gradient-to-r from-cyan-600 to-fuchsia-700 bg-clip-text text-transparent dark:from-cyan-600 dark:to-cyan-700 mb-2">
+                                    Proposed Domain (Optional)
                                     </label>
                                     <div class="flex">
-                                        <input x-model="projectName" @input="updateFormData()" id="project_name" type="text" placeholder="E.g., DevDMV" class="form-input ltr:rounded-r-none rtl:rounded-l-none autofill:!bg-yellow-200" />
-                                        <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
-                                            <!-- Dynamically show different SVG based on input -->
-                                            <template x-if="isFieldEmpty('project_name')">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 text-green-500">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
-                                                </svg>
-                                            </template>
-                                            
-                                            <template x-if="!isFieldEmpty('project_name')">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
-                                                    <!-- Default spinner SVG -->
+                                        <input 
+                                        type="text"
+                                        x-model="searchedDomain" 
+                                        placeholder="E.g., yourproject.gov"
+                                        autocomplete="off"
+                                        required
+                                        class="form-input ltr:rounded-r-none rtl:rounded-l-none"/>
+                                        <div @click="searchDomain" class="cursor-pointer bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                            <button 
+                                                type="button"
+                                                @click="searchDomain"
+                                                x-show="!isLoading"
+                                                >        
+                                                🔍     
+                                            </button>
+                                            <button x-show="isLoading" type="button">
+                                                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
                                                     <line x1="12" y1="2" x2="12" y2="6"></line>
                                                     <line x1="12" y1="18" x2="12" y2="22"></line>
                                                     <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
@@ -105,258 +275,200 @@
                                                     <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
                                                     <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
                                                 </svg>
-                                            </template>
+                                            </button>
                                         </div>
-                                    </div>
-                                    <template x-if="isFieldEmpty('project_name')">
-                                        <p class="text-center text-lg font-semibold sm:text-md md:text-lg text-success mt-1">Looks Good!</p>
-                                    </template>
-                                    <template x-if="!isFieldEmpty('project_name')">
-                                        <p class="text-center text-lg font-semibold sm:text-md md:text-lg bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent 
-                                        dark:from-gray-300 dark:to-gray-500 mt-1">Pick a catchy name for your app</p>
-                                    </template>
-                                </div>
-                           
-                                
-                                <!-- Domain -->
-                                <div class="px-4 py-4 sm:col-span-2">
-                                    <div 
-                                        x-show="customDomainEnabled" 
-                                        x-transition:leave="transform transition ease-in blur-md opacity-0"
-                                        x-transition:leave-start="opacity-100 blur-none"
-                                        x-transition:leave-end="opacity-0 blur-md"
-                                        x-transition:enter="transform transition ease-out duration-500 translate-x-full"
-                                        x-transition:enter-start="opacity-0 translate-x-full"
-                                        x-transition:enter-end="opacity-100 translate-x-0"
-                                        >
-                                        <label class="block text-2xl font-extrabold sm:text-xl md:text-2xl tracking-tight text-black dark:text-white text-center mb-2" for="organization_name">
-                                        🌐 Custom Domain
-                                        </label>
-                                        <div class="flex">
-                                            <input 
-                                            type="text"
-                                            x-model="customDomain" 
-                                            placeholder="Search a domain"
-                                            autocomplete="off"
-                                            @change="handleInputChange"
-                                            required
-                                            class="form-input ltr:rounded-r-none rtl:rounded-l-none"/>
-                                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
-                                                <button 
-                                                    type="button"
-                                                    @click="searchDomain"
-                                                    x-show="!isLoading"
-                                                    >        
-                                                    🔍     
-                                                </button>
-                                                <button x-show="isLoading" type="button">
-                                                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
-                                                        <line x1="12" y1="2" x2="12" y2="6"></line>
-                                                        <line x1="12" y1="18" x2="12" y2="22"></line>
-                                                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-                                                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-                                                        <line x1="2" y1="12" x2="6" y2="12"></line>
-                                                        <line x1="18" y1="12" x2="22" y2="12"></line>
-                                                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-                                                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        </div>      
+                                    </div>    
+                                    <div x-show="openDomainDropdown" class="ltr:left-0 rtl:right-0 mx-auto" @click.outside="openDomainDropdown = false">
+                                        <div class="fixed inset-0 bg-[black]/60 z-[999] hidden overflow-y-auto" :class="open && '!block'">
+                                            <div class="flex items-start justify-center min-h-screen px-4" @click.self="open = false">
+                                                <div class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-5xl my-8">
+                                                    <div class="flex bg-[#fbfbfb] dark:bg-[#121c2c] items-center justify-between px-5 py-3">
+                                                        <label class="block text-center font-bold text-lg sm:text-md md:text-xl  font-black bg-gradient-to-r from-indigo-700 to-cyan-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-300 mb-2">
+                                                        Domain Search Results
+                                                        </label>
+                                                        <button type="button" class="text-white-dark hover:text-dark" @click="openDomainDropdown = false">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
+                                                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                                                            </svg>
+                                                        </button>
+                                                    </div>
 
-                                        
-                                        <template x-if="$store.projectFormStore.projectFormData.project_domain">
-                                            <p x-text="`Looks Good! Selected: ${$store.projectFormStore.projectFormData.project_domain}`" class="text-center text-lg font-semibold text-success mt-1"></p>
-                                        </template>
-                                        <template x-if="!$store.projectFormStore.projectFormData.project_domain">
-                                            <p class="text-center text-lg font-semibold bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent 
-                                            dark:from-gray-300 dark:to-gray-500 mt-1">Search and select a domain that fits your brand.</p>
-                                        </template>
-                                    </div>
-                                    <div 
-                                    x-show="!customDomainEnabled"
-                                    x-transition:leave="transform transition ease-in blur-md opacity-0"
-                                    x-transition:leave-start="opacity-100 blur-none"
-                                    x-transition:leave-end="opacity-0 blur-md"
-                                    x-transition:enter="transform transition ease-out duration-500 translate-x-full"
-                                    x-transition:enter-start="opacity-0 translate-x-full"
-                                    x-transition:enter-end="opacity-100 translate-x-0"
-                                    >
-                                        <label class="block text-2xl font-bold sm:text-xl md:text-2xl tracking-tight bg-gradient-to-r from-cyan-600 to-fuchsia-700 bg-clip-text text-transparent 
-                                        dark:from-cyan-600 dark:to-cyan-700 text-center" for="sub_domain">
-                                            🌐 Sub-Domain
-                                        </label>
-                                        <div class="flex">
-                                            <input 
-                                            type="text"
-                                            x-model="subDomain" 
-                                            placeholder="e.g., mybrand.dev-dmv.com"
-                                            autocomplete="off"
-                                            @change="handleInputChange(), autoUpdateProjectDomain()"
-                                            required
-                                            disabled
-                                            class="form-input ltr:rounded-r-none rtl:rounded-l-none">
-                                        </div> 
-                                        <p class="text-center text-lg font-semibold bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent 
-                                        dark:from-gray-300 dark:to-gray-500 mt-1">Autogenerated subdomain (e.g., mybrand.devdmv.com)</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- Domain Setup -->
-                            <div class="px-4 py-4 sm:col-span-2">
-                                <div class="flex items-center justify-center text-center gap-4">
-                                    <!-- Icon -->
-                                    <div class="flex items-center whitespace-nowrap">
-                                        <div class="ltr:mr-3 rtl:ml-3">
-                                            <label class="inline-flex items-center cursor-pointer">
-                                                <input type="checkbox" x-model="customDomainEnabled" id="platform_settings" class="sr-only peer" checked>
-                                                <div class="relative w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-cyan-600 dark:peer-checked:bg-cyan-600"></div>
-                                                <span class="ms-3 whitespace-nowrap text-xl font-bold sm:text-md md:text-xl bg-gradient-to-r from-gray-500 to-gray-500 bg-clip-text text-transparent 
-                                                dark:from-gray-300 dark:to-gray-500" :class="customDomainEnabled ? 'text-primary' : 'text-gray-600'" x-text="customDomainEnabled ? 'Use a custom domain' : 'Use a subdomain'" ></span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div> 
-                        </div>
-                        <div class="relative md:w-7/12 md:pl-12">
-                            <div class="grid grid-cols-1 justify-center text-center rounded-md">
-                                <div class="divide-y divide-white-light dark:divide-dark">
-                                    <div class="max-w-3xl mx-auto">  
-                                        <div x-show="!openDomainDropdown">
-                                            <div class="grid min-h-[140px] w-full place-items-center overflow-x-scroll rounded-lg lg:overflow-visible">
-                                                <figure class="relative w-full h-96">
-                                                    <img 
-                                                        class="object-cover object-center w-full h-full rounded-xl"
-                                                        src="/media/default_images/default-category-image.png"
-                                                        alt="Category Image" />
-                                                    <figcaption x-show="$store.projectFormStore.projectFormData.project_name.length > 3 || $store.projectFormStore.projectFormData.project_domain.length > 3" class="absolute bottom-1 left-2/4 flex w-[calc(100%-4rem)] -translate-x-2/4 justify-center rounded-xl rounded-2xl border border-gray-800 dark:border-gray-800 bg-slate-900 py-4 px-6 shadow-lg shadow-black/5 saturate-200 backdrop-blur-sm">
-                                                        <div class="inset-0 z-10 flex flex-col items-center justify-end gap-2 bg-linear-to-t from-neutral-950/85 to-transparent text-center">
-                                                            <h3 x-text=$store.projectFormStore.projectFormData.project_name  class="w-full text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-gray-400 to-cyan-400 dark:from-cyan-600 dark:to-gray-600 bg-clip-text text-transparent" ></h3>
-                                                            <p x-text="$store.projectFormStore.projectFormData.project_domain" class="w-full font-bold text-lg sm:text-md md:text-xl font-extrabold tracking-tight bg-gradient-to-r from-gray-400 to-gray-400 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-500" ></p>
-                                                        </div>
-                                                    </figcaption>  
-                                                </figure>
-                                            </div>               
-                                        </div>
-                                        <div x-show="openDomainDropdown" class="ltr:left-0 rtl:right-0 mx-auto overflow-y-auto" style="max-height: 30rem;">
-                                            <div class="flex items-center justify-between px-5 py-3">
-                                                <h2 class="text-2xl font-extrabold text-gray-900 dark:text-white justify-center">
-                                                    🚆 Select Domain
-                                                </h2>
-                                                <button type="button" class="text-white-dark hover:text-dark" @click="openDomainDropdown = false">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
-                                                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                                                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                                                    </svg>
-                                                </button>
-                                            </div>
-
-                                            <table id="domainsTable" class="table-auto whitespace-nowrap table-hoverx w-full hover:border-collapse">
-                                                <thead>
-                                                    <tr>
-                                                        <th></th>
-                                                        <th class="cursor-pointer text-left">
-                                                            <div class="flex items-center">
-                                                                Domain
-                                                            </div>
-                                                        </th>
-                                                        <th class="cursor-pointer text-left">
-                                                            <div class="flex items-center">
-                                                                TLD
-                                                            </div>
-                                                        </th>
-                                                        <th class="cursor-pointer text-center">
-                                                            <div class="flex items-center justify-center">
-                                                                Status
-                                                            </div>
-                                                        </th>
-                                                        <th class="cursor-pointer text-center">
-                                                            <div class="flex items-center justify-center">
-                                                                Price
-                                                            </div>
-                                                        </th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <!-- Loop through the domain list of dictionaries and render the table rows -->
-                                                    <template x-for="(item, index) in domainList" :key="item.index">
-                                                        <tr class="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 border" 
-                                                            :class="{
-                                                                'border-blue-500 text-blue-500 bg-primary/10 dark:bg-gray-700': projectDomain === item.domain_name,
-                                                                'animate__animated animate__zoomInRight': projectDomain === item.domain 
-                                                            }"
-                                                            @click="selectDomain(item)"
-                                                            @animationend="animationItem = null">
-                                                            <td>  
-                                                                <div class="whitespace-nowrap text-center">
-                                                                    <p class="mt-2 text-sm font-semibold"
-                                                                    :class="{'text-blue-500' : projectDomain === item.domain_name}">
-                                                                        <span x-text="item.index"></span>
-                                                                    </p>
-                                                                </div>
-                                                            </td>
-                                                            <td>
-                                                                <div class="flex items-center whitespace-nowrap">
-                                                                    <div class="ltr:mr-3 rtl:ml-3" x-tooltip="Star" data-placement="top" role="tooltip">
-                                                                        <button 
-                                                                            type="button" 
-                                                                            class="flex items-center enabled:hover:text-warning disabled:opacity-60 text-warning">
-                                                                            <!-- Star icon -->
-                                                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 fill-warning">
-                                                                                <path d="M9.15316 5.40838C10.4198 3.13613 11.0531 2 12 2C12.9469 2 13.5802 3.13612 14.8468 5.40837L15.1745 5.99623C15.5345 6.64193 15.7144 6.96479 15.9951 7.17781C16.2757 7.39083 16.6251 7.4699 17.3241 7.62805L17.9605 7.77203C20.4201 8.32856 21.65 8.60682 21.9426 9.54773C22.2352 10.4886 21.3968 11.4691 19.7199 13.4299L19.2861 13.9372C18.8096 14.4944 18.5713 14.773 18.4641 15.1177C18.357 15.4624 18.393 15.8341 18.465 16.5776L18.5306 17.2544C18.7841 19.8706 18.9109 21.1787 18.1449 21.7602C17.3788 22.3417 16.2273 21.8115 13.9243 20.7512L13.3285 20.4768C12.6741 20.1755 12.3469 20.0248 12 20.0248C11.6531 20.0248 11.3259 20.1755 10.6715 20.4768L10.0757 20.7512C7.77268 21.8115 6.62118 22.3417 5.85515 21.7602C5.08912 21.1787 5.21588 19.8706 5.4694 17.2544L5.53498 16.5776C5.60703 15.8341 5.64305 15.4624 5.53586 15.1177C5.42868 14.773 5.19043 14.4944 4.71392 13.9372L4.2801 13.4299C2.60325 11.4691 1.76482 10.4886 2.05742 9.54773C2.35002 8.60682 3.57986 8.32856 6.03954 7.77203L6.67589 7.62805C7.37485 7.4699 7.72433 7.39083 8.00494 7.17781C8.28555 6.96479 8.46553 6.64194 8.82547 5.99623L9.15316 5.40838Z" stroke="currentColor" stroke-width="1.5"></path>
+                                                    <div class="relative my-7 text-center md:mb-9">
+                                                        <div class="relative px-2">
+                                                            <div class="flex w-full items-center justify-center sm:w-auto">
+                                                                <div class="flex items-center ltr:mr-4 rtl:ml-4">  
+                                                                    <div class="ltr:mr-4 rtl:ml-4" x-tooltip="Settings" data-placement="top" role="tooltip">
+                                                                        <button type="button" class="hover:text-primary">
+                                                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6">
+                                                                                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"></circle>
+                                                                                <path opacity="0.5" d="M13.7654 2.15224C13.3978 2 12.9319 2 12 2C11.0681 2 10.6022 2 10.2346 2.15224C9.74457 2.35523 9.35522 2.74458 9.15223 3.23463C9.05957 3.45834 9.0233 3.7185 9.00911 4.09799C8.98826 4.65568 8.70226 5.17189 8.21894 5.45093C7.73564 5.72996 7.14559 5.71954 6.65219 5.45876C6.31645 5.2813 6.07301 5.18262 5.83294 5.15102C5.30704 5.08178 4.77518 5.22429 4.35436 5.5472C4.03874 5.78938 3.80577 6.1929 3.33983 6.99993C2.87389 7.80697 2.64092 8.21048 2.58899 8.60491C2.51976 9.1308 2.66227 9.66266 2.98518 10.0835C3.13256 10.2756 3.3397 10.437 3.66119 10.639C4.1338 10.936 4.43789 11.4419 4.43786 12C4.43783 12.5581 4.13375 13.0639 3.66118 13.3608C3.33965 13.5629 3.13248 13.7244 2.98508 13.9165C2.66217 14.3373 2.51966 14.8691 2.5889 15.395C2.64082 15.7894 2.87379 16.193 3.33973 17C3.80568 17.807 4.03865 18.2106 4.35426 18.4527C4.77508 18.7756 5.30694 18.9181 5.83284 18.8489C6.07289 18.8173 6.31632 18.7186 6.65204 18.5412C7.14547 18.2804 7.73556 18.27 8.2189 18.549C8.70224 18.8281 8.98826 19.3443 9.00911 19.9021C9.02331 20.2815 9.05957 20.5417 9.15223 20.7654C9.35522 21.2554 9.74457 21.6448 10.2346 21.8478C10.6022 22 11.0681 22 12 22C12.9319 22 13.3978 22 13.7654 21.8478C14.2554 21.6448 14.6448 21.2554 14.8477 20.7654C14.9404 20.5417 14.9767 20.2815 14.9909 19.902C15.0117 19.3443 15.2977 18.8281 15.781 18.549C16.2643 18.2699 16.8544 18.2804 17.3479 18.5412C17.6836 18.7186 17.927 18.8172 18.167 18.8488C18.6929 18.9181 19.2248 18.7756 19.6456 18.4527C19.9612 18.2105 20.1942 17.807 20.6601 16.9999C21.1261 16.1929 21.3591 15.7894 21.411 15.395C21.4802 14.8691 21.3377 14.3372 21.0148 13.9164C20.8674 13.7243 20.6602 13.5628 20.3387 13.3608C19.8662 13.0639 19.5621 12.558 19.5621 11.9999C19.5621 11.4418 19.8662 10.9361 20.3387 10.6392C20.6603 10.4371 20.8675 10.2757 21.0149 10.0835C21.3378 9.66273 21.4803 9.13087 21.4111 8.60497C21.3592 8.21055 21.1262 7.80703 20.6602 7C20.1943 6.19297 19.9613 5.78945 19.6457 5.54727C19.2249 5.22436 18.693 5.08185 18.1671 5.15109C17.9271 5.18269 17.6837 5.28136 17.3479 5.4588C16.8545 5.71959 16.2644 5.73002 15.7811 5.45096C15.2977 5.17191 15.0117 4.65566 14.9909 4.09794C14.9767 3.71848 14.9404 3.45833 14.8477 3.23463C14.6448 2.74458 14.2554 2.35523 13.7654 2.15224Z" stroke="currentColor" stroke-width="2"></path>
                                                                             </svg>
                                                                         </button>
                                                                     </div>
-                                                                    <div class="whitespace-nowrap">
-                                                                        <h3 class="text-xl font-bold"
-                                                                        x-text="item.domain_name"></h3>
-                                                                        <p class="text-sm" x-text="item.domain_name"
-                                                                        class="{'text-blue-500' : projectDomain === item.domain_name}"></p>
+                                                                    <div class="group relative">
+                                                                        <div class="flex">
+                                                                            <input 
+                                                                            type="text"
+                                                                            x-model="projectDomain" 
+                                                                            placeholder="Search for a domain"
+                                                                            autocomplete="off"
+                                                                            required
+                                                                            class="peer form-input ltr:rounded-r-none rtl:rounded-l-none"/>
+                                                                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                                                                <button 
+                                                                                    type="button"
+                                                                                    @click="searchDomain"
+                                                                                    x-show="!isLoading"
+                                                                                    >        
+                                                                                    🔍     
+                                                                                </button>
+                                                                                <button x-show="isLoading" type="button">
+                                                                                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
+                                                                                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                                                                                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                                                                                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                                                                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                                                                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                                                                                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                                                                                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                                                                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                                                                                    </svg>
+                                                                                </button>
+                                                                            </div>
+                                                                        </div>   
                                                                     </div>
                                                                 </div>
-                                                            </td>
-                                                            <td>
-                                                                <div class="whitespace-nowrap">
-                                                                    <p class="text-sm" x-text="item.tld"
-                                                                    class="{'text-blue-500' : projectDomain === item.domain_name}"></p>
+                                                                <div class="flex items-center">
+                                                                    <div x-tooltip="Help" data-placement="top" role="tooltip">
+                                                                        <button type="button" class="hover:text-primary">
+                                                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6">
+                                                                                <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"></circle>
+                                                                                <path d="M10.125 8.875C10.125 7.83947 10.9645 7 12 7C13.0355 7 13.875 7.83947 13.875 8.875C13.875 9.56245 13.505 10.1635 12.9534 10.4899C12.478 10.7711 12 11.1977 12 11.75V13" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                                                                <circle cx="12" cy="16" r="1" fill="currentColor"></circle>
+                                                                            </svg>
+                                                                        </button>
+                                                                    </div>
                                                                 </div>
-                                                            </td>
-                                                            <td class="text-center">
-                                                                <span 
-                                                                    class="badge shadow-md dark:group-hover:bg-transparent"
-                                                                    :class="item.status === 'available' ? 'bg-success' : 'bg-danger'"
-                                                                    x-text="item.status === 'available' ? 'Available' : 'NA'">
-                                                                </span>
-                                                            </td>
-                                                            <td class="text-center">
-                                                                <span 
-                                                                    class="badge badge-outline-success" 
-                                                                    :class="{'badge-outline-info' : projectDomain === item.domain_name}"
-                                                                    x-text="item.price === 0 ? 'Free' : `$ ${item.price}`">
-                                                                </span>
-                                                            </td>
-                                                        </tr>
-                                                    </template>
-                                                </tbody>
-                                            </table>
-                                            <div class="mt-5 flex items-center justify-center">
-                                                <button type="button" class="btn btn-info my-5" @click="loadMoreDomains" x-show="!isLoading" :disabled="customDomain.length < 3" >
-                                                    Load more
-                                                </button>
-                                                <button type="button" class="btn btn-info my-5" x-show="isLoading">
-                                                    <span class="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-white border-l-transparent align-middle ltr:mr-4 rtl:ml-4"></span>Loading
-                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="rounded-xl bg-white shadow-2xl shadow-gray-600/20 transition duration-500 dark:bg-gray-900 dark:shadow-none">
+                                                        <div class="rounded-xl">
+                                                            <table id="domainsTable" class="table-auto whitespace-nowrap table-hoverx w-full hover:border-collapse">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th></th>
+                                                                        <th class="cursor-pointer text-left">
+                                                                            <div class="flex items-center">
+                                                                                Domain
+                                                                            </div>
+                                                                        </th>
+                                                                        <th class="cursor-pointer text-left">
+                                                                            <div class="flex items-center">
+                                                                                TLD
+                                                                            </div>
+                                                                        </th>
+                                                                        <th class="cursor-pointer text-center">
+                                                                            <div class="flex items-center justify-center">
+                                                                                Status
+                                                                            </div>
+                                                                        </th>
+                                                                        <th class="cursor-pointer text-center">
+                                                                            <div class="flex items-center justify-center">
+                                                                                Price
+                                                                            </div>
+                                                                        </th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <!-- Loop through the domain list of dictionaries and render the table rows -->
+                                                                    <template x-for="(item, index) in searchedDomainList" :key="item.index">
+                                                                        <tr class="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 border" 
+                                                                            :class="{
+                                                                                'border-blue-500 text-blue-500 bg-primary/10 dark:bg-gray-700': projectDomain === item.domain_name,
+                                                                                'animate__animated animate__zoomInRight': projectDomain === item.domain 
+                                                                            }"
+                                                                            @click="selectDomain(item)"
+                                                                            @animationend="animationItem = null">
+                                                                            <td>  
+                                                                                <div class="whitespace-nowrap text-center">
+                                                                                    <p class="mt-2 text-sm font-semibold"
+                                                                                    :class="{'text-blue-500' : projectDomain === item.domain_name}">
+                                                                                        <span x-text="item.index"></span>
+                                                                                    </p>
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                <div class="flex items-center whitespace-nowrap">
+                                                                                    <div class="ltr:mr-3 rtl:ml-3" x-tooltip="Star" data-placement="top" role="tooltip">
+                                                                                        <button 
+                                                                                            type="button" 
+                                                                                            class="flex items-center enabled:hover:text-warning disabled:opacity-60 text-warning">
+                                                                                            <!-- Star icon -->
+                                                                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 fill-warning">
+                                                                                                <path d="M9.15316 5.40838C10.4198 3.13613 11.0531 2 12 2C12.9469 2 13.5802 3.13612 14.8468 5.40837L15.1745 5.99623C15.5345 6.64193 15.7144 6.96479 15.9951 7.17781C16.2757 7.39083 16.6251 7.4699 17.3241 7.62805L17.9605 7.77203C20.4201 8.32856 21.65 8.60682 21.9426 9.54773C22.2352 10.4886 21.3968 11.4691 19.7199 13.4299L19.2861 13.9372C18.8096 14.4944 18.5713 14.773 18.4641 15.1177C18.357 15.4624 18.393 15.8341 18.465 16.5776L18.5306 17.2544C18.7841 19.8706 18.9109 21.1787 18.1449 21.7602C17.3788 22.3417 16.2273 21.8115 13.9243 20.7512L13.3285 20.4768C12.6741 20.1755 12.3469 20.0248 12 20.0248C11.6531 20.0248 11.3259 20.1755 10.6715 20.4768L10.0757 20.7512C7.77268 21.8115 6.62118 22.3417 5.85515 21.7602C5.08912 21.1787 5.21588 19.8706 5.4694 17.2544L5.53498 16.5776C5.60703 15.8341 5.64305 15.4624 5.53586 15.1177C5.42868 14.773 5.19043 14.4944 4.71392 13.9372L4.2801 13.4299C2.60325 11.4691 1.76482 10.4886 2.05742 9.54773C2.35002 8.60682 3.57986 8.32856 6.03954 7.77203L6.67589 7.62805C7.37485 7.4699 7.72433 7.39083 8.00494 7.17781C8.28555 6.96479 8.46553 6.64194 8.82547 5.99623L9.15316 5.40838Z" stroke="currentColor" stroke-width="2"></path>
+                                                                                            </svg>
+                                                                                        </button>
+                                                                                    </div>
+                                                                                    <div class="whitespace-nowrap">
+                                                                                        <h3 class="text-xl font-bold"
+                                                                                        x-text="item.domain_name"></h3>
+                                                                                        <p class="text-sm" x-text="item.domain_name"
+                                                                                        class="{'text-blue-500' : projectDomain === item.domain_name}"></p>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                <div class="whitespace-nowrap">
+                                                                                    <p class="text-sm" x-text="item.tld"
+                                                                                    class="{'text-blue-500' : projectDomain === item.domain_name}"></p>
+                                                                                </div>
+                                                                            </td>
+                                                                            <td class="text-center">
+                                                                                <span 
+                                                                                    class="badge shadow-md dark:group-hover:bg-transparent"
+                                                                                    :class="item.status === 'available' ? 'bg-success' : 'bg-danger'"
+                                                                                    x-text="item.status === 'available' ? 'Available' : 'NA'">
+                                                                                </span>
+                                                                            </td>
+                                                                            <td class="text-center">
+                                                                                <span 
+                                                                                    class="badge badge-outline-success" 
+                                                                                    :class="{'badge-outline-info' : projectDomain === item.domain_name}"
+                                                                                    x-text="item.price === 0 ? 'Free' : `$ ${item.price}`">
+                                                                                </span>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </template>
+                                                                </tbody>
+                                                            </table>
+                                                            <div class="mt-5 flex items-center justify-center">
+                                                                <button type="button" class="btn btn-info my-5" @click="loadMoreDomains" x-show="!isLoading" :disabled="projectDomain.length < 3" >
+                                                                    Load more
+                                                                </button>
+                                                                <button type="button" class="btn btn-info my-5" x-show="isLoading">
+                                                                    <span class="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-white border-l-transparent align-middle ltr:mr-4 rtl:ml-4"></span>Loading
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>    
+                                                </div>
                                             </div>
-                                      
-                                        </div>
-                                    </div>              
+                                        </div>         
+                                    </div>                                  
+                                    <template x-if="validateDomain(searchedDomain)">
+                                        <p x-text="`Entered: ${searchedDomain}. Click on the search button to confirm availability`" class="text-center text-base text-primary mt-1"></p>
+                                    </template>
+                                    <template x-if="!validateDomain(searchedDomain)">
+                                        <p class="text-center text-base bg-gradient-to-r from-indigo-700 to-cyan-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-300 mt-1">Search and select a domain that fits your brand</p>
+                                    </template>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
+			</div>
+		</div>
+	</div>
 </section>

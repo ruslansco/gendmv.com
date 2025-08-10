@@ -8,7 +8,7 @@ from django.db import transaction
 from django.utils import timezone
 from decimal import Decimal
 from .models import User, Project, Template, ProjectType, TemplateImage, UserSubscription, ProjectFeature, ProjectFeatureSelection
-from .choices import CATEGORY_CHOICES, PROJECT_STATUS_CHOICES, WEB_PLATFORM_CHOICES, SUBSCRIPTION_CHOICES
+from .choices import CATEGORY_CHOICES, PROJECT_STATUS_CHOICES, WEB_PLATFORM_CHOICES, SUBSCRIPTION_CHOICES, PROJECT_GOAL_CHOICES, ORG_TYPE_CHOICES, ESTIMATED_BUDGET_CHOICES, INDUSTRY_CHOICES
 import re
 import json
 import requests
@@ -401,9 +401,161 @@ class NewMessageForm(forms.Form):
 class Step1Form(forms.ModelForm):
     class Meta:
         model = Project
+        fields = ['goal', 'description', 'organization_type']  # No fields in step 1 — assignment is done manually
+
+    def __init__(self, *args, **kwargs):
+        self.owner = kwargs.pop('owner', None)  # <-- add this
+        super().__init__(*args, **kwargs)
+
+    def clean_goal(self):
+        goal = self.cleaned_data.get('goal')
+        if not goal:
+            raise forms.ValidationError("Project goal is required.")
+        if goal not in dict(PROJECT_GOAL_CHOICES).keys():
+            raise forms.ValidationError("Invalid project goal.")
+        return goal
+    
+    def clean_description(self):
+        description = self.cleaned_data.get('description')
+        if not description:
+            raise forms.ValidationError("Project description is required.")
+        if len(description) < 10:
+            raise forms.ValidationError("Project description must be at least 10 characters long.")
+        return description
+    
+    def clean_organization_type(self):
+        organization_type = self.cleaned_data.get('organization_type')
+        if not organization_type:
+            raise forms.ValidationError("Organization type is required.")
+        if organization_type not in dict(ORG_TYPE_CHOICES).keys():
+            raise forms.ValidationError("Invalid organization type.")
+        return organization_type
+    
+    def generate_project_name(self):
+        if not self.owner:
+            raise ValueError("User is required to generate project name.")
+        project_count = Project.objects.filter(owner=self.owner).count()
+        return f"Untitled App {project_count + 1}"
+    
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+
+        # Automatically generate a project name if it's not provided
+        #if not instance.project_name:
+           #instance.project_name = self.generate_project_name()
+
+        if commit:
+            instance.save()
+        return instance
+    
+    
+class Step2Form(forms.ModelForm):
+    class Meta:
+        model = Project
+        fields = ['organization_name', 'organization_industry', 'project_name']
+
+    def __init__(self, *args, **kwargs):
+        self.owner = kwargs.pop('owner', None)  # <-- add this
+        super().__init__(*args, **kwargs)
+        #self.fields['platform'].choices = WEB_PLATFORM_CHOICES
+
+    def clean_organization_name(self):
+        organization_name = self.cleaned_data.get('organization_name')
+        if not organization_name:
+            raise forms.ValidationError("Organization name is required.")
+        if len(organization_name) < 3:
+            raise forms.ValidationError("Organization name must be at least 3 characters long.")
+        return organization_name
+    
+    def clean_organization_industry(self):
+        organization_industry = self.cleaned_data.get('organization_industry')
+        if not organization_industry:
+            raise forms.ValidationError("Organization industry is required.")
+        if organization_industry not in dict(INDUSTRY_CHOICES).keys():
+            raise forms.ValidationError("Invalid organization industry.")
+        return organization_industry
+
+    def clean_project_name(self):
+        project_name = self.cleaned_data.get('project_name')
+        if not project_name:
+            raise forms.ValidationError("Project name is required.")
+        if len(project_name) < 3:
+            raise forms.ValidationError("Project name must be at least 3 characters long.")
+        # Automatically generate a project name if it's not provided
+        #if not project_name.strip():
+        #    project_name = self.generate_project_name()
+        return project_name
+
+    def clean_project_budget_slug(self):
+        estimated_budget = self.cleaned_data.get('project_budget_slug')
+        if not estimated_budget:
+            raise forms.ValidationError("Project budget is required.")
+        if estimated_budget not in dict(ESTIMATED_BUDGET_CHOICES).keys():
+            raise forms.ValidationError("Invalid project budget.")
+        return estimated_budget
+
+    def clean_organization_url(self):
+        organization_url = self.cleaned_data.get('organization_url')
+        if organization_url and not re.match(r'^(https?://)?(www\.)?[a-zA-Z0-9-]+\.[a-zA-Z]{2,6}(/.*)?$', organization_url):
+            raise forms.ValidationError('Enter a valid URL (e.g., https://example.com).')
+        return organization_url
+    
+    # Validation for custom domain
+    def clean_project_domain(self):
+        domain = self.cleaned_data.get('project_domain')
+        if domain:
+            # Basic domain validation using a regex
+            domain_regex = re.compile(
+                r'^(?:[a-zA-Z0-9]'  # First character of the domain
+                r'(?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+'  # Subdomain + Domain name
+                r'[a-zA-Z]{2,6}$'  # Top-level domain (like .com, .net)
+            )
+            if not domain_regex.match(domain):
+                raise forms.ValidationError('Enter a valid domain name (e.g., example.com).')
+            if Project.objects.filter(domain=domain).exclude(id=self.instance.id).exists():
+                raise forms.ValidationError('This domain is already in use.')
+        return domain
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+
+        if commit:
+            instance.save()
+        return instance
+
+    
+class Step3Form(forms.Form):
+    selected_features = forms.JSONField(required=False)
+
+    def clean_selected_features(self):
+        features = self.cleaned_data.get('selected_features', [])
+        if not isinstance(features, list):
+            raise ValidationError('Features must be a list.')
+        for feature in features:
+            try:
+                ProjectFeature.objects.get(uuid=feature['uuid'])
+                Decimal(str(feature['price']))
+            except (ProjectFeature.DoesNotExist, KeyError, ValueError):
+                raise ValidationError(f'Invalid feature data: {feature}')
+        return features
+
+    def save(self, project):
+        features = self.cleaned_data['selected_features']
+        for feature_data in features:
+            feature = ProjectFeature.objects.get(uuid=feature_data['uuid'])
+            ProjectFeatureSelection.objects.update_or_create(
+                project=project, feature=feature,
+                defaults={'price_at_selection': Decimal(str(feature_data['price'])), 'pricing_type': feature.pricing_type}
+            )
+        project.save()
+
+
+class Step4Form(forms.ModelForm):
+    class Meta:
+        model = Project
         fields = ['project_name', 'project_type', 'description', 'template', 'platform', 'domain',
                   'organization_name', 'organization_type', 'organization_industry', 'organization_address',
-                  'organization_email', 'organization_phone', 'organization_url', 'payment_type']
+                  'contact_email', 'contact_phone', 'organization_url', 'payment_type']
 
     def __init__(self, *args, **kwargs):
         self.owner = kwargs.pop('owner', None)
@@ -436,35 +588,11 @@ class Step1Form(forms.ModelForm):
             project.save()
         return project
 
-class Step2Form(forms.Form):
-    selected_features = forms.JSONField(required=False)
 
-    def clean_selected_features(self):
-        features = self.cleaned_data.get('selected_features', [])
-        if not isinstance(features, list):
-            raise ValidationError('Features must be a list.')
-        for feature in features:
-            try:
-                ProjectFeature.objects.get(uuid=feature['uuid'])
-                Decimal(str(feature['price']))
-            except (ProjectFeature.DoesNotExist, KeyError, ValueError):
-                raise ValidationError(f'Invalid feature data: {feature}')
-        return features
-
-    def save(self, project):
-        features = self.cleaned_data['selected_features']
-        for feature_data in features:
-            feature = ProjectFeature.objects.get(uuid=feature_data['uuid'])
-            ProjectFeatureSelection.objects.update_or_create(
-                project=project, feature=feature,
-                defaults={'price_at_selection': Decimal(str(feature_data['price'])), 'pricing_type': feature.pricing_type}
-            )
-        project.save()
-
-class Step3Form(forms.ModelForm):
+class Step5Form(forms.ModelForm):
     class Meta:
         model = UserSubscription
-        fields = ['subscription_plan', 'base_price', 'features']
+        fields = ['subscription_plan', 'base_price', 'features_and_upgrades']
 
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop('user', None)
@@ -472,13 +600,13 @@ class Step3Form(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
     def clean_features(self):
-        features = self.cleaned_data.get('features', {})
-        for uuid, price in features.items():
+        features_and_upgrades = self.cleaned_data.get('features_and_upgrades', {})
+        for uuid, price in features_and_upgrades.items():
             if not ProjectFeature.objects.filter(uuid=uuid, pricing_type='recurring').exists():
                 raise ValidationError(f'Invalid recurring feature UUID: {uuid}')
             if price < 0:
                 raise ValidationError(f'Price for feature {uuid} cannot be negative.')
-        return features
+        return features_and_upgrades    
 
     def save(self, commit=True):
         subscription = super().save(commit=False)
@@ -516,7 +644,7 @@ class ProjectForm(forms.ModelForm):
         fields = [
             'project_name', 'project_type', 'description', 'template', 'platform', 'domain',
             'status', 'organization_name', 'organization_type', 'organization_industry',
-            'organization_address', 'organization_email', 'organization_phone', 'organization_url',
+            'organization_address', 'contact_email', 'contact_phone', 'organization_url',
             'payment_type'
         ]
 
@@ -624,8 +752,8 @@ class ProjectForm(forms.ModelForm):
 class SubscriptionForm(forms.ModelForm):
     class Meta:
         model = UserSubscription
-        fields = ['subscription_plan', 'base_price', 'features']  # Changed 'price' to 'base_price'
-        
+        fields = ['subscription_plan', 'base_price', 'features_and_upgrades']  # Changed 'price' to 'base_price'
+
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
@@ -649,11 +777,11 @@ class SubscriptionForm(forms.ModelForm):
             raise forms.ValidationError("Base price cannot be negative.")
         # Ensure base_price is 0 for one-time base packages, handled elsewhere
         return base_price
-    
-    def clean_features(self):
-        features = self.cleaned_data.get('features')
+
+    def clean_features_and_upgrades(self):
+        features_and_upgrades = self.cleaned_data.get('features_and_upgrades')
         try:
-            features_dict = features if isinstance(features, dict) else json.loads(features)
+            features_dict = features_and_upgrades if isinstance(features_and_upgrades, dict) else json.loads(features_and_upgrades)
             for uuid, price in features_dict.items():
                 if not ProjectFeature.objects.filter(uuid=uuid, pricing_type='recurring').exists():
                     raise forms.ValidationError(f"Invalid recurring feature UUID: {uuid}")
@@ -709,7 +837,7 @@ class ProjectForm(forms.ModelForm):
         fields = [
             'project_name', 'project_type', 'description', 'template', 'platform', 'domain',
             'status', 'organization_name', 'organization_type', 'organization_industry',
-            'organization_address', 'organization_email', 'organization_phone', 'organization_url',
+            'organization_address', 'contact_email', 'contact_phone', 'organization_url',
             'payment_type'
         ]
 
@@ -817,7 +945,7 @@ class ProjectForm(forms.ModelForm):
 class SubscriptionForm(forms.ModelForm):
     class Meta:
         model = UserSubscription
-        fields = ['subscription_plan', 'base_price', 'features']  # Changed 'price' to 'base_price'
+        fields = ['subscription_plan', 'base_price', 'features_and_upgrades']  # Changed 'price' to 'base_price'
         
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop('user', None)
@@ -842,11 +970,11 @@ class SubscriptionForm(forms.ModelForm):
             raise forms.ValidationError("Base price cannot be negative.")
         # Ensure base_price is 0 for one-time base packages, handled elsewhere
         return base_price
-    
-    def clean_features(self):
-        features = self.cleaned_data.get('features')
+
+    def clean_features_and_upgrades(self):
+        features_and_upgrades = self.cleaned_data.get('features_and_upgrades')
         try:
-            features_dict = features if isinstance(features, dict) else json.loads(features)
+            features_dict = features_and_upgrades if isinstance(features_and_upgrades, dict) else json.loads(features_and_upgrades)
             for uuid, price in features_dict.items():
                 if not ProjectFeature.objects.filter(uuid=uuid, pricing_type='recurring').exists():
                     raise forms.ValidationError(f"Invalid recurring feature UUID: {uuid}")
@@ -869,7 +997,7 @@ class SubscriptionForm(forms.ModelForm):
         subscription.payment_status = 'active'
         
         # Features are already cleaned and set via form data
-        subscription.features = self.cleaned_data['features']
+        subscription.features_and_upgrades = self.cleaned_data['features_and_upgrades']
         
         # Base price is set from form data
         subscription.base_price = self.cleaned_data['base_price']

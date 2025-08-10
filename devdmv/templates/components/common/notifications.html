@@ -32,7 +32,7 @@
                         </div>
                         <div class="flex flex-col gap-2">
                             <h2 x-show="notification.title" class="text-sky-500 text-lg font-bold" capitalize" x-text="notification.title"></h2>
-                            <p x-show="notification.message" class="text-lg font-bold text-gray-300" x-text="notification.message"></p>
+                            <p x-show="notification.message" class="text-lg sm:text-md md:text-xl font-bold tracking-tight leading-tight mb-2 text-white drop-shadow-md" x-text="notification.message"></p>
                         </div>
                         <button type="button" class="ml-auto" @click="isVisible = false; removeNotification(notification.id)">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" class="size-5 shrink-0 text-gray-300" aria-hidden="true">
@@ -65,7 +65,7 @@
                         </div>
                         <div class="flex flex-col gap-2">
                             <h2 x-show="notification.title" class="text-green-500 text-xl font-bold" capitalize" x-text="notification.title"></h2>
-                            <p x-show="notification.message" class="text-lg font-bold text-gray-300" x-text="notification.message"></p>
+                            <p x-show="notification.message" class="text-lg sm:text-md md:text-xl font-bold tracking-tight leading-tight mb-2 text-white drop-shadow-md" x-text="notification.message"></p>
                         </div>
                         <button type="button" class="ml-auto" @click="isVisible = false; removeNotification(notification.id)">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" class="size-5 shrink-0 text-gray-300" aria-hidden="true">
@@ -98,7 +98,7 @@
                         </div>
                         <div class="flex flex-col gap-2">
                             <h2 x-show="notification.title" class="text-amber-500 text-xl font-bold" capitalize" x-text="notification.title"></h2>
-                            <p x-show="notification.message" class="text-lg font-bold text-gray-300" x-text="notification.message"></p>
+                            <p x-show="notification.message" class="text-lg sm:text-md md:text-xl font-bold tracking-tight leading-tight mb-2 text-white drop-shadow-md" x-text="notification.message"></p>
                         </div>
                         <button type="button" class="ml-auto" @click="isVisible = false; removeNotification(notification.id)">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" class="size-5 shrink-0 text-gray-300" aria-hidden="true">
@@ -131,7 +131,7 @@
                         </div>
                         <div class="flex flex-col gap-2">
                             <h2 x-show="notification.title" class="text-red-500 text-xl font-bold" capitalize" x-text="notification.title"></h2>
-                            <p x-show="notification.message" class="text-lg font-bold text-gray-300" x-text="notification.message"></p>
+                            <p x-show="notification.message" class="text-lg sm:text-md md:text-xl font-bold tracking-tight leading-tight mb-2 text-white drop-shadow-md" x-text="notification.message"></p>
                         </div>
                         <button type="button" class="ml-auto" @click="isVisible = false; removeNotification(notification.id)">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" class="size-5 shrink-0 text-gray-300" aria-hidden="true">
@@ -168,7 +168,7 @@
                                         class="text-red-500 text-xl font-bold"  
                                         x-text="notification.sender?.name || 'Unknown Sender'"></h3>
                                     <p x-show="notification.message" 
-                                    class="text-lg font-bold text-gray-300"
+                                    class="text-lg sm:text-md md:text-xl font-bold tracking-tight leading-tight mb-2 text-white drop-shadow-md"
                                     x-text="notification.message"></p>
                                     <div class="flex items-center gap-4">
                                         <button type="button" 
@@ -236,7 +236,6 @@ document.addEventListener("alpine:init", () => {
                     this.soundEffect = false;
                 });
             }
-            console.log(this.notifications);
         },
 
         removeNotification(id) {
@@ -262,7 +261,7 @@ document.addEventListener("alpine:init", () => {
                         variant = 'success';
                         title = 'Success!';
                         break;
-                    case 'error':
+                    case 'danger':
                         variant = 'danger';
                         title = 'Oops!';
                         break;

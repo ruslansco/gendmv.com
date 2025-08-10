@@ -51,7 +51,7 @@ urlpatterns = [
     
     # New Project
     path("apps/new/", login_required(views.create_project_start), name="create_project_start"),  # Start the process
-    path("apps/<uuid:project_id>/step/<int:step>/", login_required(views.create_project_step), name="create_project_step"),
+    path("apps/<uuid:project_id>/create/", login_required(views.create_project_step), name="create_project_step"),
     path("apps/<uuid:project_id>/complete/", views.create_project_complete, name="create_project_complete"),
 
     # Admin/Superuser

@@ -44,8 +44,8 @@ class Command(BaseCommand):
                 'features': [fs.feature for fs in project.feature_selections.all()],
                 'organization': {
                     'name': project.organization_name,
-                    'email': project.organization_email,
-                    'phone': project.organization_phone,
+                    'email': project.contact_email,
+                    'phone': project.contact_phone,
                     'url': project.organization_url,
                 },
             }

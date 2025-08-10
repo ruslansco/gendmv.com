@@ -19,9 +19,9 @@ from django.conf import settings
 from django.views import View
 from django.db import transaction
 
-from devdmv.choices import CATEGORY_CHOICES, WEB_PLATFORM_CHOICES, INDUSTRY_CHOICES, ORGANIZATION_TYPE_CHOICES, PROJECT_TYPE_CHOICES
+from devdmv.choices import CATEGORY_CHOICES, ESTIMATED_BUDGET_CHOICES, WEB_PLATFORM_CHOICES, INDUSTRY_CHOICES, ORGANIZATION_TYPE_CHOICES, PROJECT_TYPE_CHOICES, MAIN_CHALLENGE_CHOICES
 from devdmv.models import User, IPAddress, Notification, Chat, Message, UserSubscription, ProjectType, Project, TemplateCategory, Template, ProjectFeature, DomainPricing, ProjectFeatureSelection, ServerConfig
-from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, ProjectForm, UserProfileImageForm, VerificationForm, PasswordResetForm, NewPasswordForm, SubscriptionForm, Step1Form 
+from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, ProjectForm, UserProfileImageForm, VerificationForm, PasswordResetForm, NewPasswordForm, SubscriptionForm, Step1Form, Step2Form, Step3Form
 from devdmv.signals import user_signed_in
 from decimal import Decimal
 import json
@@ -230,7 +230,7 @@ def auth_signin(request):
                     messages.error(request, "Invalid credentials.")
                     return redirect('devdmv:auth_signin')
             except User.DoesNotExist:
-                messages.error(request, "User not found.")
+                messages.error(request, "Invalid credentials.")
                 return redirect('devdmv:auth_signin')
         else:
             messages.error(request, form.errors.as_text())
@@ -550,143 +550,229 @@ def create_project_start(request):
         #if not request.user.has_active_subscription():  # Add this check
         #    return JsonResponse({'success': False, 'error': 'Active subscription required'}, status=403)
         project = Project.objects.create(owner=request.user, status='draft')
-        return JsonResponse({'success': True, 'project_id': str(project.uuid), 'next_step': f'/apps/{project.uuid}/step/1/'}, status=201)
+        return JsonResponse({'success': True, 'project_id': str(project.uuid)}, status=201)
     
     context = _get_form_context(request)
-    context['step'] = 0  # Indicate start step
     return render(request, 'project_form_step_0.html', context)
 
-def _get_form_context(request):
-    is_user_authenticated = request.user.is_authenticated
-    subscription_form = SubscriptionForm()
+def _get_form_context(request, project=None):
+    #subscription_form = SubscriptionForm()
     template_categories = TemplateCategory.objects.filter(is_active=True)
     templates = Template.objects.filter(is_active=True)
     project_types = ProjectType.objects.filter(is_active=True).order_by('order')
     features = ProjectFeature.objects.filter(is_active=True).prefetch_related('category')
-    # Fetch selectable choices via utility functions
-    existing_template_categories = utils.get_existing_template_categories(template_categories)
-    existing_templates = utils.get_existing_templates(templates)
-    
-    existing_project_types = utils.get_existing_project_types(project_types)  # New function
+
     existing_features, existing_features_categories = utils.get_existing_features(features)
 
     return {
-        'subscription_form': subscription_form,
-        'is_user_authenticated': request.user.is_authenticated,
-        'selectable_project_type_choices': json.dumps(PROJECT_TYPE_CHOICES),
-        'selectable_org_type_choices': json.dumps(ORGANIZATION_TYPE_CHOICES),
-        'selectable_industry_choices': json.dumps(INDUSTRY_CHOICES),
-        'selectable_template_category_choices': json.dumps(existing_template_categories, cls=DjangoJSONEncoder),
-        'selectable_webplatform_choices': json.dumps(WEB_PLATFORM_CHOICES),
-        'selectable_template_choices': json.dumps(existing_templates),
-        'selectable_project_type_choices': json.dumps(existing_project_types, cls=DjangoJSONEncoder),
-        'selectable_feature_choices': json.dumps(existing_features, cls=DjangoJSONEncoder),
-        'selectable_feature_categories_choices': json.dumps(existing_features_categories, cls=DjangoJSONEncoder),
-        'hide_navbar': True,
-        'hide_floating_commands': True,
-        'STRIPE_PUBLISHABLE_KEY': settings.STRIPE_PUBLISHABLE_KEY,
+        'project_form': {
+            'project_id': str(project.uuid) if project else '',
+            'current_step': project.current_step if project else 1,
+            'completed_steps': project.completed_steps if project and project.completed_steps else [],
+            
+            'project_name': project.project_name if project else '',
+            'project_goal': project.goal if project else '',
+            'project_description': project.description if project else '',
+            'organization_type': project.organization_type if project and project.organization_type else '',
+            'organization_name': project.organization_name if project and project.organization_name else '',
+            'organization_industry': project.organization_industry if project and project.organization_industry else '',
+            'organization_url': project.organization_url if project and project.organization_url else '',
+            'project_budget_slug': project.estimated_budget if project and project.estimated_budget else '',
+            
+            'domain': project.domain if project else '',
+            'project_type_name': project.project_type.name if project and project.project_type else '',
+            'project_type_slug':  project.project_type.slug if project and project.project_type else '',
+            'project_platform_slug': project.platform if project and project.platform else '',
+            'project_goal_slug': project.goal if project and project.goal else '',
+            
+
+            'selectable_project_type_choices': json.dumps(utils.get_existing_project_types(project_types), cls=DjangoJSONEncoder),
+            'selectable_template_choices': json.dumps(utils.get_existing_templates(templates), cls=DjangoJSONEncoder),
+            'selectable_template_category_choices':json.dumps(utils.get_existing_template_categories(template_categories), cls=DjangoJSONEncoder),
+            'selectable_org_type_choices': json.dumps(ORGANIZATION_TYPE_CHOICES, cls=DjangoJSONEncoder),
+            'selectable_industry_choices': json.dumps(INDUSTRY_CHOICES, cls=DjangoJSONEncoder),
+            'selectable_webplatform_choices': json.dumps(WEB_PLATFORM_CHOICES, cls=DjangoJSONEncoder),
+            'selectable_project_goal_choices': json.dumps(MAIN_CHALLENGE_CHOICES, cls=DjangoJSONEncoder),
+            'selectable_feature_choices': json.dumps(existing_features, cls=DjangoJSONEncoder),
+            'selectable_feature_categories_choices': json.dumps(existing_features_categories, cls=DjangoJSONEncoder),
+            'selectable_project_budget_choices': json.dumps(ESTIMATED_BUDGET_CHOICES, cls=DjangoJSONEncoder),
+        }
     }
-   
-    
-def create_project_step(request, project_id, step):
+
+def create_project_step(request, project_id=None):
+    # Ensure the user is authenticated and owns the project
+    if not request.user.is_authenticated:
+        return JsonResponse({'success': False, 'error': 'Authentication required'}, status=401)
     try:
         project = Project.objects.get(uuid=project_id, owner=request.user)
     except Project.DoesNotExist:
         return JsonResponse({'success': False, 'error': 'Project not found'}, status=404)
 
     if request.method == "POST":
-        if step not in range(1, 7):  # Assuming 6 steps total
+        data = json.loads(request.body)
+        project_form_data = data.get('project_form', {})
+        submitted_step = int(project_form_data.get('current_step', 1))  # <-- Use this, not project.current_step
+        
+        if submitted_step not in range(1, 7):
             return JsonResponse({'success': False, 'error': 'Invalid step'}, status=400)
+
+
         handlers = {
             1: _handle_step_1,
             2: _handle_step_2,
             3: _handle_step_3,
+            4: _handle_step_4,
+            5: _handle_step_5,
+            6: _handle_step_6,
             # Add more handlers as steps are implemented
         }
-        handler = handlers.get(step, lambda r, p: JsonResponse({'success': False, 'error': 'Step not implemented'}, status=501))
+        handler = handlers.get(submitted_step, lambda r, p, s: JsonResponse({'success': False, 'error': 'Step not implemented'}, status=501))
         try:
-            return handler(request, project)
+            return handler(request, project, submitted_step)  # <-- Pass step explicitly
         except Exception as e:
-            print(f"Error in step {step} for project {project_id}: {str(e)}")
+            print(f"Error in step {project.current_step} for project {project_id}: {str(e)}")
             return JsonResponse({'success': False, 'error': 'Internal server error'}, status=500)
-    
-    context = _get_form_context(request)
-    context.update({'project_id': str(project_id), 'step': step})
+
+    context = _get_form_context(request, project)
     return render(request, 'project_form.html', context)
 
-def _handle_step_1(request, project):
-    try:
-        data = json.loads(request.body).get('projectFormData', {})
-        project_data = data.get('project', {})
-        org_data = data.get('organization', {})
-        payment_data = data.get('payment', {})
-        template_data = data.get('template', {})
 
-        project_type = get_object_or_404(ProjectType, default_plan=project_data.get('project_type', ''))
-        template = get_object_or_404(Template, uuid=template_data.get('uuid', ''))
-        if project_type.default_plan not in template.compatible_plans:  # Updated check
-            return JsonResponse({'success': False, 'error': 'Template incompatible with plan'}, status=400)
+
+def update_project_progress(project, submitted_step: int, total_steps: int = 6):
+    project.completed_steps = project.completed_steps or []
+
+    if submitted_step not in project.completed_steps:
+        project.completed_steps.append(submitted_step)
+        project.completed_steps = sorted(set(project.completed_steps))
+
+    # The logic: current_step = first incomplete step after the current one
+    incomplete = sorted(set(range(1, total_steps + 1)) - set(project.completed_steps))
+    if incomplete:
+        # If user just submitted step 1 and steps 2, 3 are still incomplete → move to step 2
+        project.current_step = min([i for i in incomplete if i > submitted_step] or incomplete)
+    else:
+        # All steps done
+        project.current_step = total_steps + 1
+    project.save()
+
+
+def _handle_step_1(request, project, submitted_step):
+    try:
+        data = json.loads(request.body)
+        project_data = data.get('project', {})
+        organization_data = data.get('organization', {})
+        
+        project_goal_slug =  project_data.get('goal_slug', '')
+        project_description =  project_data.get('description', '')
+        organization_slug =  organization_data.get('type', '')
+
+        if not project_goal_slug or not project_description or not organization_slug:
+            return JsonResponse({'success': False, 'error': 'Please fill out all required fields and try again.'}, status=400)
 
         form_data = {
-            'project_name': project_data.get('name', ''),
-            'description': project_data.get('description', ''),
-            'project_type': project_type.id,
-            'template': template.id,
-            'platform': project_data.get('platform', ''),
-            'domain': project_data.get('domain') if project_data.get('custom_domain_enabled', False) else None,
-            'status': 'pending',
-            'organization_name': org_data.get('name', ''),
-            'organization_type': org_data.get('type', ''),
-            'organization_industry': org_data.get('industry', ''),
-            'organization_address': org_data.get('address', ''),
-            'organization_email': data.get('user', {}).get('email', ''),
-            'organization_phone': data.get('user', {}).get('phone', ''),
-            'organization_url': data.get('user', {}).get('current_website_url', ''),
-            'payment_type': payment_data.get('payment_type', 'recurring'),
+            'project_name': project_data.get('project_name', ''),
+            'goal': project_goal_slug,
+            'description': project_description,
+            'organization_type': organization_slug,
         }
-        project_form = Step1Form(data=form_data, instance=project, owner=request.user)
-        #project_form = ProjectForm(data=form_data, instance=project, owner=request.user)
-        if not project_form.is_valid():
-            return JsonResponse({'success': False, 'errors': project_form.errors.as_json()}, status=400)
+        form = Step1Form(form_data, instance=project, owner=request.user)
 
-        project = project_form.save()
-        return JsonResponse({'success': True, 'next_step': f'/apps/{project.uuid}/step/2/'}, status=200)
-
-    except (json.JSONDecodeError, KeyError) as e:
-        return JsonResponse({'success': False, 'error': f'Invalid data: {str(e)}'}, status=400)
-    except Exception as e:
-        print(f"Step 1 error: {str(e)}")
-        return JsonResponse({'success': False, 'error': f'Invalid data: {str(e)}'}, status=400)
-    
-def _handle_step_2(request, project):
-    try:
-        data = json.loads(request.body).get('projectFormData', {})
-        selected_features = data.get('features', {}).get('selected_features', [])
-
-        for feature_data in selected_features:
-            feature = get_object_or_404(ProjectFeature, uuid=feature_data['uuid'])
-            if not feature.has_prerequisites_met(project):
-                return JsonResponse({'success': False, 'error': f'Prerequisite missing for {feature.name}'}, status=400)
+        if form.is_valid():
+            form.save()
+            update_project_progress(project, submitted_step)  # <-- use this
             
-            ProjectFeatureSelection.objects.update_or_create(
-                project=project, feature=feature,
-                defaults={'price_at_selection': Decimal(str(feature_data['price'])), 'pricing_type': feature.pricing_type}
-            )
+            return JsonResponse({
+                'success': True,
+                'project_id': str(project.uuid),
+                'current_step': project.current_step,
+                'project_goal': project.goal,
+                #'project_type_slug': project.project_type.slug,
+                'project_description': project.description,
+                'completed_steps': project.completed_steps,
+            })
+        print(f"[views.py] Step 1 Form Errors: {form.errors}")
+        return JsonResponse({'success': False, 'errors': form.errors.as_json()}, status=400)
 
-        project.save()  # Update pricing_summary
-        return JsonResponse({'success': True, 'next_step': f'/apps/{project.uuid}/step/3/'}, status=200)
+    except Exception as e:
+        print(f"[views.py] Step 1 Exception: {e}")
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
-    except (json.JSONDecodeError, KeyError, ProjectFeature.DoesNotExist) as e:
-        return JsonResponse({'success': False, 'error': f'Invalid feature data: {str(e)}'}, status=400)
-
-def _handle_step_3(request, project):
+    except Exception as e:
+        print(f'[views.py] Step 1 Exception: {e}')
+        return JsonResponse({'success': False, 'error': f'Step 1 error: {str(e)}'}, status=400)
+    
+def _handle_step_2(request, project, submitted_step):
     try:
-        data = json.loads(request.body).get('projectFormData', {})
-        payment_data = data.get('payment', {})
-        selected_features = data.get('features', {}).get('selected_features', [])
+        data = json.loads(request.body)
+        project_data = data.get('project', {})
+        organization_data = data.get('organization', {})
+        
+        organization_name = organization_data.get('name', '')
+        organization_industry_slug = organization_data.get('industry', '')
+        project_name = project_data.get('project_name', '')
 
-        base_prices = {'Starter': Decimal('9.00'), 'Pro': Decimal('19.00'), 'E-Commerce': Decimal('49.00')}
-        one_time_base_prices = {'Starter': Decimal('99.00'), 'Pro': Decimal('249.00'), 'E-Commerce': Decimal('499.00')}
+        if not organization_name or not organization_industry_slug or not project_name:
+            return JsonResponse({'success': False, 'error': 'All fields are required.'}, status=400)
+
+        form_data = {
+            'project_name': project_name,
+            'organization_name': organization_name,
+            'organization_industry': organization_industry_slug,
+            'organization_url': organization_data.get('existing_website_url', ''),
+            'estimated_budget': project_data.get('estimated_budget', ''),
+            'project_domain': project_data.get('domain', ''),
+        }
+        print(f"[views.py] Step 2 Form Data: {form_data}")
+        form = Step2Form(form_data, instance=project, owner=request.user)
+
+        if form.is_valid():
+            form.save()
+            update_project_progress(project, submitted_step)  # <-- use this
+            
+            return JsonResponse({
+                'success': True,
+                'project_id': str(project.uuid),
+                'current_step': project.current_step,
+                #'project_goal': project.goal,
+                'completed_steps': project.completed_steps,
+            })
+        print(f"[views.py] Step 2 Form Errors: {form.errors}")
+        return JsonResponse({'success': False, 'errors': form.errors.as_json()}, status=400)
+
+    except Exception as e:
+        print(f"[views.py] Step 2 Exception: {e}")
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+    except Exception as e:
+        print(f'[views.py] Step 2 Exception: {e}')
+        return JsonResponse({'success': False, 'error': f'Step 2 error: {str(e)}'}, status=400)
+
+        #selected_features = data.get('features', {}).get('selected_features', [])
+
+        #for feature_data in selected_features:
+        #    feature = get_object_or_404(ProjectFeature, uuid=feature_data['uuid'])
+        #    if not feature.has_prerequisites_met(project):
+        #        return JsonResponse({'success': False, 'error': f'Prerequisite missing for {feature.name}'}, status=400)
+            
+         #   ProjectFeatureSelection.objects.update_or_create(
+         #       project=project, feature=feature,
+        #        defaults={'price_at_selection': Decimal(str(feature_data['price'])), 'pricing_type': feature.pricing_type}
+        #    )
+
+        #project.save()  # Update pricing_summary
+
+
+def _handle_step_3(request, project, submitted_step):
+    base_prices = {'Starter': Decimal('9.00'), 'Pro': Decimal('19.00'), 'E-Commerce': Decimal('49.00')}
+    one_time_base_prices = {'Starter': Decimal('99.00'), 'Pro': Decimal('249.00'), 'E-Commerce': Decimal('499.00')}
+    
+    try:
+        data = json.loads(request.body)
+        selected_features = data.get('features', {}).get('selected_features', [])
+        payment_data = data.get('payment', {})
+        print(selected_features)
+        print(payment_data)
+        
         payment_type = project.payment_type  # From Step 1
         expected_one_time_cost = one_time_base_prices[project.project_type.default_plan] if payment_type == 'one-time' else Decimal('0.00')
         expected_recurring_cost = base_prices[project.project_type.default_plan] if payment_type == 'recurring' else Decimal('0.00')
@@ -753,6 +839,7 @@ def _handle_step_3(request, project):
 
             project.pricing_summary = {'one_time': float(expected_one_time_cost), 'recurring': float(expected_recurring_cost)}
             project.status = 'pending'  # Ready for generation
+            update_project_progress(project, submitted_step)
             project.save()
 
         return JsonResponse({'success': True, 'next_step': f'/apps/{project.uuid}/complete/'}, status=200)
@@ -761,8 +848,19 @@ def _handle_step_3(request, project):
         return JsonResponse({'success': False, 'error': f'Payment error: {str(e)}'}, status=400)
     except (json.JSONDecodeError, KeyError) as e:
         return JsonResponse({'success': False, 'error': f'Invalid payment data: {str(e)}'}, status=400)
-    
-    
+
+def _handle_step_4(request, project):
+    # Handle step 4 logic here
+    pass
+
+def _handle_step_5(request, project):
+    # Handle step 5 logic here
+    pass
+
+def _handle_step_6(request, project):
+    # Handle step 6 logic here
+    pass
+
 def create_project_complete(request, project_id):
     try:
         project = Project.objects.get(uuid=project_id, owner=request.user)
@@ -810,8 +908,8 @@ def create_project(request):
                 'organization_type': project_data.get('organization', {}).get('type', ''),
                 'organization_industry': project_data.get('organization', {}).get('industry', ''),
                 'organization_address': project_data.get('organization', {}).get('address', ''),
-                'organization_email': project_data.get('user', {}).get('email', ''),
-                'organization_phone': project_data.get('user', {}).get('phone', ''),
+                'contact_email': project_data.get('user', {}).get('email', ''),
+                'contact_phone': project_data.get('user', {}).get('phone', ''),
                 'organization_url': project_data.get('user', {}).get('current_website_url', ''),
                 'payment_type': payment_data.get('payment_type', 'recurring'),
             }
@@ -962,6 +1060,7 @@ def create_project(request):
         context = {
             'subscription_form': subscription_form,
             'is_user_authenticated': is_user_authenticated,
+            
             'selectable_project_type_choices':  json.dumps(PROJECT_TYPE_CHOICES),
             'selectable_org_type_choices':  json.dumps(ORGANIZATION_TYPE_CHOICES),
             'selectable_industry_choices':  json.dumps(INDUSTRY_CHOICES),

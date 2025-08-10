@@ -3,7 +3,7 @@
 <button 
 type="button" 
 class="absolute top-1/2 left-4 sm:left-2 -translate-y-1/2 z-30 flex items-center justify-center h-12 w-12 rounded-full bg-white/30 dark:bg-gray-800/30 shadow-lg transition-all hover:bg-white/50 dark:hover:bg-gray-800/60 active:scale-90 focus:ring-4 focus:ring-white dark:focus:ring-gray-800" 
-@click="direction = 'left'; $store.projectFormStore.switchCurrentStep($store.projectFormStore.step - 1)" :disabled="$store.projectFormStore.step === 1"
+@click="direction = 'left'; $store.projectFormStore.switchCurrentStep($store.projectFormStore.projectFormDataNew.project.step - 1)" :disabled="$store.projectFormStore.projectFormDataNew.project.step === 1"
 >
     <svg class="w-5 h-5 text-xl font-semibold text-gray-900 dark:text-white rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 1 1 5l4 4"/>
@@ -15,7 +15,7 @@ class="absolute top-1/2 left-4 sm:left-2 -translate-y-1/2 z-30 flex items-center
 <button 
 type="button" 
 class="absolute top-1/2 right-4 sm:right-2 -translate-y-1/2 z-30 flex items-center justify-center h-12 w-12 rounded-full bg-white/30 dark:bg-gray-800/30 shadow-lg transition-all hover:bg-white/50 dark:hover:bg-gray-800/60 active:scale-90 focus:ring-4 focus:ring-white dark:focus:ring-gray-800"
-@click="direction = 'right'; $store.projectFormStore.switchCurrentStep($store.projectFormStore.step + 1)"
+@click="direction = 'right'; $store.projectFormStore.switchCurrentStep($store.projectFormStore.projectFormDataNew.project.step + 1)"
 >
     <svg class="w-5 h-5 text-xl font-semibold text-gray-900 dark:text-white rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>

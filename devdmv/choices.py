@@ -1,5 +1,40 @@
 # choices.py
-ORGANIZATION_TYPE_CHOICES = [
+PREFERRED_CONTACT_CHOICES = [
+    ('email', 'Email'),
+    ('phone', 'Phone Call'),
+    ('chat', 'Live Chat'),
+]
+LEAD_STATUS_CHOICES = [
+    ('new_inquiry', 'New Inquiry'),
+    ('contacted', 'Contacted'),
+    ('qualified', 'Qualified Lead'),
+    ('unqualified', 'Unqualified Lead'),
+    ('onboarded', 'Onboarded Client'),
+    ('closed_lost', 'Closed Lost'),
+]
+ESTIMATED_TIMELINE_CHOICES = [
+    ('3-6_months', 'Urgent (Launch within 3-6 months)'),
+    ('6-12_months', 'Near-term (Launch within 6-12 months)'),
+    ('12-18_months', 'Mid-term (Launch in 12-18 months)'),
+    ('18_plus_months', 'Long-term (More than 18 months / Undecided)'),
+]
+ESTIMATED_BUDGET_CHOICES = [
+    ('below_50k', 'Below $50,000 (For initial consulting/smaller engagements)'),
+    ('50k_150k', '$50,000 - $150,000'),
+    ('150k_500k', '$150,000 - $500,000'),
+    ('500k_1m', '$500,000 - $1,000,000'),
+    ('1m_plus', '$1,000,000+'),
+    ('undecided', 'Undecided / To Be Determined'),
+]
+HOW_HEARD_ABOUT_US_CHOICES = [
+    ('referral', 'Referral'),
+    ('search_engine', 'Search Engine (Google, Bing, etc.)'),
+    ('social_media', 'Social Media (LinkedIn, Facebook, X, etc.)'),
+    ('industry_event', 'Industry Event / Conference'),
+    ('article_blog', 'Article / Blog Post'),
+    ('other', 'Other'),
+]
+ORGANIZATION_TYPE_CHOICES_OLD = [
     {"org_type": "individual", "description": "For personal projects, portfolios, resume, or blogs.", "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>'},
     {"org_type": "business", "description": "For startups, professional services, and online stores.", "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" /> </svg>'},
     {"org_type": "non-profit", "description": "For charities, communities, and organizations with a mission.", "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="m20.893 13.393-1.135-1.135a2.252 2.252 0 0 1-.421-.585l-1.08-2.16a.414.414 0 0 0-.663-.107.827.827 0 0 1-.812.21l-1.273-.363a.89.89 0 0 0-.738 1.595l.587.39c.59.395.674 1.23.172 1.732l-.2.2c-.212.212-.33.498-.33.796v.41c0 .409-.11.809-.32 1.158l-1.315 2.191a2.11 2.11 0 0 1-1.81 1.025 1.055 1.055 0 0 1-1.055-1.055v-1.172c0-.92-.56-1.747-1.414-2.089l-.655-.261a2.25 2.25 0 0 1-1.383-2.46l.007-.042a2.25 2.25 0 0 1 .29-.787l.09-.15a2.25 2.25 0 0 1 2.37-1.048l1.178.236a1.125 1.125 0 0 0 1.302-.795l.208-.73a1.125 1.125 0 0 0-.578-1.315l-.665-.332-.091.091a2.25 2.25 0 0 1-1.591.659h-.18c-.249 0-.487.1-.662.274a.931.931 0 0 1-1.458-1.137l1.411-2.353a2.25 2.25 0 0 0 .286-.76m11.928 9.869A9 9 0 0 0 8.965 3.525m11.928 9.868A9 9 0 1 1 8.965 3.525" /></svg>'},
@@ -9,6 +44,94 @@ ORGANIZATION_TYPE_CHOICES = [
     #{"org_type": "community_group", "description": "For neighborhood organizations, clubs, or grassroots efforts.", "icon": '<svg ...></svg>'},
     #{"org_type": "startup", "description": "For early-stage businesses focused on innovation and growth.", "icon": '<svg ...></svg>'},
     #{"org_type": "enterprise", "description": "For large-scale businesses or multinational corporations.", "icon": '<svg ...></svg>'},
+]
+
+ORG_TYPE_CHOICES = [
+    ("individual", "Individual"),
+    ("business", "Business"),
+    ("non-profit", "Non-Profit Organization"),
+    ("government", "Government (General)"),
+    ("federal_government_agency", "Federal Government Agency"),
+    ("state_local_government_entity", "State or Local Government Entity (D.C. Area)"),
+    ("national_dc_non_profit", "Non-Profit Organization (National or D.C.-Based)"),
+    ("professional_trade_association", "Professional or Trade Association"),
+    ("federal_contractor_consulting_firm", "Federal Contractor / Consulting Firm"),
+    ("other", "Other"),
+]
+
+ORGANIZATION_TYPE_CHOICES = [
+    {"org_type": "individual", "name": "Individual", "description": "For personal projects, portfolios, resumes, or blogs.", "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>', "img": "default_images/portfolio-category-image.png"},
+    {"org_type": "business", "name": "Business", "description": "For startups, professional services, and online stores.", "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" /> </svg>', "img": "default_images/portfolio-category-image.png"},
+    {"org_type": "non-profit", "name": "Non-Profit Organization", "description": "For charities, communities, and organizations with a mission.", "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="m20.893 13.393-1.135-1.135a2.252 2.252 0 0 1-.421-.585l-1.08-2.16a.414.414 0 0 0-.663-.107.827.827 0 0 1-.812.21l-1.273-.363a.89.89 0 0 0-.738 1.595l.587.39c.59.395.674 1.23.172 1.732l-.2.2c-.212.212-.33.498-.33.796v.41c0 .409-.11.809-.32 1.158l-1.315 2.191a2.11 2.11 0 0 1-1.81 1.025 1.055 1.055 0 0 1-1.055-1.055v-1.172c0-.92-.56-1.747-1.414-2.089l-.655-.261a2.25 2.25 0 0 1-1.383-2.46l.007-.042a2.25 2.25 0 0 1 .29-.787l.09-.15a2.25 2.25 0 0 1 2.37-1.048l1.178.236a1.125 1.125 0 0 0 1.302-.795l.208-.73a1.125 1.125 0 0 0-.578-1.315l-.665-.332-.091.091a2.25 2.25 0 0 1-1.591.659h-.18c-.249 0-.487.1-.662.274a.931.931 0 0 1-1.458-1.137l1.411-2.353a2.25 2.25 0 0 0 .286-.76m11.928 9.869A9 9 0 0 0 8.965 3.525m11.928 9.868A9 9 0 1 1 8.965 3.525" /></svg>', "img": "category_images/professional-resume/.png"},
+    {"org_type": "government", "name": "Government (General)", "description": "For government agencies, public services, and local initiatives.", "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0 0 12 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75Z" /></svg>', "img": "default_images/portfolio-category-image.png"},
+    {"org_type": "federal_government_agency", "name": "Federal Government Agency", "description": "For federal-level government departments and bureaus.", "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 7.5L13.5 10.5L10.5 13.5" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V18" /></svg>', "img": "default_images/portfolio-category-image.png"},
+    {"org_type": "state_local_government_entity", "name": "State or Local Government Entity (D.C. Area)", "description": "For state or local government bodies, including those in the D.C. Area.", "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 21L12 17.25L15.75 21" /><path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5L12 3L21 7.5" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 21V6" /></svg>', "img": "default_images/portfolio-category-image.png"},
+    {"org_type": "national_dc_non_profit", "name": "Non-Profit Organization (National or D.C.-Based)", "description": "For national or D.C.-based non-profit organizations.", "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-2-2m0 0l-2 2m2-2v11.25m0 0h-3.75a1.5 1.5 0 0 1-1.5-1.5V12a1.5 1.5 0 0 1 1.5-1.5h3.75m-11.25 0V12a1.5 1.5 0 0 0 1.5 1.5h3.75m-5.25-5.25L3.75 7.5m0 0L5.75 9.5m-2-2v11.25" /></svg>', "img": "default_images/portfolio-category-image.png"},
+    {"org_type": "professional_trade_association", "name": "Professional or Trade Association", "description": "For professional bodies, trade groups, and industry associations.", "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.5C3 15.1594 3.65871 16.7429 4.82843 17.9142C5.99776 19.0839 7.58124 19.7426 9.24016 19.7426L14.7598 19.7426C16.4188 19.7426 18.0022 19.0839 19.1716 17.9142C20.3413 16.7429 21 15.1594 21 13.5V6.75L12 3L3 6.75V13.5Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 10.5V18" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 10.5V18" /><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V18" /></svg>', "img": "default_images/portfolio-category-image.png"},
+    {"org_type": "federal_contractor_consulting_firm", "name": "Federal Contractor / Consulting Firm", "description": "For federal contractors and consulting firms.", "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6L18 18" /><path stroke-linecap="round" stroke-linejoin="round" d="M18 6L6 18" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21Z" /></svg>', "img": "default_images/portfolio-category-image.png"},
+    {"org_type": "other", "name": "Other", "description": "For organizations not fitting the above categories (please describe in Project Background).", "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.996-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" /></svg>', "img": "default_images/portfolio-category-image.png"},
+]
+
+PROJECT_GOAL_CHOICES = [
+    ("data_management", "Streamlining Data & Information Management"),
+    ("member_engagement", "Enhancing Constituent/Member Engagement"),
+    ("grant_funding", "Automating Grant & Funding Processes"),
+    ("compliance_reporting", "Ensuring Compliance & Regulatory Reporting"),
+    ("workflow_optimization", "Optimizing Workflows & Operations"),
+    ("public_information", "Creating a Secure Public Information Hub"),
+    ("unique_need", "Addressing a Unique Digital Need"),
+]
+
+MAIN_CHALLENGE_CHOICES = [
+    {
+        "challenge_type": "data_management",
+        "name": "Streamlining Data & Information Management",
+        "description": "Centralize, organize, and secure critical data for enhanced accessibility and integrity.",
+        "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" /></svg>', # Example: Database/server icon
+        "img": "default_images/data-management-challenge.png"
+    },
+    {
+        "challenge_type": "member_engagement",
+        "name": "Enhancing Constituent/Member Engagement",
+        "description": "Build dynamic portals to foster stronger connections and provide tailored services to your audience.",
+        "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 0 1-6.364-6.364M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.729 3 12.25c0 1.229.197 2.42.547 3.562m9.453 1.293V18l3.75-3.75M12 18V12m-3 3l3.75-3.75M12 12l-3.75 3.75M12 12V6m0 0h3m-3 0h-3" /></svg>', # Example: Users/network icon
+        "img": "default_images/engagement-challenge.png"
+    },
+    {
+        "challenge_type": "grant_funding",
+        "name": "Automating Grant & Funding Processes",
+        "description": "Optimize application, tracking, and reporting workflows for grants, donations, and financial programs.",
+        "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.076 60.076 0 0 1 1.5-3.653C4.55 14.897 5.76 13.06 7.5 13.06h9c1.74 0 2.95 1.837 3.75 3.037a60.076 60.076 0 0 1 1.5 3.653c.697 4.148-3.518 7.37-9 7.37S-1.5 22.898 2.25 18.75Z" /> <path stroke-linecap="round" stroke-linejoin="round" d="M12 15.75c3.75 0 6.75-2.775 6.75-6.188C18.75 6.188 15.75 3 12 3S5.25 6.188 5.25 9.562C5.25 12.975 8.25 15.75 12 15.75Z" /></svg>', # Example: Hand holding money/chart icon
+        "img": "default_images/grant-funding-challenge.png"
+    },
+    {
+        "challenge_type": "compliance_reporting",
+        "name": "Ensuring Compliance & Regulatory Reporting",
+        "description": "Develop systems that automate adherence to complex regulations and generate accurate, auditable reports.",
+        "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>', # Example: Checkmark/compliance icon
+        "img": "default_images/compliance-challenge.png"
+    },
+    {
+        "challenge_type": "workflow_optimization",
+        "name": "Optimizing Workflows & Operations",
+        "description": "Digitize and streamline internal processes, approvals, and cross-departmental coordination for peak efficiency.",
+        "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M6 13.5V6.75a3.75 3.75 0 0 1 3.75-3.75h4.5a3.75 3.75 0 0 1 3.75 3.75v6.75m-15 0a.75.75 0 0 0 0 1.5m0-1.5a.75.75 0 0 1 0 1.5m0 1.5V19.5a2.25 2.25 0 0 0 2.25 2.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-2.25m-15 0h15m-6-3h6m-6 0v-3.75a.75.75 0 0 1 .75-.75h3.75a.75.75 0 0 1 .75.75v3.75m-9-7.5h9" /></svg>', # Example: Gears/flowchart icon
+        "img": "default_images/workflow-challenge.png"
+    },
+    {
+        "challenge_type": "public_information",
+        "name": "Creating a Secure Public Information Hub",
+        "description": "Establish a scalable, transparent portal for public data sharing, resource access, or community information.",
+        "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0 0c3.15 0 6-2.585 6-5.75S15.15 9.5 12 9.5 6 12.085 6 15.25 8.85 21 12 21Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-7.5" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v7.5" /><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12h-9" /><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6h-9" /><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18h-9" /></svg>', # Example: Globe/public icon
+        "img": "default_images/public-hub-challenge.png"
+    },
+    {
+        "challenge_type": "unique_need",
+        "name": "Addressing a Unique Digital Need",
+        "description": "For challenges that don't fit standard categories; we excel at building bespoke solutions to specific problems.",
+        "icon": '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="m-auto h-6 w-6 text-gray-700 dark:text-white"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>', # Example: Plus sign/custom icon
+        "img": "default_images/unique-need-challenge.png"
+    }
 ]
 
 PROJECT_TYPE_CHOICES = [
@@ -26,6 +149,59 @@ SUBSCRIPTION_CHOICES = [
 ]
 
 INDUSTRY_CHOICES = [
+    ('agriculture_and_farming', 'Agriculture and Farming'),
+    ('arts_and_entertainment', 'Arts and Entertainment'),
+    ('automotive', 'Automotive'),
+    ('beauty_and_personal_care', 'Beauty and Personal Care'),
+    ('childcare_and_early_education', 'Childcare and Early Education'),
+    ('consulting', 'Consulting'),
+    ('construction', 'Construction'),
+    ('digital_influencers', 'Digital Influencers'),
+    ('e_commerce', 'E-commerce'),
+    ('education', 'Education'),
+    ('education_technology', 'Education Technology'),
+    ('energy_and_utilities', 'Energy and Utilities'),
+    ('environment_and_sustainability', 'Environment and Sustainability'),
+    ('events_and_weddings', 'Events and Weddings'),
+    ('fashion_and_apparel', 'Fashion and Apparel'),
+    ('finance', 'Finance'),
+    ('fitness_and_wellness', 'Fitness and Wellness'),
+    ('food_and_beverage', 'Food and Beverage'),
+    ('freelance_and_creative', 'Freelance and Creative'),
+    ('gaming', 'Gaming'),
+    ('government_and_public_services', 'Government and Public Services'),
+    ('handmade_and_crafts', 'Handmade and Crafts'),
+    ('health_and_supplements', 'Health and Supplements'),
+    ('healthcare', 'Healthcare'),
+    ('home_services', 'Home Services'),
+    ('hospitality_and_travel', 'Hospitality and Travel'),
+    ('human_resources', 'Human Resources'),
+    ('information_technology', 'Information Technology'),
+    ('legal_services', 'Legal Services'),
+    ('logistics_and_transportation', 'Logistics and Transportation'),
+    ('manufacturing', 'Manufacturing'),
+    ('luxury_brands', 'Luxury Brands'),
+    ('marketing_and_advertising', 'Marketing and Advertising'),
+    ('media_and_publishing', 'Media and Publishing'),
+    ('non_profit', 'Non-Profit'),
+    ('pet_services', 'Pet Services'),
+    ('personal_website', 'Personal Website'),
+    ('photography_and_videography', 'Photography and Videography'),
+    ('professional_services', 'Professional Services'),
+    ('real_estate', 'Real Estate'),
+    ('retail', 'Retail'),
+    ('science_and_research', 'Science and Research'),
+    ('security_and_surveillance', 'Security and Surveillance'),
+    ('sports_and_recreation', 'Sports and Recreation'),
+    ('technology_startups', 'Technology Startups'),
+    ('telecommunications', 'Telecommunications'),
+    ('travel_and_tourism', 'Travel and Tourism'),
+    ('transportation', 'Transportation'),
+    ('wellness_and_self_care', 'Wellness and Self-Care'),
+    ('other', 'Other Industry'),
+]
+
+INDUSTRY_CHOICES_OLD = [
     ('agriculture_and_farming', 'Agriculture and Farming', 'Crop production, livestock management, and agricultural technology.'),
     ('arts_and_entertainment', 'Arts and Entertainment', 'Music, theater, visual arts, and entertainment services.'),
     ('automotive', 'Automotive', 'Vehicle sales, repair, and manufacturing industries.'),
