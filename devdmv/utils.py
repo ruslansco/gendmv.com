@@ -227,8 +227,6 @@ def get_existing_features(features_obj):
         'price': float(feature.price),
         'pricing_type': feature.pricing_type,
         'order': feature.order,
-        'is_enabled': feature.is_enabled,
-        'availability': feature.availability,
     } for feature in features_obj]
 
     features_by_category = {}

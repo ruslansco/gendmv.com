@@ -3,123 +3,176 @@
 {% block content %}
 
 {% if not user.is_authenticated %}
-<div>
-    <div class="absolute inset-0">
-        <img
-            src="{% static 'assets/images/auth/bg-gradient.png' %}"
-            alt="image"
-            class="h-full w-full object-cover"
-        />
-    </div>
-    <div
-        class="relative flex min-h-screen items-center justify-center bg-[url(../images/auth/map.png)] bg-cover bg-center bg-no-repeat px-6 py-10 dark:bg-[#060818] sm:px-16"
-    >
-        <img
-            src="{% static 'assets/images/auth/coming-soon-object1.png' %}"
-            alt="image"
-            class="absolute left-0 top-1/2 h-full max-h-[893px] -translate-y-1/2"
-        />
-        <img
-            src="{% static 'assets/images/auth/coming-soon-object2.png' %}"
-            alt="image"
-            class="absolute left-24 top-0 h-40 md:left-[30%]"
-        />
-        <img
-            src="{% static 'assets/images/auth/coming-soon-object3.png' %}"
-            alt="image"
-            class="absolute right-0 top-0 h-[300px]"
-        />
-        <img
-            src="{% static 'assets/images/auth/polygon-object.svg' %}"
-            alt="image"
-            class="absolute bottom-0 end-[28%]"
-        />
-        <div
-            class="relative flex w-full max-w-[1502px] flex-col justify-between overflow-hidden rounded-md bg-white/60 backdrop-blur-lg dark:bg-black/50 lg:min-h-[758px] lg:flex-row lg:gap-10 xl:gap-0"
-        >
-            <div
-                class="relative hidden w-full items-center justify-center bg-[linear-gradient(225deg,rgba(239,18,98,1)_0%,rgba(67,97,238,1)_100%)] p-5 lg:inline-flex lg:max-w-[835px] xl:-ms-28 ltr:xl:skew-x-[14deg] rtl:xl:skew-x-[-14deg]"
-            >
-                <div
-                    class="absolute inset-y-0 w-8 from-primary/10 via-transparent to-transparent ltr:-right-10 ltr:bg-gradient-to-r rtl:-left-10 rtl:bg-gradient-to-l xl:w-16 ltr:xl:-right-20 rtl:xl:-left-20"
-                ></div>
-                <div class="ltr:xl:-skew-x-[14deg] rtl:xl:skew-x-[14deg]">
 
-                    <div
-                        class="mt-24 hidden w-full max-w-[430px] lg:block"
-                    >
-                        <img
-                            src="{% static 'assets/images/auth/register.svg' %}"
-                            alt="Cover Image"
-                            class="w-full"
-                        />
-                    </div>
+<!-- Modern Account Recovery Interface -->
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 relative overflow-hidden">
+    
+    <!-- Background Elements -->
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-indigo-400/20 to-pink-600/20 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-purple-400/10 to-pink-400/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="relative flex min-h-screen items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+        <div class="w-full max-w-md space-y-8">
+            
+            <!-- Header Section -->
+            <div class="text-center">
+                <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 shadow-xl">
+                    <svg class="h-10 w-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
                 </div>
+                <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-3 bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent">
+                    Account Recovery
+                </h1>
+                <p class="text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
+                    Enter your email address and we'll send you a link to reset your password
+                </p>
             </div>
-            <div
-                class="relative flex w-full flex-col items-center justify-center gap-6 px-4 pb-16 pt-6 sm:px-6 lg:max-w-[667px]">
-                <div class="w-full max-w-[440px] lg:mt-16">
-                    <div class="mb-10">
-                        <h1
-                            class="text-2xl font-extrabold uppercase !leading-snug text-primary md:text-3xl"
-                        >
-                        Recover Account
-                        </h1>
-                    </div>
+
+            <!-- Main Form Card -->
+            <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-2xl border border-gray-200 dark:border-gray-700 p-8">
+                
+                <form class="space-y-6" method="POST" action="{% url 'devdmv:auth_recover_account' %}" x-data="recoveryForm">
+                    {% csrf_token %}
                     
-                    <form class="space-y-5" method="POST" action="{% url 'devdmv:auth_recover_account' %}" x-data="captcha">
-                        {% csrf_token %}
-                        <div class="grid grid-cols-1">
-                            <div>
-                                <label for="email">Email</label>
-                                <div class="relative text-white-dark">
-                                    {{ password_reset_form.email }}
-                                    <span class="absolute start-4 top-1/2 -translate-y-1/2">
-                                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                                            <path opacity="0.5" d="M10.65 2.25H7.35C4.23873 2.25 2.6831 2.25 1.71655 3.23851C0.75 4.22703 0.75 5.81802 0.75 9C0.75 12.182 0.75 13.773 1.71655 14.7615C2.6831 15.75 4.23873 15.75 7.35 15.75H10.65C13.7613 15.75 15.3169 15.75 16.2835 14.7615C17.25 13.773 17.25 12.182 17.25 9C17.25 5.81802 17.25 4.22703 16.2835 3.23851C15.3169 2.25 13.7613 2.25 10.65 2.25Z" fill="currentColor"></path>
-                                            <path d="M14.3465 6.02574C14.609 5.80698 14.6445 5.41681 14.4257 5.15429C14.207 4.89177 13.8168 4.8563 13.5543 5.07507L11.7732 6.55931C11.0035 7.20072 10.4691 7.6446 10.018 7.93476C9.58125 8.21564 9.28509 8.30993 9.00041 8.30993C8.71572 8.30993 8.41956 8.21564 7.98284 7.93476C7.53168 7.6446 6.9973 7.20072 6.22761 6.55931L4.44652 5.07507C4.184 4.8563 3.79384 4.89177 3.57507 5.15429C3.3563 5.41681 3.39177 5.80698 3.65429 6.02574L5.4664 7.53583C6.19764 8.14522 6.79033 8.63914 7.31343 8.97558C7.85834 9.32604 8.38902 9.54743 9.00041 9.54743C9.6118 9.54743 10.1425 9.32604 10.6874 8.97558C11.2105 8.63914 11.8032 8.14522 12.5344 7.53582L14.3465 6.02574Z" fill="currentColor"></path>
-                                        </svg>
-                                    </span>
-                                </div>
+                    <!-- Email Field -->
+                    <div>
+                        <label for="email" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                            Email Address
+                        </label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="h-5 w-5 text-gray-400 group-focus-within:text-blue-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path>
+                                </svg>
+                            </div>
+                            <input type="email" 
+                                   id="email"
+                                   name="email"
+                                   x-model="email"
+                                   @input="validateEmail"
+                                   class="w-full pl-10 pr-12 py-4 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white transition-all duration-200 text-lg"
+                                   placeholder="Enter your email address"
+                                   required>
+                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <svg x-show="isValidEmail" class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                <svg x-show="email.length > 0 && !isValidEmail" class="h-5 w-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
                             </div>
                         </div>
-                        <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center">
-                            <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="markCaptchaVerified"></div>
-                        </div> 
-                        <button
-                            type="submit"
-                            class="btn btn-gradient !mt-6 w-full border-0 uppercase shadow-[0_10px_20px_-10px_rgba(67,97,238,0.44)]"
-                        >
-                            Recover
-                        </button>
-                    </form>
-
-                    <div class="relative my-7 text-center md:mb-9">
-                        <span
-                            class="absolute inset-x-0 top-1/2 h-px w-full -translate-y-1/2 bg-white-light dark:bg-white-dark"
-                        ></span>
-                        <span
-                            class="relative bg-white px-2 font-bold uppercase text-white-dark dark:bg-dark dark:text-white-light"
-                            >or</span
-                        >
+                        <p x-show="email.length > 0 && !isValidEmail" class="text-sm text-red-600 dark:text-red-400 mt-2">
+                            Please enter a valid email address
+                        </p>
                     </div>
-                   
-                    <div class="text-center dark:text-white">
-                        Looking to create an account?
-                        <a
-                            href="{% url 'devdmv:auth_signup' %}"
-                            class="uppercase text-primary underline transition hover:text-black dark:hover:text-white"
-                            >SIGN UP</a
-                        >
+
+                    <!-- Captcha -->
+                    <div x-show="showCaptcha" class="flex justify-center items-center py-4">
+                        <div class="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+                            <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="markCaptchaVerified"></div>
+                        </div>
+                    </div>
+
+                    <!-- Enhanced Submit Button -->
+                    <button type="submit" 
+                            :disabled="!isValidEmail"
+                            :class="!isValidEmail ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-xl hover:-translate-y-1'"
+                            class="group relative w-full flex justify-center py-4 px-6 border border-transparent text-lg font-semibold rounded-xl text-white bg-gradient-to-r from-blue-600 to-indigo-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300 transform">
+                        <span class="absolute left-0 inset-y-0 flex items-center pl-4">
+                            <svg class="h-5 w-5 text-white/70 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
+                        </span>
+                        Send Recovery Email
+                    </button>
+                </form>
+
+                <!-- What Happens Next -->
+                <div class="mt-8 p-6 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-200 dark:border-blue-800">
+                    <h3 class="text-lg font-semibold text-blue-900 dark:text-blue-200 mb-3 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        What happens next?
+                    </h3>
+                    <ul class="space-y-2 text-sm text-blue-800 dark:text-blue-300">
+                        <li class="flex items-start">
+                            <svg class="w-4 h-4 mr-2 mt-0.5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg>
+                            We'll send a secure link to your email address
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-4 h-4 mr-2 mt-0.5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg>
+                            Click the link to create a new password
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-4 h-4 mr-2 mt-0.5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg>
+                            The link expires in 24 hours for security
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <div class="text-center space-y-4">
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-4 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 text-gray-500 dark:text-gray-400 font-medium">
+                            Remember your password?
+                        </span>
                     </div>
                 </div>
-                <p class="absolute bottom-6 w-full text-center dark:text-white">
-                    © <span id="footer-year">2025</span>. DevDMV All Rights
-                    Reserved.
-                </p>
+                
+                <div class="flex justify-center space-x-6">
+                    <a href="{% url 'devdmv:auth_signin' %}" 
+                       class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 font-medium transition-colors duration-200 hover:underline">
+                        Back to Sign In
+                    </a>
+                    <a href="{% url 'devdmv:auth_signup' %}" 
+                       class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 font-medium transition-colors duration-200 hover:underline">
+                        Create Account
+                    </a>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="text-center text-sm text-gray-500 dark:text-gray-400">
+                <p>© <span id="footer-year">2025</span> DevDMV. All rights reserved.</p>
             </div>
         </div>
     </div>
 </div>
+
+<!-- Enhanced Alpine.js Component for Email Validation -->
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('recoveryForm', () => ({
+        email: '',
+        isValidEmail: false,
+        showCaptcha: false,
+        
+        validateEmail() {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            this.isValidEmail = emailRegex.test(this.email);
+            this.showCaptcha = this.isValidEmail;
+        }
+    }));
+});
+</script>
+
 {% endif %}
 {%  endblock %}

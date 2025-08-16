@@ -1,0 +1,174 @@
+{% extends 'emails/base.html' %}
+{% load static %}
+
+{% block title %}Thank You for Contacting DevDMV{% endblock %}
+
+{% block content %}
+<h1>Thank You for Reaching Out! 🙏</h1>
+
+<p>Hi {{ contact.name|default:"there" }},</p>
+
+<p>Thank you for contacting DevDMV! We've received your message and our team will get back to you within 24 hours during business days.</p>
+
+<div class="alert alert-success">
+    <strong>Message Received Successfully!</strong><br>
+    Reference ID: #{{ contact.id|default:"MSG001" }}<br>
+    Received: {{ contact.created_at|date:"F j, Y g:i A" }}<br>
+    Status: Under Review
+</div>
+
+<h2>Your Message Summary</h2>
+
+<div style="background-color: #f8fafc; padding: 25px; border-radius: 8px; border-left: 4px solid #667eea; margin: 25px 0;">
+    <table style="width: 100%; border-collapse: collapse;">
+        <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 600; width: 120px;">Name:</td>
+            <td style="padding: 8px 0; color: #334155;">{{ contact.name }}</td>
+        </tr>
+        <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 600;">Email:</td>
+            <td style="padding: 8px 0; color: #334155;">{{ contact.email }}</td>
+        </tr>
+        {% if contact.phone %}
+        <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 600;">Phone:</td>
+            <td style="padding: 8px 0; color: #334155;">{{ contact.phone }}</td>
+        </tr>
+        {% endif %}
+        {% if contact.company %}
+        <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 600;">Company:</td>
+            <td style="padding: 8px 0; color: #334155;">{{ contact.company }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 600;">Subject:</td>
+            <td style="padding: 8px 0; color: #334155;">{{ contact.subject|default:"General Inquiry" }}</td>
+        </tr>
+    </table>
+    
+    <div style="margin-top: 20px;">
+        <div style="color: #64748b; font-weight: 600; margin-bottom: 8px;">Message:</div>
+        <div style="background-color: white; padding: 15px; border-radius: 6px; color: #334155; line-height: 1.6;">
+            {{ contact.message|linebreaks }}
+        </div>
+    </div>
+</div>
+
+<h2>What Happens Next?</h2>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 25px 0;">
+    <div style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; text-align: center;">
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; width: 60px; height: 60px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 15px; font-size: 24px;">
+            1️⃣
+        </div>
+        <h3 style="margin: 0 0 10px 0; color: #1e293b; font-size: 16px;">Review & Analysis</h3>
+        <p style="margin: 0; color: #64748b; line-height: 1.5; font-size: 14px;">Our team reviews your inquiry and assigns it to the most suitable specialist.</p>
+    </div>
+    
+    <div style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; text-align: center;">
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; width: 60px; height: 60px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 15px; font-size: 24px;">
+            2️⃣
+        </div>
+        <h3 style="margin: 0 0 10px 0; color: #1e293b; font-size: 16px;">Personal Response</h3>
+        <p style="margin: 0; color: #64748b; line-height: 1.5; font-size: 14px;">We'll send you a detailed response within 24 hours with next steps.</p>
+    </div>
+    
+    <div style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; text-align: center;">
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; width: 60px; height: 60px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 15px; font-size: 24px;">
+            3️⃣
+        </div>
+        <h3 style="margin: 0 0 10px 0; color: #1e293b; font-size: 16px;">Consultation</h3>
+        <p style="margin: 0; color: #64748b; line-height: 1.5; font-size: 14px;">If needed, we'll schedule a free consultation to discuss your requirements.</p>
+    </div>
+</div>
+
+<div class="alert alert-info">
+    <strong>⏱️ Response Time:</strong> During business hours (Mon-Fri, 9 AM - 6 PM EST), we typically respond within 2-4 hours. For messages received outside business hours, expect a response by the next business day.
+</div>
+
+<h2>While You Wait...</h2>
+
+<p>Here are some resources you might find helpful while we prepare your personalized response:</p>
+
+<div style="background-color: #f8fafc; padding: 25px; border-radius: 8px; margin: 25px 0;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <a href="{% url 'devdmv:services' %}" style="display: block; padding: 15px; background-color: white; border-radius: 6px; text-decoration: none; border-left: 3px solid #667eea;">
+            <h3 style="margin: 0 0 8px 0; color: #1e293b; font-size: 16px;">🔧 Our Services</h3>
+            <p style="margin: 0; color: #64748b; font-size: 14px;">Explore our full range of development and consulting services.</p>
+        </a>
+        
+        <a href="{% url 'devdmv:portfolio' %}" style="display: block; padding: 15px; background-color: white; border-radius: 6px; text-decoration: none; border-left: 3px solid #667eea;">
+            <h3 style="margin: 0 0 8px 0; color: #1e293b; font-size: 16px;">🎨 Portfolio</h3>
+            <p style="margin: 0; color: #64748b; font-size: 14px;">See examples of our work and client success stories.</p>
+        </a>
+        
+        <a href="{% url 'devdmv:blog' %}" style="display: block; padding: 15px; background-color: white; border-radius: 6px; text-decoration: none; border-left: 3px solid #667eea;">
+            <h3 style="margin: 0 0 8px 0; color: #1e293b; font-size: 16px;">📚 Blog</h3>
+            <p style="margin: 0; color: #64748b; font-size: 14px;">Read insights and tips on technology and professional development.</p>
+        </a>
+        
+        <a href="{% url 'devdmv:faq' %}" style="display: block; padding: 15px; background-color: white; border-radius: 6px; text-decoration: none; border-left: 3px solid #667eea;">
+            <h3 style="margin: 0 0 8px 0; color: #1e293b; font-size: 16px;">❓ FAQ</h3>
+            <p style="margin: 0; color: #64748b; font-size: 14px;">Find answers to frequently asked questions.</p>
+        </a>
+    </div>
+</div>
+
+<h2>Need Immediate Assistance?</h2>
+
+<p>If your inquiry is urgent or you need immediate assistance, you can reach us through these channels:</p>
+
+<div style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); padding: 25px; border-radius: 12px; margin: 25px 0;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+        <div style="text-align: center;">
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; width: 50px; height: 50px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; font-size: 20px;">📧</div>
+            <h3 style="margin: 0 0 8px 0; color: #1e293b; font-size: 16px;">Email</h3>
+            <p style="margin: 0; color: #64748b; font-size: 14px;">
+                <a href="mailto:hello@devdmv.com" style="color: #667eea; text-decoration: none;">hello@devdmv.com</a>
+            </p>
+        </div>
+        
+        <div style="text-align: center;">
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; width: 50px; height: 50px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; font-size: 20px;">📱</div>
+            <h3 style="margin: 0 0 8px 0; color: #1e293b; font-size: 16px;">Phone</h3>
+            <p style="margin: 0; color: #64748b; font-size: 14px;">
+                <a href="tel:+1234567890" style="color: #667eea; text-decoration: none;">(123) 456-7890</a><br>
+                <span style="font-size: 12px;">Mon-Fri, 9 AM - 6 PM EST</span>
+            </p>
+        </div>
+        
+        <div style="text-align: center;">
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; width: 50px; height: 50px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; font-size: 20px;">💬</div>
+            <h3 style="margin: 0 0 8px 0; color: #1e293b; font-size: 16px;">Live Chat</h3>
+            <p style="margin: 0; color: #64748b; font-size: 14px;">
+                Available on our website<br>
+                <span style="font-size: 12px;">Mon-Fri, 9 AM - 5 PM EST</span>
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="text-center" style="margin: 40px 0;">
+    <a href="{% url 'devdmv:index' %}" class="button">
+        Visit Our Website
+    </a>
+    <a href="{% url 'devdmv:services' %}" class="button button-secondary">
+        Browse Services
+    </a>
+</div>
+
+<div class="alert alert-success">
+    <strong>🎯 Quick Tip:</strong> To help us serve you better, feel free to add more details about your project timeline, budget range, or specific requirements when we follow up.
+</div>
+
+<p>We're excited to learn more about your project and explore how DevDMV can help you achieve your goals!</p>
+
+<p style="margin-top: 30px;">
+    Best regards,<br>
+    <strong>The DevDMV Team</strong><br>
+    <em>Your trusted development partners</em>
+</p>
+{% endblock %}
+
+{% block unsubscribe_url %}{% url 'devdmv:unsubscribe' %}?email={{ contact.email }}{% endblock %}

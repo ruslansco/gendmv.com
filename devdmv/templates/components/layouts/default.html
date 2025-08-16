@@ -64,10 +64,16 @@
     {% include 'components/common/notifications.html' %}
 
     <div class="main-container text-black dark:text-white-dark min-h-screen" :class="[$store.app.navbar]">
-        {% include 'components/common/sidebar.html' %}
+        {% include 'components/common/sidebar_new.html' %}
         <div class="main-content">
             {% include 'components/common/header.html' %}
-            <div class="animate__animated" x-transition:enter="animate__animated animate__slideInLeft">   
+            <div class="animate__animated {% block content_padding %}p-4 sm:p-6 lg:p-8{% endblock %}" x-transition:enter="animate__animated animate__slideInLeft">   
+                
+                <!-- Breadcrumbs Section - Only show if breadcrumbs block is overridden -->
+                {% block breadcrumbs %}
+                    <!-- Default: no breadcrumbs on home page -->
+                {% endblock %}
+                
                 {% block content %}
 
                 {% endblock %}

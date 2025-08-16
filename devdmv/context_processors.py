@@ -4,18 +4,40 @@ from .models import Notification, Chat
 from .utils import generate_notifications_history, get_user_chat_history
 from django.core import serializers
 from django.contrib.sites.shortcuts import get_current_site
+from django.urls import resolve, reverse, NoReverseMatch
 import json
 
 def notifications_context_processor(request):
     if request.user.is_authenticated:
-        nots = Notification.objects.filter(user=request.user, status='new').order_by('-created_date')[:3]
+        # Get recent notifications for the header dropdown (limit to 10)
+        recent_notifications = Notification.objects.filter(
+            user=request.user
+        ).exclude(status='archived').order_by('-created_date')[:10]
         
-        notifications_history = generate_notifications_history(request.user, nots)
+        # Generate history for the header
+        notifications_history = generate_notifications_history(request.user, recent_notifications)
+        
+        # Get counts for the header
+        unread_count = Notification.objects.filter(user=request.user, status='new').count()
+        total_count = Notification.objects.filter(user=request.user).exclude(status='archived').count()
+        
+        # Get only unread for the header preview (limit to 3)
+        header_notifications = Notification.objects.filter(
+            user=request.user, status='new'
+        ).order_by('-created_date')[:3]
+        header_notifications_history = generate_notifications_history(request.user, header_notifications)
+        
     else:
         notifications_history = []
+        header_notifications_history = []
+        unread_count = 0
+        total_count = 0
 
     return {
-        'user_notifications': json.dumps(notifications_history)
+        'user_notifications': json.dumps(header_notifications_history),  # For legacy compatibility
+        'all_notifications': json.dumps(notifications_history),  # For the enhanced modal
+        'notifications_unread_count': unread_count,
+        'notifications_total_count': total_count,
     }
     
 def google_analytics_context_processor(request):
@@ -64,3 +86,123 @@ def chat_support_context_processor(request):
         'latest_chat': latest_chat,
         'user_chats_history': json.dumps(user_chats_history),
     }
+
+
+def breadcrumb_context(request):
+    """
+    Breadcrumb context processor for automatic breadcrumb generation.
+    """
+    try:
+        current_url = resolve(request.path_info)
+        url_name = current_url.url_name
+        namespace = current_url.namespace
+        
+        # Build qualified name
+        qualified_name = url_name
+        if namespace:
+            qualified_name = f"{namespace}:{url_name}"
+        
+        # Default breadcrumb mapping
+        breadcrumb_map = {
+            'index': 'Home',
+            'view_projects': 'Projects',
+            'view_project': 'Project Details',
+            'create_project_start': 'Create Project',
+            'create_project_step': 'Create Project',
+            'view_profile': 'Profile',
+            'display_support': 'Support',
+            'display_about': 'About',
+            'display_contact': 'Contact',
+            'view_notifications': 'Notifications',
+            'view_mailbox': 'Mailbox',
+            'view_chats': 'Chats',
+            'display_chat': 'Chat',
+            # Add more mappings as needed
+        }
+        
+        current_page_title = breadcrumb_map.get(qualified_name, breadcrumb_map.get(url_name, url_name.replace('_', ' ').title()))
+        
+        return {
+            'current_url_name': url_name,
+            'current_namespace': namespace,
+            'current_qualified_name': qualified_name,
+            'current_page_title': current_page_title,
+        }
+    except:
+        return {
+            'current_url_name': '',
+            'current_namespace': '',
+            'current_qualified_name': '',
+            'current_page_title': 'Page',
+        }
+
+
+def page_meta_context(request):
+    """
+    Page metadata context processor for SEO and breadcrumb enhancement.
+    """
+    try:
+        current_url = resolve(request.path_info)
+        url_name = current_url.url_name
+        
+        # Default meta information
+        meta_map = {
+            'index': {
+                'title': 'Home',
+                'description': 'Welcome to DevDMV',
+                'icon': 'fas fa-home'
+            },
+            'view_projects': {
+                'title': 'Projects Dashboard',
+                'description': 'Manage and view your projects',
+                'icon': 'fas fa-project-diagram'
+            },
+            'view_project': {
+                'title': 'Project Details',
+                'description': 'View project information and details',
+                'icon': 'fas fa-info-circle'
+            },
+            'create_project_start': {
+                'title': 'Create New Project',
+                'description': 'Start a new project',
+                'icon': 'fas fa-plus'
+            },
+            'view_profile': {
+                'title': 'User Profile',
+                'description': 'Manage your profile information',
+                'icon': 'fas fa-user'
+            },
+            'display_support': {
+                'title': 'Support',
+                'description': 'Get help and support',
+                'icon': 'fas fa-life-ring'
+            },
+            'display_about': {
+                'title': 'About',
+                'description': 'Learn more about us',
+                'icon': 'fas fa-info'
+            },
+            'display_contact': {
+                'title': 'Contact',
+                'description': 'Get in touch with us',
+                'icon': 'fas fa-envelope'
+            },
+        }
+        
+        page_meta = meta_map.get(url_name, {
+            'title': url_name.replace('_', ' ').title(),
+            'description': f'{url_name.replace("_", " ").title()} page',
+            'icon': 'fas fa-page'
+        })
+        
+        return {
+            'page_meta': page_meta,
+        }
+    except:
+        return {
+            'page_meta': {
+                'title': 'Page',
+                'description': 'Page content',
+                'icon': 'fas fa-page'
+            },
+        }

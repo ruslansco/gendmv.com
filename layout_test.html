@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Layout Test</title>
+    <style>
+        .test-container {
+            background: #f0f0f0;
+            border: 2px dashed #ccc;
+            padding: 20px;
+            margin: 10px 0;
+        }
+        .content-box {
+            background: #e0e0ff;
+            padding: 15px;
+            border: 1px solid #b0b0ff;
+        }
+    </style>
+</head>
+<body>
+    <h1>Layout Test Preview</h1>
+    
+    <h2>1. Default Template Spacing (with p-4 sm:p-6 lg:p-8)</h2>
+    <div class="test-container">
+        <div style="padding: 1rem 1.5rem 2rem 1.5rem; background: #e0e0ff;">
+            <p>This simulates how regular pages will look with the new default spacing.</p>
+            <p>Content has proper padding on all sides (p-4 sm:p-6 lg:p-8).</p>
+        </div>
+    </div>
+    
+    <h2>2. Index.html Override (full-width with -m-4 sm:-m-6 lg:-m-8)</h2>
+    <div class="test-container">
+        <div style="margin: -1rem -1.5rem -2rem -1.5rem; background: #ffe0e0; padding: 20px;">
+            <p>This simulates the index.html hero section.</p>
+            <p>Content extends to full width, overriding default padding.</p>
+        </div>
+    </div>
+    
+    <h2>3. Project Form Override (full-width with -m-4 sm:-m-6 lg:-m-8)</h2>
+    <div class="test-container">
+        <div style="margin: -1rem -1.5rem -2rem -1.5rem; background: #e0ffe0; padding: 20px;">
+            <p>This simulates the project form layout.</p>
+            <p>Form elements extend to full width for better UX.</p>
+        </div>
+    </div>
+    
+</body>
+</html>

@@ -1,0 +1,352 @@
+{% load static %}
+
+<style>
+/* Override NiceSelect font size to match form inputs */
+.nice-select {
+    font-size: 16px !important;
+    padding: 12px 16px !important;
+    min-height: auto !important;
+}
+
+.nice-select .current {
+    font-size: 16px !important;
+}
+
+.nice-select .list {
+    font-size: 16px !important;
+}
+
+.nice-select .option {
+    font-size: 16px !important;
+    padding: 8px 16px !important;
+}
+</style>
+
+<section
+	x-show="$store.projectFormStore.projectFormData.project_form.current_step === 4" 
+	x-data="chooseTemplate"
+	x-transition:leave="transform transition ease-in blur-md opacity-0"
+	x-transition:leave-start="opacity-100 blur-none"
+	x-transition:leave-end="opacity-0 blur-md"
+	x-transition:enter="transform transition ease-out duration-500 translate-x-full"
+	x-transition:enter-start="opacity-0 translate-x-full"
+	x-transition:enter-end="opacity-100 translate-x-0">
+	
+	<!-- Modern Header -->
+	<div class="max-w-4xl mx-auto text-center mb-8">
+		<div class="mb-6">
+			<h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">
+				<span x-text="sectionTitle"></span>
+			</h1>
+			<p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto" x-text="sectionSubTitle"></p>
+		</div>
+	</div>
+
+	<!-- Main Content Container -->
+	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+		<div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+			<div class="grid lg:grid-cols-4 min-h-[700px]">
+				
+				<!-- Left Sidebar - Categories -->
+				<div class="lg:col-span-1 bg-gray-50 dark:bg-gray-800 p-6 border-r border-gray-200 dark:border-gray-700">
+					<div class="mb-6">
+						<h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Template Categories</h2>
+						
+						<!-- Search Input -->
+						<div class="relative mb-4">
+							<input
+								x-model="searchedCategory"
+								@input="searchCategoryResults()"
+								type="text"
+								placeholder="Search categories..."
+								class="w-full px-4 py-3 pl-10 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+							/>
+							<div class="absolute left-3 top-1/2 transform -translate-y-1/2">
+								<svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+									<circle cx="11.5" cy="11.5" r="9.5" stroke="currentColor" stroke-width="1.5" opacity="0.5"></circle>
+									<path d="M18.5 18.5L22 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+								</svg>
+							</div>
+						</div>
+					</div>
+
+					<!-- Categories List -->
+					<div class="space-y-2 max-h-[500px] overflow-y-auto">
+						<template x-for="category in searchCategoryResults" :key="category.slug">
+							<button
+								@click="clickSelectCategory(category)"
+								type="button"
+								class="w-full text-left p-3 rounded-lg transition-all duration-200 flex items-center gap-3"
+								:class="selectedCategory === category.slug 
+									? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 border border-indigo-300 dark:border-indigo-600' 
+									: 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'"
+							>
+								<div class="flex-shrink-0 w-8 h-8 bg-gray-200 dark:bg-gray-600 rounded-lg flex items-center justify-center">
+									<svg class="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+									</svg>
+								</div>
+								<span class="font-medium" x-text="category.name"></span>
+							</button>
+						</template>
+					</div>
+				</div>
+
+				<!-- Main Content - Templates -->
+				<div class="lg:col-span-3 p-6 lg:p-8 flex flex-col">
+					<!-- Selected Template Preview -->
+					<template x-if="selectedTemplate">
+						<div class="mb-8 p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+							<div class="grid md:grid-cols-2 gap-6 items-center">
+								<div>
+									<h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2" x-text="selectedTemplate.name"></h3>
+									<p class="text-gray-600 dark:text-gray-400 mb-4" x-text="selectedTemplate.description"></p>
+									<div class="flex items-center gap-3">
+										<template x-if="selectedTemplate.is_premium">
+											<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+												Premium
+											</span>
+										</template>
+										<template x-if="!selectedTemplate.is_premium">
+											<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+												Free
+											</span>
+										</template>
+									</div>
+								</div>
+								<div class="relative">
+									<img 
+										:src="selectedTemplate.featured_image || '/static/images/default_image.jpg'" 
+										:alt="selectedTemplate.name"
+										class="w-full h-48 object-cover rounded-lg shadow-lg"
+									/>
+									<div class="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-20 transition-all duration-200 rounded-lg flex items-center justify-center opacity-0 hover:opacity-100">
+										<button 
+											@click="window.open(selectedTemplate.demo_url, '_blank')"
+											class="bg-white text-gray-900 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition-colors"
+										>
+											Preview
+										</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</template>
+
+					<!-- Templates Header with Sort -->
+					<div class="flex items-center justify-between mb-6">
+						<div class="flex items-center gap-4">
+							<h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+								<span x-show="selectedCategory">Available Templates</span>
+								<span x-show="!selectedCategory">All Templates</span>
+							</h3>
+							<div class="text-sm text-gray-600 dark:text-gray-400">
+								<span x-text="(recommendedTemplates.length > 0 ? recommendedTemplates : templateItems).length"></span> templates
+							</div>
+						</div>
+						
+						<!-- Sort Dropdown -->
+						<div class="relative" x-data="{ sortOpen: false }">
+							<button 
+								type="button"
+								@click.stop="sortOpen = !sortOpen"
+								class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+							>
+								<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+								</svg>
+								<span x-text="sortLabel || 'Sort by'"></span>
+								<svg class="w-4 h-4 transition-transform" :class="sortOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+								</svg>
+							</button>
+							
+							<div 
+								x-show="sortOpen" 
+								@click.outside="sortOpen = false"
+								x-transition:enter="transition ease-out duration-100"
+								x-transition:enter-start="transform opacity-0 scale-95"
+								x-transition:enter-end="transform opacity-100 scale-100"
+								x-transition:leave="transition ease-in duration-75"
+								x-transition:leave-start="transform opacity-100 scale-100"
+								x-transition:leave-end="transform opacity-0 scale-95"
+								class="absolute right-0 z-10 mt-2 w-48 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg"
+							>
+								<div class="py-1">
+									<button 
+										type="button"
+										@click.stop="sortTemplates('name'); sortOpen = false"
+										class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+									>
+										Name (A-Z)
+									</button>
+									<button 
+										type="button"
+										@click.stop="sortTemplates('name_desc'); sortOpen = false"
+										class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+									>
+										Name (Z-A)
+									</button>
+									<button 
+										type="button"
+										@click.stop="sortTemplates('premium'); sortOpen = false"
+										class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+									>
+										Premium First
+									</button>
+									<button 
+										type="button"
+										@click.stop="sortTemplates('free'); sortOpen = false"
+										class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+									>
+										Free First
+									</button>
+									<button 
+										type="button"
+										@click.stop="sortTemplates('newest'); sortOpen = false"
+										class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+									>
+										Newest First
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Scrollable Templates Grid Container -->
+					<div class="flex-1 overflow-hidden">
+						<div class="h-full overflow-y-auto pr-2" style="max-height: 500px;">
+
+							<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+								<!-- Recommended Templates -->
+								<template x-if="recommendedTemplates.length > 0">
+									<template x-for="template in recommendedTemplates" :key="template.uuid">
+										<div 
+											@click="selectTemplate(template)"
+											class="group bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer"
+											:class="selectedTemplate?.uuid === template.uuid ? 'ring-2 ring-indigo-500 border-indigo-500' : 'hover:border-gray-300 dark:hover:border-gray-600'"
+										>
+											<div class="relative h-48 overflow-hidden">
+												<img 
+													:src="template.featured_image || '/static/images/default_image.jpg'" 
+													:alt="template.name"
+													class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+												/>
+												<div class="absolute top-3 right-3 flex gap-2">
+													<template x-if="template.demo_url">
+														<button 
+															@click.stop="window.open(template.demo_url, '_blank')"
+															class="p-2 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+														>
+															<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+																<path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+																<path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+															</svg>
+														</button>
+													</template>
+												</div>
+												<template x-if="selectedTemplate?.uuid === template.uuid">
+													<div class="absolute inset-0 bg-indigo-500 bg-opacity-20 flex items-center justify-center">
+														<div class="bg-indigo-500 text-white p-2 rounded-full">
+															<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+																<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+															</svg>
+														</div>
+													</div>
+												</template>
+											</div>
+											<div class="p-4">
+												<h4 class="font-semibold text-gray-900 dark:text-white mb-2" x-text="template.name"></h4>
+												<p class="text-sm text-gray-600 dark:text-gray-400 mb-3" x-text="template.description"></p>
+												<div class="flex items-center justify-between">
+													<div class="flex items-center gap-2">
+														<template x-if="template.is_premium">
+															<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+																Premium
+															</span>
+														</template>
+														<template x-if="!template.is_premium">
+															<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+																Free
+															</span>
+														</template>
+													</div>
+												</div>
+											</div>
+										</div>
+									</template>
+								</template>
+								
+								<!-- All Templates -->
+								<template x-if="recommendedTemplates.length <= 1">
+									<template x-for="template in templateItems" :key="template.uuid">
+										<div 
+											@click="selectTemplate(template)"
+											class="group bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer"
+											:class="selectedTemplate?.uuid === template.uuid ? 'ring-2 ring-indigo-500 border-indigo-500' : 'hover:border-gray-300 dark:hover:border-gray-600'"
+										>
+											<div class="relative h-48 overflow-hidden">
+												<img 
+													:src="template.featured_image || '/static/images/default_image.jpg'" 
+													:alt="template.name"
+													class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+												/>
+												<div class="absolute top-3 right-3 flex gap-2">
+													<template x-if="template.demo_url">
+														<button 
+															@click.stop="window.open(template.demo_url, '_blank')"
+															class="p-2 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+														>
+															<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+																<path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+																<path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+															</svg>
+														</button>
+													</template>
+												</div>
+												<template x-if="selectedTemplate?.uuid === template.uuid">
+													<div class="absolute inset-0 bg-indigo-500 bg-opacity-20 flex items-center justify-center">
+														<div class="bg-indigo-500 text-white p-2 rounded-full">
+															<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+																<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+															</svg>
+														</div>
+													</div>
+												</template>
+											</div>
+											<div class="p-4">
+												<h4 class="font-semibold text-gray-900 dark:text-white mb-2" x-text="template.name"></h4>
+												<p class="text-sm text-gray-600 dark:text-gray-400 mb-3" x-text="template.description"></p>
+												<div class="flex items-center justify-between">
+													<div class="flex items-center gap-2">
+														<template x-if="template.is_premium">
+															<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+																Premium
+															</span>
+														</template>
+														<template x-if="!template.is_premium">
+															<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+																Free
+															</span>
+														</template>
+													</div>
+													<template x-if="template.tags && template.tags.length > 0">
+														<div class="flex gap-1">
+															<template x-for="tag in template.tags.slice(0, 2)" :key="tag">
+																<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200" x-text="tag"></span>
+															</template>
+														</div>
+													</template>
+												</div>
+											</div>
+										</div>
+									</template>
+								</template>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>

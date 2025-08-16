@@ -8,6 +8,9 @@ urlpatterns = [
     # Home
     path('', views.index, name='index'),
     
+    # Dashboard for authenticated users
+    path('dashboard/', login_required(views.dashboard), name='dashboard'),
+    
     # Google OAuth
     path("oauth2callback/", views.GoogleLoginApi.as_view(), name="callback-raw"),
     path('redirect/', views.GoogleLoginRedirectApi.as_view(), name='redirect-raw'), 
@@ -37,6 +40,10 @@ urlpatterns = [
     # Notifications
     path('notifications/', login_required(views.view_notifications), name='view_notifications'),
     path('notifications/update/', login_required(views.update_notification_status), name='update_notification_status'),
+    path('notifications/bulk-update/', login_required(views.bulk_update_notifications), name='bulk_update_notifications'),
+    
+    # Mailbox
+    path('mailbox/', login_required(views.view_mailbox), name='view_mailbox'),
     
     # Chats
     path('chats/', login_required(views.view_chats), name='view_chats'),
@@ -55,13 +62,32 @@ urlpatterns = [
     path("apps/<uuid:project_id>/complete/", views.create_project_complete, name="create_project_complete"),
 
     # Admin/Superuser
-    path('admin/users/', login_required(views.view_users), name='view_users'),
-    path('admin/users/<uuid:user_uuid>/roles/', login_required(views.assign_role), name='assign_role'),
-    path('subscriptions/', login_required(views.view_subscription), name='view_subscription'),  # Moved here
-    
+    path('administration/dashboard/', login_required(views.admin_dashboard), name='admin_dashboard'),
+    path('administration/users/', login_required(views.view_users), name='view_users'),
+    path('administration/users/<uuid:user_uuid>/roles/', login_required(views.assign_role), name='assign_role'),
+    path('administration/subscriptions/', login_required(views.view_subscription), name='view_subscription'),  # Moved here
+
     # API
     path('api/v1/search-domain/', login_required(views.search_domain), name='search_domain'),
     path('api/v1/chats/fetch/', login_required(views.get_messages), name='get_messages'),
+    path('api/v1/notifications/stats/', login_required(views.api_get_notification_stats), name='api_get_notification_stats'),
+    path('api/v1/mailbox/emails/', login_required(views.api_get_emails), name='api_get_emails'),
+    path('api/v1/mailbox/tickets/', login_required(views.api_get_support_tickets), name='api_get_support_tickets'),
+    path('api/v1/mailbox/mark-read/', login_required(views.api_mark_email_read), name='api_mark_email_read'),
+    path('api/v1/mailbox/delete-email/', login_required(views.api_delete_email), name='api_delete_email'),
+    path('api/v1/mailbox/toggle-star/', login_required(views.api_toggle_star), name='api_toggle_star'),
+    path('api/v1/mailbox/create-ticket/', login_required(views.api_create_support_ticket), name='api_create_support_ticket'),
+    path('api/v1/mailbox/refresh/', login_required(views.api_refresh_mailbox), name='api_refresh_mailbox'),
+    
+    # Usage Tracking & Business APIs
+    path('api/v1/usage/track/', views.api_track_usage, name='api_track_usage'),
+    path('api/v1/usage/summary/', views.api_get_usage_summary, name='api_get_usage_summary'),
+    path('api/v1/billing/preview/', views.api_get_billing_preview, name='api_get_billing_preview'),
+    path('api/v1/feature/access/', views.api_check_feature_access, name='api_check_feature_access'),
+    path('api/v1/feature/analyze/', views.analyze_feature_request, name='analyze_feature_request'),
+    
+    # Stripe Webhooks
+    path('webhooks/stripe/', views.stripe_webhook, name='stripe_webhook'),
  
     #Temp
     path('temp/', login_required(views.temp), name='temp'),

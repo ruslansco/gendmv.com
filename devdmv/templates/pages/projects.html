@@ -1,107 +1,801 @@
 {% extends 'components/layouts/default.html' %}
 {% load static %}
-<link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/simple-datatables.css' %}">
+{% load breadcrumb_tags %}
+
+{% block breadcrumbs %}
+    {% breadcrumb "Home" "devdmv:index" %}
+    {% breadcrumb "Projects" %}
+    {% render_breadcrumbs %}
+{% endblock %}
 
 {% block content %}
-<div class="flex items-center justify-between flex-wrap gap-4">
-    <h2 class="text-xl">My Apps</h2>
-    <div class="flex sm:flex-row flex-col sm:items-center sm:gap-3 gap-4 w-full sm:w-auto">
-        <div class="relative">
-            <input type="text" placeholder="Search Notifications" class="form-input py-2 ltr:pr-11 rtl:pl-11 peer"/>
-            <div class="absolute ltr:right-[11px] rtl:left-[11px] top-1/2 -translate-y-1/2 peer-focus:text-primary">
-                <svg class="mx-auto" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="11.5" cy="11.5" r="9.5" stroke="currentColor" stroke-width="1.5" opacity="0.5"></circle>
-                    <path d="M18.5 18.5L22 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+<!-- Modern Projects Dashboard -->
+<div class="min-h-screen relative overflow-hidden">
+    <!-- Background Patterns -->
+    <div class="absolute inset-0 pointer-events-none"></div>
+    <div class="absolute inset-0 opacity-30 pointer-events-none" ></div>
+    
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Enhanced Page Header with Statistics -->
+        <div class="mb-12">
+            <div class="rounded-3xl border border-gray-200/50 dark:border-gray-700/50 p-8 shadow-2xl">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                    <div class="flex-1 min-w-0 mb-6 lg:mb-0">
+                        <!-- Title Section with Actions -->
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl shadow-lg">
+                                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h1 class="text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-2 bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent">
+                                        Project Portfolio
+                                    </h1>
+                                    <p class="text-xl text-gray-600 dark:text-gray-300 leading-relaxed">
+                                        Strategic development initiatives and innovative solutions
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- Moved Action Buttons to Left Side -->
+                            <div class="hidden lg:flex items-center space-x-3">
+                                <button class="group inline-flex items-center px-5 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                                    <svg class="w-4 h-4 mr-2 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                    </svg>
+                                    New Project
+                                </button>
+                                
+                                <button class="group inline-flex items-center px-5 py-3 bg-white/90 hover:bg-white dark:bg-gray-800/90 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-200 dark:border-gray-700">
+                                    <svg class="w-4 h-4 mr-2 group-hover:rotate-12 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                    </svg>
+                                    Export
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Stats Grid -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl p-4 border border-blue-200/50 dark:border-blue-700/50">
+                                <div class="flex items-center space-x-3">
+                                    <div class="p-2 bg-blue-600 rounded-lg">
+                                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="text-2xl font-bold text-blue-700 dark:text-blue-300" data-stat="total">{{projects|length}}</div>
+                                        <div class="text-sm text-blue-600 dark:text-blue-400 font-medium">Total Projects</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-2xl p-4 border border-green-200/50 dark:border-green-700/50">
+                                <div class="flex items-center space-x-3">
+                                    <div class="p-2 bg-green-600 rounded-lg">
+                                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="text-2xl font-bold text-green-700 dark:text-green-300" data-stat="active">8</div>
+                                        <div class="text-sm text-green-600 dark:text-green-400 font-medium">Active</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 rounded-2xl p-4 border border-purple-200/50 dark:border-purple-700/50">
+                                <div class="flex items-center space-x-3">
+                                    <div class="p-2 bg-purple-600 rounded-lg">
+                                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="text-2xl font-bold text-purple-700 dark:text-purple-300" data-stat="completed">12</div>
+                                        <div class="text-sm text-purple-600 dark:text-purple-400 font-medium">Completed</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-2xl p-4 border border-amber-200/50 dark:border-amber-700/50">
+                                <div class="flex items-center space-x-3">
+                                    <div class="p-2 bg-amber-600 rounded-lg">
+                                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="text-2xl font-bold text-amber-700 dark:text-amber-300" data-stat="in-progress">3</div>
+                                        <div class="text-sm text-amber-600 dark:text-amber-400 font-medium">In Progress</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Streamlined Search and Control Center -->
+        <div class="bg-white/80 backdrop-blur-lg dark:bg-gray-900/80 rounded-3xl border border-gray-200/50 dark:border-gray-700/50 p-8 mb-12 shadow-2xl">
+            
+            <!-- Main Search and Controls Row -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-6">
+                
+                <!-- Search Bar with Sort Integration -->
+                <div class="flex-1 flex items-center gap-4">
+                    <div class="flex-1 max-w-2xl relative group">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                            <svg class="h-6 w-6 text-gray-400 group-focus-within:text-blue-600 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                        <input type="text" 
+                               id="projectSearch" 
+                               placeholder="Search projects by name, category, or description..." 
+                               class="block w-full pl-12 pr-12 py-4 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 border border-gray-300 dark:border-gray-600 rounded-2xl bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:focus:ring-blue-400 transition-all duration-300 text-lg shadow-lg">
+                        <div class="absolute inset-y-0 right-0 pr-4 flex items-center">
+                            <kbd class="hidden sm:inline-flex items-center px-2 py-1 border border-gray-300 dark:border-gray-600 rounded text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
+                                ⌘K
+                            </kbd>
+                        </div>
+                    </div>
+                    
+                    <!-- Sort Options (Moved from bottom) -->
+                    <div class="hidden lg:flex items-center space-x-3">
+                        <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Sort:</span>
+                        <select id="sortBy" class="appearance-none bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 pr-8 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all duration-200 text-sm font-medium shadow-md">
+                            <option value="date-desc">Latest</option>
+                            <option value="date-asc">Oldest</option>
+                            <option value="name-asc">A-Z</option>
+                            <option value="name-desc">Z-A</option>
+                            <option value="status">Status</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Simplified Filter Controls -->
+                <div class="flex items-center gap-3">
+                    
+                    <!-- Status Filter -->
+                    <div class="relative group">
+                        <select id="statusFilter" class="appearance-none bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-300 dark:border-gray-600 rounded-2xl px-4 py-3 pr-10 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all duration-300 text-sm font-medium shadow-lg min-w-[120px]">
+                            <option value="">All Status</option>
+                            <option value="active">🟢 Active</option>
+                            <option value="completed">🔵 Completed</option>
+                            <option value="in-progress">🟡 In Progress</option>
+                            <option value="draft">⚪ Draft</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                            <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="relative group">
+                        <select id="categoryFilter" class="appearance-none bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-300 dark:border-gray-600 rounded-2xl px-4 py-3 pr-10 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all duration-300 text-sm font-medium shadow-lg min-w-[140px]">
+                            <option value="">All Categories</option>
+                            <option value="web-app">🌐 Web App</option>
+                            <option value="mobile">📱 Mobile</option>
+                            <option value="api">🔌 API</option>
+                            <option value="ai">🤖 AI/ML</option>
+                            <option value="ecommerce">🛒 E-Commerce</option>
+                            <option value="portfolio">💼 Portfolio</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                            <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- View Toggle -->
+                    <div class="flex rounded-2xl bg-gray-100 dark:bg-gray-800 p-1 shadow-lg">
+                        <button id="gridView" class="group flex items-center px-3 py-2 rounded-xl bg-blue-600 text-white shadow-lg transition-all duration-300">
+                            <svg class="w-4 h-4 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                            </svg>
+                        </button>
+                        <button id="listView" class="group flex items-center px-3 py-2 rounded-xl text-gray-600 dark:text-gray-300 hover:bg-white dark:hover:bg-gray-700 transition-all duration-300">
+                            <svg class="w-4 h-4 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Filters Row -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Filters:</span>
+                    <div id="activeFilters" class="flex flex-wrap gap-2">
+                        <!-- Dynamic filter tags will be added here by JavaScript -->
+                    </div>
+                    <button id="clearFilters" class="hidden text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium transition-colors duration-200">
+                        Clear All
+                    </button>
+                </div>
+                
+                <!-- Mobile Action Buttons -->
+                <div class="flex lg:hidden items-center space-x-3">
+                    <button class="group inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        New
+                    </button>
+                    
+                    <button class="group inline-flex items-center px-4 py-2 bg-white/90 hover:bg-white dark:bg-gray-800/90 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200 dark:border-gray-700">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        Export
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Enhanced Projects Grid/List Container -->
+        <div id="projectsContainer">
+            
+            <!-- Sophisticated Grid View (Default) -->
+            <div id="gridContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+                {% for project in projects %}
+                <div class="project-card group bg-white/80 backdrop-blur-lg dark:bg-gray-900/80 rounded-3xl shadow-2xl hover:shadow-[0_32px_64px_-12px_rgba(0,0,0,0.25)] border border-gray-200/50 dark:border-gray-700/50 overflow-hidden transition-all duration-700 transform hover:-translate-y-3 hover:scale-[1.02] relative" 
+                     data-category="{{project.category}}" 
+                     data-status="{{project.status}}" 
+                     data-title="{{project.project_name}}">
+                    
+                    <!-- Premium Project Image with Enhanced Overlay -->
+                    <div class="relative h-56 overflow-hidden">
+                        {% if project.featured_image %}
+                        <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
+                             src="{{project.featured_image.url}}" 
+                             alt="{{project.project_name}}">
+                        {% else %}
+                        <div class="w-full h-full bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-700 flex items-center justify-center relative overflow-hidden">
+                            <!-- Animated Background Pattern -->
+                            <div class="absolute inset-0 opacity-20">
+                                <div class="absolute inset-0" style="background-image: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 24px 24px; animation: float 20s ease-in-out infinite;"></div>
+                            </div>
+                            <svg class="w-20 h-20 text-white/90 relative z-10 group-hover:scale-110 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                            </svg>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Enhanced Status Badge -->
+                        <div class="absolute top-4 left-4 z-20">
+                            <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold backdrop-blur-sm border shadow-lg
+                                {% if project.status == 'active' %}bg-green-100/90 text-green-800 border-green-200 dark:bg-green-900/80 dark:text-green-200 dark:border-green-700
+                                {% elif project.status == 'completed' %}bg-blue-100/90 text-blue-800 border-blue-200 dark:bg-blue-900/80 dark:text-blue-200 dark:border-blue-700
+                                {% elif project.status == 'in-progress' %}bg-amber-100/90 text-amber-800 border-amber-200 dark:bg-amber-900/80 dark:text-amber-200 dark:border-amber-700
+                                {% else %}bg-gray-100/90 text-gray-800 border-gray-200 dark:bg-gray-900/80 dark:text-gray-200 dark:border-gray-700{% endif %}">
+                                <div class="w-2 h-2 rounded-full mr-2
+                                    {% if project.status == 'active' %}bg-green-500 animate-pulse
+                                    {% elif project.status == 'completed' %}bg-blue-500
+                                    {% elif project.status == 'in-progress' %}bg-amber-500 animate-pulse
+                                    {% else %}bg-gray-500{% endif %}"></div>
+                                {{project.status|title}}
+                            </span>
+                        </div>
+                        
+                        <!-- Enhanced Date Badge -->
+                        <div class="absolute top-4 right-4 z-20">
+                            <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-white/90 text-gray-800 backdrop-blur-sm border border-white/50 shadow-lg dark:bg-gray-900/90 dark:text-gray-200 dark:border-gray-700/50">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                {{ project.published_date|date:"M d" }}
+                            </span>
+                        </div>
+                        
+                        <!-- Premium Hover Overlay with Enhanced Actions -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 z-10">
+                            <div class="absolute bottom-4 left-4 right-4 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                                <div class="flex items-center space-x-3">
+                                    <button onclick="window.location.href='{{project.uuid}}'" 
+                                            class="flex-1 bg-white/20 backdrop-blur-md border border-white/30 text-white rounded-xl py-3 px-4 font-semibold hover:bg-white/30 transition-all duration-300 text-center shadow-lg">
+                                        <span class="flex items-center justify-center">
+                                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                            </svg>
+                                            View Project
+                                        </span>
+                                    </button>
+                                    <button class="bg-white/20 backdrop-blur-md border border-white/30 text-white rounded-xl p-3 hover:bg-white/30 transition-all duration-300 shadow-lg" title="Edit Project">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Enhanced Project Content -->
+                    <div class="p-8">
+                        <!-- Project Title with Category Badge -->
+                        <div class="flex items-start justify-between mb-4">
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300 flex-1 mr-4">
+                                {{project.project_name}}
+                            </h3>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-purple-100 to-indigo-100 text-purple-800 dark:from-purple-900/50 dark:to-indigo-900/50 dark:text-purple-200 border border-purple-200 dark:border-purple-700/50 shadow-sm">
+                                {{ project.category }}
+                            </span>
+                        </div>
+                        
+                        <!-- Project Description -->
+                        <p class="text-gray-600 dark:text-gray-300 text-base leading-relaxed mb-6 line-clamp-3">
+                            {% if project.description %}
+                                {{project.description|truncatewords:25}}
+                            {% else %}
+                                Experience cutting-edge development with modern technologies and innovative solutions designed for optimal performance and user experience.
+                            {% endif %}
+                        </p>
+                        
+                        <!-- Project Meta Information -->
+                        <div class="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 mb-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center space-x-4">
+                                <div class="flex items-center">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
+                                    {{ project.published_date|date:"M d, Y" }}
+                                </div>
+                                <div class="flex items-center">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                    {{ forloop.counter0|add:123 }} views
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Enhanced Action Buttons -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <button class="group text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all duration-300 p-2 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20" title="Edit Project">
+                                    <svg class="w-5 h-5 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                </button>
+                                <button class="group text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-all duration-300 p-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20" title="Delete Project">
+                                    <svg class="w-5 h-5 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            
+                            <button onclick="window.location.href='{{project.uuid}}'" 
+                                    class="group inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-2xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                                <span class="mr-2">View Details</span>
+                                <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Sophisticated List View -->
+            <div id="listContainer" class="hidden space-y-6">
+                {% for project in projects %}
+                <div class="project-item group bg-white/80 backdrop-blur-lg dark:bg-gray-900/80 rounded-3xl shadow-2xl hover:shadow-[0_32px_64px_-12px_rgba(0,0,0,0.25)] border border-gray-200/50 dark:border-gray-700/50 overflow-hidden transition-all duration-700 transform hover:-translate-y-1 hover:scale-[1.01] relative" 
+                     data-category="{{project.category}}" 
+                     data-status="{{project.status}}" 
+                     data-title="{{project.project_name}}">
+                    
+                    <div class="flex flex-col lg:flex-row">
+                        <!-- Enhanced Project Image (List View) -->
+                        <div class="lg:w-80 h-56 lg:h-48 relative overflow-hidden flex-shrink-0">
+                            {% if project.featured_image %}
+                            <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
+                                 src="{{project.featured_image.url}}" 
+                                 alt="{{project.project_name}}">
+                            {% else %}
+                            <div class="w-full h-full bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-700 flex items-center justify-center relative overflow-hidden">
+                                <!-- Animated Background Pattern -->
+                                <div class="absolute inset-0 opacity-20">
+                                    <div class="absolute inset-0" style="background-image: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 24px 24px; animation: float 20s ease-in-out infinite;"></div>
+                                </div>
+                                <svg class="w-16 h-16 text-white/90 relative z-10 group-hover:scale-110 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                </svg>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Premium Status Badge -->
+                            <div class="absolute top-4 left-4 z-20">
+                                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold backdrop-blur-sm border shadow-lg
+                                    {% if project.status == 'active' %}bg-green-100/90 text-green-800 border-green-200 dark:bg-green-900/80 dark:text-green-200 dark:border-green-700
+                                    {% elif project.status == 'completed' %}bg-blue-100/90 text-blue-800 border-blue-200 dark:bg-blue-900/80 dark:text-blue-200 dark:border-blue-700
+                                    {% elif project.status == 'in-progress' %}bg-amber-100/90 text-amber-800 border-amber-200 dark:bg-amber-900/80 dark:text-amber-200 dark:border-amber-700
+                                    {% else %}bg-gray-100/90 text-gray-800 border-gray-200 dark:bg-gray-900/80 dark:text-gray-200 dark:border-gray-700{% endif %}">
+                                    <div class="w-2 h-2 rounded-full mr-2
+                                        {% if project.status == 'active' %}bg-green-500 animate-pulse
+                                        {% elif project.status == 'completed' %}bg-blue-500
+                                        {% elif project.status == 'in-progress' %}bg-amber-500 animate-pulse
+                                        {% else %}bg-gray-500{% endif %}"></div>
+                                    {{project.status|title}}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Enhanced Project Content (List View) -->
+                        <div class="flex-1 p-8 flex flex-col justify-between">
+                            <div>
+                                <!-- Title and Category Row -->
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex-1 mr-6">
+                                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
+                                            {{project.project_name}}
+                                        </h3>
+                                        <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-purple-100 to-indigo-100 text-purple-800 dark:from-purple-900/50 dark:to-indigo-900/50 dark:text-purple-200 border border-purple-200 dark:border-purple-700/50 shadow-sm">
+                                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                                            </svg>
+                                            {{ project.category }}
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
+                                        <div class="flex items-center">
+                                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                            </svg>
+                                            {{ project.published_date|date:"M d, Y" }}
+                                        </div>
+                                        <div class="flex items-center">
+                                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                            </svg>
+                                            {{ forloop.counter0|add:123 }} views
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Enhanced Description -->
+                                <p class="text-gray-600 dark:text-gray-300 text-lg leading-relaxed mb-6">
+                                    {% if project.description %}
+                                        {{project.description|truncatewords:40}}
+                                    {% else %}
+                                        Experience cutting-edge development with modern technologies and innovative solutions designed for optimal performance and user experience. Our comprehensive approach ensures quality delivery and exceptional results.
+                                    {% endif %}
+                                </p>
+                            </div>
+                            
+                            <!-- Enhanced Action Row -->
+                            <div class="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-gray-700">
+                                <div class="flex items-center space-x-4">
+                                    <button class="group text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all duration-300 p-3 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20" title="Edit Project">
+                                        <svg class="w-5 h-5 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                        </svg>
+                                    </button>
+                                    <button class="group text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-all duration-300 p-3 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20" title="Delete Project">
+                                        <svg class="w-5 h-5 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </button>
+                                    <button class="group text-gray-400 hover:text-green-600 dark:hover:text-green-400 transition-all duration-300 p-3 rounded-xl hover:bg-green-50 dark:hover:bg-green-900/20" title="Duplicate Project">
+                                        <svg class="w-5 h-5 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                                
+                                <div class="flex items-center space-x-4">
+                                    <button class="group inline-flex items-center px-6 py-3 bg-white/80 backdrop-blur-sm text-gray-700 border border-gray-300 rounded-2xl font-semibold hover:bg-gray-50 hover:border-gray-400 transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg dark:bg-gray-800/80 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-700/80">
+                                        <span class="mr-2">Preview</span>
+                                        <svg class="w-4 h-4 group-hover:scale-110 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                        </svg>
+                                    </button>
+                                    <button onclick="window.location.href='{{project.uuid}}'" 
+                                            class="group inline-flex items-center px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-2xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                                        <span class="mr-3">View Project</span>
+                                        <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-16">
+            <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-12">
+                <svg class="mx-auto h-24 w-24 text-gray-400 mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                 </svg>
+                <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">No Projects Found</h3>
+                <p class="text-gray-600 dark:text-gray-300 mb-8">Try adjusting your search criteria or create a new project.</p>
+                <button class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    Create New Project
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<div class="mt-6">
-    <div class="table-responsive">
-        <table id="projectsTable" class="table-striped table-hover nowrap">
-            <thead>
-                <tr>
-                    <th class="">#</th>
-                    <th class="">Date Published</th>   
-                    <th class="">Featured Image</th>
-                    <th class="">Title</th>
-                    <th class="">Status</th>
-                    <th class="">Categories</th>
-                    <th class="">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for project in projects %}
-                <tr class="cursor-pointer" x-data="{ href: '{{project.uuid}}'}" @click="window.location.href = href">
-                        <td  class="">{{forloop.counter }}</td>
-                        <td class="">
-                            <div class="flex items-center">
-                                <img class="h-6 w-6 rounded-md object-cover ltr:mr-3 rtl:ml-3" src="{% static 'assets/images/flags/US.svg' %}" alt="avatar">
-                                <span class="whitespace-nowrap">{{ project.published_date }}</span>
-                            </div>
-                        </td>
-    
-                        <td class="">
-                            <div class="flex justify-center items-center w-max">
-                                {% if project.featured_image %}
-                                <img class="h-24 w-full rounded-md object-cover" src="{{project.featured_image.url}}" alt="avatar">
-                                {% else %}
-                                <img class="h-24 w-full rounded-md object-cover" src="/media/ai-avatar.jpeg" alt="avatar">
-                                {% endif %}
-                            </div>
-                        </td>
-                        <td class="items-center justify-center text-center">{{project.project_name}}</td>
-                 
-                        </td>
-                        <td class="items-center justify-center text-center">
-                            <div class="grid grid-cols-1">
-                                <span class="badge bg-success text-center">{{project.status|title}}</span>
-                            </div>
-                         
-                        </td>
-                        <td class="items-center justify-center text-center">
-                            <div class="grid grid-cols-2 gap-2">
-                                    <span class="badge bg-primary text-center">{{ project.category }}</span>
-                            </div>
-                        </td>
-                        <td class="items-center justify-center text-center"><div class="flex items-center">
-                            <button type="button" class="ltr:mr-2 rtl:ml-2" x-tooltip="Edit">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5">
-                                    <path d="M15.2869 3.15178L14.3601 4.07866L5.83882 12.5999L5.83881 12.5999C5.26166 13.1771 4.97308 13.4656 4.7249 13.7838C4.43213 14.1592 4.18114 14.5653 3.97634 14.995C3.80273 15.3593 3.67368 15.7465 3.41556 16.5208L2.32181 19.8021L2.05445 20.6042C1.92743 20.9852 2.0266 21.4053 2.31063 21.6894C2.59466 21.9734 3.01478 22.0726 3.39584 21.9456L4.19792 21.6782L7.47918 20.5844L7.47919 20.5844C8.25353 20.3263 8.6407 20.1973 9.00498 20.0237C9.43469 19.8189 9.84082 19.5679 10.2162 19.2751C10.5344 19.0269 10.8229 18.7383 11.4001 18.1612L11.4001 18.1612L19.9213 9.63993L20.8482 8.71306C22.3839 7.17735 22.3839 4.68748 20.8482 3.15178C19.3125 1.61607 16.8226 1.61607 15.2869 3.15178Z" stroke="currentColor" stroke-width="1.5"></path>
-                                    <path opacity="0.5" d="M14.36 4.07812C14.36 4.07812 14.4759 6.04774 16.2138 7.78564C17.9517 9.52354 19.9213 9.6394 19.9213 9.6394M4.19789 21.6777L2.32178 19.8015" stroke="currentColor" stroke-width="1.5"></path>
-                                </svg>
-                            </button>
-                            <button type="button" x-tooltip="Delete">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
-                                    <path opacity="0.5" d="M9.17065 4C9.58249 2.83481 10.6937 2 11.9999 2C13.3062 2 14.4174 2.83481 14.8292 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                    <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                    <path d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                    <path opacity="0.5" d="M9.5 11L10 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                    <path opacity="0.5" d="M14.5 11L14 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                </svg>
-                            </button>
-                        </div></td>
-                    </tr>
-                    {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<script src="{% static 'assets/js/simple-datatables.js' %}"></script>
+<!-- Enhanced Interactive JavaScript -->
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-        let options = { 
-                layout: { 
-                    top:"{search}",
-                    bottom:"{select}{info}{pager}"
-                },
-            };
+document.addEventListener('DOMContentLoaded', function() {
+    // DOM Elements
+    const projectSearch = document.getElementById('projectSearch');
+    const statusFilter = document.getElementById('statusFilter');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const gridView = document.getElementById('gridView');
+    const listView = document.getElementById('listView');
+    const gridContainer = document.getElementById('gridContainer');
+    const listContainer = document.getElementById('listContainer');
+    const emptyState = document.getElementById('emptyState');
+    const projectCards = document.querySelectorAll('.project-card');
 
-        let myTable = document.querySelector('#projectsTable');
-        let dataTable = new simpleDatatables.DataTable(myTable, options);
+    // Current view state
+    let currentView = 'grid';
+
+    // Search and Filter Functionality
+    function filterProjects() {
+        const searchTerm = projectSearch.value.toLowerCase();
+        const statusValue = statusFilter.value.toLowerCase();
+        const categoryValue = categoryFilter.value.toLowerCase();
+        
+        let visibleCount = 0;
+
+        projectCards.forEach(card => {
+            const title = card.dataset.title.toLowerCase();
+            const status = card.dataset.status.toLowerCase();
+            const category = card.dataset.category.toLowerCase();
+            
+            const matchesSearch = title.includes(searchTerm);
+            const matchesStatus = !statusValue || status === statusValue;
+            const matchesCategory = !categoryValue || category === categoryValue;
+            
+            const shouldShow = matchesSearch && matchesStatus && matchesCategory;
+            
+            if (shouldShow) {
+                card.style.display = 'block';
+                card.style.animation = 'fadeInUp 0.5s ease-out forwards';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        // Show/hide empty state
+        if (visibleCount === 0) {
+            gridContainer.style.display = 'none';
+            listContainer.style.display = 'none';
+            emptyState.style.display = 'block';
+        } else {
+            emptyState.style.display = 'none';
+            if (currentView === 'grid') {
+                gridContainer.style.display = 'grid';
+                listContainer.style.display = 'none';
+            } else {
+                gridContainer.style.display = 'none';
+                listContainer.style.display = 'block';
+            }
+        }
+    }
+
+    // View Toggle Functionality
+    function toggleView(view) {
+        currentView = view;
+        
+        if (view === 'grid') {
+            gridView.classList.add('bg-blue-600', 'text-white');
+            gridView.classList.remove('bg-white', 'dark:bg-gray-700', 'text-gray-600', 'dark:text-gray-300');
+            
+            listView.classList.remove('bg-blue-600', 'text-white');
+            listView.classList.add('bg-white', 'dark:bg-gray-700', 'text-gray-600', 'dark:text-gray-300');
+            
+            gridContainer.style.display = 'grid';
+            listContainer.style.display = 'none';
+        } else {
+            listView.classList.add('bg-blue-600', 'text-white');
+            listView.classList.remove('bg-white', 'dark:bg-gray-700', 'text-gray-600', 'dark:text-gray-300');
+            
+            gridView.classList.remove('bg-blue-600', 'text-white');
+            gridView.classList.add('bg-white', 'dark:bg-gray-700', 'text-gray-600', 'dark:text-gray-300');
+            
+            gridContainer.style.display = 'none';
+            listContainer.style.display = 'block';
+        }
+        
+        // Re-apply filters after view change
+        filterProjects();
+    }
+
+    // Smooth Animations
+    function addFadeInAnimation() {
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            
+            .project-card {
+                animation: fadeInUp 0.6s ease-out forwards;
+            }
+            
+            .project-card:nth-child(1) { animation-delay: 0.1s; }
+            .project-card:nth-child(2) { animation-delay: 0.2s; }
+            .project-card:nth-child(3) { animation-delay: 0.3s; }
+            .project-card:nth-child(4) { animation-delay: 0.4s; }
+            .project-card:nth-child(5) { animation-delay: 0.5s; }
+            .project-card:nth-child(6) { animation-delay: 0.6s; }
+            
+            /* Smooth hover effects */
+            .project-card {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            
+            .project-card:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            }
+            
+            /* Loading skeleton animation */
+            @keyframes shimmer {
+                0% { transform: translateX(-100%); }
+                100% { transform: translateX(100%); }
+            }
+            
+            .skeleton {
+                position: relative;
+                overflow: hidden;
+                background: linear-gradient(90deg, #f0f0f0 25%, transparent 50%, #f0f0f0 75%);
+                background-size: 200% 100%;
+                animation: shimmer 1.5s infinite;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    // Enhanced Search with Debouncing
+    let searchTimeout;
+    function debouncedSearch() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(filterProjects, 300);
+    }
+
+    // Real-time Statistics Update
+    function updateStatistics() {
+        const totalProjects = projectCards.length;
+        const activeProjects = Array.from(projectCards).filter(card => 
+            card.dataset.status.toLowerCase() === 'active'
+        ).length;
+        const completedProjects = Array.from(projectCards).filter(card => 
+            card.dataset.status.toLowerCase() === 'completed'
+        ).length;
+        const inProgressProjects = Array.from(projectCards).filter(card => 
+            card.dataset.status.toLowerCase() === 'in-progress'
+        ).length;
+
+        // Update stats in the UI (if stats elements exist)
+        const statsElements = document.querySelectorAll('[data-stat]');
+        statsElements.forEach(el => {
+            const statType = el.dataset.stat;
+            switch(statType) {
+                case 'total':
+                    el.textContent = totalProjects;
+                    break;
+                case 'active':
+                    el.textContent = activeProjects;
+                    break;
+                case 'completed':
+                    el.textContent = completedProjects;
+                    break;
+                case 'in-progress':
+                    el.textContent = inProgressProjects;
+                    break;
+            }
+        });
+    }
+
+    // Keyboard Shortcuts
+    function setupKeyboardShortcuts() {
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + K to focus search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                projectSearch.focus();
+            }
+            
+            // G for grid view, L for list view
+            if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') {
+                if (e.key === 'g' || e.key === 'G') {
+                    toggleView('grid');
+                } else if (e.key === 'l' || e.key === 'L') {
+                    toggleView('list');
+                }
+            }
+        });
+    }
+
+    // Event Listeners
+    projectSearch.addEventListener('input', debouncedSearch);
+    statusFilter.addEventListener('change', filterProjects);
+    categoryFilter.addEventListener('change', filterProjects);
+    gridView.addEventListener('click', () => toggleView('grid'));
+    listView.addEventListener('click', () => toggleView('list'));
+
+    // Initialize
+    addFadeInAnimation();
+    updateStatistics();
+    setupKeyboardShortcuts();
+    
+    // Add loading states for project actions
+    const actionButtons = document.querySelectorAll('[data-action]');
+    actionButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const originalText = this.innerHTML;
+            this.innerHTML = '<svg class="animate-spin h-4 w-4 mr-2" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Loading...';
+            this.disabled = true;
+            
+            // Simulate loading
+            setTimeout(() => {
+                this.innerHTML = originalText;
+                this.disabled = false;
+            }, 1000);
+        });
     });
+
+    // Add intersection observer for scroll animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+
+    // Observe all project cards
+    projectCards.forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+    });
+
+    console.log('🚀 Projects page enhanced with advanced functionality');
+});
 </script>
+
 {% endblock %}

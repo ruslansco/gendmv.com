@@ -43,6 +43,7 @@ class HeaderSignInForm(forms.Form):
             'class': 'form-input',
             'placeholder': 'Enter Email',
             'required': True,
+                                'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
         }),
     max_length=50,
     )
@@ -52,7 +53,8 @@ class HeaderSignInForm(forms.Form):
             'id': 'Password',
             'class': 'form-input',
             'placeholder': 'Enter Password',
-            'required': True
+            'required': True,
+                                'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
         }),
     max_length=50,
     )
@@ -79,6 +81,7 @@ class SignInForm(forms.Form):
             'placeholder': 'Enter Email',
             'required': True,
             'x-model': 'userEmail',
+                    'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
         }),
         max_length=50,
     )
@@ -91,6 +94,7 @@ class SignInForm(forms.Form):
             'required': True,
             'x-model': 'userPassword',
             '@focus': 'toggleCaptcha()',
+                    'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
         }),
         max_length=50,
     )
@@ -116,10 +120,11 @@ class SignUpForm(forms.Form):
         max_length=30, 
         widget=forms.TextInput(attrs={
             'id': 'FirstName', 
-            'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none', 
+            'class': 'form-input ps-10 ltr:rounded-r-none rtl:rounded-l-none', 
             'placeholder': 'First Name', 
             'required': True,
             'x-model': 'userFirstName',
+             'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
         }),
     )
     last_name = forms.CharField(
@@ -128,10 +133,11 @@ class SignUpForm(forms.Form):
         max_length=30, 
         widget=forms.TextInput(attrs={
             'id': 'LastName', 
-            'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none', 
+            'class': 'form-input ps-10 ltr:rounded-r-none rtl:rounded-l-none', 
             'placeholder': 'Last Name', 
             'required': True,
             'x-model': 'userLastName',
+             'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
         }),
     )
     email = forms.EmailField(
@@ -140,21 +146,23 @@ class SignUpForm(forms.Form):
         max_length=50, 
         widget=forms.EmailInput(attrs={
             'id': 'Email', 
-            'class': 'form-input ps-10 ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark', 
+            'class': 'form-input ps-10 ', 
             'placeholder': 'Email', 
             'required': True,
             'x-model': 'userEmail',
+            'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
         }),
     )
     password = forms.CharField(
         label='Password', 
         widget=forms.PasswordInput(attrs={
             'id': 'Password', 
-            'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none', 
+            'class': 'form-input ps-10', 
             'placeholder': 'Enter Password', 
             'required': True,
             'x-model': 'userPassword',
             '@focus': 'toggleCaptcha()',
+            'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
         }),
     max_length=50,
     )
@@ -531,94 +539,232 @@ class Step3Form(forms.Form):
         features = self.cleaned_data.get('selected_features', [])
         if not isinstance(features, list):
             raise ValidationError('Features must be a list.')
+        
         for feature in features:
+            if not isinstance(feature, dict):
+                raise ValidationError('Each feature must be a dictionary.')
+            
+            # Validate required fields
+            required_fields = ['uuid', 'name', 'price', 'pricing_type']
+            for field in required_fields:
+                if field not in feature:
+                    raise ValidationError(f'Feature missing required field: {field}')
+            
+            # Validate feature exists
             try:
                 ProjectFeature.objects.get(uuid=feature['uuid'])
+            except ProjectFeature.DoesNotExist:
+                raise ValidationError(f'Invalid feature UUID: {feature["uuid"]}')
+            
+            # Validate price
+            try:
                 Decimal(str(feature['price']))
-            except (ProjectFeature.DoesNotExist, KeyError, ValueError):
-                raise ValidationError(f'Invalid feature data: {feature}')
+            except (ValueError, TypeError):
+                raise ValidationError(f'Invalid price for feature {feature["name"]}: {feature["price"]}')
+            
+            # Validate pricing_type
+            valid_pricing_types = ['included', 'one-time', 'recurring']
+            if feature['pricing_type'] not in valid_pricing_types:
+                raise ValidationError(f'Invalid pricing_type for feature {feature["name"]}: {feature["pricing_type"]}')
+        
         return features
 
     def save(self, project):
         features = self.cleaned_data['selected_features']
+        
+        # Clear existing feature selections for this project
+        ProjectFeatureSelection.objects.filter(project=project).delete()
+        
+        # Add new feature selections
         for feature_data in features:
-            feature = ProjectFeature.objects.get(uuid=feature_data['uuid'])
-            ProjectFeatureSelection.objects.update_or_create(
-                project=project, feature=feature,
-                defaults={'price_at_selection': Decimal(str(feature_data['price'])), 'pricing_type': feature.pricing_type}
-            )
-        project.save()
+            try:
+                feature = ProjectFeature.objects.get(uuid=feature_data['uuid'])
+                
+                # Only create selections for features that have a cost or are explicitly selected
+                if feature_data['pricing_type'] != 'included' or feature_data.get('price', 0) > 0:
+                    ProjectFeatureSelection.objects.create(
+                        project=project,
+                        feature=feature,
+                        price_at_selection=Decimal(str(feature_data['price'])),
+                        pricing_type=feature_data['pricing_type']
+                    )
+            except ProjectFeature.DoesNotExist:
+                continue  # Skip invalid features
+        
+        return project
 
 
 class Step4Form(forms.ModelForm):
+    """Form for Step 4: Template Selection"""
+    
     class Meta:
         model = Project
-        fields = ['project_name', 'project_type', 'description', 'template', 'platform', 'domain',
-                  'organization_name', 'organization_type', 'organization_industry', 'organization_address',
-                  'contact_email', 'contact_phone', 'organization_url', 'payment_type']
+        fields = ['template']
 
     def __init__(self, *args, **kwargs):
         self.owner = kwargs.pop('owner', None)
         super().__init__(*args, **kwargs)
 
-    def clean_project_type(self):
-        project_type = self.cleaned_data.get('project_type')
-        if not isinstance(project_type, ProjectType):
-            project_type = ProjectType.objects.get(id=project_type)
-        return project_type
-
     def clean_template(self):
         template = self.cleaned_data.get('template')
-        project_type = self.cleaned_data.get('project_type')
-        if project_type and project_type.default_plan not in (template.compatible_plans or []):
-            raise ValidationError('Template incompatible with project type’s plan.')
+        
+        if not template:
+            raise ValidationError('Template selection is required.')
+        
+        # Ensure template is active
+        if not template.is_active:
+            raise ValidationError('Selected template is not available.')
+        
+        # Check project type compatibility if project already has a project type
+        if hasattr(self, 'instance') and self.instance and self.instance.project_type:
+            project_type = self.instance.project_type
+            
+            # Check if template is compatible with project type
+            if template.compatible_project_types.exists():
+                if project_type not in template.compatible_project_types.all():
+                    raise ValidationError('Selected template is not compatible with your project type.')
+            
+            # Check if template is compatible with project plan
+            if hasattr(project_type, 'default_plan') and template.compatible_plans:
+                if project_type.default_plan not in template.compatible_plans:
+                    raise ValidationError('Selected template is not compatible with your project plan.')
+        
         return template
-
-    def clean_domain(self):
-        domain = self.cleaned_data.get('domain')
-        if domain and not re.match(r'^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,6}$', domain):
-            raise ValidationError('Enter a valid domain name.')
-        return domain
 
     def save(self, commit=True):
         project = super().save(commit=False)
-        project.owner = self.owner
-        project.status = 'pending'
+        
         if commit:
             project.save()
         return project
 
 
-class Step5Form(forms.ModelForm):
-    class Meta:
-        model = UserSubscription
-        fields = ['subscription_plan', 'base_price', 'features_and_upgrades']
+class Step5Form(forms.Form):
+    """Form for Step 5: Payment Details and Plan Selection"""
+    
+    # Payment plan selection
+    plan = forms.ChoiceField(
+        choices=[
+            ('Starter', '🚀 Starter Plan - $9/month or $99 one-time'),
+            ('Pro', '⭐ Pro Plan - $19/month or $249 one-time'),
+            ('E-Commerce', '🛒 E-Commerce Plan - $49/month or $499 one-time'),
+        ],
+        required=True,
+        widget=forms.Select(attrs={
+            'class': 'w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200'
+        })
+    )
+    
+    # Payment type selection
+    payment_type = forms.ChoiceField(
+        choices=[
+            ('recurring', 'Monthly Subscription'),
+            ('one-time', 'One-time Payment'),
+        ],
+        required=True,
+        initial='recurring',
+        widget=forms.RadioSelect(attrs={
+            'class': 'custom-radio'
+        })
+    )
+    
+    # Stripe token (hidden field populated by frontend)
+    stripe_token = forms.CharField(
+        required=True,
+        widget=forms.HiddenInput()
+    )
+    
+    # Cost totals (validated against frontend calculations)
+    total_one_time_cost = forms.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        required=True,
+        widget=forms.HiddenInput()
+    )
+    
+    total_recurring_cost = forms.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        required=True,
+        widget=forms.HiddenInput()
+    )
 
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop('user', None)
         self.project = kwargs.pop('project', None)
         super().__init__(*args, **kwargs)
 
-    def clean_features(self):
-        features_and_upgrades = self.cleaned_data.get('features_and_upgrades', {})
-        for uuid, price in features_and_upgrades.items():
-            if not ProjectFeature.objects.filter(uuid=uuid, pricing_type='recurring').exists():
-                raise ValidationError(f'Invalid recurring feature UUID: {uuid}')
-            if price < 0:
-                raise ValidationError(f'Price for feature {uuid} cannot be negative.')
-        return features_and_upgrades    
+    def clean_plan(self):
+        plan = self.cleaned_data.get('plan')
+        valid_plans = ['Starter', 'Pro', 'E-Commerce']
+        if plan not in valid_plans:
+            raise ValidationError(f'Invalid plan selected. Must be one of: {valid_plans}')
+        return plan
 
-    def save(self, commit=True):
-        subscription = super().save(commit=False)
-        subscription.user = self.user
-        subscription.subscription_start_date = timezone.now()
-        subscription.subscription_end_date = timezone.now() + timezone.timedelta(days=30)
-        subscription.payment_status = 'active'
-        if commit:
-            subscription.save()
-            self.project.subscription_plan = subscription
-            self.project.save()
-        return subscription
+    def clean_stripe_token(self):
+        token = self.cleaned_data.get('stripe_token')
+        if not token or not token.startswith('tok_'):
+            raise ValidationError('Invalid Stripe token provided')
+        return token
+
+    def clean_total_one_time_cost(self):
+        cost = self.cleaned_data.get('total_one_time_cost')
+        if cost < 0:
+            raise ValidationError('One-time cost cannot be negative')
+        return cost
+
+    def clean_total_recurring_cost(self):
+        cost = self.cleaned_data.get('total_recurring_cost')
+        if cost < 0:
+            raise ValidationError('Recurring cost cannot be negative')
+        return cost
+
+    def clean(self):
+        cleaned_data = super().clean()
+        payment_type = cleaned_data.get('payment_type')
+        one_time_cost = cleaned_data.get('total_one_time_cost', Decimal('0'))
+        recurring_cost = cleaned_data.get('total_recurring_cost', Decimal('0'))
+        
+        # Validate that costs match payment type
+        if payment_type == 'one-time' and one_time_cost <= 0:
+            raise ValidationError('One-time payment selected but no one-time cost provided')
+        elif payment_type == 'recurring' and recurring_cost <= 0:
+            raise ValidationError('Recurring payment selected but no recurring cost provided')
+            
+        return cleaned_data
+
+    def save(self, project):
+        """Save payment details to project and create subscription if needed"""
+        plan = self.cleaned_data['plan']
+        payment_type = self.cleaned_data['payment_type']
+        stripe_token = self.cleaned_data['stripe_token']
+        one_time_cost = self.cleaned_data['total_one_time_cost']
+        recurring_cost = self.cleaned_data['total_recurring_cost']
+        
+        # Update project with payment details
+        project.payment_type = payment_type
+        project.pricing_summary = {
+            'plan': plan,
+            'payment_type': payment_type,
+            'one_time': float(one_time_cost),
+            'recurring': float(recurring_cost),
+            'stripe_token': stripe_token
+        }
+        
+        # Create subscription for recurring payments
+        if payment_type == 'recurring' and recurring_cost > 0:
+            subscription = UserSubscription.objects.create(
+                user=self.user,
+                subscription_plan=plan.lower(),
+                base_price=recurring_cost,
+                billing_cycle='monthly',
+                subscription_start_date=timezone.now(),
+                payment_status='active'
+            )
+            project.subscription_plan = subscription
+        
+        project.save()
+        return project
 
 
 class CategorySearchForm(forms.Form):
@@ -1139,3 +1285,149 @@ class SubscriptionForm(forms.ModelForm):
         widget=forms.URLInput(attrs={'id':'project_custom_domain', 'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none', 'placeholder': 'Ex: yourwebsite.com'})
     )
 """
+
+class PaymentForm(forms.Form):
+    """Comprehensive payment form for Stripe integration"""
+    
+    # Customer information
+    billing_name = forms.CharField(
+        max_length=100,
+        required=True,
+        widget=forms.TextInput(attrs={
+            'class': 'form-input',
+            'placeholder': 'Full Name on Card'
+        })
+    )
+    
+    billing_email = forms.EmailField(
+        required=True,
+        widget=forms.EmailInput(attrs={
+            'class': 'form-input',
+            'placeholder': 'Email Address'
+        })
+    )
+    
+    # Payment details
+    stripe_payment_method_id = forms.CharField(
+        required=False,
+        widget=forms.HiddenInput()
+    )
+    
+    stripe_token = forms.CharField(
+        required=False,
+        widget=forms.HiddenInput()
+    )
+    
+    # Plan and pricing
+    selected_plan = forms.ChoiceField(
+        choices=[
+            ('Starter', 'Starter Plan'),
+            ('Pro', 'Pro Plan'),
+            ('E-Commerce', 'E-Commerce Plan'),
+        ],
+        required=True
+    )
+    
+    payment_type = forms.ChoiceField(
+        choices=[
+            ('one-time', 'One-time Payment'),
+            ('recurring', 'Monthly Subscription'),
+        ],
+        required=True,
+        initial='recurring'
+    )
+    
+    amount = forms.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        required=True,
+        widget=forms.HiddenInput()
+    )
+
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+        
+        if self.user:
+            self.fields['billing_name'].initial = self.user.get_full_name()
+            self.fields['billing_email'].initial = self.user.email
+
+    def clean_amount(self):
+        amount = self.cleaned_data.get('amount')
+        if amount <= 0:
+            raise ValidationError('Payment amount must be greater than zero')
+        return amount
+
+    def clean(self):
+        cleaned_data = super().clean()
+        
+        # Ensure either token or payment method ID is provided
+        token = cleaned_data.get('stripe_token')
+        payment_method = cleaned_data.get('stripe_payment_method_id')
+        
+        if not token and not payment_method:
+            raise ValidationError('Payment information is required')
+            
+        return cleaned_data
+
+
+class SupportTicketForm(forms.Form):
+    """Form for creating support tickets"""
+    from .models import SUPPORT_TICKET_CATEGORY_CHOICES, SUPPORT_TICKET_PRIORITY_CHOICES
+    
+    subject = forms.CharField(
+        max_length=255,
+        widget=forms.TextInput(attrs={
+            'class': 'form-input',
+            'placeholder': 'Enter subject'
+        })
+    )
+    
+    category = forms.ChoiceField(
+        choices=SUPPORT_TICKET_CATEGORY_CHOICES,
+        widget=forms.Select(attrs={
+            'class': 'form-select'
+        })
+    )
+    
+    priority = forms.ChoiceField(
+        choices=SUPPORT_TICKET_PRIORITY_CHOICES,
+        initial='medium',
+        widget=forms.Select(attrs={
+            'class': 'form-select'
+        })
+    )
+    
+    description = forms.CharField(
+        widget=forms.Textarea(attrs={
+            'class': 'form-textarea',
+            'rows': 5,
+            'placeholder': 'Please describe your issue or request in detail...'
+        })
+    )
+    
+    related_project = forms.ModelChoiceField(
+        queryset=Project.objects.none(),  # Will be set in __init__
+        required=False,
+        empty_label='No related project',
+        widget=forms.Select(attrs={
+            'class': 'form-select'
+        })
+    )
+    
+    def __init__(self, user=None, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if user:
+            self.fields['related_project'].queryset = Project.objects.filter(owner=user)
+    
+    def clean_subject(self):
+        subject = self.cleaned_data['subject']
+        if len(subject.strip()) < 3:
+            raise ValidationError('Subject must be at least 3 characters long.')
+        return subject.strip()
+    
+    def clean_description(self):
+        description = self.cleaned_data['description']
+        if len(description.strip()) < 10:
+            raise ValidationError('Description must be at least 10 characters long.')
+        return description.strip()

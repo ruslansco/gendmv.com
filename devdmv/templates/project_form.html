@@ -3,21 +3,158 @@
 {% load static %}
 <link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/simple-datatables.css' %}" />
 
+{% block content_padding %}{% endblock %}
+
 {% block content %}
 <link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/swiper-bundle.min.css' %}" />
 <link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/nice-select2.css' %}" />
 
+<style>
+/* Override NiceSelect font size to match form inputs */
+.nice-select {
+    font-size: 16px !important;
+    min-height: auto !important;
+}
 
-<div class="relative" x-data="{ direction: 'right' }">
-    <div class="relative pb-5 flex items-center mt-6 border-b border-gray-100 dark:border-gray-800">
+.nice-select .current {
+    font-size: 16px !important;
+}
+
+.nice-select .list {
+    font-size: 16px !important;
+}
+
+.nice-select .option {
+    font-size: 16px !important;
+    padding: 8px 16px !important;
+}
+
+/* Enhanced Navigation Buttons */
+.nav-button-glow {
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-button-glow::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.nav-button-glow:hover::before {
+    left: 100%;
+}
+
+/* Smooth step transitions */
+.step-content {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Progress bar animations */
+@keyframes progressPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.progress-pulse {
+    animation: progressPulse 2s infinite;
+}
+
+/* Button loading states */
+.btn-loading {
+    position: relative;
+    color: transparent;
+}
+
+.btn-loading::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 50%;
+    left: 50%;
+    margin-left: -8px;
+    margin-top: -8px;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: button-loading-spinner 1s ease infinite;
+}
+
+@keyframes button-loading-spinner {
+    from { transform: rotate(0turn); }
+    to { transform: rotate(1turn); }
+}
+
+/* Enhanced focus states for accessibility */
+.nav-focus:focus {
+    outline: 2px solid #3B82F6;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+}
+
+/* Responsive button text adjustments */
+@media (max-width: 640px) {
+    .nav-button-text {
+        font-size: 0.875rem;
+    }
+}
+</style>
+
+
+<div class="relative" x-data="{ 
+    direction: 'right',
+    itemCount: 0,
+    
+    init() {
+        this.updateItemCount();
+        this.$watch('$store.projectFormStore.projectFormData', () => {
+            this.updateItemCount();
+        });
+    },
+    
+    updateItemCount() {
+        const data = this.$store.projectFormStore.projectFormData;
+        let count = 0;
+        
+        // Count project information fields
+        if (data.organization.type) count++;
+        if (data.organization.name) count++;
+        if (data.organization.industry) count++;
+        if (data.organization.existing_website_url) count++;
+        if (data.project.project_name) count++;
+        if (data.project.estimated_budget) count++;
+        if (data.project.domain) count++;
+        if (data.project.goal) count++;
+        
+        // Count template selection
+        if (data.template.name) count++;
+        
+        // Count selected features
+        if (data.features.selected_features && data.features.selected_features.length > 0) {
+            count += data.features.selected_features.length;
+        }
+        
+        // Count selected pages
+        if (data.pages && data.pages.selected_pages && data.pages.selected_pages.length > 0) {
+            count += data.pages.selected_pages.length;
+        }
+        
+        // Count payment plan
+        if (data.payment.plan) count++;
+        
+        this.itemCount = count;
+    }
+}">
         {% include 'project_navbar.html' %}
-    </div>
+   
     {% include 'project_errors.html' %}
-    <div class="absolute relative transition duration-500 dark:border-white/10 dark:shadow-none pt-10 md:pt-10">
-        <div class="absolute inset-0 grid grid-cols-2 -space-x-52 opacity-40 dark:opacity-20">
-            <div class="blur-[106px] h-56 bg-gradient-to-br from-primary to-purple-400 dark:from-blue-700"></div>
-            <div class="blur-[106px] h-32 bg-gradient-to-r from-cyan-400 to-sky-300 dark:to-indigo-600"></div>
-        </div>
+    <div class="absolute relative transition duration-500 dark:border-white/10 dark:shadow-none">
         <!-- Loading Overlay -->
         <div 
             x-show="$store.projectFormStore.projectFormData.project_form.is_loading"
@@ -32,6 +169,10 @@
                 <span class="sr-only">Loading...</span>
             </div>
         </div>
+        
+        <!-- Project Cart Component -->
+        {% include 'project_cart.html' %}
+        
         <!-- Form Content (dimmed when loading) -->
         <form 
             @submit.prevent="$store.projectFormStore.submitStep()"
@@ -40,64 +181,189 @@
             <!-- Steps -->
             {% include 'project_form_step_1.html' %}
             {% include 'project_form_step_2.html' %}
+            {% include 'project_form_step_3.html' %}
+            {% include 'project_form_step_4.html' %}
+            {% include 'project_form_step_5.html' %}
+            {% include 'project_form_step_6.html' %}
+            {% include 'project_form_step_7.html' %}
               <!-- Section Title -->
-            <div class="mx-auto text-center max-w-3xl my-5">
+            <div class="mx-auto text-center max-w-3xl my-5 p-4">
                  <p class="text-center text-base bg-gradient-to-r from-indigo-700 to-cyan-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-300"> This brief inquiry helps us understand your unique digital challenges and strategic vision, so we can prepare a personalized consultation tailored to your needs. </p>
             </div>
-            <!-- Sticky Step Indicator -->
-            <div class="mx-auto w-full sm:w-3/4 md:w-2/3 lg:w-2/3 sticky top-0 z-20 relative my-7 text-center md:mb-9">
-                <span
-                    class="absolute inset-x-0 top-1/2 h-px w-full -translate-y-1/2 bg-white-light dark:bg-white-dark"></span>
-                <span x-text="`Step ${$store.projectFormStore.projectFormData.project_form.current_step} of ${$store.projectFormStore.projectFormData.project_form.total_steps}`"
-                    class="relative bg-white px-2 font-bold uppercase text-white-dark dark:bg-dark dark:text-white-light"></span>
+            <!-- Enhanced Top Step Indicator -->
+            <div class="mx-auto w-full sm:w-3/4 md:w-2/3 lg:w-2/3 sticky top-4 z-20 relative my-7 text-center md:mb-9">
+                <!-- Step Counter Badge -->
+                <div class="relative py-2 mb-4">
+                    <div class="inline-flex items-center gap-2 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 rounded-full px-4 py-2 shadow-lg">
+                        <div class="w-2 h-2 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full animate-pulse"></div>
+                        <span x-text="`Step ${$store.projectFormStore.projectFormData.project_form.current_step} of ${$store.projectFormStore.projectFormData.project_form.total_steps}`"
+                                class="text-sm font-semibold text-gray-700 dark:text-gray-300"></span>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar Background -->
+                <div class="relative bg-gray-200 dark:bg-gray-700 h-1 rounded-full mx-4">
+                    <!-- Progress Bar Fill -->
+                    <div class="absolute top-0 left-0 h-full bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full transition-all duration-500 ease-out"
+                         :style="`width: ${($store.projectFormStore.projectFormData.project_form.current_step / $store.projectFormStore.projectFormData.project_form.total_steps) * 100}%`">
+                    </div>
+                </div>
             </div>
-          <!-- Sticky Form Navigation -->
-            <div
-                class="mx-auto w-full sm:w-3/4 md:w-2/3 lg:w-1/2 sticky bottom-0 left-0 z-10 flex justify-between p-2 bg-transparent">
-                <!-- Previous Button -->
-                <button
-                    @click="direction = 'left'; $store.projectFormStore.switchStep($store.projectFormStore.projectFormData.project_form.current_step - 1)"
-                    :disabled="$store.projectFormStore.step === 1" type="button"
-                    class="inline-flex items-center gap-2 px-3 py-2 text-md font-semibold bg-white rounded-lg shadow-md hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 transition duration-300 w-auto border border-gray-200 p-1 dark:border-gray-800"
-                    :class="{'bg-transparent text-gray-500 cursor-not-allowed': $store.projectFormStore.step === 1}">
-                    <!-- Back Icon -->
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
-                        xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
-                    </svg>
-                    Previous
-                </button>
+          <!-- Enhanced Sticky Form Navigation (Hidden on final step) -->
+            <div 
+                x-show="$store.projectFormStore.projectFormData.project_form.current_step < $store.projectFormStore.projectFormData.project_form.total_steps"
+                class="mx-auto w-full sm:w-3/4 md:w-2/3 lg:w-1/2 sticky bottom-4 left-0 z-20">
+                <!-- Navigation Container with Glassmorphism Effect -->
+                <div class="relative bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 rounded-2xl shadow-xl mx-4 p-4">
+                    
+                    <!-- Button Container -->
+                    <div class="flex justify-between items-center gap-4">
+                        <!-- Previous Button -->
+                        <button
+                            @click="direction = 'left'; $store.projectFormStore.switchStep($store.projectFormStore.projectFormData.project_form.current_step - 1)"
+                            :disabled="$store.projectFormStore.projectFormData.project_form.current_step === 1" 
+                            type="button"
+                            class="group nav-button-glow nav-focus inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 min-w-[120px] justify-center nav-button-text"
+                            :class="{
+                                'bg-gray-100 text-gray-400 cursor-not-allowed dark:bg-gray-800 dark:text-gray-600': $store.projectFormStore.projectFormData.project_form.current_step === 1,
+                                'bg-gray-50 text-gray-700 hover:bg-gray-100 hover:shadow-md dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-600 hover:scale-105': $store.projectFormStore.projectFormData.project_form.current_step > 1
+                            }">
+                            <!-- Back Icon with Animation -->
+                            <svg class="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5" 
+                                 :class="{'opacity-50': $store.projectFormStore.projectFormData.project_form.current_step === 1}"
+                                 fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                            <span class="hidden sm:inline">Previous</span>
+                            <span class="sm:hidden">Back</span>
+                        </button>
 
-                <!-- Right-side Buttons (Next & Submit) -->
-                <div class="flex gap-4">
-                    <button
-                        @click="direction = 'right'; $store.projectFormStore.switchStep($store.projectFormStore.projectFormData.project_form.current_step + 1)"
-                        type="button" x-show="$store.projectFormStore.projectFormData.project_form.current_step <=6"
-                        class="inline-flex items-center gap-2 px-3 py-2 font-bold text-md font-semibold bg-white rounded-lg shadow-md hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 transition duration-300 w-auto border border-gray-200 p-1 dark:border-gray-800">
-                        Next
-                        <!-- Next Icon -->
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
-                            xmlns="http://www.w3.org/2000/svg">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
-                        </svg>
-                    </button>
-                    <button type="submit" x-show="$store.projectFormStore.projectFormData.project_form.current_step === 7" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 
-                            dark:bg-indigo-600 dark:text-white dark:hover:bg-indigo-700 transition-all duration-300 w-auto border border-blue-700 
-                            dark:border-indigo-500">
-                        Submit Order
-                        <!-- Next Icon -->
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
-                            xmlns="http://www.w3.org/2000/svg">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
-                        </svg>
-                    </button>
+                        <!-- Center Section with Cart Button and Step Dots -->
+                        <div class="flex flex-col items-center gap-3">
+                            <!-- Cart Trigger Button - Integrated into Navigation -->
+                            <div class="relative">
+                                <button 
+                                    @click.prevent="$dispatch('toggle-cart')"
+                                    type="button"
+                                    class="group nav-button-glow bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-700 dark:hover:bg-indigo-600 text-white p-3 rounded-xl shadow-lg hover:shadow-xl transform transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 border border-indigo-500/20 dark:border-indigo-400/20 relative"
+                                >
+                                    <svg class="w-5 h-5 transition-transform duration-300" 
+                                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                                    </svg>
+                                </button>
+                                <!-- Enhanced Item Count Badge -->
+                                <div 
+                                    x-show="itemCount > 0" 
+                                    x-text="itemCount"
+                                    class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-lg ring-2 ring-white dark:ring-gray-900 z-10"
+                                    x-transition:enter="transition ease-out duration-300 transform"
+                                    x-transition:enter-start="opacity-0 scale-0 rotate-180"
+                                    x-transition:enter-end="opacity-100 scale-100 rotate-0"
+                                ></div>
+                            </div>
 
+                            <!-- Interactive Step Dots Indicator -->
+                            <div class="hidden sm:flex items-center gap-1" role="tablist" aria-label="Form progress">
+                                <template x-for="step in $store.projectFormStore.projectFormData.project_form.total_steps" :key="step">
+                                    <button
+                                        type="button"
+                                        @click="$store.projectFormStore.projectFormData.project_form.current_step < $store.projectFormStore.projectFormData.project_form.total_steps ? $store.projectFormStore.switchStep(step) : null"
+                                        :disabled="$store.projectFormStore.projectFormData.project_form.current_step === $store.projectFormStore.projectFormData.project_form.total_steps"
+                                        :aria-label="`Go to step ${step}`"
+                                        :aria-current="step === $store.projectFormStore.projectFormData.project_form.current_step ? 'step' : false"
+                                        class="w-3 h-3 rounded-full transition-all duration-300 border-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                                        :class="{
+                                            'bg-gradient-to-r from-blue-600 to-indigo-600 border-blue-600 scale-125 shadow-md': step === $store.projectFormStore.projectFormData.project_form.current_step,
+                                            'bg-green-500 border-green-500 hover:scale-110 cursor-pointer': step < $store.projectFormStore.projectFormData.project_form.current_step && $store.projectFormStore.projectFormData.project_form.current_step < $store.projectFormStore.projectFormData.project_form.total_steps,
+                                            'bg-green-500 border-green-500 cursor-not-allowed': step < $store.projectFormStore.projectFormData.project_form.current_step && $store.projectFormStore.projectFormData.project_form.current_step === $store.projectFormStore.projectFormData.project_form.total_steps,
+                                            'bg-gray-300 border-gray-300 dark:bg-gray-600 dark:border-gray-600 hover:bg-gray-400 hover:scale-110 cursor-pointer': step > $store.projectFormStore.projectFormData.project_form.current_step && $store.projectFormStore.projectFormData.project_form.current_step < $store.projectFormStore.projectFormData.project_form.total_steps,
+                                            'bg-gray-300 border-gray-300 dark:bg-gray-600 dark:border-gray-600 cursor-not-allowed': step > $store.projectFormStore.projectFormData.project_form.current_step && $store.projectFormStore.projectFormData.project_form.current_step === $store.projectFormStore.projectFormData.project_form.total_steps
+                                         }">
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Next/Submit Button -->
+                        <div class="flex items-center gap-2">
+                            <!-- Next Button (Hidden on Step 5) -->
+                            <button
+                                @click="direction = 'right'; $store.projectFormStore.switchStep($store.projectFormStore.projectFormData.project_form.current_step + 1)"
+                                type="button" 
+                                x-show="$store.projectFormStore.projectFormData.project_form.current_step < $store.projectFormStore.projectFormData.project_form.total_steps && $store.projectFormStore.projectFormData.project_form.current_step !== 5"
+                                class="group nav-button-glow nav-focus inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 min-w-[120px] justify-center transform hover:scale-105 nav-button-text">
+                                <span class="hidden sm:inline">Continue</span>
+                                <span class="sm:hidden">Next</span>
+                                <!-- Next Icon with Animation -->
+                                <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" 
+                                     fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </button>
+                            
+                            <!-- Complete Payment Button (Only on Step 5) -->
+                            <button 
+                                @click="console.log('Complete Payment button clicked'); window.dispatchEvent(new CustomEvent('complete-payment', { bubbles: true }))"
+                                type="button"
+                                x-show="$store.projectFormStore.projectFormData.project_form.current_step === 5"
+                                :disabled="!$store.projectFormStore.projectFormData.payment.plan || $store.projectFormStore.projectFormData.project_form.is_loading"
+                                class="group nav-button-glow nav-focus inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 min-w-[140px] justify-center transform hover:scale-105 nav-button-text disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                                :class="{ 'btn-loading': $store.projectFormStore.projectFormData.project_form.is_loading }">
+                                <span class="hidden sm:inline" x-show="!$store.projectFormStore.projectFormData.project_form.is_loading">Complete Payment</span>
+                                <span class="sm:hidden" x-show="!$store.projectFormStore.projectFormData.project_form.is_loading">Pay Now</span>
+                                <span x-show="$store.projectFormStore.projectFormData.project_form.is_loading">Processing...</span>
+                                <!-- Payment Icon -->
+                                <svg class="w-4 h-4 transition-transform duration-200 group-hover:scale-110" 
+                                     x-show="!$store.projectFormStore.projectFormData.project_form.is_loading"
+                                     fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                </svg>
+                            </button>
+                            
+                            <!-- Submit Button (Only on Final Step) -->
+                            <button 
+                                type="submit" 
+                                x-show="$store.projectFormStore.projectFormData.project_form.current_step === $store.projectFormStore.projectFormData.project_form.total_steps"
+                                :disabled="$store.projectFormStore.projectFormData.project_form.is_loading"
+                                class="group nav-button-glow nav-focus inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 min-w-[140px] justify-center transform hover:scale-105 nav-button-text"
+                                :class="{ 'btn-loading': $store.projectFormStore.projectFormData.project_form.is_loading }">
+                                <span class="hidden sm:inline" x-show="!$store.projectFormStore.projectFormData.project_form.is_loading">Complete Order</span>
+                                <span class="sm:hidden" x-show="!$store.projectFormStore.projectFormData.project_form.is_loading">Submit</span>
+                                <span x-show="$store.projectFormStore.projectFormData.project_form.is_loading">Processing...</span>
+                                <!-- Check Icon -->
+                                <svg class="w-4 h-4 transition-transform duration-200 group-hover:scale-110" 
+                                     x-show="!$store.projectFormStore.projectFormData.project_form.is_loading"
+                                     fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Enhanced Keyboard shortcuts hint with tooltips -->
+                    <div class="hidden sm:flex justify-center mt-3 text-xs text-gray-500 dark:text-gray-400">
+                        <div class="flex items-center gap-6 bg-gray-50 dark:bg-gray-800/50 rounded-lg px-3 py-1">
+                            <span class="flex items-center gap-1">
+                                <kbd class="px-1.5 py-0.5 text-xs font-mono bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded">←</kbd>
+                                <span>Previous</span>
+                            </span>
+                            <span class="flex items-center gap-1">
+                                <kbd class="px-1.5 py-0.5 text-xs font-mono bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded">→</kbd>
+                                <span>Next</span>
+                            </span>
+                            <span class="flex items-center gap-1">
+                                <kbd class="px-1.5 py-0.5 text-xs font-mono bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded">1-7</kbd>
+                                <span>Jump to step</span>
+                            </span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </form>
     </div>
 </div>
-
+<br>
 
 <script src="{% static 'assets/js/simple-datatables.js' %}"></script>
 <script defer src="{% static 'assets/js/swiper-bundle.min.js' %}"></script>
@@ -112,7 +378,55 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
+        // Enhanced keyboard navigation for form steps
+        document.addEventListener('keydown', function(e) {
+            // Only activate on main form areas, not in input fields
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
+                return;
+            }
+            
+            const projectFormStore = Alpine.store('projectFormStore');
+            const currentStep = projectFormStore.projectFormData.project_form.current_step;
+            const totalSteps = projectFormStore.projectFormData.project_form.total_steps;
+            
+            // Disable navigation on final step (confirmation)
+            if (currentStep === totalSteps) {
+                return;
+            }
+            
+            // Arrow key navigation
+            if (e.key === 'ArrowLeft' && currentStep > 1) {
+                e.preventDefault();
+                projectFormStore.switchStep(currentStep - 1);
+            } else if (e.key === 'ArrowRight' && currentStep < totalSteps) {
+                e.preventDefault();
+                projectFormStore.switchStep(currentStep + 1);
+            }
+            
+            // Number key navigation (1-6 for direct step access)
+            const stepNumber = parseInt(e.key);
+            if (stepNumber >= 1 && stepNumber <= totalSteps && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault();
+                projectFormStore.switchStep(stepNumber);
+            }
+        });
         
+        // Add smooth animations for step transitions
+        const style = document.createElement('style');
+        style.textContent = `
+            .step-transition-enter {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            .step-transition-enter-active {
+                transition: opacity 0.3s ease, transform 0.3s ease;
+            }
+            .step-transition-enter-to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        `;
+        document.head.appendChild(style);
     });
     document.addEventListener('alpine:init', () => {
         Alpine.data('generalInformationSection', () => ({
@@ -274,30 +588,44 @@
             openDomainDropdown: false,
 
             init() {
+                // Handle organization industry initialization
                 if (this.organizationIndustrySlug && this.organizationIndustrySlug !== '') {
                     const matchedOrganizationIndustry = this.organizationIndustryItems.find(([slug, label]) => slug === this.organizationIndustrySlug);
                     if (matchedOrganizationIndustry) {
                         this.organizationIndustrySlug = matchedOrganizationIndustry[0];
                         console.log('Matched Organization Industry:', this.organizationIndustrySlug);
-
-                        this.$nextTick(() => {
-                            const select = document.getElementById("organization_industry_selectable");
-                            if (select) {
-                                select.value = this.organizationIndustrySlug;
-                                NiceSelect.bind(select, { searchable: true, placeholder: 'Choose an industry' });
-                            }
-                        });
                     }
-                } 
+                }
+                
+                // Handle project budget initialization
                 if (this.projectBudget && this.projectBudget !== '') {
                     const matchedProjectBudget = this.projectBudgetItems.find(item => item.value === this.projectBudget);
                     if (matchedProjectBudget) {
                         this.projectBudget = matchedProjectBudget.value; // Access property from object
                     }
                 }
+                
+                // Initialize both selects regardless of their current values
                 this.$nextTick(() => {
+                    // Initialize organization industry select
+                    const select = document.getElementById("organization_industry_selectable");
+                    if (select) {
+                        if (this.organizationIndustrySlug) {
+                            select.value = this.organizationIndustrySlug;
+                        } else {
+                            select.value = ''; // Reset if no match found
+                        }
+                        NiceSelect.bind(select, { searchable: true, placeholder: 'Choose an industry' });
+                    }
+                    
+                    // Initialize project budget select
                     const select2 = document.getElementById("project_budget_selectable");
                     if (select2) {
+                        if (this.projectBudget) {
+                            select2.value = this.projectBudget;
+                        } else {
+                            select2.value = '';
+                        }
                         NiceSelect.bind(select2, { searchable: false, placeholder: 'Select a budget' });
                     }
                 });
@@ -481,110 +809,747 @@
             },
         }));
 
-        Alpine.data('projectDetailsSection2', () => ({
-            sectionTitle: "🎨 Personalize Your App",
+        Alpine.data('featuresSection', () => ({
+            sectionTitle: "🎨 Features & Add-ons",
             sectionSubTitle: "Let’s define your app’s identity with a professional domain and unique branding!",
             sectionHelperText1: "Shape your",
             sectionHelperText2: "vision!",
-            sectionSubmitted: false,
 
-            //project: { name: '', platform: choices.webPlatform[0]?.[0] || '', domain: '', customDomainEnabled: false },
-            domain: { query: '', list: [], offset: 0, loading: false, dropdownOpen: false },
+            expandedFeaturesList: [],
+            selectedFeatureCategory: {},
+            selectedFeatureDetails: {}, // Add missing property for feature preview
+            // Enhanced feature selection with business logic
+            selectedFeatures: [],
+            searchedFeature: '',
+            featureAnalysisResults: {}, // Store analysis for each feature
+            showPricingGuidance: false,
+            currentFeatureAnalysis: null,
 
-          
+            // Mapping feature items into a simpler format
+            featureItems:  Alpine.store('projectFormStore').projectFormData.project_form.project_features.map(feature => ({
+                feature_category: feature.feature_category,
+                feature_name: feature.name,
+                feature_description: feature.description,
+                feature_price: feature.price,
+                feature_order: feature.order,
+                uuid: feature.uuid,
+                slug: feature.slug,
+                pricing_type: feature.pricing_type,
+            })),
 
-            projectDomain: Alpine.store('projectFormStore').projectFormData.project.domain || '',
-            subDomain: Alpine.store('projectFormStore').projectFormData.project.subdomain || '',
-            customDomain: Alpine.store('projectFormStore').projectFormData.project.custom_domain || '',
-
-            existingWebsiteURL: Alpine.store('projectFormStore').projectFormData.project.existing_website_url || '',
-            customDomainEnabled: Alpine.store('projectFormStore').projectFormData.project.custom_domain_enabled || false,
-
-            
-
-            previousSearchDomainQuery: '', // Store the search results
-            tldOffset: 0, // Offset for the TLD
-            domainList: [], // Store the list of domains
-
+            // Mapping feature categories based on `project_features_categories`
+            featureCategoryItems: Alpine.store('projectFormStore').projectFormData.project_form.project_features_categories,
+            animationItem: null, // Track the feature being animated
+            activeRow: null,
+            sortColumn: null, // Column to sort by
+            sortDirection: null, // 'asc', 'desc', or null (neutral)
 
             init() {
-                // Make sure projectPlatformSlug is valid and matches an option
-                const matched = this.projectPlatformItems.find(([slug, label]) => slug === this.projectPlatformSlug);
-                console.log('Matched Platform:', matched);
-                if (matched) {
-                    this.projectPlatformSlug = matched[0]; // slug
-                    this.projectPlatform = matched[1]; // label
-                    this.autoUpdateProjectDomain();
-                } else {
-                    // fallback to default if needed
-                    const first = this.projectPlatformItems[0];
-                    if (first) {
-                        this.projectPlatformSlug = first[0];
-                        this.projectPlatform = first[1];
-                    }
-                }
+                console.log('Feature Items:', this.featureItems);
+                console.log('Feature Categories:', this.featureCategoryItems);
+                console.log('Selected Features:', Alpine.store('projectFormStore').projectFormData.project_form.project_features);
                 
-                // Sync Alpine.store if not already synced
-                Alpine.store('projectFormStore').projectFormData.project.platform = this.projectPlatform;
-                Alpine.store('projectFormStore').projectFormData.project.platform_slug = this.projectPlatformSlug;
-
-                this.$nextTick(() => {
-                    const select = document.getElementById("organization_type_selectable");
-                    if (select) {
-                        select.value = this.projectPlatformSlug;
-                        NiceSelect.bind(select, { searchable: false });
-                    }
-                });
-
+                // Initialize with included features (price = 0)
+                this.selectedFeatures = Alpine.store('projectFormStore').projectFormData.project_form.project_features
+                    .filter(f => f.price === 0)
+                    .map(f => ({ 
+                        uuid: f.uuid, 
+                        name: f.name, 
+                        price: f.price, 
+                        pricing_type: f.pricing_type,
+                        slug: f.slug
+                    }));
+                Alpine.store('projectFormStore').projectFormData.features.selected_features = this.selectedFeatures;
+                
+                // Calculate initial costs
+                this.updateGlobalCosts();
             },
 
-            updateFormData() {
-                Alpine.store('projectFormStore').projectFormData.project.project_name = this.projectName;
-                const selectedPlatform = this.projectPlatformItems.find(
-                    ([value]) => value === this.projectPlatform
-                );
-                Alpine.store('projectFormStore').projectFormData.project.platform = selectedPlatform ? selectedPlatform[1] : ''; // Assign the label if found;
-                Alpine.store('projectFormStore').projectFormData.project.platform_slug = this.projectPlatformSlug;
-                Alpine.store('projectFormStore').projectFormData.project.domain = this.projectDomain.toLowerCase();
-                Alpine.store('projectFormStore').projectFormData.project.custom_domain_enabled = this.customDomainEnabled;
-            },
-            autoUpdateProjectDomain() {
-                if (this.projectName.length > 3 && !this.customDomainEnabled) {
-                    // replace spacses with underscores and convert to lowercase, even if there are multiple spaces
-                    this.projectDomain = `${this.projectName.replace(/\s+/g, '_').toLowerCase()}.devdmv.com`; // Assign the label if found
-                    Alpine.store('projectFormStore').projectFormData.project.domain = this.projectDomain; // Update the form store with the domain
-                }
-            },
+            selectFeatureCategory(category) {
+                this.selectedFeatureDetails = {}; // Clear the selected feature details
 
-            
-            selectPlatform(event) {
-                const selectedValue = event.target.value;
-                const matched = this.projectPlatformItems.find(([slug]) => slug === selectedValue);
-
-                if (!matched) {
+                if (!category || !category.features) {
                     this.$dispatch('notify', {
-                        variant: 'error',
-                        title: `Platform Error`,
-                        message: `Invalid platform selected.`
-                    });
+                            variant: 'error',
+                            title: `Something went wrong!`,
+                            message: `Invalid category or no features available.`
+                        });
                     return;
                 }
+                this.selectedFeatureCategory = category;
+                this.selectedFeatureDetails = { title: category.category, ...category };
+                this.expandedFeaturesList = category.features;
+            },
 
-                this.projectPlatformSlug = matched[0];
-                this.projectPlatform = matched[1];
+            clearExpandedFeaturesList() {
+                this.selectedFeatureDetails = {}; // Clear the selected feature details
+                return this.expandedFeaturesList = [];
+            },
 
-                Alpine.store('projectFormStore').projectFormData.project.platform = this.projectPlatform;
-                Alpine.store('projectFormStore').projectFormData.project.platform_slug = this.projectPlatformSlug;
+            backToCategories() {
+                this.expandedFeaturesList = [];
+                this.selectedFeatureCategory = {};
+                this.selectedFeatureDetails = {};
+            },
+            // Search functionality
+            searchFeatures() {
+                if (this.searchedFeature.trim() === '') {
+                    this.expandedFeaturesList = [];
+                } else {
+                    const searchQuery = this.searchedFeature.toLowerCase();
+                    this.expandedFeaturesList = this.featureItems.filter(feature =>
+                        feature.name.toLowerCase().includes(searchQuery)
+                    );
+                }
+            },
 
+            // Enhanced toggle feature with business logic analysis
+            async toggleFeature(selectedFeature) {
+                this.selectedFeatureDetails = {};
+                this.animationItem = selectedFeature.uuid;
+
+                // Get business logic analysis for this feature
+                await this.analyzeFeatureRequest(selectedFeature);
+
+                const index = this.selectedFeatures.findIndex(f => f.uuid === selectedFeature.uuid);
+                if (index > -1) {
+                    this.selectedFeatures.splice(index, 1);
+                    this.$dispatch('notify', {
+                        variant: 'info',
+                        title: `Feature Removed`,
+                        message: `${selectedFeature.name} has been removed from the cart.`
+                    });
+                } else {
+                    // Check if this feature has business logic warnings
+                    const analysis = this.featureAnalysisResults[selectedFeature.slug];
+                    
+                    if (analysis && analysis.business_logic && !analysis.business_logic.compatible_with_plan) {
+                        // Show pricing guidance for incompatible features
+                        this.currentFeatureAnalysis = analysis;
+                        this.showPricingGuidance = true;
+                        
+                        // Still add the feature but show the guidance
+                        this.selectedFeatures.push({
+                            uuid: selectedFeature.uuid,
+                            name: selectedFeature.name,
+                            price: selectedFeature.price,
+                            pricing_type: selectedFeature.pricing_type,
+                            slug: selectedFeature.slug
+                        });
+                        
+                        this.$dispatch('notify', {
+                            variant: 'warning',
+                            title: `Feature Added with Recommendations`,
+                            message: `${selectedFeature.name} added. Check our recommendations for the best experience.`
+                        });
+                    } else {
+                        // Normal feature addition
+                        this.selectedFeatures.push({
+                            uuid: selectedFeature.uuid,
+                            name: selectedFeature.name,
+                            price: selectedFeature.price,
+                            pricing_type: selectedFeature.pricing_type,
+                            slug: selectedFeature.slug
+                        });
+                        console.log('Selected Features:', this.selectedFeatures);
+                        this.$dispatch('notify', {
+                            variant: 'success',
+                            title: `Feature Added`,
+                            message: `${selectedFeature.name} has been successfully added to cart.`
+                        });
+                    }
+                }
+
+                Alpine.store('projectFormStore').projectFormData.features.selected_features = this.selectedFeatures;
+                Alpine.store('projectFormStore').projectFormData.payment.recurring_upgrades = this.selectedFeatures.filter(f => f.pricing_type === 'recurring').map(f => ({
+                    uuid: f.uuid,
+                    name: f.name,
+                    price: f.price
+                }));
+                
+                this.updateGlobalCosts();
+                
+                this.selectedFeatureDetails = {
+                    title: selectedFeature.feature_name,
+                    description: selectedFeature.feature_description,
+                    price: selectedFeature.feature_price,
+                    analysis: this.featureAnalysisResults[selectedFeature.slug],
+                    ...selectedFeature,
+                };
+            },
+
+            // New method to analyze feature requests with business logic
+            async analyzeFeatureRequest(feature) {
+                try {
+                    const response = await fetch("{% url 'devdmv:analyze_feature_request' %}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': '{{ csrf_token }}',
+                        },
+                        body: JSON.stringify({
+                            feature_slug: feature.slug,
+                            current_plan: Alpine.store('projectFormStore').projectFormData.payment.plan || 'Starter'
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        const analysis = await response.json();
+                        this.featureAnalysisResults[feature.slug] = analysis;
+                        console.log('Feature analysis:', analysis);
+                    }
+                } catch (error) {
+                    console.error('Error analyzing feature:', error);
+                    // Fallback - no analysis data
+                    this.featureAnalysisResults[feature.slug] = null;
+                }
+            },
+
+            // Method to close pricing guidance modal
+            closePricingGuidance() {
+                this.showPricingGuidance = false;
+                this.currentFeatureAnalysis = null;
+            },
+
+            // Method to upgrade plan based on recommendation
+            upgradePlan(recommendedPlan) {
+                Alpine.store('projectFormStore').projectFormData.payment.plan = recommendedPlan;
+                this.updateGlobalCosts();
+                this.closePricingGuidance();
+                
                 this.$dispatch('notify', {
                     variant: 'success',
-                    title: `Platform Selected`,
-                    message: `You've selected ${this.projectPlatform}.`
+                    title: `Plan Updated`,
+                    message: `Upgraded to ${recommendedPlan} plan for better compatibility.`
                 });
+            },
+
+            // Centralized cost calculation that considers both plan and features
+            updateGlobalCosts() {
+                const plan = Alpine.store('projectFormStore').projectFormData.payment.plan;
+                const paymentType = Alpine.store('projectFormStore').projectFormData.payment.payment_type || 'recurring';
+                const features = this.selectedFeatures || [];
+
+                // Base package costs
+                const baseCosts = {
+                    'Starter': { oneTime: 99.00, recurring: 9.00 },
+                    'Pro': { oneTime: 249.00, recurring: 19.00 },
+                    'E-Commerce': { oneTime: 499.00, recurring: 49.00 },
+                };
+
+                // Calculate costs
+                let oneTimeCost = 0;
+                let recurringCost = 0;
+
+                // Add base plan cost
+                if (plan && baseCosts[plan]) {
+                    if (paymentType === 'one-time') {
+                        oneTimeCost += baseCosts[plan].oneTime;
+                    } else {
+                        recurringCost += baseCosts[plan].recurring;
+                    }
+                }
+
+                // Add feature costs
+                features.forEach(feature => {
+                    if (feature.pricing_type === 'one-time') {
+                        oneTimeCost += parseFloat(feature.price || 0);
+                    } else if (feature.pricing_type === 'recurring') {
+                        recurringCost += parseFloat(feature.price || 0);
+                    }
+                });
+
+                // Update store with calculated totals
+                Alpine.store('projectFormStore').projectFormData.payment.total_one_time_cost = oneTimeCost;
+                Alpine.store('projectFormStore').projectFormData.payment.total_recurring_cost = recurringCost;
+                
+                // Calculate total due today (includes first month for recurring plans)
+                let totalDueToday = oneTimeCost;
+                if (paymentType === 'recurring') {
+                    totalDueToday += recurringCost;
+                }
+                Alpine.store('projectFormStore').projectFormData.payment.total_cost = totalDueToday;
+            },
+            // Computed property for filtering and sorting features
+            get searchResults() {
+                const search = this.searchedFeature.toLowerCase();
+
+                let results = this.featureItems.filter(item =>
+                    item.feature_name.toLowerCase().includes(search)
+                );
+
+                // Add default option if no results are found
+                if (results.length === 0 && this.searchedFeature.trim().length > 0) {
+                    return [{ feature_name: 'OTHER FEATURE', feature_category: 'custom' }];
+                }
+
+                // Sort selected items to the top
+                results = results.sort((a, b) => {
+                    const isASelected = this.selectedFeatures.includes(a);
+                    const isBSelected = this.selectedFeatures.includes(b);
+
+                    if (isASelected && !isBSelected) return -1;
+                    if (!isASelected && isBSelected) return 1;
+                    return 0;
+                });
+
+                // Apply column sorting if applicable
+                if (this.sortColumn && this.sortDirection) {
+                    results = results.sort((a, b) => {
+                        const valueA = a[this.sortColumn];
+                        const valueB = b[this.sortColumn];
+
+                        if (valueA < valueB) return this.sortDirection === 'asc' ? -1 : 1;
+                        if (valueA > valueB) return this.sortDirection === 'asc' ? 1 : -1;
+                        return 0;
+                    });
+                }
+
+                return results;
+            },    
+        }));
+
+       Alpine.data('chooseTemplate', () => ({
+            sectionTitle: "🎭 Pick a Stunning Design",
+            sectionSubTitle: "Choose from our professionally crafted templates.",
+            sectionHelperText1: "Find Your",
+            sectionHelperText2: "Style!",
+
+            openSearchDropdown: false,
+            searchedCategory: '',
+            previousSearchedQuery: '', // Store the search results
+            isShowCategoryMenu: false,
+
+            selectedCategory: '',
+            selectedCategoryDetails: {}, // Initialize as an empty object
+            recommendedTemplates: [],
+            selectedCategories: [],
+
+            // Sorting properties
+            sortBy: 'default',
+            sortLabel: 'Sort by',
+
+            templateCategoryChoicesItems:  Alpine.store('projectFormStore').projectFormData.project_form.project_template_categories.map(category => ({
+                slug: category.slug,
+                name: category.name,
+                featured_image: category.featured_image,
+                use_case: category.use_case,
+                description: category.description,
+                recommended_templates: category.recommended_templates,
+            })),
+
+            searchedTemplate: '',
+            selectedTemplate: '',
+            selectedTemplateFeaturedImage: '',
+            selectedTemplateImages: [],
+            selectedTemplateDetails: {}, // Initialize as an empty object
+
+            templateItems: Alpine.store('projectFormStore').projectFormData.project_form.project_templates.map(template => ({
+                uuid: template.uuid,
+                name: template.name,
+                description: template.description,
+                featured_image: template.featured_image,
+                additional_images: template.additional_images,
+                demo_url: template.demo_url,
+                category: template.category,
+                category_slug: template.category_slug,
+                is_premium: template.is_premium,
+                tags: template.tags,
+                created_at: template.created_at,
+            })),
+
+            init() {
+                console.log(this.templateItems);
+            },
+
+            // Sorting methods
+            sortTemplates(sortType) {
+                this.sortBy = sortType;
+                
+                let sortedTemplates = [...this.templateItems];
+                
+                switch(sortType) {
+                    case 'name':
+                        sortedTemplates.sort((a, b) => a.name.localeCompare(b.name));
+                        this.sortLabel = 'Name (A-Z)';
+                        break;
+                    case 'name_desc':
+                        sortedTemplates.sort((a, b) => b.name.localeCompare(a.name));
+                        this.sortLabel = 'Name (Z-A)';
+                        break;
+                    case 'premium':
+                        sortedTemplates.sort((a, b) => {
+                            if (a.is_premium && !b.is_premium) return -1;
+                            if (!a.is_premium && b.is_premium) return 1;
+                            return a.name.localeCompare(b.name);
+                        });
+                        this.sortLabel = 'Premium First';
+                        break;
+                    case 'free':
+                        sortedTemplates.sort((a, b) => {
+                            if (!a.is_premium && b.is_premium) return -1;
+                            if (a.is_premium && !b.is_premium) return 1;
+                            return a.name.localeCompare(b.name);
+                        });
+                        this.sortLabel = 'Free First';
+                        break;
+                    case 'newest':
+                        sortedTemplates.sort((a, b) => {
+                            const dateA = new Date(a.created_at || '2020-01-01');
+                            const dateB = new Date(b.created_at || '2020-01-01');
+                            return dateB - dateA;
+                        });
+                        this.sortLabel = 'Newest First';
+                        break;
+                    default:
+                        this.sortLabel = 'Sort by';
+                        break;
+                }
+                
+                this.templateItems = sortedTemplates;
+                
+                // Also sort recommended templates if they exist
+                if (this.recommendedTemplates.length > 0) {
+                    let sortedRecommended = [...this.recommendedTemplates];
+                    
+                    switch(sortType) {
+                        case 'name':
+                            sortedRecommended.sort((a, b) => a.name.localeCompare(b.name));
+                            break;
+                        case 'name_desc':
+                            sortedRecommended.sort((a, b) => b.name.localeCompare(a.name));
+                            break;
+                        case 'premium':
+                            sortedRecommended.sort((a, b) => {
+                                if (a.is_premium && !b.is_premium) return -1;
+                                if (!a.is_premium && b.is_premium) return 1;
+                                return a.name.localeCompare(b.name);
+                            });
+                            break;
+                        case 'free':
+                            sortedRecommended.sort((a, b) => {
+                                if (!a.is_premium && b.is_premium) return -1;
+                                if (a.is_premium && !b.is_premium) return 1;
+                                return a.name.localeCompare(b.name);
+                            });
+                            break;
+                        case 'newest':
+                            sortedRecommended.sort((a, b) => {
+                                const dateA = new Date(a.created_at || '2020-01-01');
+                                const dateB = new Date(b.created_at || '2020-01-01');
+                                return dateB - dateA;
+                            });
+                            break;
+                    }
+                    
+                    this.recommendedTemplates = sortedRecommended;
+                }
+            },
+
+            onSearchInputChange() {
+                if (this.searchedCategory != this.previousSearchedQuery) {
+                    this.selectedCategory = ''; // Clear previous results
+                    this.selectedCategoryDetails = {}; // Clear previous results
+                }
+                // Store the previous search query
+                this.previousSearchedQuery = this.searchedCategory;
+            },
+
+            get searchCategoryResults() {
+                this.openSearchDropdown = true; // Open the dropdown
+                const search = this.searchedCategory.toLowerCase();
+                const results = this.templateCategoryChoicesItems.filter(item => item.slug.toLowerCase().includes(search));
+
+                // Add default option if no results are found
+                if (results.length === 0 && this.searchedCategory.length > 0) {
+                    return [{ slug: 'other', name: 'OTHER CATEGORY' }];
+                }
+                return results;
+            },
+            clickAllCategories() {
+                this.openSearchDropdown = false; // Open the dropdown
+                this.selectedCategory = ''; // Clear the selected category
+                this.selectedCategoryDetails = {}; // Clear the selected category details
+
+            },
+
+            clickSelectCategory(selected_category) {
+                this.openSearchDropdown = false; // Open the dropdown
+                this.selectedCategoryDetails = {}; // Clear the selected category details
+                this.recommendedTemplates = []; // Clear the selected template images
+                this.selectedTemplate = ''; // Clear the selected template
+
+                this.selectedCategory = selected_category.slug;
+                this.selectedCategoryDetails = Alpine.store('projectFormStore').projectFormData.project_form.project_template_categories.find(category => category.slug === selected_category.slug) || {};
+                this.recommendedTemplates = this.selectedCategoryDetails.recommended_templates;
+            },
+            clickRemoveCategory(){
+                this.selectedCategory = ''; // Clear the selected category
+                this.selectedCategoryDetails = {}; // Clear the selected category details
+                this.recommendedTemplates = []; // Clear the selected template images
+                this.selectedTemplate = ''; // Clear the selected template
+            },
+
+            selectTemplate(template) {
+                console.log(template);
+                this.selectedTemplate = template;
+                this.selectedTemplateFeaturedImage = template.featured_image ? template.featured_image : '/media/default_images/default-category-image.png'
+                this.selectedTemplateImages = template.additional_images;
+
+                // add featured_image to the list selected images
+                //this.selectedTemplateImages.unshift(template.featured_image);
+                 Alpine.store('projectFormStore').projectFormData.template.uuid = template.uuid;
+                Alpine.store('projectFormStore').projectFormData.template.name = template.name;
+            },
+        }));
+        Alpine.data('paymentDetails', () => ({
+            sectionTitle: "💳 Payment & Plan Selection",
+            sectionSubTitle: "You’re almost there! Choose a plan that fits your needs.",
+            sectionHelperText1: "Let’s finalize",
+            sectionHelperText2: " your order!",
+
+            stripe: null,
+            elements: null,
+            card: null,
+            cardError: '',
+            paymentType: 'recurring', // Default to recurring
+            isSubmitting: false,
+
+            init() {
+                console.log('PaymentDetails component initialized');
+                
+                // Initialize payment data structure if it doesn't exist
+                if (!this.$store.projectFormStore.projectFormData.payment) {
+                    this.$store.projectFormStore.projectFormData.payment = {
+                        plan: '',
+                        payment_type: 'recurring',
+                        total_one_time_cost: 0,
+                        total_recurring_cost: 0,
+                        stripe_token: ''
+                    };
+                }
+                
+                // Set initial payment type from store or default
+                this.paymentType = this.$store.projectFormStore.projectFormData.payment.payment_type || 'recurring';
+                
+                // Initialize Stripe
+                console.log('Initializing Stripe with publishable key:', Alpine.store('projectFormStore').projectFormData.project_form.stripe_publishable_key);
+                this.stripe = Stripe(Alpine.store('projectFormStore').projectFormData.project_form.stripe_publishable_key);
+                console.log('Stripe initialized:', this.stripe);
+                this.elements = this.stripe.elements();
+                
+                // Create Stripe card element with custom styling
+                this.card = this.elements.create('card', {
+                    style: {
+                        base: {
+                            fontSize: '16px',
+                            color: '#374151',
+                            fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+                            '::placeholder': {
+                                color: '#9CA3AF',
+                            },
+                        },
+                        focus: {
+                            color: '#1F2937',
+                        },
+                        invalid: {
+                            color: '#EF4444',
+                            iconColor: '#EF4444',
+                        },
+                    },
+                    hidePostalCode: false,
+                });
+                
+                // Mount card element
+                this.card.mount('#card-element');
+
+                // Handle real-time validation errors
+                this.card.on('change', (event) => {
+                    this.cardError = event.error ? event.error.message : '';
+                });
+
+                // Calculate initial costs
+                this.updateCosts();
+                
+                // Listen for complete-payment event from navigation button
+                window.addEventListener('complete-payment', (event) => {
+                    console.log('Complete payment event received:', event);
+                    this.submitPayment();
+                });
+                
+                console.log('PaymentDetails component fully initialized');
+            },
+            updateCosts() {
+                const plan = this.$store.projectFormStore.projectFormData.payment.plan;
+                const features = this.$store.projectFormStore.projectFormData.features?.selected_features || [];
+
+                // Base package costs
+                const baseCosts = {
+                    'Starter': { oneTime: 99.00, recurring: 9.00 },
+                    'Pro': { oneTime: 249.00, recurring: 19.00 },
+                    'E-Commerce': { oneTime: 499.00, recurring: 49.00 },
+                };
+
+                // Calculate costs
+                let oneTimeCost = 0;
+                let recurringCost = 0;
+
+                // Add base plan cost
+                if (plan && baseCosts[plan]) {
+                    if (this.paymentType === 'one-time') {
+                        oneTimeCost += baseCosts[plan].oneTime;
+                    } else {
+                        recurringCost += baseCosts[plan].recurring;
+                    }
+                }
+
+                // Add feature costs
+                features.forEach(feature => {
+                    if (feature.pricing_type === 'one-time') {
+                        oneTimeCost += parseFloat(feature.price || 0);
+                    } else if (feature.pricing_type === 'recurring') {
+                        recurringCost += parseFloat(feature.price || 0);
+                    }
+                });
+
+                // Update store
+                this.$store.projectFormStore.projectFormData.payment.total_one_time_cost = oneTimeCost;
+                this.$store.projectFormStore.projectFormData.payment.total_recurring_cost = recurringCost;
+                this.$store.projectFormStore.projectFormData.payment.payment_type = this.paymentType;
+                
+                // Calculate total due today (includes first month for recurring plans)
+                let totalDueToday = oneTimeCost;
+                if (this.paymentType === 'recurring') {
+                    totalDueToday += recurringCost;
+                }
+                this.$store.projectFormStore.projectFormData.payment.total_cost = totalDueToday;
+                
+                console.log('Updated costs:', { oneTimeCost, recurringCost, totalDueToday, paymentType: this.paymentType, plan: plan });
+            },
+            async submitPayment() {
+                this.isSubmitting = true;
+                this.cardError = '';
+                
+                // Set global loading state
+                this.$store.projectFormStore.projectFormData.project_form.is_loading = true;
+
+                try {
+                    // Validate required fields
+                    if (!this.$store.projectFormStore.projectFormData.payment.plan) {
+                        this.cardError = 'Please select a plan';
+                        this.isSubmitting = false;
+                        this.$store.projectFormStore.projectFormData.project_form.is_loading = false;
+                        return;
+                    }
+
+                    // Create Stripe token
+                    const { token, error } = await this.stripe.createToken(this.card);
+                    if (error) {
+                        this.cardError = error.message;
+                        this.isSubmitting = false;
+                        this.$store.projectFormStore.projectFormData.project_form.is_loading = false;
+                        return;
+                    }
+
+                    // Update projectFormData with Stripe token
+                    this.$store.projectFormStore.projectFormData.payment.stripe_token = token.id;
+
+                    // Now that we have the Stripe token, proceed with the regular step submission
+                    // This will call validateStep() and submitStepFive() which sends to backend
+                    const isValid = this.$store.projectFormStore.validateStep();
+                    if (isValid) {
+                        // Submit step 5 (payment processing)
+                        this.$store.projectFormStore.submitStepFive();
+                    }
+                    
+                } catch (err) {
+                    this.cardError = 'An error occurred. Please try again.';
+                    console.error('Payment error:', err);
+                } finally {
+                    this.isSubmitting = false;
+                    // Note: Don't set loading to false here - let the backend response handle it
+                }
+            },
+        }));
+
+        Alpine.data('pagesSection', () => ({
+            // Page management functionality
+            selectedPages: Alpine.store('projectFormStore').projectFormData.pages?.selected_pages || [],
+            availablePages: [
+                { id: 'home', name: 'Home Page', description: 'Main landing page for your website', category: 'Essential', is_required: true },
+                { id: 'about', name: 'About Us', description: 'Tell your story and company background', category: 'Essential', is_required: true },
+                { id: 'contact', name: 'Contact', description: 'Contact form and information', category: 'Essential', is_required: true },
+                { id: 'services', name: 'Services', description: 'Showcase your services or products', category: 'Business', is_required: false },
+                { id: 'portfolio', name: 'Portfolio', description: 'Display your work and projects', category: 'Business', is_required: false },
+                { id: 'blog', name: 'Blog', description: 'Share articles and updates', category: 'Content', is_required: false },
+                { id: 'testimonials', name: 'Testimonials', description: 'Customer reviews and feedback', category: 'Social Proof', is_required: false },
+                { id: 'team', name: 'Team', description: 'Meet the team page', category: 'Business', is_required: false },
+                { id: 'faq', name: 'FAQ', description: 'Frequently asked questions', category: 'Support', is_required: false },
+                { id: 'privacy', name: 'Privacy Policy', description: 'Privacy and data protection policy', category: 'Legal', is_required: false },
+                { id: 'terms', name: 'Terms of Service', description: 'Terms and conditions', category: 'Legal', is_required: false },
+                { id: 'gallery', name: 'Gallery', description: 'Photo and media gallery', category: 'Content', is_required: false },
+            ],
+
+            init() {
+                console.log('Pages Section initialized');
+                // Initialize pages - select essential pages by default
+                if (this.selectedPages.length === 0) {
+                    this.selectedPages = this.availablePages.filter(page => page.is_required);
+                    this.updatePagesStore();
+                }
+            },
+
+            // Page management methods
+            togglePage(page) {
+                const index = this.selectedPages.findIndex(p => p.id === page.id);
+                if (index > -1) {
+                    this.selectedPages.splice(index, 1);
+                    this.$dispatch('notify', {
+                        variant: 'info',
+                        title: `Page Removed`,
+                        message: `${page.name} has been removed from your website.`
+                    });
+                } else {
+                    this.selectedPages.push(page);
+                    this.$dispatch('notify', {
+                        variant: 'success',
+                        title: `Page Added`,
+                        message: `${page.name} has been added to your website.`
+                    });
+                }
+                this.updatePagesStore();
+            },
+
+            updatePagesStore() {
+                // Initialize pages object if it doesn't exist
+                if (!Alpine.store('projectFormStore').projectFormData.pages) {
+                    Alpine.store('projectFormStore').projectFormData.pages = {};
+                }
+                Alpine.store('projectFormStore').projectFormData.pages.selected_pages = this.selectedPages;
+            },
+
+            // Helper methods for categorization
+            getPageCategories() {
+                const categories = [...new Set(this.selectedPages.map(page => page.category))];
+                return categories.sort();
+            },
+
+            getPageCountByCategory(category) {
+                return this.selectedPages.filter(page => page.category === category).length;
             }
         }));
 
-       
+        Alpine.data('confirmationOrder', () => ({
+            sectionTitle: "🎉 Order Complete!",
+            sectionSubTitle: "You’re all set! Your app is now in progress, and our team will reach out shortly with the next steps.",
+            sectionHelperText1: "📩 Check your email for updates.",
+            sectionHelperText2: "💬 Need help? Our support team is here for you anytime.",
+
+            init() {
+                console.log('Confirmation component initialized');
+            }
+
+        }));
 
         /*         
             * Project Form Store
@@ -601,7 +1566,7 @@
                 project_form: {
                     project_id: '{{ project_form.project_id|default:"null"|escapejs }}', // Optional, maps to Project.id
                     current_step: parseInt('{{ project_form.current_step|escapejs }}'),
-                    total_steps: 6, // Total number of steps in the form
+                    total_steps: 7, // Total number of steps in the form
                     completed_steps: JSON.parse('{{ project_form.completed_steps|escapejs }}'),
                     is_loading: false, // Optional, to manage loading state
                     project_types: JSON.parse('{{ project_form.selectable_project_type_choices|escapejs }}'),
@@ -612,6 +1577,10 @@
                     project_goals: JSON.parse('{{ project_form.selectable_project_goal_choices|escapejs }}'),
                     organization_industries: JSON.parse('{{ project_form.selectable_industry_choices|escapejs }}'), // Optional, maps to Project.organization_industry
                     project_budgets: JSON.parse('{{ project_form.selectable_project_budget_choices|escapejs }}'), // Optional, maps to Project.budget
+                    project_templates: JSON.parse('{{ project_form.selectable_template_choices|escapejs }}'), // Optional, maps to Template
+                    project_template_categories: JSON.parse('{{ project_form.selectable_template_category_choices|escapejs }}'), // Optional, maps to TemplateCategory
+                    project_template_category_choices: JSON.parse('{{ project_form.selectable_template_category_choices|escapejs }}'), // Optional, maps to TemplateCategory
+                    stripe_publishable_key: JSON.parse('{{ project_form.STRIPE_PUBLISHABLE_KEY|escapejs }}'), // Stripe payment token for one-time or subscription setup
                 },
                 project: {
                     project_type_name: '{{ project_form.project_type_name|default:"" }}', // Optional, maps to Project.project_type_name (e.g., 'Web App', 'Mobile App')
@@ -650,7 +1619,7 @@
 
                 // Step 5: Organization (Mapped to Project.organization_*)
                 organization: {
-                    type: '{{ project_form.organization_type|default:"null"|escapejs }}', // Optional, maps to Project.organization_type (e.g., 'Business', 'Nonprofit')
+                    type: '{{ project_form.organization_type|default:""|escapejs }}', // Optional, maps to Project.organization_type (e.g., 'Business', 'Nonprofit')
                     name: '{{ project_form.organization_name|default:"" }}', // Optional, maps to Project.organization_name
                     industry: '{{ project_form.organization_industry|default:"" }}', // Maps to Project.organization_industry
                     description: '{{ project_form.organization_description|default:"" }}', // Optional, could be merged into Project.description if not distinct
@@ -662,8 +1631,7 @@
                 // Step 6: Payment Details (Mapped to UserSubscription and Project)
                 payment: {
                     plan: '', // 'Starter', 'Pro', 'E-Commerce' (base package subscription)
-                    stripe_token: '', // Stripe payment token for one-time or subscription setup
-                    recurring_upgrades: [], // Array of recurring feature UUIDs from selected_features 
+                    recurring_upgrades: [], // Array of recurring feature UUIDs from selected_features
                     total_one_time_cost: 0.00, // Calculated sum of one-time features + base package (if one-time)
                     total_recurring_cost: 0.00, // Calculated sum of recurring features + base package (if monthly)
                 },
@@ -692,19 +1660,22 @@
                 },
             },
             switchStep(newStep) {
-                let isStepValid = false;
                 console.log(`Switching to step ${newStep}`);
                 console.log(`Current step: ${this.projectFormData.project_form.current_step}`);
+                
                 if (newStep > this.projectFormData.project_form.current_step) {
-                    isStepValid = this.validateStep();
+                    // Moving forward - validate current step first
+                    const isStepValid = this.validateStep();
                     if (isStepValid) {
+                        // Only proceed if validation passes
                         this.submitStep();
                         this.goToTop();
                         this.scrollToActiveStep();
                     }
+                    // If validation fails, stay on current step (no movement)
                 }
                 else if (newStep < this.projectFormData.project_form.current_step) {
-                    // Move to the previous step
+                    // Moving backward - always allowed
                     if (this.projectFormData.project_form.current_step > 1) {
                         this.projectFormData.project_form.current_step = newStep;
                         console.log(`Moved back to step ${this.projectFormData.project_form.current_step}`);
@@ -715,46 +1686,101 @@
             },
             validateStep() {
                 if (this.projectFormData.project_form.current_step === 1) {
-                    if (this.projectFormData.organization.type || this.projectFormData.project.goal_slug || this.projectFormData.project.description) {
-                       window.dispatchEvent(new CustomEvent('notify', {
-                            detail: {
-                                variant: 'success',
-                                title: `App Type Selected`,
-                                message: `Great choice! Moving on`,
-                            }
-                        }));
-                    } else {
+                    // Check for required fields in step 1
+                    const missingFields = [];
+                    
+                    if (!this.projectFormData.organization.type) {
+                        missingFields.push('Organization Type');
+                    }
+                    if (!this.projectFormData.project.goal_slug) {
+                        missingFields.push('Project Goal');
+                    }
+                    if (!this.projectFormData.project.description || this.projectFormData.project.description.trim() === '') {
+                        missingFields.push('Project Description');
+                    }
+                    
+                    if (missingFields.length > 0) {
                         window.dispatchEvent(new CustomEvent('notify', {
                             detail: {         
                                variant: 'danger',
-                                title: `Selection Required`,
-                                message: `Please fill out all required fields and try again.`,
+                                title: `Please Complete Required Fields`,
+                                message: `Missing: ${missingFields.join(', ')}`,
                             }
                         }));
-                        return; // Stop here if validation fails
+                        return false; // Stop here if validation fails
                     }
+                    return true; // Validation passed, but don't show success yet
                 }
 
-                if (this.currentStep === 2) {
-                    if (!this.projectFormDataNew.project.project_type || !this.projectFormDataNew.project.project_name || !this.projectFormDataNew.project.domain) { //|| !this.projectFormData.organization_address) {// {
-                            window.dispatchEvent(new CustomEvent('notify', {
+                if (this.projectFormData.project_form.current_step === 2) {
+                    // Check for required fields in step 2
+                    const missingFields = [];
+                    
+                    if (!this.projectFormData.organization.name || this.projectFormData.organization.name.trim() === '') {
+                        missingFields.push('Organization Name');
+                    }
+                    if (!this.projectFormData.organization.industry) {
+                        missingFields.push('Industry');
+                    }
+                    if (!this.projectFormData.project.project_name || this.projectFormData.project.project_name.trim() === '') {
+                        missingFields.push('Project Name');
+                    }
+                    if (!this.projectFormData.project.estimated_budget) {
+                        missingFields.push('Budget');
+                    }
+                    
+                    if (missingFields.length > 0) {
+                        window.dispatchEvent(new CustomEvent('notify', {
                             detail: {         
                                variant: 'danger',
-                                title: `Oops something went wrong!`,
-                                message: `Please fill out all required fields and try again.`,
+                                title: `Please Complete Required Fields`,
+                                message: `Missing: ${missingFields.join(', ')}`,
                             }
                         }));
-                        return; // Stop here if validation fails
-                    }        
-                    else {
+                        return false; // Stop here if validation fails
+                    }
+                    return true; // Validation passed
+                }
+
+                if (this.projectFormData.project_form.current_step === 5) {
+                    if (!this.projectFormData.payment.plan) {
                         window.dispatchEvent(new CustomEvent('notify', {
-                            detail: {
-                                variant: 'success',
-                                title: `Information Saved`,
-                                message: `Awesome! Moving on to the next step.`,
+                            detail: {         
+                               variant: 'danger',
+                                title: `Payment Plan Required`,
+                                message: `Please select a payment plan to continue.`,
                             }
                         }));
-                    }         
+                        return false; // Stop here if validation fails
+                    }
+                    return true; // Let backend handle payment processing
+                }
+
+                
+                // Add validation for other steps as needed
+                if (this.projectFormData.project_form.current_step === 3) {
+                    // Step 3: Features selection - always valid (optional features)
+                    return true;
+                }
+                
+                if (this.projectFormData.project_form.current_step === 4) {
+                    // Step 4: Template selection
+                    if (!this.projectFormData.template.uuid) {
+                        window.dispatchEvent(new CustomEvent('notify', {
+                            detail: {         
+                               variant: 'danger',
+                                title: `Template Required`,
+                                message: `Please select a template for your project.`,
+                            }
+                        }));
+                        return false;
+                    }
+                    return true;
+                }
+                
+                if (this.projectFormData.project_form.current_step === 6) {
+                    // Step 6: Website pages - optional, always valid
+                    return true;
                 }
 
                                                 /*
@@ -811,6 +1837,8 @@
                     1: function () { this.submitStepOne(); },
                     2: function () { this.submitStepTwo(); },
                     3: function () { this.submitStepThree(); },
+                    4: function () { this.submitStepFour(); },
+                    5: function () { this.submitStepFive(); },
                     // ...
                 },
             submitStepOne() {
@@ -824,6 +1852,14 @@
                 console.log(`Submitting step 2 with data:`, this.projectFormData);
             },
             submitStepThree() {
+                const endpoint = `/apps/${this.projectFormData.project_form.project_id}/create/`;
+                this.sendToBackend(endpoint, this.projectFormData);
+            },
+            submitStepFour() {
+                const endpoint = `/apps/${this.projectFormData.project_form.project_id}/create/`;
+                this.sendToBackend(endpoint, this.projectFormData);
+            },
+            submitStepFive() {
                 const endpoint = `/apps/${this.projectFormData.project_form.project_id}/create/`;
                 this.sendToBackend(endpoint, this.projectFormData);
             },
@@ -842,10 +1878,27 @@
                     this.projectFormData.project_form.is_loading = false;
                     if (data.success) {
                         this.clearFormErrors(); // Clear any previous errors
+                        
+                        // Show step-specific success messages
+                        this.showStepSuccessMessage(this.projectFormData.project_form.current_step);
+                        
+                        // Move to next step
                         this.projectFormData.project_form.current_step = data.current_step || this.projectFormData.project_form.current_step + 1;
                     } else {
                         console.error('Form submission error:', data.errors);
-                        this.handleFormErrors(data);
+                        
+                        // Handle payment-specific errors
+                        if (this.projectFormData.project_form.current_step === 5 && data.payment_error) {
+                            window.dispatchEvent(new CustomEvent('notify', {
+                                detail: {
+                                    variant: 'danger',
+                                    title: 'Payment Failed',
+                                    message: data.payment_error
+                                }
+                            }));
+                        } else {
+                            this.handleFormErrors(data);
+                        }
                     }
                 })
                 .catch(err => {
@@ -859,6 +1912,48 @@
                             }
                         }));
                 });
+            },
+
+            showStepSuccessMessage(step) {
+                const stepMessages = {
+                    1: {
+                        title: 'Step 1 Complete!',
+                        message: 'Your project information has been saved successfully.'
+                    },
+                    2: {
+                        title: 'Organization Details Saved!',
+                        message: 'Your organization information has been saved successfully.'
+                    },
+                    3: {
+                        title: 'Features Selected!',
+                        message: 'Your feature selection has been saved successfully.'
+                    },
+                    4: {
+                        title: 'Template Selected!',
+                        message: 'Your chosen template has been saved successfully.'
+                    },
+                    5: {
+                        title: 'Payment Successful!',
+                        message: 'Your payment has been processed successfully.'
+                    },
+                    6: {
+                        title: 'Pages Configuration Saved!',
+                        message: 'Your website pages have been configured successfully.'
+                    }
+                };
+
+                const message = stepMessages[step] || {
+                    title: 'Step Complete!',
+                    message: 'Your information has been saved successfully.'
+                };
+
+                window.dispatchEvent(new CustomEvent('notify', {
+                    detail: {
+                        variant: 'success',
+                        title: message.title,
+                        message: message.message
+                    }
+                }));
             },
 
             handleFormErrors(data) {

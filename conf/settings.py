@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sites',
     'compressor',
     'tailwind',
     'theme',
@@ -78,6 +79,8 @@ TEMPLATES = [
                 #Custom Context Processor
                 'devdmv.context_processors.notifications_context_processor',
                 'devdmv.context_processors.google_analytics_context_processor',
+                'devdmv.context_processors.breadcrumb_context',
+                'devdmv.context_processors.page_meta_context',
                 #'devdmv.context_processors.chat_context_processor',
                 #'devdmv.context_processors.chat_support_context_processor',
             ],
@@ -108,6 +111,9 @@ DATABASES = {
         'PORT': config('DB_PORT', default=''),
     }
 }
+
+# Sites framework
+SITE_ID = 1
 
 
 # Password validation
@@ -163,7 +169,6 @@ COMPRESS_ENABLED = True
 STATICFILES_FINDERS = [
     'django.contrib.staticfiles.finders.FileSystemFinder',
     'django.contrib.staticfiles.finders.AppDirectoriesFinder',
-    'compressor.finders.CompressorFinder',
 ]
 
 
@@ -242,10 +247,79 @@ GOOGLE_MAPS_API_KEY = config('GOOGLE_PLACES_API_KEY')
 STRIPE_PUBLISHABLE_KEY = config('STRIPE_PUBLISHABLE_KEY')
 STRIPE_SECRET_KEY = config('STRIPE_SECRET_KEY')
 STRIPE_PRICE_IDS = {
-    'Starter': 'prod_RsskU5024sYWa4',  # Replace with actual IDs
-    'Pro': 'prod_RsslOHKPNcIw6S',
-    'E-Commerce': 'prod_RsslXIgruTsP1G',
-    # Add other recurring upgrades
+    # Monthly subscription prices (from Stripe Dashboard)
+    'Starter': 'price_test_RsskU5024sYWa4',      # Replace with actual test price ID
+    'Pro': 'price_test_RsslOHKPNcIw6S',          # Replace with actual test price ID
+    'E-Commerce': 'price_test_RsslXIgruTsP1G',   # Replace with actual test price ID
+
+    # One-time payment prices (from Stripe Dashboard)
+    'Starter_onetime': 'price_1RunEFIrYfSjgQOyITcyckAS',     # Replace with actual one-time price ID
+    'Pro_onetime': 'price_1RunFUIrYfSjgQOytXLlMIqs',             # Replace with actual one-time price ID
+    'E-Commerce_onetime': 'prod_SqUEpAmTM3dfc4', # Replace with actual one-time price ID
+}
+
+# Feature-specific Stripe Price IDs
+STRIPE_FEATURE_PRICE_IDS = {
+    # Recurring features (monthly subscription)
+    'advanced_analytics': 'price_feature_advanced_analytics_monthly',
+    'custom_domain': 'price_feature_custom_domain_monthly',
+    'priority_support': 'price_feature_priority_support_monthly',
+    'daily_backups': 'price_feature_daily_backups_monthly',
+    'ssl_certificate': 'price_feature_ssl_certificate_monthly',
+    'custom_api': 'price_feature_custom_api_monthly',
+    'white_label': 'price_feature_white_label_monthly',
+    'advanced_seo': 'price_feature_advanced_seo_monthly',
+    
+    # One-time features
+    'advanced_analytics_onetime': 'price_feature_advanced_analytics_onetime',
+    'custom_domain_onetime': 'price_feature_custom_domain_onetime',
+    'priority_support_onetime': 'price_feature_priority_support_onetime',
+    'daily_backups_onetime': 'price_feature_daily_backups_onetime',
+    'ssl_certificate_onetime': 'price_feature_ssl_certificate_onetime',
+    'custom_api_onetime': 'price_feature_custom_api_onetime',
+    'white_label_onetime': 'price_feature_white_label_onetime',
+    'advanced_seo_onetime': 'price_feature_advanced_seo_onetime',
+}
+
+# Business Model Configuration
+SUBSCRIPTION_PLAN_LIMITS = {
+    'Starter': {
+        'projects': 1,
+        'storage_gb': 5,
+        'bandwidth_gb': 10,
+        'api_calls_monthly': 1000,
+        'email_sends_monthly': 100,
+        'custom_domains': 0,
+        'users': 1,
+    },
+    'Pro': {
+        'projects': 5,
+        'storage_gb': 25,
+        'bandwidth_gb': 50,
+        'api_calls_monthly': 10000,
+        'email_sends_monthly': 1000,
+        'custom_domains': 3,
+        'users': 5,
+    },
+    'E-Commerce': {
+        'projects': 25,
+        'storage_gb': 100,
+        'bandwidth_gb': 200,
+        'api_calls_monthly': 100000,
+        'email_sends_monthly': 10000,
+        'custom_domains': 10,
+        'users': 25,
+    }
+}
+
+# Overage pricing (cost per unit over plan limits)
+OVERAGE_PRICING = {
+    'storage_gb': 2.00,      # $2 per GB over limit
+    'bandwidth_gb': 0.50,    # $0.50 per GB over limit
+    'api_calls': 0.001,      # $0.001 per API call over limit
+    'email_sends': 0.01,     # $0.01 per email over limit
+    'custom_domains': 5.00,  # $5 per additional domain
+    'users': 10.00,          # $10 per additional user
 }
 
 OPENAI_KEY = config('OPENAI_KEY')

@@ -1,5 +1,12 @@
 {% extends 'components/layouts/default.html' %}
 {% load static %}
+{% load breadcrumb_tags %}
+
+{% block breadcrumbs %}
+    {% breadcrumb "Home" "devdmv:index" %}
+    {% breadcrumb "Contact" %}
+    {% render_breadcrumbs %}
+{% endblock %}
 
 {% block content %}
 

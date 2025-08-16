@@ -1,0 +1,162 @@
+{% load static %}
+
+<section
+	x-show="$store.projectFormStore.projectFormData.project_form.current_step === 6" 
+	x-data="pagesSection"
+	x-transition:leave="transform transition ease-in blur-md opacity-0"
+	x-transition:leave-start="opacity-100 blur-none"
+	x-transition:leave-end="opacity-0 blur-md"
+	x-transition:enter="transform transition ease-out duration-500 translate-x-full"
+	x-transition:enter-start="opacity-0 translate-x-full"
+	x-transition:enter-end="opacity-100 translate-x-0">
+	
+	<!-- Modern Header -->
+	<div class="max-w-4xl mx-auto text-center mb-8">
+		<div class="mb-6">
+			<h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">
+				Choose Your Website Pages
+			</h1>
+			<p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+				Select the pages you want included in your website. You can always add more pages later.
+			</p>
+		</div>
+	</div>
+
+	<!-- Pages Content Container -->
+	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+		
+		<!-- Website Pages Selection -->
+		<div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+			<div class="grid lg:grid-cols-3 min-h-[700px]">
+				
+				<!-- Left Panel - Pages Selection -->
+				<div class="lg:col-span-2 p-6 lg:p-8">
+					<!-- Pages Header -->
+					<div class="mb-6">
+						<h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+							Available Website Pages
+						</h3>
+						<p class="text-gray-600 dark:text-gray-400">
+							Select the pages you want included in your website. Essential pages are pre-selected for you.
+						</p>
+					</div>
+					
+					<!-- Available Pages Grid -->
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[500px] overflow-y-auto">
+						<template x-for="page in availablePages" :key="page.id">
+							<div 
+								@click="togglePage(page)"
+								class="group p-4 border rounded-lg cursor-pointer transition-all duration-200"
+								:class="selectedPages.some(p => p.id === page.id)
+									? 'border-indigo-300 dark:border-indigo-600 bg-indigo-50 dark:bg-indigo-900/20' 
+									: 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800'"
+							>
+								<div class="flex items-start gap-3">
+									<div class="flex-shrink-0 mt-1">
+										<div 
+											class="w-5 h-5 rounded border-2 flex items-center justify-center transition-colors duration-200"
+											:class="selectedPages.some(p => p.id === page.id)
+												? 'border-indigo-500 bg-indigo-500' 
+												: 'border-gray-300 dark:border-gray-600 group-hover:border-indigo-300'"
+										>
+											<svg x-show="selectedPages.some(p => p.id === page.id)" class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+												<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+											</svg>
+										</div>
+									</div>
+									<div class="flex-1 min-w-0">
+										<div class="flex items-start justify-between gap-3">
+											<div>
+												<h4 class="text-base font-semibold text-gray-900 dark:text-white" x-text="page.name"></h4>
+												<p class="text-sm text-gray-600 dark:text-gray-400 mt-1" x-text="page.description"></p>
+												<div class="flex items-center gap-2 mt-2">
+													<span 
+														class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium"
+														:class="page.is_required 
+															? 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200' 
+															: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'"
+														x-text="page.is_required ? 'Recommended' : 'Optional'"
+													></span>
+													<template x-if="page.category">
+														<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200" x-text="page.category"></span>
+													</template>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</template>
+					</div>
+				</div>
+				
+				<!-- Right Panel - Selected Pages Summary -->
+				<div class="lg:col-span-1 bg-gray-50 dark:bg-gray-800 p-6 lg:p-8">
+					<div class="sticky top-6">
+						<h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+							Selected Pages (<span x-text="selectedPages.length"></span>)
+						</h4>
+						
+						<template x-if="selectedPages.length === 0">
+							<div class="text-center py-8">
+								<svg class="w-12 h-12 text-gray-400 mx-auto mb-3" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+								</svg>
+								<p class="text-gray-500 dark:text-gray-400 text-sm">No pages selected yet</p>
+								<p class="text-gray-400 dark:text-gray-500 text-xs mt-1">Choose from the available pages</p>
+							</div>
+						</template>
+						
+						<div class="space-y-3 max-h-[400px] overflow-y-auto">
+							<template x-for="page in selectedPages" :key="page.id">
+								<div class="flex items-center justify-between p-3 bg-white dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
+									<div class="flex-1 min-w-0">
+										<h5 class="text-sm font-medium text-gray-900 dark:text-white truncate" x-text="page.name"></h5>
+										<p class="text-xs text-gray-500 dark:text-gray-400 truncate" x-text="page.category || 'General'"></p>
+									</div>
+									<button 
+										@click="togglePage(page)"
+										class="ml-2 p-1 text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+									>
+										<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+										</svg>
+									</button>
+								</div>
+							</template>
+						</div>
+						
+						<template x-if="selectedPages.length > 0">
+							<div class="mt-6 p-4 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg">
+								<div class="flex items-center gap-2 mb-2">
+									<svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+									</svg>
+									<h6 class="text-sm font-medium text-indigo-900 dark:text-indigo-100">Summary</h6>
+								</div>
+								<p class="text-xs text-indigo-700 dark:text-indigo-300">
+									<span x-text="selectedPages.length"></span> pages selected for your website. 
+									You can modify this selection anytime after launch.
+								</p>
+							</div>
+						</template>
+						
+						<!-- Page Categories Summary -->
+						<template x-if="selectedPages.length > 0">
+							<div class="mt-4 p-4 bg-gray-100 dark:bg-gray-700 rounded-lg">
+								<h6 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Pages by Category</h6>
+								<template x-for="category in getPageCategories()" :key="category">
+									<div class="flex justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
+										<span x-text="category"></span>
+										<span x-text="getPageCountByCategory(category)"></span>
+									</div>
+								</template>
+							</div>
+						</template>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</section>

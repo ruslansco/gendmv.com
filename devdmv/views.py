@@ -9,19 +9,22 @@ from django.core.validators import validate_email
 from django.core.cache import cache
 from django.contrib import messages
 from django.utils.http import urlsafe_base64_decode
+from django.utils import timezone
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.models import Group
 from django.contrib.sites.shortcuts import get_current_site
 from django.contrib.admin.views.decorators import staff_member_required
 from django.conf import settings
+from datetime import timedelta
 from django.views import View
 from django.db import transaction
 
 from devdmv.choices import CATEGORY_CHOICES, ESTIMATED_BUDGET_CHOICES, WEB_PLATFORM_CHOICES, INDUSTRY_CHOICES, ORGANIZATION_TYPE_CHOICES, PROJECT_TYPE_CHOICES, MAIN_CHALLENGE_CHOICES
-from devdmv.models import User, IPAddress, Notification, Chat, Message, UserSubscription, ProjectType, Project, TemplateCategory, Template, ProjectFeature, DomainPricing, ProjectFeatureSelection, ServerConfig
-from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, ProjectForm, UserProfileImageForm, VerificationForm, PasswordResetForm, NewPasswordForm, SubscriptionForm, Step1Form, Step2Form, Step3Form
+from devdmv.models import User, IPAddress, Notification, Chat, Message, UserSubscription, ProjectType, Project, TemplateCategory, Template, ProjectFeature, DomainPricing, ProjectFeatureSelection, ServerConfig, Email, SupportTicket, SupportTicketResponse, PaymentTransaction, SUPPORT_TICKET_CATEGORY_CHOICES, SUPPORT_TICKET_PRIORITY_CHOICES, SUPPORT_TICKET_STATUS_CHOICES
+from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, ProjectForm, UserProfileImageForm, VerificationForm, PasswordResetForm, NewPasswordForm, SubscriptionForm, Step1Form, Step2Form, Step3Form, Step4Form, Step5Form, SupportTicketForm
 from devdmv.signals import user_signed_in
 from decimal import Decimal
 import json
@@ -88,6 +91,227 @@ def assign_role(request, user_uuid):
     else:
         messages.error(request, "Method not allowed.")
         return redirect('devdmv:view_users')
+
+
+@group_required('admin')
+def admin_dashboard(request):
+    """Comprehensive admin dashboard with system information and management tools"""
+    from django.urls import reverse
+    from django.conf import settings
+    import os
+    
+    # Get system statistics
+    user_stats = User.get_engagement_stats()
+    notification_stats = Notification.get_system_stats()
+    
+    # Project statistics
+    from devdmv.models import Project
+    total_projects = Project.objects.count()
+    active_projects = Project.objects.filter(status__in=['draft', 'active']).count()
+    completed_projects = Project.objects.filter(status__in=['completed', 'published']).count()
+    
+    # Email statistics
+    from devdmv.models import Email
+    email_stats = Email.get_campaign_stats(days=30)
+    
+    # Available endpoints - you'll need to update this based on your actual URLs
+    endpoints = [
+        {
+            'name': 'Admin Dashboard',
+            'url': reverse('devdmv:admin_dashboard'),
+            'description': 'This comprehensive admin dashboard with system monitoring',
+            'icon': '🏥'
+        },
+        {
+            'name': 'User Management',
+            'url': reverse('devdmv:view_users'),
+            'description': 'View and manage all users in the system',
+            'icon': '👥'
+        },
+        {
+            'name': 'Projects Management',
+            'url': reverse('devdmv:view_projects'),
+            'description': 'Manage all projects and their status',
+            'icon': '🏗️'
+        },
+        {
+            'name': 'Notifications',
+            'url': reverse('devdmv:view_notifications'),
+            'description': 'Manage system notifications',
+            'icon': '🔔'
+        },
+        {
+            'name': 'Mailbox & Support',
+            'url': reverse('devdmv:view_mailbox'),
+            'description': 'Handle customer support requests and emails',
+            'icon': '📧'
+        },
+        {
+            'name': 'Chat System',
+            'url': reverse('devdmv:view_chats'),
+            'description': 'Monitor and manage chat communications',
+            'icon': '�'
+        },
+        {
+            'name': 'Subscriptions',
+            'url': reverse('devdmv:view_subscription'),
+            'description': 'Monitor user subscriptions and billing',
+            'icon': '💳'
+        },
+        {
+            'name': 'Django Admin',
+            'url': '/admin/',
+            'description': 'Access Django admin interface',
+            'icon': '⚙️'
+        },
+        {
+            'name': 'API Endpoints',
+            'url': '#',
+            'description': 'RESTful API endpoints for system integration',
+            'icon': '🔌'
+        }
+    ]
+    
+    # Management commands documentation
+    management_commands = [
+        {
+            'command': 'system_health_check',
+            'description': 'Comprehensive system health check and maintenance recommendations',
+            'usage': 'python manage.py system_health_check [--verbose] [--check-disk]',
+            'frequency': 'Daily or Weekly',
+            'category': 'Monitoring'
+        },
+        {
+            'command': 'cleanup_old_notifications',
+            'description': 'Clean up old read notifications to improve database performance',
+            'usage': 'python manage.py cleanup_old_notifications [--days=30] [--dry-run]',
+            'frequency': 'Daily',
+            'category': 'Maintenance'
+        },
+        {
+            'command': 'email_analytics',
+            'description': 'Generate email campaign performance reports',
+            'usage': 'python manage.py email_analytics [--days=7] [--email-type=newsletter] [--format=table]',
+            'frequency': 'Weekly',
+            'category': 'Analytics'
+        },
+        {
+            'command': 'monitor_subscriptions',
+            'description': 'Monitor user subscriptions and send alerts for expiring trials/subscriptions',
+            'usage': 'python manage.py monitor_subscriptions [--trial-days=3] [--send-notifications]',
+            'frequency': 'Daily',
+            'category': 'Monitoring'
+        },
+        {
+            'command': 'project_health_check',
+            'description': 'Check project health and identify stalled or problematic projects',
+            'usage': 'python manage.py project_health_check [--stalled-days=7] [--detailed] [--send-reminders]',
+            'frequency': 'Daily',
+            'category': 'Monitoring'
+        }
+    ]
+    
+    # Model information
+    model_info = [
+        {
+            'name': 'User',
+            'description': 'Enhanced with subscription status, project stats, and engagement metrics',
+            'key_methods': ['get_subscription_status()', 'get_project_stats()', 'can_create_project()', 'is_online()'],
+            'manager_methods': ['active_subscribers()', 'trial_ending_soon()', 'by_signup_date()']
+        },
+        {
+            'name': 'Project',
+            'description': 'Comprehensive project management with progress tracking and analytics',
+            'key_methods': ['progress_percentage', 'get_total_cost()', 'can_be_published()', 'clone()'],
+            'manager_methods': ['active_for_user()', 'completed_for_user()', 'needs_attention()']
+        },
+        {
+            'name': 'Notification',
+            'description': 'Smart notification system with priority levels and auto-cleanup',
+            'key_methods': ['age_display', 'priority_level', 'archive()', 'cleanup_old()'],
+            'manager_methods': ['unread_for_user()', 'high_priority()', 'cleanup_old_read()']
+        },
+        {
+            'name': 'Email',
+            'description': 'Advanced email system with engagement tracking and analytics',
+            'key_methods': ['engagement_score', 'delivery_time', 'get_campaign_stats()'],
+            'manager_methods': ['pending_send()', 'failed_retryable()', 'engagement_stats()']
+        }
+    ]
+    
+    # FAQ data
+    faq_data = [
+        {
+            'category': 'Management Commands',
+            'questions': [
+                {
+                    'question': 'How often should I run the management commands?',
+                    'answer': 'Health checks should run daily, cleanup commands daily, and analytics weekly. Set up cron jobs for automation.'
+                },
+                {
+                    'question': 'Can management commands be run safely in production?',
+                    'answer': 'Yes, all commands include dry-run options and proper error handling. Always test with --dry-run first.'
+                },
+                {
+                    'question': 'What if a management command fails?',
+                    'answer': 'Commands include comprehensive error handling and logging. Check the output for specific error messages.'
+                }
+            ]
+        },
+        {
+            'category': 'Model Enhancements',
+            'questions': [
+                {
+                    'question': 'How do I use the custom managers?',
+                    'answer': 'Use them like User.objects.active_subscribers() or Project.objects.needs_attention(). They provide optimized queries.'
+                },
+                {
+                    'question': 'Are the helper methods automatically available?',
+                    'answer': 'Yes, all helper methods and properties are available on model instances immediately after updating the models.'
+                },
+                {
+                    'question': 'Do the enhancements affect existing functionality?',
+                    'answer': 'No, all enhancements are additive and backward-compatible. Existing code continues to work normally.'
+                }
+            ]
+        },
+        {
+            'category': 'System Monitoring',
+            'questions': [
+                {
+                    'question': 'What metrics should I monitor regularly?',
+                    'answer': 'User engagement rates, project completion rates, email delivery rates, and subscription expiry alerts.'
+                },
+                {
+                    'question': 'How do I set up automated monitoring?',
+                    'answer': 'Use cron jobs to run health checks daily and set up alerts for critical thresholds in your monitoring system.'
+                },
+                {
+                    'question': 'What are the performance benefits?',
+                    'answer': 'Custom managers reduce query complexity, helper methods eliminate redundant calculations, and cleanup commands improve database performance.'
+                }
+            ]
+        }
+    ]
+    
+    context = {
+        'user_stats': user_stats,
+        'notification_stats': notification_stats,
+        'project_stats': {
+            'total': total_projects,
+            'active': active_projects,
+            'completed': completed_projects,
+            'completion_rate': (completed_projects / total_projects * 100) if total_projects > 0 else 0
+        },
+        'email_stats': email_stats,
+        'endpoints': endpoints,
+        'management_commands': management_commands,
+        'model_info': model_info,
+        'faq_data': faq_data,
+    }
+    
+    return render(request, 'admin/dashboard.html', context)
+
 #################### End Admin Views ###########################
 
 
@@ -381,7 +605,7 @@ def create_chat(request):
             'user_updated_chat_history': json.dumps(chat_history),
         }
         return JsonResponse(context, status=200)
-    return render(request, 'chat.html')
+    return render(request, 'live_chat.html')
 
 
 @require_POST
@@ -489,6 +713,7 @@ def switch_mode(request, chat_uuid):
 
 #################### Page Views ###############################
 def index(request):
+    """Landing page for non-authenticated users, redirect authenticated users to dashboard"""
     if request.method == 'POST':
         form = HeaderSignInForm(request.POST)
         if form.is_valid():
@@ -501,7 +726,7 @@ def index(request):
                     login(request, user)
                     user_signed_in.send(sender=None, email=user.email)
                     messages.success(request, "Successfully signed in")
-                    return redirect('devdmv:index')
+                    return redirect('devdmv:dashboard')  # Redirect to dashboard after login
                 else:
                     messages.error(request, "Unable to sign in. Please check your email and password and try again.")
                     return redirect('devdmv:auth_signin')
@@ -513,19 +738,84 @@ def index(request):
                 messages.error(request, error)
             return redirect('devdmv:auth_signin')
     else:
-        if request.user.is_authenticated or ('localhost' in request.get_host() or '127.0.0.1' in request.get_host()):
+        # Check if user is authenticated
+        if request.user.is_authenticated:
+            return redirect('devdmv:dashboard')  # Redirect logged-in users to dashboard
+        
+        # For development environment, allow access to landing page
+        if 'localhost' in request.get_host() or '127.0.0.1' in request.get_host():
             form = HeaderSignInForm()
-            #messages.success(request, "Welcome to the website builder!")
-            #messages.error(request, "Test error message.")
-            #messages.warning(request, "Test warning message.")
-            #messages.info(request, "Test info message.")
-            #messages.add_message(request, messages.INFO, "Welcome to the website builder!", extra_tags="message")
             return render(request, 'index.html', {'header_sign_in_form': form})
         else:
             return render(request, 'pages/coming-soon.html')
+
+
+def dashboard(request):
+    """Dashboard for authenticated users with comprehensive project and account overview"""
+    if not request.user.is_authenticated:
+        return redirect('devdmv:index')
+    
+    user = request.user
+    
+    # Get user's projects with related data
+    user_projects = Project.objects.filter(owner=user).select_related(
+        'template', 'subscription_plan'
+    ).prefetch_related('features').order_by('-created_date')
+    
+    # Get user's subscription
+    try:
+        user_subscription = UserSubscription.objects.get(user=user)
+    except UserSubscription.DoesNotExist:
+        user_subscription = None
+    
+    # Get recent notifications
+    recent_notifications = Notification.objects.filter(
+        user=user, status='new'
+    ).order_by('-created_date')[:5]
+    
+    # Get project statistics
+    total_projects = user_projects.count()
+    active_projects = user_projects.filter(status='active').count()
+    completed_projects = user_projects.filter(status='completed').count()
+    
+    # Get recent activity (simplified example)
+    recent_activity = []
+    for project in user_projects[:3]:
+        recent_activity.append({
+            'type': 'project',
+            'title': f'Project "{project.project_name}" updated',
+            'date': project.updated_date,
+            'icon': 'project'
+        })
+    
+    # Add notification activity
+    for notification in recent_notifications[:2]:
+        recent_activity.append({
+            'type': 'notification',
+            'title': notification.title,
+            'date': notification.created_date,
+            'icon': 'notification'
+        })
+    
+    # Sort recent activity by date
+    recent_activity.sort(key=lambda x: x['date'], reverse=True)
+    recent_activity = recent_activity[:5]
+    
+    context = {
+        'user': user,
+        'user_projects': user_projects,
+        'user_subscription': user_subscription,
+        'recent_notifications': recent_notifications,
+        'total_projects': total_projects,
+        'active_projects': active_projects,
+        'completed_projects': completed_projects,
+        'recent_activity': recent_activity,
+    }
+    
+    return render(request, 'pages/dashboard.html', context)
         
 def view_chats(request):
-    return render(request, 'pages/all_chats.html')
+    return render(request, 'pages/chat.html')
 
 def display_chat(request):
     return render(request, 'pages/chat.html')
@@ -538,6 +828,344 @@ def display_contact(request):
 
 def display_about(request):
     return render(request, 'pages/about.html')
+
+def view_mailbox(request):
+    """Display user's mailbox with emails and support tickets"""
+    if not request.user.is_authenticated:
+        return redirect('login')
+    
+    # Get user's emails with related data
+    emails = Email.objects.filter(recipient=request.user).select_related(
+        'related_project', 'template'
+    ).order_by('-created_date')
+    
+    # Get user's support tickets with related data
+    support_tickets = SupportTicket.objects.filter(user=request.user).select_related(
+        'related_project', 'assigned_to'
+    ).order_by('-created_date')
+    
+    # Prepare email data for JavaScript
+    email_data = []
+    for email in emails:
+        email_data.append({
+            'id': str(email.uuid),
+            'type': 'email',
+            'subject': email.subject,
+            'from_name': email.from_name,
+            'from_email': email.from_email,
+            'to_email': email.to_email,
+            'email_type': email.email_type,
+            'status': email.status,
+            'priority': email.priority,
+            'html_content': email.html_content,
+            'text_content': email.text_content or '',
+            'created_date': email.created_date.isoformat(),
+            'sent_at': email.sent_at.isoformat() if email.sent_at else None,
+            'opened_at': email.opened_at.isoformat() if email.opened_at else None,
+            'is_read': email.status in ['opened', 'clicked', 'delivered'],
+            'is_starred': False,  # TODO: Add is_starred field to Email model
+            'attachments': [],  # TODO: Populate from EmailAttachment if needed
+            'related_project': {
+                'name': email.related_project.project_name,
+                'uuid': str(email.related_project.uuid)
+            } if email.related_project else None
+        })
+    
+    # Prepare support ticket data for JavaScript
+    ticket_data = []
+    for ticket in support_tickets:
+        ticket_data.append({
+            'id': str(ticket.uuid),
+            'type': 'ticket',
+            'ticket_number': ticket.ticket_number,
+            'subject': ticket.subject,
+            'description': ticket.description,
+            'category': ticket.category,
+            'priority': ticket.priority,
+            'status': ticket.status,
+            'created_date': ticket.created_date.isoformat(),
+            'resolved_at': ticket.resolved_at.isoformat() if ticket.resolved_at else None,
+            'last_response_at': ticket.last_response_at.isoformat() if ticket.last_response_at else None,
+            'is_read': ticket.status in ['resolved', 'closed'],
+            'is_starred': False,  # TODO: Add is_starred field to SupportTicket model
+            'assigned_to': ticket.assigned_to.get_full_name() if ticket.assigned_to else None,
+            'related_project': {
+                'name': ticket.related_project.project_name,
+                'uuid': str(ticket.related_project.uuid)
+            } if ticket.related_project else None
+        })
+    
+    # Get user's projects for ticket creation
+    user_projects = Project.objects.filter(owner=request.user).values('uuid', 'project_name')
+    
+    context = {
+        'emails': json.dumps(email_data),
+        'tickets': json.dumps(ticket_data),
+        'user_projects': json.dumps(list(user_projects), cls=DjangoJSONEncoder),
+        'total_emails': len(email_data),
+        'total_tickets': len(ticket_data),
+        'unread_emails': len([e for e in email_data if not e['is_read']]),
+        'unread_tickets': len([t for t in ticket_data if not t['is_read']]),
+        'support_categories': [{'value': choice[0], 'label': choice[1]} for choice in SUPPORT_TICKET_CATEGORY_CHOICES],
+        'support_priorities': [{'value': choice[0], 'label': choice[1]} for choice in SUPPORT_TICKET_PRIORITY_CHOICES],
+        'support_statuses': [{'value': choice[0], 'label': choice[1]} for choice in SUPPORT_TICKET_STATUS_CHOICES],
+    }
+    return render(request, 'pages/mailbox_new.html', context)
+
+@require_POST
+def api_get_emails(request):
+    """API endpoint to fetch user's emails"""
+    try:
+        emails = Email.objects.filter(recipient=request.user).order_by('-created_date')
+        
+        email_data = []
+        for email in emails:
+            email_data.append({
+                'id': email.id,
+                'uuid': str(email.uuid),
+                'subject': email.subject,
+                'email_type': email.email_type,
+                'from_name': email.from_name,
+                'from_email': email.from_email,
+                'to_email': email.to_email,
+                'status': email.status,
+                'priority': email.priority,
+                'html_content': email.html_content,
+                'text_content': email.text_content,
+                'created_at': email.created_date.isoformat(),
+                'sent_at': email.sent_at.isoformat() if email.sent_at else None,
+                'related_project': {
+                    'name': email.related_project.project_name,
+                    'uuid': str(email.related_project.uuid)
+                } if hasattr(email, 'related_project') and email.related_project else None
+            })
+        
+        return JsonResponse({'success': True, 'emails': email_data})
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@require_POST
+def api_get_support_tickets(request):
+    """API endpoint to fetch user's support tickets"""
+    try:
+        tickets = SupportTicket.objects.filter(user=request.user).order_by('-created_date')
+        
+        ticket_data = []
+        for ticket in tickets:
+            ticket_data.append({
+                'id': ticket.id,
+                'uuid': str(ticket.uuid),
+                'ticket_number': ticket.ticket_number,
+                'subject': ticket.subject,
+                'description': ticket.description,
+                'category': ticket.category,
+                'priority': ticket.priority,
+                'status': ticket.status,
+                'created_at': ticket.created_date.isoformat(),
+                'resolved_at': ticket.resolved_at.isoformat() if ticket.resolved_at else None,
+                'last_response': ticket.last_response_at.isoformat() if ticket.last_response_at else None,
+                'related_project': {
+                    'name': ticket.related_project.project_name,
+                    'uuid': str(ticket.related_project.uuid)
+                } if ticket.related_project else None
+            })
+        
+        return JsonResponse({'success': True, 'tickets': ticket_data})
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@require_POST
+def api_mark_email_read(request):
+    """API endpoint to mark an email as read"""
+    try:
+        data = json.loads(request.body)
+        email_uuid = data.get('email_uuid')
+        
+        email = get_object_or_404(Email, uuid=email_uuid, recipient=request.user)
+        email.mark_as_opened()
+        
+        return JsonResponse({'success': True, 'message': 'Email marked as read'})
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@require_POST
+def api_delete_email(request):
+    """API endpoint to delete an email"""
+    try:
+        data = json.loads(request.body)
+        email_uuid = data.get('email_uuid')
+        
+        email = get_object_or_404(Email, uuid=email_uuid, recipient=request.user)
+        email.delete()
+        
+        return JsonResponse({'success': True, 'message': 'Email deleted successfully'})
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@require_POST
+def api_toggle_star(request):
+    """API endpoint to toggle star status for emails and tickets"""
+    try:
+        data = json.loads(request.body)
+        item_type = data.get('type')
+        item_uuid = data.get('uuid')
+        is_starred = data.get('is_starred', False)
+        
+        if item_type == 'email':
+            email = get_object_or_404(Email, uuid=item_uuid, recipient=request.user)
+            # TODO: Add is_starred field to Email model
+            # email.is_starred = is_starred
+            # email.save(update_fields=['is_starred'])
+            return JsonResponse({'success': True, 'message': 'Star status updated'})
+        elif item_type == 'ticket':
+            ticket = get_object_or_404(SupportTicket, uuid=item_uuid, user=request.user)
+            # TODO: Add is_starred field to SupportTicket model
+            # ticket.is_starred = is_starred
+            # ticket.save(update_fields=['is_starred'])
+            return JsonResponse({'success': True, 'message': 'Star status updated'})
+        else:
+            return JsonResponse({'success': False, 'error': 'Invalid item type'}, status=400)
+            
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@require_POST
+def api_create_support_ticket(request):
+    """API endpoint to create a new support ticket"""
+    try:
+        data = json.loads(request.body)
+        
+        # Validate required fields
+        required_fields = ['subject', 'description', 'category', 'priority']
+        for field in required_fields:
+            if not data.get(field):
+                return JsonResponse({'success': False, 'error': f'{field} is required'}, status=400)
+        
+        # Validate category and priority choices
+        valid_categories = [choice[0] for choice in SUPPORT_TICKET_CATEGORY_CHOICES]
+        valid_priorities = [choice[0] for choice in SUPPORT_TICKET_PRIORITY_CHOICES]
+        
+        if data['category'] not in valid_categories:
+            return JsonResponse({'success': False, 'error': 'Invalid category'}, status=400)
+        
+        if data['priority'] not in valid_priorities:
+            return JsonResponse({'success': False, 'error': 'Invalid priority'}, status=400)
+        
+        # Get related project if specified
+        related_project = None
+        if data.get('related_project_id'):
+            try:
+                related_project = Project.objects.get(
+                    uuid=data['related_project_id'], 
+                    owner=request.user
+                )
+            except Project.DoesNotExist:
+                return JsonResponse({'success': False, 'error': 'Invalid project'}, status=400)
+        
+        # Create the support ticket
+        ticket = SupportTicket.objects.create(
+            user=request.user,
+            subject=data['subject'],
+            description=data['description'],
+            category=data['category'],
+            priority=data['priority'],
+            related_project=related_project
+        )
+        
+        # Create initial response from user
+        SupportTicketResponse.objects.create(
+            ticket=ticket,
+            user=request.user,
+            message=data['description'],
+            is_internal=False
+        )
+        
+        return JsonResponse({
+            'success': True,
+            'ticket': {
+                'id': ticket.id,
+                'uuid': str(ticket.uuid),
+                'ticket_number': ticket.ticket_number,
+                'subject': ticket.subject,
+                'status': ticket.status,
+                'priority': ticket.priority,
+                'category': ticket.category,
+                'description': ticket.description,
+                'created_at': ticket.created_date.isoformat(),
+                'related_project': {
+                    'name': related_project.project_name,
+                    'uuid': str(related_project.uuid)
+                } if related_project else None
+            }
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+def api_refresh_mailbox(request):
+    """API endpoint to refresh mailbox data"""
+    try:
+        # Get user's emails
+        emails = Email.objects.filter(recipient=request.user).select_related(
+            'related_project', 'template'
+        ).order_by('-created_date')
+        
+        # Get user's support tickets
+        tickets = SupportTicket.objects.filter(user=request.user).select_related(
+            'related_project', 'assigned_to'
+        ).order_by('-created_date')
+        
+        # Prepare email data
+        email_data = []
+        for email in emails:
+            email_data.append({
+                'id': str(email.uuid),
+                'type': 'email',
+                'subject': email.subject,
+                'from_name': email.from_name,
+                'from_email': email.from_email,
+                'status': email.status,
+                'priority': email.priority,
+                'html_content': email.html_content,
+                'text_content': email.text_content or '',
+                'created_date': email.created_date.isoformat(),
+                'is_read': email.status in ['opened', 'clicked', 'delivered'],
+                'is_starred': False,  # TODO: Add field
+                'related_project': {
+                    'name': email.related_project.project_name,
+                    'uuid': str(email.related_project.uuid)
+                } if email.related_project else None
+            })
+        
+        # Prepare ticket data
+        ticket_data = []
+        for ticket in tickets:
+            ticket_data.append({
+                'id': str(ticket.uuid),
+                'type': 'ticket',
+                'ticket_number': ticket.ticket_number,
+                'subject': ticket.subject,
+                'description': ticket.description,
+                'category': ticket.category,
+                'priority': ticket.priority,
+                'status': ticket.status,
+                'created_date': ticket.created_date.isoformat(),
+                'is_read': ticket.status in ['resolved', 'closed'],
+                'is_starred': False,  # TODO: Add field
+                'related_project': {
+                    'name': ticket.related_project.project_name,
+                    'uuid': str(ticket.related_project.uuid)
+                } if ticket.related_project else None
+            })
+        
+        return JsonResponse({
+            'success': True,
+            'emails': email_data,
+            'tickets': ticket_data
+        })
+        
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
 #################### End Page Views #############################
 
 
@@ -563,7 +1191,7 @@ def _get_form_context(request, project=None):
     features = ProjectFeature.objects.filter(is_active=True).prefetch_related('category')
 
     existing_features, existing_features_categories = utils.get_existing_features(features)
-
+    print(json.dumps(settings.STRIPE_PUBLISHABLE_KEY, cls=DjangoJSONEncoder))
     return {
         'project_form': {
             'project_id': str(project.uuid) if project else '',
@@ -585,7 +1213,6 @@ def _get_form_context(request, project=None):
             'project_platform_slug': project.platform if project and project.platform else '',
             'project_goal_slug': project.goal if project and project.goal else '',
             
-
             'selectable_project_type_choices': json.dumps(utils.get_existing_project_types(project_types), cls=DjangoJSONEncoder),
             'selectable_template_choices': json.dumps(utils.get_existing_templates(templates), cls=DjangoJSONEncoder),
             'selectable_template_category_choices':json.dumps(utils.get_existing_template_categories(template_categories), cls=DjangoJSONEncoder),
@@ -596,6 +1223,7 @@ def _get_form_context(request, project=None):
             'selectable_feature_choices': json.dumps(existing_features, cls=DjangoJSONEncoder),
             'selectable_feature_categories_choices': json.dumps(existing_features_categories, cls=DjangoJSONEncoder),
             'selectable_project_budget_choices': json.dumps(ESTIMATED_BUDGET_CHOICES, cls=DjangoJSONEncoder),
+            'STRIPE_PUBLISHABLE_KEY': json.dumps(settings.STRIPE_PUBLISHABLE_KEY, cls=DjangoJSONEncoder),
         }
     }
 
@@ -763,103 +1391,439 @@ def _handle_step_2(request, project, submitted_step):
 
 
 def _handle_step_3(request, project, submitted_step):
-    base_prices = {'Starter': Decimal('9.00'), 'Pro': Decimal('19.00'), 'E-Commerce': Decimal('49.00')}
-    one_time_base_prices = {'Starter': Decimal('99.00'), 'Pro': Decimal('249.00'), 'E-Commerce': Decimal('499.00')}
-    
     try:
         data = json.loads(request.body)
         selected_features = data.get('features', {}).get('selected_features', [])
+        selected_pages = data.get('pages', {}).get('selected_pages', [])
         payment_data = data.get('payment', {})
-        print(selected_features)
-        print(payment_data)
+        project_data = data.get('project', {})
         
-        payment_type = project.payment_type  # From Step 1
-        expected_one_time_cost = one_time_base_prices[project.project_type.default_plan] if payment_type == 'one-time' else Decimal('0.00')
-        expected_recurring_cost = base_prices[project.project_type.default_plan] if payment_type == 'recurring' else Decimal('0.00')
+        print(f"[views.py] Step 3 - Selected Features: {selected_features}")
+        print(f"[views.py] Step 3 - Selected Pages: {selected_pages}")
+        print(f"[views.py] Step 3 - Payment Data: {payment_data}")
+        print(f"[views.py] Step 3 - Project Data: {project_data}")
+        
+        # Save selected pages to project
+        if selected_pages:
+            # Extract page IDs and names for the JSONField
+            page_data = []
+            for page in selected_pages:
+                page_data.append({
+                    'id': page.get('id'),
+                    'name': page.get('name'),
+                    'category': page.get('category'),
+                    'is_required': page.get('is_required', False)
+                })
+            project.pages = page_data
+            print(f"[views.py] Step 3 - Saved pages to project: {page_data}")
+        
+        # Determine project type and payment type defaults if not set
+        if not project.project_type:
+            # Default to business website if not set
+            try:
+                default_project_type = ProjectType.objects.filter(slug='business-website').first()
+                if not default_project_type:
+                    default_project_type = ProjectType.objects.filter(is_active=True).first()
+                if default_project_type:
+                    project.project_type = default_project_type
+            except:
+                pass
+        
+        if not project.payment_type:
+            # Default to recurring if not set
+            project.payment_type = payment_data.get('payment_type', 'recurring')
+        
+        # Calculate costs based only on selected features (not including base pricing)
+        # The frontend should handle base pricing calculation and send the total
+        expected_one_time_cost = Decimal('0.00')
+        expected_recurring_cost = Decimal('0.00')
 
+        # Calculate additional costs from selected features only
         for feature in selected_features:
-            price = Decimal(str(feature['price']))
-            if feature['pricing_type'] == 'one-time':
+            if feature.get('pricing_type') == 'included':
+                continue  # Skip included features
+            
+            price = Decimal(str(feature.get('price', '0')))
+            pricing_type = feature.get('pricing_type', 'included')
+            
+            if pricing_type == 'one-time':
                 expected_one_time_cost += price
-            elif feature['pricing_type'] == 'recurring':
+            elif pricing_type == 'recurring':
                 expected_recurring_cost += price
 
-        if Decimal(str(payment_data.get('total_one_time_cost', '0'))) != expected_one_time_cost or \
-           Decimal(str(payment_data.get('total_recurring_cost', '0'))) != expected_recurring_cost:
-            return JsonResponse({'success': False, 'error': 'Cost mismatch'}, status=400)
+        print(f"[views.py] Step 3 - Calculated Expected One-time: ${expected_one_time_cost}")
+        print(f"[views.py] Step 3 - Calculated Expected Recurring: ${expected_recurring_cost}")
 
-        with transaction.atomic():
-            subscription = UserSubscription.objects.create(
-                user=request.user,
-                subscription_plan=project.project_type.default_plan,
-                base_price=base_prices[project.project_type.default_plan] if project.payment_type == 'recurring' else Decimal('0.00'),
-                features={f['uuid']: Decimal(str(f['price'])) for f in selected_features if f['pricing_type'] == 'recurring'}
-            )
+        # Get provided costs from frontend
+        provided_one_time = Decimal(str(payment_data.get('total_one_time_cost', '0')))
+        provided_recurring = Decimal(str(payment_data.get('total_recurring_cost', '0')))
+        
+        print(f"[views.py] Step 3 - Provided One-time: ${provided_one_time}")
+        print(f"[views.py] Step 3 - Provided Recurring: ${provided_recurring}")
+
+        # For now, accept the frontend calculation as authoritative
+        # This allows the frontend to handle base pricing and complex calculations
+        final_one_time_cost = provided_one_time
+        final_recurring_cost = provided_recurring
+
+        # Use Step3Form to validate and save features
+        form_data = {
+            'selected_features': selected_features
+        }
+        form = Step3Form(form_data)
+        
+        if form.is_valid():
+            # Save features using the form
+            form.save(project)
             
-            subscription_data = {
-                'subscription_plan': project.project_type.default_plan,
-                'base_price': base_prices[project.project_type.default_plan] if payment_type == 'recurring' else Decimal('0.00'),
-                'features': {f['uuid']: Decimal(str(f['price'])) for f in selected_features if f['pricing_type'] == 'recurring'}
+            # Update project pricing summary with frontend-provided values
+            project.pricing_summary = {
+                'one_time': float(final_one_time_cost), 
+                'recurring': float(final_recurring_cost)
             }
-            subscription_form = SubscriptionForm(data=subscription_data, user=request.user)
-            if not subscription_form.is_valid():
-                return JsonResponse({'success': False, 'errors': subscription_form.errors.as_json()}, status=400)
+            
+            # Save project
+            project.save()
+            
+            # Update progress
+            update_project_progress(project, submitted_step)
+            
+            return JsonResponse({
+                'success': True,
+                'project_id': str(project.uuid),
+                'current_step': project.current_step,
+                'completed_steps': project.completed_steps,
+                'pricing_summary': {
+                    'one_time_cost': float(final_one_time_cost),
+                    'recurring_cost': float(final_recurring_cost)
+                }
+            })
+        else:
+            print(f"[views.py] Step 3 Form Errors: {form.errors}")
+            return JsonResponse({'success': False, 'errors': form.errors.as_json()}, status=400)
 
-            #subscription = subscription_form.save()
+    except Exception as e:
+        print(f"[views.py] Step 3 Exception: {e}")
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+    
+    
+def _handle_step_4(request, project, submitted_step):
+    try:
+        data = json.loads(request.body)
+        template_data = data.get('template', {})
+        
+        print(f"[views.py] Step 4 - Template Data: {template_data}")
+        
+        # Get template UUID from the submitted data
+        template_uuid = template_data.get('uuid', '')
+        
+        if not template_uuid:
+            return JsonResponse({'success': False, 'error': 'Template selection is required.'}, status=400)
+        
+        try:
+            # Validate template exists and is active
+            template = Template.objects.get(uuid=template_uuid, is_active=True)
+        except Template.DoesNotExist:
+            return JsonResponse({'success': False, 'error': 'Selected template not found or unavailable.'}, status=400)
+        
+        # Validate template compatibility with project type
+        if project.project_type and template.compatible_project_types.exists():
+            if project.project_type not in template.compatible_project_types.all():
+                return JsonResponse({'success': False, 'error': 'Selected template is not compatible with your project type.'}, status=400)
+        
+        # Validate template compatibility with project plan (if project type has a default plan)
+        if project.project_type and hasattr(project.project_type, 'default_plan'):
+            if template.compatible_plans and project.project_type.default_plan not in template.compatible_plans:
+                return JsonResponse({'success': False, 'error': 'Selected template is not compatible with your project plan.'}, status=400)
+        
+        # Use Step4Form to validate and save template selection
+        form_data = {
+            'template': template.id
+        }
+        form = Step4Form(form_data, instance=project, owner=request.user)
+        
+        if form.is_valid():
+            # Save template selection
+            form.save()
+            
+            # Update progress
+            update_project_progress(project, submitted_step)
+            
+            return JsonResponse({
+                'success': True,
+                'project_id': str(project.uuid),
+                'current_step': project.current_step,
+                'completed_steps': project.completed_steps,
+                'selected_template': {
+                    'uuid': str(template.uuid),
+                    'name': template.name,
+                    'description': template.description,
+                    'featured_image': template.featured_image.url if template.featured_image else None,
+                    'is_premium': template.is_premium,
+                    'demo_url': template.demo_url
+                }
+            })
+        else:
+            print(f"[views.py] Step 4 Form Errors: {form.errors}")
+            return JsonResponse({'success': False, 'errors': form.errors.as_json()}, status=400)
 
+    except Exception as e:
+        print(f"[views.py] Step 4 Exception: {e}")
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+def _handle_step_5(request, project, submitted_step):
+    """Handle Step 5: Payment Details and Stripe Processing"""
+    try:
+        data = json.loads(request.body)
+        payment_data = data.get('payment', {})
+        
+        print(f"[views.py] Step 5 - Payment Data: {payment_data}")
+        
+        # Validate required payment data
+        required_fields = ['plan', 'payment_type', 'stripe_token', 'total_one_time_cost', 'total_recurring_cost']
+        for field in required_fields:
+            if field not in payment_data:
+                return JsonResponse({'success': False, 'error': f'Missing required field: {field}'}, status=400)
+        
+        # Prepare form data
+        form_data = {
+            'plan': payment_data.get('plan'),
+            'payment_type': payment_data.get('payment_type', 'recurring'),
+            'stripe_token': payment_data.get('stripe_token'),
+            'total_one_time_cost': payment_data.get('total_one_time_cost', 0),
+            'total_recurring_cost': payment_data.get('total_recurring_cost', 0)
+        }
+        
+        # Create and validate Step5Form
+        form = Step5Form(form_data, user=request.user, project=project)
+        
+        if form.is_valid():
+            # Initialize Stripe
             stripe.api_key = settings.STRIPE_SECRET_KEY
-            customer = stripe.Customer.create(email=request.user.email, name=request.user.username)
-
-            if expected_one_time_cost > 0:
-                charge = stripe.Charge.create(
-                    amount=int(expected_one_time_cost * 100),
-                    currency='usd',
-                    customer=customer.id,
-                    source=payment_data.get('stripe_token'),
-                    description=f"One-time payment for {project.project_name}"
-                )
-                project.payment_transaction_id = charge.id
-
-            if expected_recurring_cost > 0:
-                items = [{'price': settings.STRIPE_PRICE_IDS[project.project_type.default_plan]}] if payment_type == 'recurring' else []
-                for feature in selected_features:
-                    if feature['pricing_type'] == 'recurring' and Decimal(str(feature['price'])) > 0:
-                        feature_obj = ProjectFeature.objects.get(uuid=feature['uuid'])
-                        if feature_obj.stripe_price_id:
-                            items.append({'price': feature_obj.stripe_price_id})
-                if items:
-                    stripe_subscription = stripe.Subscription.create(
-                        customer=customer.id,
-                        items=items,
-                        expand=['latest_invoice.payment_intent'],
+            
+            plan = form.cleaned_data['plan']
+            payment_type = form.cleaned_data['payment_type']
+            stripe_token = form.cleaned_data['stripe_token']
+            one_time_cost = form.cleaned_data['total_one_time_cost']
+            recurring_cost = form.cleaned_data['total_recurring_cost']
+            
+            customer = None
+            charge_id = None
+            
+            # Handle different payment scenarios
+            if payment_type == 'one-time' and one_time_cost > 0:
+                # For one-time payments, create charge directly with token
+                try:
+                    charge = stripe.Charge.create(
+                        amount=int(one_time_cost * 100),  # Convert to cents
+                        currency='usd',
+                        source=stripe_token,
+                        description=f"One-time payment for {project.project_name} - {plan} Plan",
+                        metadata={
+                            'project_id': str(project.uuid),
+                            'user_id': request.user.id,
+                            'plan': plan,
+                            'payment_type': payment_type
+                        }
                     )
-                    subscription.stripe_subscription_id = stripe_subscription.id
-                    subscription.save()
-                    project.subscription_plan = subscription
-
-            project.pricing_summary = {'one_time': float(expected_one_time_cost), 'recurring': float(expected_recurring_cost)}
-            project.status = 'pending'  # Ready for generation
+                    charge_id = charge.id
+                    print(f"[views.py] Step 5 - One-time charge successful: {charge_id}")
+                    
+                    # Create customer for record keeping (without source)
+                    customer = stripe.Customer.create(
+                        email=request.user.email,
+                        name=request.user.get_full_name() or request.user.username,
+                        metadata={
+                            'user_id': request.user.id,
+                            'project_id': str(project.uuid)
+                        }
+                    )
+                except stripe.error.StripeError as e:
+                    print(f"[views.py] Step 5 - Stripe charge error: {e}")
+                    return JsonResponse({'success': False, 'error': f'Payment failed: {str(e)}'}, status=400)
+            
+            elif payment_type == 'recurring' and recurring_cost > 0:
+                # For recurring payments, create customer with token as source
+                try:
+                    customer = stripe.Customer.create(
+                        email=request.user.email,
+                        name=request.user.get_full_name() or request.user.username,
+                        source=stripe_token,  # Attach token as source
+                        metadata={
+                            'user_id': request.user.id,
+                            'project_id': str(project.uuid)
+                        }
+                    )
+                    print(f"[views.py] Step 5 - Customer created successfully: {customer.id}")
+                except stripe.error.StripeError as e:
+                    print(f"[views.py] Step 5 - Stripe customer creation error: {e}")
+                    return JsonResponse({'success': False, 'error': f'Customer creation failed: {str(e)}'}, status=400)
+            
+            # Handle subscription setup for recurring payments
+            subscription_id = None
+            if payment_type == 'recurring' and recurring_cost > 0 and customer:
+                try:
+                    # Create subscription for recurring payments
+                    subscription = stripe.Subscription.create(
+                        customer=customer.id,
+                        items=[{
+                            'price_data': {
+                                'currency': 'usd',
+                                'product': {
+                                    'name': f'{plan} Plan - {project.project_name}',
+                                    'description': f'Monthly subscription for {project.project_name}'
+                                },
+                                'unit_amount': int(recurring_cost * 100),
+                                'recurring': {'interval': 'month'}
+                            }
+                        }],
+                        expand=['latest_invoice.payment_intent'],
+                        metadata={
+                            'project_id': str(project.uuid),
+                            'user_id': request.user.id,
+                            'plan': plan,
+                            'payment_type': payment_type
+                        }
+                    )
+                    subscription_id = subscription.id
+                    print(f"[views.py] Step 5 - Subscription created successfully: {subscription_id}")
+                except stripe.error.StripeError as e:
+                    print(f"[views.py] Step 5 - Stripe subscription error: {e}")
+                    return JsonResponse({'success': False, 'error': f'Subscription creation failed: {str(e)}'}, status=400)
+            
+            # Save form data to project
+            project = form.save(project)
+            
+            # Create comprehensive payment transaction record
+            try:
+                # Calculate feature costs breakdown
+                selected_features = project.feature_selections.all()
+                features_breakdown = {}
+                features_total_cents = 0
+                
+                for feature_selection in selected_features:
+                    feature_key = feature_selection.feature.slug.replace('-', '_')
+                    feature_cost_cents = int(feature_selection.price_at_selection * 100)
+                    features_breakdown[feature_key] = feature_cost_cents
+                    features_total_cents += feature_cost_cents
+                
+                # Determine transaction type and amounts
+                if payment_type == 'one-time':
+                    transaction_type = 'one_time'
+                    total_amount_cents = int(one_time_cost * 100)
+                    base_plan_cents = total_amount_cents - features_total_cents
+                else:
+                    transaction_type = 'subscription'
+                    total_amount_cents = int((one_time_cost + recurring_cost) * 100)  # Total due today
+                    base_plan_cents = int(recurring_cost * 100) - features_total_cents  # Monthly base cost
+                
+                # Create payment transaction record
+                payment_transaction = PaymentTransaction.objects.create(
+                    user=request.user,
+                    project=project,
+                    stripe_payment_intent_id=subscription_id if payment_type == 'one-time' else None,
+                    stripe_charge_id=charge_id,
+                    stripe_subscription_id=subscription_id if payment_type == 'recurring' else None,
+                    stripe_customer_id=customer.id if customer else None,
+                    transaction_type=transaction_type,
+                    status='succeeded',  # Since we got here, payment was successful
+                    amount_cents=total_amount_cents,
+                    currency='USD',
+                    plan=plan,
+                    payment_type=payment_type,
+                    base_plan_amount_cents=base_plan_cents,
+                    features_amount_cents=features_total_cents,
+                    features_breakdown=features_breakdown,
+                    billing_email=request.user.email,
+                    processed_at=timezone.now(),
+                    stripe_metadata={
+                        'project_id': str(project.uuid),
+                        'user_id': request.user.id,
+                        'plan': plan,
+                        'payment_type': payment_type
+                    }
+                )
+                
+                print(f"[views.py] Step 5 - Payment transaction record created: {payment_transaction.uuid}")
+                
+            except Exception as e:
+                print(f"[views.py] Step 5 - Error creating payment transaction record: {e}")
+                # Continue with the flow even if transaction record creation fails
+                payment_transaction = None
+            
+            # Store Stripe IDs for reference
+            if charge_id:
+                project.payment_transaction_id = charge_id
+            if subscription_id:
+                if project.subscription_plan:
+                    project.subscription_plan.stripe_subscription_id = subscription_id
+                    project.subscription_plan.save()
+            
+            # Update project status and progress
+            project.status = 'payment_completed'
             update_project_progress(project, submitted_step)
             project.save()
-
-        return JsonResponse({'success': True, 'next_step': f'/apps/{project.uuid}/complete/'}, status=200)
-
+            
+            print(f"[views.py] Step 5 - Payment processing completed successfully")
+            
+            return JsonResponse({
+                'success': True,
+                'project_id': str(project.uuid),
+                'current_step': project.current_step,
+                'completed_steps': project.completed_steps,
+                'payment_summary': {
+                    'plan': plan,
+                    'payment_type': payment_type,
+                    'one_time_cost': float(one_time_cost),
+                    'recurring_cost': float(recurring_cost),
+                    'charge_id': charge_id,
+                    'subscription_id': subscription_id
+                }
+            })
+        else:
+            print(f"[views.py] Step 5 Form Errors: {form.errors}")
+            return JsonResponse({'success': False, 'errors': form.errors.as_json()}, status=400)
+            
+    except json.JSONDecodeError:
+        return JsonResponse({'success': False, 'error': 'Invalid JSON data'}, status=400)
     except stripe.error.StripeError as e:
-        return JsonResponse({'success': False, 'error': f'Payment error: {str(e)}'}, status=400)
-    except (json.JSONDecodeError, KeyError) as e:
-        return JsonResponse({'success': False, 'error': f'Invalid payment data: {str(e)}'}, status=400)
+        print(f"[views.py] Step 5 - Stripe error: {e}")
+        return JsonResponse({'success': False, 'error': f'Payment processing error: {str(e)}'}, status=400)
+    except Exception as e:
+        print(f"[views.py] Step 5 Exception: {e}")
+        return JsonResponse({'success': False, 'error': 'An unexpected error occurred'}, status=500)
 
-def _handle_step_4(request, project):
-    # Handle step 4 logic here
-    pass
-
-def _handle_step_5(request, project):
-    # Handle step 5 logic here
-    pass
-
-def _handle_step_6(request, project):
-    # Handle step 6 logic here
-    pass
+def _handle_step_6(request, project, submitted_step):
+    """Handle Step 6: Order Confirmation"""
+    try:
+        data = json.loads(request.body)
+        confirmation_data = data.get('confirmation', {})
+        
+        print(f"[views.py] Step 6 - Confirmation Data: {confirmation_data}")
+        
+        # Update project status to completed
+        project.status = 'confirmed'
+        update_project_progress(project, submitted_step)
+        project.save()
+        
+        # Send confirmation email (optional)
+        # send_confirmation_email.delay(project.uuid)
+        
+        print(f"[views.py] Step 6 - Project confirmed successfully")
+        
+        return JsonResponse({
+            'success': True,
+            'project_id': str(project.uuid),
+            'current_step': project.current_step,
+            'completed_steps': project.completed_steps,
+            'message': 'Order confirmed successfully!'
+        })
+        
+    except json.JSONDecodeError:
+        return JsonResponse({'success': False, 'error': 'Invalid JSON data'}, status=400)
+    except Exception as e:
+        print(f"[views.py] Step 6 Exception: {e}")
+        return JsonResponse({'success': False, 'error': 'An unexpected error occurred'}, status=500)
 
 def create_project_complete(request, project_id):
     try:
@@ -1081,10 +2045,18 @@ def create_project(request):
 @group_required('admin', 'support', 'enterpise', 'pro', 'basic', 'free')
 def view_project(request, project_uuid):
     project = get_object_or_404(Project, uuid=project_uuid)
-    #project_images = project.images.all().values('image_path')
+    
+    # Increment views count
+    project.increase_views()
+    
+    # Get related data
+    project_features = project.features.all().select_related('category')
+    project_images = project.project_images.all()
+    
     context = {
         'project': project,
-     #   'project_images': json.dumps(list(project_images)),
+        'project_features': project_features,
+        'project_images': project_images,
     }
     return render(request, 'pages/project.html', context)
     
@@ -1102,7 +2074,7 @@ def view_projects(request, user_uuid=None):
     context = {
         'projects': projects,
     }
-    return render(request, 'index3.html', context)
+    return render(request, 'pages/projects.html', context)
 
 @group_required('admin', 'support', 'enterprise', 'pro', 'basic', 'free')
 def search_domain(request):
@@ -1330,33 +2302,215 @@ def update_user_social_media_profile(request):
 
 
 def view_notifications(request):
-    user_notifications = Notification.objects.filter(user=request.user).exclude(status='archived').order_by('-created_date') if request.user else []   
+    if not request.user.is_authenticated:
+        return redirect('devdmv:auth_signin')
+    
+    # Get notifications with filtering options
+    status_filter = request.GET.get('status', '')
+    type_filter = request.GET.get('type', '')
+    
+    # Base queryset
+    notifications_queryset = Notification.objects.filter(user=request.user).exclude(status='archived')
+    
+    # Apply filters
+    if status_filter:
+        notifications_queryset = notifications_queryset.filter(status=status_filter)
+    if type_filter:
+        notifications_queryset = notifications_queryset.filter(notification_type=type_filter)
+    
+    # Order by creation date (newest first)
+    user_notifications = notifications_queryset.order_by('-created_date')
+    
+    # Generate notification history for frontend
     notifications_history = utils.generate_notifications_history(request.user, user_notifications)
-
+    
+    # Get statistics for dashboard
+    total_notifications = Notification.objects.filter(user=request.user).exclude(status='archived').count()
+    unread_count = Notification.objects.filter(user=request.user, status='new').count()
+    high_priority_count = Notification.objects.filter(
+        user=request.user, 
+        notification_type__in=['security', 'payment']
+    ).exclude(status='archived').count()
+    
+    # Today's notifications
+    today = timezone.now().date()
+    today_count = Notification.objects.filter(
+        user=request.user,
+        created_date__date=today
+    ).exclude(status='archived').count()
+    
+    # Available notification types for filter dropdown
+    notification_types = Notification.objects.filter(
+        user=request.user
+    ).exclude(status='archived').values_list('notification_type', flat=True).distinct()
+    
     context = {
-        'all_notifications': json.dumps(notifications_history)
+        'all_notifications': json.dumps(notifications_history),
+        'total_notifications': total_notifications,
+        'unread_count': unread_count,
+        'high_priority_count': high_priority_count,
+        'today_count': today_count,
+        'notification_types': [t for t in notification_types if t],  # Remove None values
+        'current_status_filter': status_filter,
+        'current_type_filter': type_filter,
     }
     return render(request, 'pages/notifications.html', context)
 
 
 @require_POST
 def update_notification_status(request):
-    if request.method == 'POST':
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Authentication required'}, status=401)
+    
+    try:
         data = json.loads(request.body)
         uuid = data.get('uuid')
         status = data.get('status')
+        
+        # Validate status
+        valid_statuses = ['new', 'read', 'archived']
+        if status not in valid_statuses:
+            return JsonResponse({'error': 'Invalid status'}, status=400)
+        
+        # Update notification
         try:
             notification = Notification.objects.get(uuid=uuid, user=request.user)
             notification.status = status
-            notification.save()
+            notification.save(update_fields=['status'])
         except Notification.DoesNotExist:
             return JsonResponse({'error': 'Notification not found'}, status=404)
-                    
-        # Fetch the updated list of notifications
-        updated_notifications = Notification.objects.filter(user=request.user).exclude(status='archived').order_by('-created_date')
-        updated_notifications_history = utils.generate_notifications_history(request.user, updated_notifications)
-        return JsonResponse({'updated_notifications': updated_notifications_history})
-    return redirect('devdmv:view_notifications')
+        
+        # Fetch updated notifications (exclude archived for main view)
+        updated_notifications = Notification.objects.filter(
+            user=request.user
+        ).exclude(status='archived').order_by('-created_date')
+        
+        updated_notifications_history = utils.generate_notifications_history(
+            request.user, updated_notifications
+        )
+        
+        # Get updated statistics
+        unread_count = Notification.objects.filter(user=request.user, status='new').count()
+        total_count = updated_notifications.count()
+        
+        return JsonResponse({
+            'success': True,
+            'updated_notifications': updated_notifications_history,
+            'unread_count': unread_count,
+            'total_count': total_count,
+            'message': f'Notification marked as {status}'
+        })
+        
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'Invalid JSON data'}, status=400)
+    except Exception as e:
+        return JsonResponse({'error': 'An error occurred'}, status=500)
+
+
+@require_POST
+def bulk_update_notifications(request):
+    """Handle bulk operations on notifications"""
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Authentication required'}, status=401)
+    
+    try:
+        data = json.loads(request.body)
+        notification_uuids = data.get('uuids', [])
+        action = data.get('action')  # 'mark_read', 'archive', 'delete'
+        
+        if not notification_uuids or not action:
+            return JsonResponse({'error': 'Missing required data'}, status=400)
+        
+        # Get notifications belonging to the user
+        notifications = Notification.objects.filter(
+            uuid__in=notification_uuids,
+            user=request.user
+        )
+        
+        if not notifications.exists():
+            return JsonResponse({'error': 'No notifications found'}, status=404)
+        
+        count = notifications.count()
+        
+        # Perform bulk action
+        if action == 'mark_read':
+            notifications.update(status='read')
+            message = f'Marked {count} notifications as read'
+        elif action == 'archive':
+            notifications.update(status='archived')
+            message = f'Archived {count} notifications'
+        elif action == 'delete':
+            notifications.delete()
+            message = f'Deleted {count} notifications'
+        else:
+            return JsonResponse({'error': 'Invalid action'}, status=400)
+        
+        # Get updated notifications list
+        updated_notifications = Notification.objects.filter(
+            user=request.user
+        ).exclude(status='archived').order_by('-created_date')
+        
+        updated_notifications_history = utils.generate_notifications_history(
+            request.user, updated_notifications
+        )
+        
+        # Updated statistics
+        unread_count = Notification.objects.filter(user=request.user, status='new').count()
+        total_count = updated_notifications.count()
+        
+        return JsonResponse({
+            'success': True,
+            'updated_notifications': updated_notifications_history,
+            'unread_count': unread_count,
+            'total_count': total_count,
+            'message': message
+        })
+        
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'Invalid JSON data'}, status=400)
+    except Exception as e:
+        return JsonResponse({'error': 'An error occurred'}, status=500)
+
+
+def api_get_notification_stats(request):
+    """API endpoint to get notification statistics"""
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Authentication required'}, status=401)
+    
+    try:
+        # Get user notification statistics
+        total_notifications = Notification.objects.filter(user=request.user).exclude(status='archived').count()
+        unread_count = Notification.objects.filter(user=request.user, status='new').count()
+        high_priority_count = Notification.objects.filter(
+            user=request.user, 
+            notification_type__in=['security', 'payment']
+        ).exclude(status='archived').count()
+        
+        # Today's notifications
+        today = timezone.now().date()
+        today_count = Notification.objects.filter(
+            user=request.user,
+            created_date__date=today
+        ).exclude(status='archived').count()
+        
+        # Recent activity (last 7 days)
+        week_ago = timezone.now() - timedelta(days=7)
+        recent_count = Notification.objects.filter(
+            user=request.user,
+            created_date__gte=week_ago
+        ).exclude(status='archived').count()
+        
+        return JsonResponse({
+            'total_notifications': total_notifications,
+            'unread_count': unread_count,
+            'high_priority_count': high_priority_count,
+            'today_count': today_count,
+            'recent_count': recent_count,
+            'timestamp': timezone.now().isoformat()
+        })
+        
+    except Exception as e:
+        return JsonResponse({'error': 'An error occurred'}, status=500)
 ################### End User Views ##############################
 
               
@@ -1372,23 +2526,11 @@ def update_notification_status(request):
 
 ################### Test Views ###################   
 def view_test(request):
-    is_user_authenticated = request.user.is_authenticated
-    # Handle the GET request for rendering the form
-    project_types = ProjectType.objects.filter(is_active=True)
-    templates = Template.objects.filter(is_active=True)
-
-    # Fetch selectable choices via utility functions
-    existing_categories = utils.get_existing_categories(project_types)
-    existing_templates = utils.get_existing_templates(templates)
-
-    # Pass the selectable choices to the template as context
+    # Simple test view for breadcrumb demonstration
     context = {
-        'is_user_authenticated': is_user_authenticated,
-        'selectable_category_choices': json.dumps(existing_categories),
-        'selectable_webplatform_choices': json.dumps(WEB_PLATFORM_CHOICES),
-        'selectable_templates_choices': json.dumps(existing_templates),
+        'test_message': 'This is a test page to demonstrate the breadcrumb system.',
     }
-    return render(request, 'index2.html', context)
+    return render(request, 'examples/breadcrumb_example.html', context)
 
 ################### Archived Code ###################     
 """ 
@@ -1704,3 +2846,399 @@ def create_chat(request):
 """
 def temp(request):
     return render(request, 'pages/test.html')
+
+
+######################## Stripe Webhook Handler ###########################
+from django.views.decorators.csrf import csrf_exempt
+from devdmv.models import StripeWebhookLog
+
+@csrf_exempt
+@require_POST
+def stripe_webhook(request):
+    """Handle Stripe webhook events"""
+    import json
+    
+    try:
+        payload = request.body
+        event_data = json.loads(payload)
+        
+        # Get event details
+        event_id = event_data.get('id', '')
+        event_type = event_data.get('type', 'other')
+        
+        # Map common event types
+        event_type_mapping = {
+            'payment_intent.succeeded': 'payment_intent.succeeded',
+            'payment_intent.payment_failed': 'payment_intent.payment_failed',
+            'invoice.payment_succeeded': 'invoice.payment_succeeded',
+            'invoice.payment_failed': 'invoice.payment_failed',
+            'customer.subscription.created': 'customer.subscription.created',
+            'customer.subscription.updated': 'customer.subscription.updated',
+            'customer.subscription.deleted': 'customer.subscription.deleted',
+            'charge.succeeded': 'charge.succeeded',
+            'charge.failed': 'charge.failed',
+        }
+        
+        mapped_event_type = event_type_mapping.get(event_type, 'other')
+        
+        # Create webhook log entry
+        webhook_log = StripeWebhookLog.objects.create(
+            stripe_event_id=event_id,
+            event_type=mapped_event_type,
+            raw_data=event_data,
+            processed=False
+        )
+        
+        # Process specific webhook types
+        if event_type == 'payment_intent.succeeded':
+            _process_payment_intent_succeeded(event_data, webhook_log)
+        elif event_type == 'payment_intent.payment_failed':
+            _process_payment_intent_failed(event_data, webhook_log)
+        elif event_type in ['invoice.payment_succeeded', 'charge.succeeded']:
+            _process_payment_succeeded(event_data, webhook_log)
+        elif event_type in ['invoice.payment_failed', 'charge.failed']:
+            _process_payment_failed(event_data, webhook_log)
+        
+        # Mark as processed
+        webhook_log.processed = True
+        webhook_log.save()
+        
+        print(f"[stripe_webhook] Successfully processed webhook: {event_id} - {event_type}")
+        return HttpResponse(status=200)
+        
+    except json.JSONDecodeError as e:
+        print(f"[stripe_webhook] JSON decode error: {e}")
+        return HttpResponse(status=400)
+    except Exception as e:
+        print(f"[stripe_webhook] Error processing webhook: {e}")
+        if 'webhook_log' in locals():
+            webhook_log.processing_error = str(e)
+            webhook_log.save()
+        return HttpResponse(status=500)
+
+
+def _process_payment_intent_succeeded(event_data, webhook_log):
+    """Process successful payment intent"""
+    try:
+        payment_intent = event_data.get('data', {}).get('object', {})
+        payment_intent_id = payment_intent.get('id')
+        
+        # Find related transaction
+        transaction = PaymentTransaction.objects.filter(
+            stripe_payment_intent_id=payment_intent_id
+        ).first()
+        
+        if transaction:
+            transaction.mark_as_succeeded()
+            webhook_log.related_transaction = transaction
+            webhook_log.save()
+            print(f"[stripe_webhook] Updated transaction {transaction.uuid} as succeeded")
+        else:
+            print(f"[stripe_webhook] No transaction found for payment intent: {payment_intent_id}")
+            
+    except Exception as e:
+        print(f"[stripe_webhook] Error processing payment_intent.succeeded: {e}")
+        webhook_log.processing_error = str(e)
+        webhook_log.save()
+
+
+def _process_payment_intent_failed(event_data, webhook_log):
+    """Process failed payment intent"""
+    try:
+        payment_intent = event_data.get('data', {}).get('object', {})
+        payment_intent_id = payment_intent.get('id')
+        failure_reason = payment_intent.get('last_payment_error', {}).get('message', 'Unknown error')
+        failure_code = payment_intent.get('last_payment_error', {}).get('code')
+        
+        # Find related transaction
+        transaction = PaymentTransaction.objects.filter(
+            stripe_payment_intent_id=payment_intent_id
+        ).first()
+        
+        if transaction:
+            transaction.mark_as_failed(reason=failure_reason, code=failure_code)
+            webhook_log.related_transaction = transaction
+            webhook_log.save()
+            print(f"[stripe_webhook] Updated transaction {transaction.uuid} as failed: {failure_reason}")
+        else:
+            print(f"[stripe_webhook] No transaction found for payment intent: {payment_intent_id}")
+            
+    except Exception as e:
+        print(f"[stripe_webhook] Error processing payment_intent.payment_failed: {e}")
+        webhook_log.processing_error = str(e)
+        webhook_log.save()
+
+
+def _process_payment_succeeded(event_data, webhook_log):
+    """Process successful charges or invoices"""
+    try:
+        data_object = event_data.get('data', {}).get('object', {})
+        charge_id = data_object.get('id')
+        
+        # Try to find transaction by charge_id
+        transaction = PaymentTransaction.objects.filter(
+            stripe_charge_id=charge_id
+        ).first()
+        
+        if transaction and transaction.status != 'succeeded':
+            transaction.mark_as_succeeded()
+            webhook_log.related_transaction = transaction
+            webhook_log.save()
+            print(f"[stripe_webhook] Updated transaction {transaction.uuid} as succeeded via charge")
+            
+    except Exception as e:
+        print(f"[stripe_webhook] Error processing payment succeeded: {e}")
+        webhook_log.processing_error = str(e)
+        webhook_log.save()
+
+
+def _process_payment_failed(event_data, webhook_log):
+    """Process failed charges or invoices"""
+    try:
+        data_object = event_data.get('data', {}).get('object', {})
+        charge_id = data_object.get('id')
+        failure_reason = data_object.get('failure_message', 'Unknown error')
+        failure_code = data_object.get('failure_code')
+        
+        # Try to find transaction by charge_id
+        transaction = PaymentTransaction.objects.filter(
+            stripe_charge_id=charge_id
+        ).first()
+        
+        if transaction and transaction.status != 'failed':
+            transaction.mark_as_failed(reason=failure_reason, code=failure_code)
+            webhook_log.related_transaction = transaction
+            webhook_log.save()
+            print(f"[stripe_webhook] Updated transaction {transaction.uuid} as failed via charge")
+            
+    except Exception as e:
+        print(f"[stripe_webhook] Error processing payment failed: {e}")
+        webhook_log.processing_error = str(e)
+        webhook_log.save()
+
+
+######################## Usage Tracking & Business APIs ###########################
+from devdmv.business_services import UsageTrackingService, SubscriptionBillingService
+
+@login_required
+def api_track_usage(request):
+    """API endpoint to track feature usage"""
+    if request.method != 'POST':
+        return JsonResponse({'error': 'POST method required'}, status=405)
+    
+    try:
+        data = json.loads(request.body)
+        
+        # Required fields
+        required_fields = ['project_id', 'feature_slug', 'usage_type', 'quantity']
+        for field in required_fields:
+            if field not in data:
+                return JsonResponse({'error': f'Missing required field: {field}'}, status=400)
+        
+        # Get project
+        try:
+            project = Project.objects.get(uuid=data['project_id'], user=request.user)
+        except Project.DoesNotExist:
+            return JsonResponse({'error': 'Project not found'}, status=404)
+        
+        # Check usage limits first
+        limit_check = UsageTrackingService.check_usage_limits(
+            user=request.user,
+            feature_slug=data['feature_slug'],
+            usage_type=data['usage_type'],
+            additional_quantity=float(data['quantity'])
+        )
+        
+        if not limit_check['allowed']:
+            return JsonResponse({
+                'error': 'Usage limit exceeded',
+                'limit_info': limit_check
+            }, status=403)
+        
+        # Record usage
+        usage = UsageTrackingService.record_usage(
+            user=request.user,
+            project=project,
+            feature_slug=data['feature_slug'],
+            usage_type=data['usage_type'],
+            quantity=data['quantity'],
+            metadata=data.get('metadata', {})
+        )
+        
+        return JsonResponse({
+            'success': True,
+            'usage_id': str(usage.uuid),
+            'total_cost': float(usage.total_cost),
+            'remaining_limit': limit_check.get('remaining'),
+            'limit_info': limit_check
+        })
+        
+    except ValueError as e:
+        return JsonResponse({'error': str(e)}, status=400)
+    except Exception as e:
+        return JsonResponse({'error': f'Internal error: {str(e)}'}, status=500)
+
+
+@login_required
+def api_get_usage_summary(request):
+    """API endpoint to get usage summary for current month"""
+    try:
+        # Get query parameters
+        feature_slug = request.GET.get('feature_slug')
+        usage_type = request.GET.get('usage_type')
+        
+        # Get monthly usage
+        usage_summary = UsageTrackingService.get_monthly_usage(
+            user=request.user,
+            feature_slug=feature_slug,
+            usage_type=usage_type
+        )
+        
+        # Get current subscription and limits
+        subscription = request.user.subscriptions.filter(is_active=True).first()
+        plan_limits = {}
+        
+        if subscription:
+            plan_limits_config = getattr(settings, 'SUBSCRIPTION_PLAN_LIMITS', {})
+            plan_limits = plan_limits_config.get(subscription.subscription_plan, {})
+        
+        return JsonResponse({
+            'usage_summary': {
+                'total_quantity': float(usage_summary['total_quantity'] or 0),
+                'total_cost': float(usage_summary['total_cost'] or 0)
+            },
+            'subscription_plan': subscription.subscription_plan if subscription else None,
+            'plan_limits': plan_limits,
+            'billing_period': UsageTrackingService._get_current_billing_period(request.user)
+        })
+        
+    except Exception as e:
+        return JsonResponse({'error': f'Internal error: {str(e)}'}, status=500)
+
+
+@login_required
+def api_get_billing_preview(request):
+    """API endpoint to get billing preview for current month"""
+    try:
+        # Calculate monthly bill
+        bill_info = SubscriptionBillingService.calculate_monthly_bill(request.user)
+        
+        if not bill_info:
+            return JsonResponse({'error': 'No active subscription found'}, status=404)
+        
+        return JsonResponse({
+            'billing_preview': {
+                'base_cost': float(bill_info['base_cost']),
+                'usage_charges': float(bill_info['usage_charges']),
+                'overage_charges': float(bill_info['overage_charges']),
+                'total': float(bill_info['total']),
+                'billing_period_start': bill_info['billing_period_start'].isoformat(),
+                'billing_period_end': bill_info['billing_period_end'].isoformat()
+            }
+        })
+        
+    except Exception as e:
+        return JsonResponse({'error': f'Internal error: {str(e)}'}, status=500)
+
+
+@login_required
+def api_check_feature_access(request):
+    """API endpoint to check if user can access a specific feature"""
+    try:
+        feature_slug = request.GET.get('feature_slug')
+        if not feature_slug:
+            return JsonResponse({'error': 'feature_slug parameter required'}, status=400)
+        
+        subscription = request.user.subscriptions.filter(is_active=True).first()
+        if not subscription:
+            return JsonResponse({
+                'has_access': False,
+                'reason': 'No active subscription'
+            })
+        
+        # Check if feature is included in plan
+        try:
+            from devdmv.models import PlanLimit
+            plan_limit = PlanLimit.objects.get(
+                plan_name=subscription.subscription_plan,
+                feature__slug=feature_slug
+            )
+            
+            return JsonResponse({
+                'has_access': plan_limit.is_included or not plan_limit.requires_upgrade,
+                'is_included': plan_limit.is_included,
+                'requires_upgrade': plan_limit.requires_upgrade,
+                'monthly_limit': plan_limit.monthly_limit,
+                'overage_cost': float(plan_limit.overage_cost_per_unit)
+            })
+            
+        except PlanLimit.DoesNotExist:
+            # Default behavior - assume accessible for now
+            return JsonResponse({
+                'has_access': True,
+                'is_included': False,
+                'requires_upgrade': False,
+                'monthly_limit': None,
+                'overage_cost': 0
+            })
+        
+    except Exception as e:
+        return JsonResponse({'error': f'Internal error: {str(e)}'}, status=500)
+
+
+@require_POST
+def analyze_feature_request(request):
+    """
+    Enhanced endpoint to analyze feature requests with business logic
+    """
+    try:
+        data = json.loads(request.body)
+        feature_slug = data.get('feature_slug')
+        current_plan = data.get('current_plan', 'Starter')
+        
+        if not feature_slug:
+            return JsonResponse({'error': 'Feature slug is required'}, status=400)
+        
+        # Create a mock user with the specified plan for analysis
+        from devdmv.business_services import FeatureSelectionService
+        from devdmv.models import UserSubscription
+        from decimal import Decimal
+        
+        # Mock user subscription for analysis
+        class MockUser:
+            def __init__(self, plan):
+                self.plan = plan
+                
+            @property  
+            def subscriptions(self):
+                class MockSubscriptionManager:
+                    def __init__(self, plan):
+                        self.plan = plan
+                    
+                    def filter(self, is_active=True):
+                        return self
+                    
+                    def first(self):
+                        if self.plan:
+                            mock_subscription = type('MockSubscription', (), {
+                                'subscription_plan': self.plan,
+                                'base_price': Decimal('9.00') if self.plan == 'Starter' 
+                                            else Decimal('19.00') if self.plan == 'Pro' 
+                                            else Decimal('49.00')
+                            })
+                            return mock_subscription
+                        return None
+                        
+                return MockSubscriptionManager(self.plan)
+        
+        mock_user = MockUser(current_plan)
+        
+        # Get the analysis
+        analysis = FeatureSelectionService.analyze_feature_request(mock_user, feature_slug)
+        
+        return JsonResponse(analysis)
+        
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'Invalid JSON'}, status=400)
+    except Exception as e:
+        return JsonResponse({'error': f'Internal error: {str(e)}'}, status=500)

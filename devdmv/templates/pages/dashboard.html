@@ -1,0 +1,345 @@
+{% extends 'components/layouts/default.html' %}
+{% load static %}
+
+{% block content %}
+
+<div x-data="dashboard" class="space-y-6">
+    <!-- Welcome Header -->
+    <div class="panel bg-gradient-to-r from-primary/10 via-primary/5 to-transparent dark:from-primary/20 dark:via-primary/10 dark:to-transparent">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                    Welcome back, {{ user.first_name|default:user.username }}!
+                </h1>
+                <p class="text-gray-600 dark:text-gray-300 mt-1">
+                    Here's what's happening with your projects today.
+                </p>
+            </div>
+            <div class="hidden sm:flex items-center space-x-4">
+                <a href="{% url 'devdmv:create_project_start' %}" class="btn btn-primary">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    New Project
+                </a>
+                {% if recent_notifications %}
+                <a href="{% url 'devdmv:view_notifications' %}" class="relative p-2 text-gray-600 hover:text-primary dark:text-gray-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5h5"></path>
+                    </svg>
+                    <span class="absolute -top-1 -right-1 bg-danger text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">{{ recent_notifications.count }}</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Total Projects -->
+        <div class="panel">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-2xl font-bold text-primary">{{ total_projects }}</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Total Projects</div>
+                </div>
+                <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                    <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Projects -->
+        <div class="panel">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-2xl font-bold text-success">{{ active_projects }}</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Active Projects</div>
+                </div>
+                <div class="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center">
+                    <svg class="w-6 h-6 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completed Projects -->
+        <div class="panel">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-2xl font-bold text-info">{{ completed_projects }}</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Completed</div>
+                </div>
+                <div class="w-12 h-12 bg-info/10 rounded-lg flex items-center justify-center">
+                    <svg class="w-6 h-6 text-info" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subscription Status -->
+        <div class="panel">
+            <div class="flex items-center justify-between">
+                <div>
+                    {% if user_subscription %}
+                        <div class="text-2xl font-bold text-warning">{{ user_subscription.plan|title }}</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Current Plan</div>
+                    {% else %}
+                        <div class="text-2xl font-bold text-danger">Free</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">No Subscription</div>
+                    {% endif %}
+                </div>
+                <div class="w-12 h-12 bg-warning/10 rounded-lg flex items-center justify-center">
+                    <svg class="w-6 h-6 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid lg:grid-cols-3 gap-6">
+        <!-- Recent Projects -->
+        <div class="lg:col-span-2 panel">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-semibold dark:text-white">Recent Projects</h3>
+                <a href="{% url 'devdmv:view_projects' %}" class="text-primary hover:underline text-sm">View All</a>
+            </div>
+            
+            {% if user_projects %}
+                <div class="space-y-4">
+                    {% for project in user_projects|slice:":5" %}
+                    <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors">
+                        <div class="flex items-center space-x-4">
+                            {% if project.template.image %}
+                                <img src="{{ project.template.image.url }}" alt="{{ project.name }}" class="w-12 h-12 rounded-lg object-cover">
+                            {% else %}
+                                <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                    </svg>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <h4 class="font-medium text-gray-900 dark:text-white">{{ project.name }}</h4>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">{{ project.organization_name }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="px-2 py-1 text-xs rounded-full
+                                {% if project.status == 'active' %}bg-success/10 text-success
+                                {% elif project.status == 'completed' %}bg-info/10 text-info
+                                {% elif project.status == 'draft' %}bg-warning/10 text-warning
+                                {% else %}bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300{% endif %}">
+                                {{ project.get_status_display }}
+                            </span>
+                            <a href="{% url 'devdmv:view_project' project.uuid %}" class="text-primary hover:text-primary-dark">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-8">
+                    <svg class="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No projects yet</h3>
+                    <p class="text-gray-500 dark:text-gray-400 mb-4">Get started by creating your first project</p>
+                    <a href="{% url 'devdmv:create_project_start' %}" class="btn btn-primary">Create Project</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Activity Feed & Quick Actions -->
+        <div class="space-y-6">
+            <!-- Recent Activity -->
+            <div class="panel">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-semibold dark:text-white">Recent Activity</h3>
+                    <a href="{% url 'devdmv:view_notifications' %}" class="text-primary hover:underline text-sm">View All</a>
+                </div>
+                
+                {% if recent_activity %}
+                    <div class="space-y-4">
+                        {% for activity in recent_activity %}
+                        <div class="flex items-start space-x-3">
+                            <div class="flex-shrink-0">
+                                {% if activity.type == 'project' %}
+                                    <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                                        <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                        </svg>
+                                    </div>
+                                {% elif activity.type == 'notification' %}
+                                    <div class="w-8 h-8 bg-info/10 rounded-full flex items-center justify-center">
+                                        <svg class="w-4 h-4 text-info" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5h5"></path>
+                                        </svg>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white">{{ activity.title }}</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">{{ activity.date|timesince }} ago</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-6">
+                        <svg class="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <p class="text-gray-500 dark:text-gray-400">No recent activity</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="panel">
+                <h3 class="text-lg font-semibold dark:text-white mb-6">Quick Actions</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <a href="{% url 'devdmv:create_project_start' %}" class="flex flex-col items-center p-4 bg-primary/5 hover:bg-primary/10 rounded-lg transition-colors group">
+                        <svg class="w-8 h-8 text-primary mb-2 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">New Project</span>
+                    </a>
+                    
+                    <a href="{% url 'devdmv:view_projects' %}" class="flex flex-col items-center p-4 bg-success/5 hover:bg-success/10 rounded-lg transition-colors group">
+                        <svg class="w-8 h-8 text-success mb-2 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">All Projects</span>
+                    </a>
+                    
+                    <a href="{% url 'devdmv:view_profile' %}" class="flex flex-col items-center p-4 bg-info/5 hover:bg-info/10 rounded-lg transition-colors group">
+                        <svg class="w-8 h-8 text-info mb-2 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Profile</span>
+                    </a>
+                    
+                    <a href="{% url 'devdmv:view_subscription' %}" class="flex flex-col items-center p-4 bg-warning/5 hover:bg-warning/10 rounded-lg transition-colors group">
+                        <svg class="w-8 h-8 text-warning mb-2 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                        </svg>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Subscription</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Subscription Details -->
+            {% if user_subscription %}
+            <div class="panel">
+                <h3 class="text-lg font-semibold dark:text-white mb-6">Subscription Details</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-600 dark:text-gray-400">Current Plan</span>
+                        <span class="font-semibold text-gray-900 dark:text-white">{{ user_subscription.plan|title }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-600 dark:text-gray-400">Billing Cycle</span>
+                        <span class="font-semibold text-gray-900 dark:text-white">{{ user_subscription.billing_cycle|title }}</span>
+                    </div>
+                    {% if user_subscription.next_billing_date %}
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-600 dark:text-gray-400">Next Billing</span>
+                        <span class="font-semibold text-gray-900 dark:text-white">{{ user_subscription.next_billing_date|date:"M d, Y" }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <a href="{% url 'devdmv:view_subscription' %}" class="btn btn-outline-primary w-full">Manage Subscription</a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="panel">
+                <h3 class="text-lg font-semibold dark:text-white mb-4">Upgrade Your Account</h3>
+                <p class="text-gray-600 dark:text-gray-400 mb-6">Unlock more features and build unlimited projects with a premium subscription.</p>
+                <div class="space-y-3">
+                    <div class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+                        <svg class="w-4 h-4 text-success mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Unlimited projects
+                    </div>
+                    <div class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+                        <svg class="w-4 h-4 text-success mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Premium templates
+                    </div>
+                    <div class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+                        <svg class="w-4 h-4 text-success mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Priority support
+                    </div>
+                </div>
+                <div class="pt-4">
+                    <a href="{% url 'devdmv:view_subscription' %}" class="btn btn-primary w-full">Choose Plan</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Notifications Panel (if any unread) -->
+    {% if recent_notifications %}
+    <div class="panel">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-semibold dark:text-white">Recent Notifications</h3>
+            <a href="{% url 'devdmv:view_notifications' %}" class="text-primary hover:underline text-sm">View All</a>
+        </div>
+        <div class="space-y-3">
+            {% for notification in recent_notifications %}
+            <div class="flex items-start space-x-3 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+                <div class="flex-shrink-0">
+                    <div class="w-2 h-2 bg-primary rounded-full mt-2"></div>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white">{{ notification.title }}</p>
+                    {% if notification.message %}
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">{{ notification.message|truncatewords:20 }}</p>
+                    {% endif %}
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ notification.created_date|timesince }} ago</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('dashboard', () => ({
+        init() {
+            // Dashboard initialization logic
+            this.loadDashboardData();
+        },
+        
+        loadDashboardData() {
+            // Placeholder for any dynamic data loading
+            console.log('Dashboard initialized');
+        },
+        
+        refreshStats() {
+            // Method to refresh dashboard statistics
+            location.reload();
+        }
+    }));
+});
+</script>
+
+{% endblock %}

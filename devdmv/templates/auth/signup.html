@@ -59,222 +59,259 @@
             <div
                 class="relative flex w-full flex-col items-center justify-center gap-6 px-4 pb-16 pt-6 sm:px-6 lg:max-w-[667px]">
                 <div class="w-full max-w-[550px] lg:mt-16">
-                    <div class="mb-5 text-center">
-                        <h1
-                            class="text-2xl font-extrabold uppercase !leading-snug text-primary md:text-3xl"
-                        >
-                        Create your account
+                    <!-- Enhanced Header Section -->
+                    <div class="mb-8 text-center">
+                        <div class="mb-4 inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary to-primary/80 rounded-2xl shadow-lg">
+                            <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 2C13.1 2 14 2.9 14 4V6C14 7.1 13.1 8 12 8C10.9 8 10 7.1 10 6V4C10 2.9 10.9 2 12 2Z" fill="currentColor"/>
+                                <path d="M21 9V7L20 6L18 8L16.5 6.5L18 5L16.5 3.5L18 2L20 4L21 3V5L22.5 6.5L21 8L22.5 9.5L21 11L20 10L18 12L20 14L21 13V15L22.5 16.5L21 18L22.5 19.5L21 21L20 20L18 22L16.5 20.5L18 19L16.5 17.5L18 16L20 18L21 17V19L20 20L18 18L16.5 19.5L18 21L16.5 22.5L15 21L14 22L13 21V19C13 17.9 13.9 17 15 17H17V15H15C13.9 15 13 15.9 13 17V19L12 20L11 19V17C11 15.9 10.1 15 9 15H7V17H9C10.1 17 11 17.9 11 19V21L10 22L9 21L7.5 22.5L6 21L7.5 19.5L6 18L7.5 16.5L6 15L7 14L9 16L11 14L10 13V11L11 10L10 9L11 8L10 7V5L11 4L10 3L9 4L7 2L8.5 3.5L7 5L8.5 6.5L7 8L9 10L8 11L9 12L7 14L8.5 15.5L7 17L8.5 18.5L7 20L9 22L10 21L11 22L12 21L13 22L14 21L15 22.5L16.5 21L15 19.5L16.5 18L15 16.5L16.5 15L15 13.5L16.5 12L15 10.5L16.5 9L15 7.5L16.5 6L15 4.5L16.5 3L15 1.5L13.5 3L12 1.5L10.5 3L9 1.5L7.5 3L6 1.5L4.5 3L3 1.5L1.5 3L3 4.5L1.5 6L3 7.5L1.5 9L3 10.5L1.5 12L3 13.5L1.5 15L3 16.5L1.5 18L3 19.5L1.5 21L3 22.5L4.5 21L6 22.5L7.5 21L9 22.5L10.5 21L12 22.5L13.5 21L15 22.5Z" fill="currentColor" opacity="0.3"/>
+                                <path d="M16 12C16 14.21 14.21 16 12 16C9.79 16 8 14.21 8 12C8 9.79 9.79 8 12 8C14.21 8 16 9.79 16 12Z" fill="currentColor"/>
+                            </svg>
+                        </div>
+                        <h1 class="text-3xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 dark:from-white dark:via-gray-100 dark:to-white bg-clip-text text-transparent mb-2 md:text-4xl">
+                            Create your account
                         </h1>
-                        <p
-                            class="text-base font-bold leading-normal text-white-dark"
-                        >
-                        Start with your free account today
+                        <p class="text-lg text-gray-600 dark:text-gray-300 font-medium">
+                            Join thousands of developers building amazing projects
                         </p>
+                        <div class="mt-3 flex items-center justify-center space-x-2">
+                            <div class="h-1 w-8 bg-gradient-to-r from-primary to-primary/50 rounded-full"></div>
+                        </div>
                     </div>
-                    <div x-data="form">
-                        <form class="space-y-5" method="POST" action="{% url 'devdmv:auth_signup' %}" @submit.prevent="submitForm()" novalidate="novalidate">
+                    <!-- Enhanced Form Section -->
+                    <div x-data="form" class="space-y-6">
+                        <form class="space-y-6" method="POST" action="{% url 'devdmv:auth_signup' %}" @submit.prevent="submitForm()" novalidate="novalidate">
                             {% csrf_token %}
+                            
+                            <!-- Enhanced Error Display -->
                             {% if sign_up_form.errors %}
                                 {% for field, errors in sign_up_form.errors.items %}
                                     {% for error in errors %}
-                                        <div class="relative flex items-center border p-3.5 rounded before:absolute before:top-1/2 ltr:before:left-0 rtl:before:right-0 rtl:before:rotate-180 before:-mt-2 before:border-l-8 before:border-t-8 before:border-b-8 before:border-t-transparent before:border-b-transparent before:border-l-inherit text-danger bg-danger-light border-danger ltr:border-l-[64px] rtl:border-r-[64px] dark:bg-primary-dark-light">
-                                            <span class="absolute ltr:-left-11 rtl:-right-11 inset-y-0 text-white w-6 h-6 m-auto">
-                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6">
-                                                    <circle opacity="0.5" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"></circle>
-                                                    <path d="M12 7V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
-                                                    <circle cx="12" cy="16" r="1" fill="currentColor"></circle>
-                                                </svg>
-                                            </span>
-                                            <span class="ltr:pr-1 rtl:pl-1"><strong class="ltr:mr-1 rtl:ml-1">{{error}}</strong></span>
-                            
-                                            <button type="button" class="ltr:ml-auto rtl:mr-auto hover:opacity-80">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
-                                                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                                                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                                                </svg>
-                                            </button>
+                                        <div class="relative p-4 rounded-xl border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800/50 backdrop-blur-sm">
+                                            <div class="flex items-start">
+                                                <div class="flex-shrink-0">
+                                                    <svg class="h-5 w-5 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+                                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                                                    </svg>
+                                                </div>
+                                                <div class="ml-3 flex-1">
+                                                    <p class="text-sm font-medium text-red-800 dark:text-red-200">{{error}}</p>
+                                                </div>
+                                                <button type="button" class="ml-auto -mx-1.5 -my-1.5 bg-red-50 text-red-500 rounded-lg focus:ring-2 focus:ring-red-400 p-1.5 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/30 h-8 w-8">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                                    </svg>
+                                                </button>
+                                            </div>
                                         </div>
                                     {% endfor %}
                                 {% endfor %}
                             {% endif %}
-                        <div x-data="captcha">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                                <div class="flex" :class="[isSubmitForm ? (userEmail ? 'has-success' : 'has-error') : '']">
-                                    {{ sign_up_form.email }}
-                                    <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
-                                        <!-- Dynamically show different SVG based on input -->
-                                        <template x-if="isCustomText('user_email')">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
-                                            </svg>
-                                        </template>
-                                        
-                                        <template x-if="!isCustomText('user_email')">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
-                                                <!-- Default spinner SVG -->
-                                                <line x1="12" y1="2" x2="12" y2="6"></line>
-                                                <line x1="12" y1="18" x2="12" y2="22"></line>
-                                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-                                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-                                                <line x1="2" y1="12" x2="6" y2="12"></line>
-                                                <line x1="18" y1="12" x2="22" y2="12"></line>
-                                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-                                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-                                            </svg>
-                                        </template>
+
+                            <div x-data="captcha">
+                                <!-- Enhanced Input Grid -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+                                    <!-- Email Field -->
+                                    <div class="sm:col-span-2">
+                                        <label for="id_email" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                            Email Address
+                                        </label>
+                                        <div class="relative group">
+                                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                <svg class="h-5 w-5 text-gray-400 group-focus-within:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                                                </svg>
+                                            </div>
+                                            {{ sign_up_form.email }}
+                                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center">
+                                                <template x-if="isCustomText('user_email')">
+                                                    <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                    </svg>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Password Field -->
+                                    <div class="sm:col-span-2">
+                                        <label for="id_password" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                            Password
+                                        </label>
+                                        <div class="relative group">
+                                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                <svg class="h-5 w-5 text-gray-400 group-focus-within:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                                </svg>
+                                            </div>
+                                            {{ sign_up_form.password }}
+                                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center">
+                                                <template x-if="isCustomText('user_password')">
+                                                    <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                    </svg>
+                                                </template>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="flex" :class="[isSubmitForm ? (userPassword ? 'has-success' : 'has-error') : '']">
-                                    {{ sign_up_form.password }}
-                                    <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
-                                        <!-- Dynamically show different SVG based on input -->
-                                        <template x-if="isCustomText('user_password')">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
-                                            </svg>
-                                        </template>
-                                        
-                                        <template x-if="!isCustomText('user_password')">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
-                                                <!-- Default spinner SVG -->
-                                                <line x1="12" y1="2" x2="12" y2="6"></line>
-                                                <line x1="12" y1="18" x2="12" y2="22"></line>
-                                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-                                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-                                                <line x1="2" y1="12" x2="6" y2="12"></line>
-                                                <line x1="18" y1="12" x2="22" y2="12"></line>
-                                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-                                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-                                            </svg>
-                                        </template>
+
+                                <!-- Name Fields -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+                                    <!-- First Name -->
+                                    <div>
+                                        <label for="id_first_name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                            First Name
+                                        </label>
+                                        <div class="relative group">
+                                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                <svg class="h-5 w-5 text-gray-400 group-focus-within:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                                </svg>
+                                            </div>
+                                            {{ sign_up_form.first_name }}
+                                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center">
+                                                <template x-if="isCustomText('user_firstName')">
+                                                    <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                    </svg>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Last Name -->
+                                    <div>
+                                        <label for="id_last_name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                            Last Name
+                                        </label>
+                                        <div class="relative group">
+                                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                <svg class="h-5 w-5 text-gray-400 group-focus-within:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                                </svg>
+                                            </div>
+                                            {{ sign_up_form.last_name }}
+                                            <div class="absolute inset-y-0 right-0 pr-4 flex items-center">
+                                                <template x-if="isCustomText('user_lastName')">
+                                                    <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                    </svg>
+                                                </template>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div class="flex" :class="[isSubmitForm ? (userFirstName ? 'has-success' : 'has-error') : '']">
-                                    {{ sign_up_form.first_name }}
-                                    <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
-                                        <!-- Dynamically show different SVG based on input -->
-                                        <template x-if="isCustomText('user_firstName')">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
-                                            </svg>
-                                        </template>
-                                        
-                                        <template x-if="!isCustomText('user_firstName')">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
-                                                <!-- Default spinner SVG -->
-                                                <line x1="12" y1="2" x2="12" y2="6"></line>
-                                                <line x1="12" y1="18" x2="12" y2="22"></line>
-                                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-                                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-                                                <line x1="2" y1="12" x2="6" y2="12"></line>
-                                                <line x1="18" y1="12" x2="22" y2="12"></line>
-                                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-                                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-                                            </svg>
-                                        </template>
+                                
+                                <!-- Captcha -->
+                                <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center">
+                                    <div class="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+                                        <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="markCaptchaVerified"></div>
                                     </div>
-                                </div>
-                                <div class="flex" :class="[isSubmitForm ? (userLastName ? 'has-success' : 'has-error') : '']">
-                                    {{ sign_up_form.last_name }}
-                                    <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
-                                        <!-- Dynamically show different SVG based on input -->
-                                        <template x-if="isCustomText('user_lastName')">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
-                                            </svg>
-                                        </template>
-                                        
-                                        <template x-if="!isCustomText('user_lastName')">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
-                                                <!-- Default spinner SVG -->
-                                                <line x1="12" y1="2" x2="12" y2="6"></line>
-                                                <line x1="12" y1="18" x2="12" y2="22"></line>
-                                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-                                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-                                                <line x1="2" y1="12" x2="6" y2="12"></line>
-                                                <line x1="18" y1="12" x2="22" y2="12"></line>
-                                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-                                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-                                            </svg>
-                                        </template>
-                                    </div>
-                                </div>
+                                </div> 
                             </div>
                             
-                            <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center mt-5">
-                                <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="markCaptchaVerified"></div>
-                            </div> 
-                        </div>
-                            
+                            <!-- Enhanced Submit Button -->
                             <button
                                 id="signUpButton"
                                 type="submit"
-                                class="btn btn-gradient !mt-6 w-full border-0 uppercase shadow-[0_10px_20px_-10px_rgba(67,97,238,0.44)]"
+                                class="group relative w-full flex justify-center py-4 px-6 border border-transparent text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
                             >
-                                Sign Up
+                                <span class="absolute left-0 inset-y-0 flex items-center pl-6">
+                                    <svg class="h-5 w-5 text-white/70 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                    </svg>
+                                </span>
+                                Create Account
                             </button>
                         </form>
                     </div>
-                    <div class="relative my-7 text-center md:mb-9">
-                        <span
-                            class="absolute inset-x-0 top-1/2 h-px w-full -translate-y-1/2 bg-white-light dark:bg-white-dark"
-                        ></span>
-                        <span
-                            class="relative bg-white px-2 font-bold uppercase text-white-dark dark:bg-dark dark:text-white-light"
-                            >or</span
-                        >
+                    <!-- Enhanced Divider -->
+                    <div class="relative my-8">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-200 dark:border-gray-700"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-4 bg-white dark:bg-dark text-gray-500 dark:text-gray-400 font-medium">
+                                Or continue with
+                            </span>
+                        </div>
                     </div>
-                    <div class="mb-10 md:mb-[60px]">
+
+                    <!-- Enhanced Social Login -->
+                    <div class="space-y-4">
+                        <a href="{% url 'devdmv:redirect-raw' %}" 
+                           class="group relative w-full flex justify-center items-center px-6 py-3 border border-gray-300 dark:border-gray-600 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 shadow-sm hover:shadow-md">
+                            <svg class="w-5 h-5 mr-3 text-gray-500 group-hover:text-gray-600" viewBox="0 0 24 24">
+                                <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                                <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                                <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                                <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                            </svg>
+                            <span>Continue with Google</span>
+                            <svg class="w-4 h-4 ml-auto text-gray-400 group-hover:text-gray-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </a>
+
+                        <!-- Additional Social Options (commented out but styled) -->
                         <!--
-                        <div class="space-y-5 dark:text-white">
-                            <a @click="invalidSignInMethod('Facebook')" href="javascript:;" class="w-full bg-[#3b5998] text-white dark:text-white-light hover:bg-[#3b5998]/90 focus:ring-4 focus:outline-none focus:ring-[#3b5998]/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center dark:focus:ring-[#3b5998]/55 me-2 mb-2">
-                                <svg class="w-4 h-4 me-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 8 19">
-                                    <path fill-rule="evenodd" d="M6.135 3H8V0H6.135a4.147 4.147 0 0 0-4.142 4.142V6H0v3h2v9.938h3V9h2.021l.592-3H5V3.591A.6.6 0 0 1 5.592 3h.543Z" clip-rule="evenodd"/>
-                                    </svg>
-                                    Sign up with Facebook
-                            </a>
-                        </div>
-                        -->
-                        <div class="space-y-5 dark:text-white">
-                            <a href="{% url 'devdmv:redirect-raw' %}" class="w-full text-white bg-[#24292F] hover:bg-[#24292F]/90  focus:ring-4 focus:outline-none focus:ring-[#4285F4]/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center dark:focus:ring-[#4285F4]/55 me-2 mb-2">
-                                <svg class="w-4 h-4 me-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 18 19">
-                                    <path fill-rule="evenodd" d="M8.842 18.083a8.8 8.8 0 0 1-8.65-8.948 8.841 8.841 0 0 1 8.8-8.652h.153a8.464 8.464 0 0 1 5.7 2.257l-2.193 2.038A5.27 5.27 0 0 0 9.09 3.4a5.882 5.882 0 0 0-.2 11.76h.124a5.091 5.091 0 0 0 5.248-4.057L14.3 11H9V8h8.34c.066.543.095 1.09.088 1.636-.086 5.053-3.463 8.449-8.4 8.449l-.186-.002Z" clip-rule="evenodd"/>
-                                    </svg>
-                                Sign up with Google
-                            </a>
-                        </div>
-                         <!--
-                        <div class="space-y-5 dark:text-white">
-                            <a h@click="invalidSignInMethod('Facebook')" href="javascript:;" class="w-full text-white bg-[#050708] hover:bg-[#050708]/90 focus:ring-4 focus:outline-none focus:ring-[#050708]/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center dark:focus:ring-[#050708]/50 dark:hover:bg-[#050708]/30 me-2 mb-2 me-2 mb-2">
-                                <svg class="w-5 h-5 me-2 -ms-1" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="apple" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"></path></svg>
-                                Sign up with Apple
-                            </a>
-                        </div>
+                        <a href="#" class="group relative w-full flex justify-center items-center px-6 py-3 border border-gray-300 dark:border-gray-600 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 shadow-sm hover:shadow-md">
+                            <svg class="w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
+                            </svg>
+                            Continue with Twitter
+                        </a>
                         -->
                     </div>
-                    <p class="mt-10 text-center dark:text-white text-gray-500">
-                        Already a member?
-                        <a
-                        href="{% url 'devdmv:auth_signin' %}"
-                        class="text-primary underline transition hover:text-black dark:hover:text-white"
-                        >Sign In</a
-                    >
-                    </p>
-                    <p class="mt-1 text-center dark:text-white text-gray-500">
-                        Forgot your password?
-                        <a
-                        href="{% url 'devdmv:auth_recover_account' %}"
-                        class="text-primary underline transition hover:text-black dark:hover:text-white"
-                        >Recover Account</a
-                    >
-                    </p>
+
+                    <!-- Enhanced Footer Section -->
+                    <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
+                        <!-- Sign In Link -->
+                        <div class="text-center mb-6">
+                            <p class="text-sm text-gray-600 dark:text-gray-400">
+                                Already have an account?
+                                <a href="{% url 'devdmv:auth_signin' %}" 
+                                   class="ml-1 font-semibold text-primary hover:text-primary-dark transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded">
+                                    Sign In
+                                </a>
+                            </p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
+                                Forgot your password?
+                                <a href="{% url 'devdmv:auth_recover_account' %}" 
+                                   class="ml-1 font-semibold text-primary hover:text-primary-dark transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded">
+                                    Recover Account
+                                </a>
+                            </p>
+                        </div>
+
+                        <!-- Terms and Privacy Links -->
+                        <div class="flex flex-wrap justify-center items-center gap-4 text-xs text-gray-500 dark:text-gray-400 mb-6">
+                            <a href="#" class="hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded">
+                                Terms of Service
+                            </a>
+                            <span class="text-gray-300 dark:text-gray-600">•</span>
+                            <a href="#" class="hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded">
+                                Privacy Policy
+                            </a>
+                            <span class="text-gray-300 dark:text-gray-600">•</span>
+                            <a href="#" class="hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded">
+                                Help & Support
+                            </a>
+                        </div>
+
+                        <!-- Copyright -->
+                        <div class="text-center">
+                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                                © <span id="footer-year">2025</span>
+                                <span class="font-semibold bg-gradient-to-r from-primary to-primary-dark bg-clip-text text-transparent">
+                                    DevDMV
+                                </span>
+                                . All rights reserved.
+                            </p>
+                        </div>
+                    </div>
                 </div>
-                <p class="absolute bottom-6 w-full text-center dark:text-white">
-                    © <span id="footer-year">2025</span>. DevDMV All Rights
-                    Reserved.
-                </p>
             </div>
         </div>
     </div>

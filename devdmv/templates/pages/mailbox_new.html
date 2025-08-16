@@ -1,0 +1,962 @@
+{% extends 'components/layouts/default.html' %}
+{% load static %}
+
+{% block content %}
+{% csrf_token %}
+<div x-data="mailboxManager" class="min-h-screen bg-gray-50 dark:bg-gray-900 relative">
+    <!-- Loading Overlay -->
+    <div 
+        x-show="isLoading"
+        class="absolute inset-0 z-50 flex items-center justify-center bg-white bg-opacity-60 dark:bg-gray-900 dark:bg-opacity-60"
+        style="display: none;"
+    >
+        <div role="status" class="absolute -translate-x-1/2 -translate-y-1/2 top-2/4 left-1/2">
+            <svg aria-hidden="true" class="w-12 h-12 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="currentColor"/>
+                <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill="currentFill"/>
+            </svg>
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div class="px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Mailbox</h1>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200" 
+                          x-text="getUnreadCount() + ' unread'"></span>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <!-- Search -->
+                    <div class="relative">
+                        <input type="text" x-model="searchQuery" @input="searchItems" placeholder="Search messages..." 
+                               class="w-64 pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <svg class="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                    <!-- New Ticket Button -->
+                    <button @click="showNewTicketModal = true" 
+                            class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        New Support Ticket
+                    </button>
+                    <!-- Refresh Button -->
+                    <button @click="refreshData" 
+                            class="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex h-[calc(100vh-120px)]">
+        <!-- Sidebar -->
+        <div class="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex-shrink-0">
+            <div class="p-4">
+                <nav class="space-y-2">
+                    <button @click="setActiveTab('all')" 
+                            :class="activeTab === 'all' ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/50 dark:text-blue-200' : 'text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700'"
+                            class="w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg border border-transparent transition-colors">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                        </svg>
+                        All Messages
+                        <span class="ml-auto text-xs bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 px-2 py-1 rounded-full" 
+                              x-text="getAllItemsCount()"></span>
+                    </button>
+                    
+                    <button @click="setActiveTab('emails')" 
+                            :class="activeTab === 'emails' ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/50 dark:text-blue-200' : 'text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700'"
+                            class="w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg border border-transparent transition-colors">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                        System Emails
+                        <span class="ml-auto text-xs bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 px-2 py-1 rounded-full" 
+                              x-text="getEmailsCount()"></span>
+                    </button>
+                    
+                    <button @click="setActiveTab('tickets')" 
+                            :class="activeTab === 'tickets' ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/50 dark:text-blue-200' : 'text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700'"
+                            class="w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg border border-transparent transition-colors">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192L5.636 18.364M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        Support Tickets
+                        <span class="ml-auto text-xs bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 px-2 py-1 rounded-full" 
+                              x-text="getTicketsCount()"></span>
+                    </button>
+                    
+                    <hr class="my-4 border-gray-200 dark:border-gray-700">
+                    
+                    <button @click="setActiveTab('unread')" 
+                            :class="activeTab === 'unread' ? 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/50 dark:text-orange-200' : 'text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700'"
+                            class="w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg border border-transparent transition-colors">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5zM4 19h5V7a1 1 0 011-1h5.586a1 1 0 01.707.293L21 10v2"></path>
+                        </svg>
+                        Unread
+                        <span class="ml-auto text-xs bg-orange-200 dark:bg-orange-600 text-orange-700 dark:text-orange-300 px-2 py-1 rounded-full" 
+                              x-text="getUnreadCount()"></span>
+                    </button>
+                    
+                    <button @click="setActiveTab('starred')" 
+                            :class="activeTab === 'starred' ? 'bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/50 dark:text-yellow-200' : 'text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700'"
+                            class="w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg border border-transparent transition-colors">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                        </svg>
+                        Starred
+                        <span class="ml-auto text-xs bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 px-2 py-1 rounded-full" 
+                              x-text="getStarredCount()"></span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex">
+            <!-- Message List -->
+            <div class="w-1/2 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
+                <!-- List Header -->
+                <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white" x-text="getTabTitle()"></h2>
+                        <div class="flex items-center space-x-2">
+                            <!-- Sort Dropdown -->
+                            <select x-model="sortBy" @change="sortItems" 
+                                    class="text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                                <option value="date_desc">Newest First</option>
+                                <option value="date_asc">Oldest First</option>
+                                <option value="subject">Subject A-Z</option>
+                                <option value="priority">Priority</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Message List Items -->
+                <div class="flex-1 overflow-y-auto">
+                    <template x-if="filteredItems.length === 0">
+                        <div class="flex flex-col items-center justify-center h-64 text-gray-500 dark:text-gray-400">
+                            <svg class="w-16 h-16 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                            </svg>
+                            <p class="text-lg font-medium">No messages found</p>
+                            <p class="text-sm">Your messages will appear here</p>
+                        </div>
+                    </template>
+                    
+                    <template x-for="item in filteredItems" :key="item.id">
+                        <div @click="selectItem(item)" 
+                             :class="{'bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500': selectedItem && selectedItem.id === item.id, 
+                                     'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700': !selectedItem || selectedItem.id !== item.id}"
+                             class="border-b border-gray-200 dark:border-gray-700 cursor-pointer transition-colors">
+                            <div class="p-4">
+                                <div class="flex items-start space-x-3">
+                                    <!-- Type Icon -->
+                                    <div class="flex-shrink-0 mt-1">
+                                        <template x-if="item.type === 'email'">
+                                            <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
+                                                <svg class="w-4 h-4 text-blue-600 dark:text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                                </svg>
+                                            </div>
+                                        </template>
+                                        <template x-if="item.type === 'ticket'">
+                                            <div class="w-8 h-8 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center">
+                                                <svg class="w-4 h-4 text-green-600 dark:text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192L5.636 18.364M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                                                </svg>
+                                            </div>
+                                        </template>
+                                    </div>
+                                    
+                                    <!-- Content -->
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center space-x-2">
+                                                <h3 class="text-sm font-medium text-gray-900 dark:text-white truncate" x-text="item.subject || 'No Subject'"></h3>
+                                                <template x-if="!item.is_read">
+                                                    <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                                                </template>
+                                            </div>
+                                            <div class="flex items-center space-x-2">
+                                                <!-- Priority Badge -->
+                                                <template x-if="item.priority === 'high' || item.priority === 'urgent'">
+                                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+                                                        <span x-text="item.priority"></span>
+                                                    </span>
+                                                </template>
+                                                <!-- Star Button -->
+                                                <button @click.stop="toggleStar(item)" class="text-gray-400 hover:text-yellow-500 transition-colors">
+                                                    <svg :class="item.is_starred ? 'text-yellow-500 fill-current' : ''" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mt-1 flex items-center text-sm text-gray-500 dark:text-gray-400">
+                                            <template x-if="item.type === 'email'">
+                                                <span x-text="'From: ' + item.from_name"></span>
+                                            </template>
+                                            <template x-if="item.type === 'ticket'">
+                                                <span x-text="'#' + item.ticket_number + ' • ' + item.category"></span>
+                                            </template>
+                                            <span class="mx-2">•</span>
+                                            <span x-text="formatDate(item.created_date || item.created_at)"></span>
+                                        </div>
+                                        
+                                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-300 truncate" 
+                                           x-text="getPreviewText(item)"></p>
+                                           
+                                        <!-- Related Project -->
+                                        <template x-if="item.related_project">
+                                            <div class="mt-2">
+                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                                                    <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                                    </svg>
+                                                    <span x-text="item.related_project.name"></span>
+                                                </span>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+            
+            <!-- Message Detail View -->
+            <div class="w-1/2 bg-white dark:bg-gray-800 flex flex-col">
+                <template x-if="selectedItem">
+                    <div class="flex flex-col h-full">
+                        <!-- Detail Header -->
+                        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white" x-text="selectedItem.subject || 'No Subject'"></h2>
+                                    <!-- Type Badge -->
+                                    <span :class="selectedItem.type === 'email' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'" 
+                                          class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" 
+                                          x-text="selectedItem.type === 'email' ? 'System Email' : 'Support Ticket'"></span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <button @click="toggleStar(selectedItem)" :class="selectedItem.is_starred ? 'text-yellow-500' : 'text-gray-400 hover:text-yellow-500'" class="transition-colors">
+                                        <svg :class="selectedItem.is_starred ? 'fill-current' : ''" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                                        </svg>
+                                    </button>
+                                    <template x-if="selectedItem.type === 'email'">
+                                        <button @click="deleteItem(selectedItem)" class="text-gray-400 hover:text-red-500 transition-colors">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                            </svg>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Detail Content -->
+                        <div class="flex-1 overflow-y-auto p-6">
+                            <!-- Metadata -->
+                            <div class="border-b border-gray-200 dark:border-gray-700 pb-4 mb-6">
+                                <dl class="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
+                                    <template x-if="selectedItem.type === 'email'">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">From</dt>
+                                            <dd class="text-sm text-gray-900 dark:text-white" x-text="selectedItem.from_name + ' (' + selectedItem.from_email + ')'"></dd>
+                                        </div>
+                                    </template>
+                                    <template x-if="selectedItem.type === 'ticket'">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Ticket Number</dt>
+                                            <dd class="text-sm text-gray-900 dark:text-white" x-text="selectedItem.ticket_number"></dd>
+                                        </div>
+                                    </template>
+                                    <div>
+                                        <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Date</dt>
+                                        <dd class="text-sm text-gray-900 dark:text-white" x-text="formatDate(selectedItem.created_date || selectedItem.created_at)"></dd>
+                                    </div>
+                                    <template x-if="selectedItem.type === 'ticket'">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Category</dt>
+                                            <dd class="text-sm text-gray-900 dark:text-white" x-text="selectedItem.category"></dd>
+                                        </div>
+                                    </template>
+                                    <template x-if="selectedItem.priority">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Priority</dt>
+                                            <dd class="text-sm text-gray-900 dark:text-white">
+                                                <span :class="getPriorityClass(selectedItem.priority)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" x-text="selectedItem.priority"></span>
+                                            </dd>
+                                        </div>
+                                    </template>
+                                    <template x-if="selectedItem.status">
+                                        <div>
+                                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</dt>
+                                            <dd class="text-sm text-gray-900 dark:text-white">
+                                                <span :class="getStatusClass(selectedItem.status)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" x-text="selectedItem.status"></span>
+                                            </dd>
+                                        </div>
+                                    </template>
+                                    <template x-if="selectedItem.related_project">
+                                        <div class="sm:col-span-2">
+                                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Related Project</dt>
+                                            <dd class="text-sm text-gray-900 dark:text-white" x-text="selectedItem.related_project.name"></dd>
+                                        </div>
+                                    </template>
+                                </dl>
+                            </div>
+                            
+                            <!-- Content -->
+                            <div class="prose dark:prose-invert max-w-none">
+                                <template x-if="selectedItem.type === 'email'">
+                                    <div x-html="selectedItem.html_content || selectedItem.text_content"></div>
+                                </template>
+                                <template x-if="selectedItem.type === 'ticket'">
+                                    <div>
+                                        <h4 class="text-lg font-medium text-gray-900 dark:text-white mb-3">Description</h4>
+                                        <div class="whitespace-pre-wrap text-gray-700 dark:text-gray-300" x-text="selectedItem.description"></div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+                
+                <!-- No Selection State -->
+                <template x-if="!selectedItem">
+                    <div class="flex items-center justify-center h-full text-gray-500 dark:text-gray-400">
+                        <div class="text-center">
+                            <svg class="mx-auto h-16 w-16 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
+                            <h3 class="text-lg font-medium">Select a message</h3>
+                            <p class="text-sm">Choose a message from the list to view its content</p>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Support Ticket Modal -->
+    <div x-show="showNewTicketModal" x-cloak 
+         class="fixed inset-0 z-50 overflow-y-auto" 
+         @keydown.escape.window="showNewTicketModal = false">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div x-show="showNewTicketModal" 
+                 x-transition:enter="ease-out duration-300"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 x-transition:leave="ease-in duration-200"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0"
+                 class="fixed inset-0 transition-opacity" 
+                 @click="showNewTicketModal = false">
+                <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+            </div>
+
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
+
+            <div x-show="showNewTicketModal"
+                 x-transition:enter="ease-out duration-300"
+                 x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                 x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                 x-transition:leave="ease-in duration-200"
+                 x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                 x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                 class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                
+                <form @submit.prevent="submitTicket">
+                    <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                        <div class="sm:flex sm:items-start">
+                            <div class="w-full">
+                                <div class="mb-4">
+                                    <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">Create Support Ticket</h3>
+                                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Fill out the form below to create a new support ticket.</p>
+                                </div>
+                                
+                                <div class="space-y-4">
+                                    <div>
+                                        <label for="ticket-subject" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Subject</label>
+                                        <input type="text" id="ticket-subject" x-model="newTicket.subject" required
+                                               class="mt-1 block w-full border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="ticket-category" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
+                                        <select id="ticket-category" x-model="newTicket.category" required
+                                                class="mt-1 block w-full border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+                                            <option value="">Select a category</option>
+                                            <option value="technical">Technical Support</option>
+                                            <option value="billing">Billing & Payments</option>
+                                            <option value="general">General Questions</option>
+                                            <option value="feature">Feature Request</option>
+                                            <option value="bug">Bug Report</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="ticket-priority" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Priority</label>
+                                        <select id="ticket-priority" x-model="newTicket.priority" required
+                                                class="mt-1 block w-full border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+                                            <option value="low">Low</option>
+                                            <option value="medium">Medium</option>
+                                            <option value="high">High</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="ticket-project" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Related Project (Optional)</label>
+                                        <select id="ticket-project" x-model="newTicket.related_project_id"
+                                                class="mt-1 block w-full border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+                                            <option value="">No related project</option>
+                                            <template x-for="project in userProjects" :key="project.uuid">
+                                                <option :value="project.uuid" x-text="project.project_name"></option>
+                                            </template>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="ticket-description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
+                                        <textarea id="ticket-description" x-model="newTicket.description" rows="4" required
+                                                  class="mt-1 block w-full border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                                                  placeholder="Please describe your issue or request in detail..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                        <button type="submit" 
+                                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">
+                            Create Ticket
+                        </button>
+                        <button type="button" @click="showNewTicketModal = false"
+                                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-gray-800 text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("alpine:init", () => {
+    Alpine.data("mailboxManager", () => ({
+        // Data passed from Django
+        emails: (() => {
+            try {
+                return JSON.parse('{{ emails|safe }}' || '[]');
+            } catch (e) {
+                console.error('Error parsing emails data:', e);
+                return [];
+            }
+        })(),
+        tickets: (() => {
+            try {
+                return JSON.parse('{{ tickets|safe }}' || '[]');
+            } catch (e) {
+                console.error('Error parsing tickets data:', e);
+                return [];
+            }
+        })(),
+        userProjects: (() => {
+            try {
+                return JSON.parse('{{ user_projects|safe }}' || '[]');
+            } catch (e) {
+                console.error('Error parsing user projects data:', e);
+                return [];
+            }
+        })(),
+        
+        // UI State
+        activeTab: 'all',
+        selectedItem: null,
+        searchQuery: '',
+        sortBy: 'date_desc',
+        showNewTicketModal: false,
+        isLoading: false,
+        
+        // New ticket form
+        newTicket: {
+            subject: '',
+            category: '',
+            priority: 'medium',
+            description: '',
+            related_project_id: ''
+        },
+        
+        // Computed properties
+        get allItems() {
+            return [...this.emails, ...this.tickets];
+        },
+        
+        get filteredItems() {
+            let items = this.allItems;
+            
+            // Filter by tab
+            switch (this.activeTab) {
+                case 'emails':
+                    items = this.emails;
+                    break;
+                case 'tickets':
+                    items = this.tickets;
+                    break;
+                case 'unread':
+                    items = items.filter(item => !item.is_read);
+                    break;
+                case 'starred':
+                    items = items.filter(item => item.is_starred);
+                    break;
+                default:
+                    items = this.allItems;
+            }
+            
+            // Search filter
+            if (this.searchQuery) {
+                const query = this.searchQuery.toLowerCase();
+                items = items.filter(item => 
+                    (item.subject && item.subject.toLowerCase().includes(query)) ||
+                    (item.from_name && item.from_name.toLowerCase().includes(query)) ||
+                    (item.description && item.description.toLowerCase().includes(query)) ||
+                    (item.ticket_number && item.ticket_number.toLowerCase().includes(query))
+                );
+            }
+            
+            // Sort items
+            return this.sortItems(items);
+        },
+        
+        // Methods
+        init() {
+            // Mark emails as read when opened
+            this.$watch('selectedItem', (item) => {
+                if (item && item.type === 'email' && !item.is_read) {
+                    this.markAsRead(item);
+                }
+            });
+        },
+        
+        getCSRFToken() {
+            const csrfElement = document.querySelector('[name=csrfmiddlewaretoken]');
+            return csrfElement ? csrfElement.value : '';
+        },
+        
+        setActiveTab(tab) {
+            this.activeTab = tab;
+            this.selectedItem = null;
+        },
+        
+        selectItem(item) {
+            this.selectedItem = item;
+        },
+        
+        async toggleStar(item) {
+            const wasStarred = item.is_starred;
+            item.is_starred = !item.is_starred;
+            
+            try {
+                const response = await fetch('{% url "devdmv:api_toggle_star" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCSRFToken()
+                    },
+                    body: JSON.stringify({
+                        item_id: item.id,
+                        item_type: item.type,
+                        is_starred: item.is_starred
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!data.success) {
+                    // Revert the change if API call failed
+                    item.is_starred = wasStarred;
+                    window.dispatchEvent(new CustomEvent('notify', {
+                        detail: {
+                            variant: 'danger',
+                            title: 'Star Update Failed',
+                            message: 'Unable to update star status. Please try again.',
+                        }
+                    }));
+                }
+            } catch (error) {
+                console.error('Star toggle error:', error);
+                // Revert the change if API call failed
+                item.is_starred = wasStarred;
+                window.dispatchEvent(new CustomEvent('notify', {
+                    detail: {
+                        variant: 'danger',
+                        title: 'Connection Error',
+                        message: 'Unable to update star status. Please check your connection.',
+                    }
+                }));
+            }
+        },
+        
+        deleteItem(item) {
+            // Show confirmation notification
+            window.dispatchEvent(new CustomEvent('notify', {
+                detail: {
+                    variant: 'warning',
+                    title: 'Confirm Delete',
+                    message: 'Are you sure you want to delete this email? This action cannot be undone.',
+                    actions: [
+                        {
+                            label: 'Delete',
+                            action: () => {
+                                this.performDelete(item);
+                            }
+                        },
+                        {
+                            label: 'Cancel',
+                            action: () => {} // Do nothing
+                        }
+                    ]
+                }
+            }));
+        },
+        
+        async performDelete(item) {
+            this.isLoading = true;
+            
+            try {
+                const response = await fetch('{% url "devdmv:api_delete_email" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCSRFToken()
+                    },
+                    body: JSON.stringify({
+                        email_id: item.id
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const index = this.emails.findIndex(e => e.id === item.id);
+                    if (index > -1) {
+                        this.emails.splice(index, 1);
+                        if (this.selectedItem && this.selectedItem.id === item.id) {
+                            this.selectedItem = null;
+                        }
+                        
+                        window.dispatchEvent(new CustomEvent('notify', {
+                            detail: {
+                                variant: 'success',
+                                title: 'Email Deleted',
+                                message: 'The email has been successfully deleted.',
+                            }
+                        }));
+                    }
+                } else {
+                    window.dispatchEvent(new CustomEvent('notify', {
+                        detail: {
+                            variant: 'danger',
+                            title: 'Delete Failed',
+                            message: data.error || 'Unable to delete email. Please try again.',
+                        }
+                    }));
+                }
+            } catch (error) {
+                console.error('Delete error:', error);
+                window.dispatchEvent(new CustomEvent('notify', {
+                    detail: {
+                        variant: 'danger',
+                        title: 'Connection Error',
+                        message: 'Unable to delete email. Please check your connection.',
+                    }
+                }));
+            } finally {
+                this.isLoading = false;
+            }
+        },
+        
+        async markAsRead(item) {
+            if (item.type === 'email' && !item.is_read) {
+                const wasRead = item.is_read;
+                item.is_read = true;
+                
+                try {
+                    const response = await fetch('{% url "devdmv:api_mark_email_read" %}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': this.getCSRFToken()
+                        },
+                        body: JSON.stringify({
+                            email_id: item.id
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (!data.success) {
+                        // Revert if API call failed
+                        item.is_read = wasRead;
+                    }
+                } catch (error) {
+                    console.error('Mark as read error:', error);
+                    // Revert if API call failed
+                    item.is_read = wasRead;
+                }
+            }
+        },
+        
+        async refreshData() {
+            this.isLoading = true;
+            
+            try {
+                const response = await fetch('{% url "devdmv:api_refresh_mailbox" %}', {
+                    method: 'GET',
+                    headers: {
+                        'X-CSRFToken': this.getCSRFToken()
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    this.emails = data.emails || [];
+                    this.tickets = data.tickets || [];
+                    this.userProjects = data.user_projects || [];
+                    
+                    window.dispatchEvent(new CustomEvent('notify', {
+                        detail: {
+                            variant: 'success',
+                            title: 'Mailbox Refreshed',
+                            message: 'Your messages have been updated successfully.',
+                        }
+                    }));
+                } else {
+                    throw new Error(data.error || 'Failed to refresh');
+                }
+            } catch (error) {
+                console.error('Refresh error:', error);
+                window.dispatchEvent(new CustomEvent('notify', {
+                    detail: {
+                        variant: 'danger',
+                        title: 'Refresh Failed',
+                        message: 'Unable to refresh mailbox. Please try again later.',
+                    }
+                }));
+            } finally {
+                this.isLoading = false;
+            }
+        },
+        
+        searchItems() {
+            // Filtering is handled by computed property
+        },
+        
+        sortItems(items) {
+            return items.sort((a, b) => {
+                switch (this.sortBy) {
+                    case 'date_desc':
+                        return new Date(b.created_date || b.created_at) - new Date(a.created_date || a.created_at);
+                    case 'date_asc':
+                        return new Date(a.created_date || a.created_at) - new Date(b.created_date || b.created_at);
+                    case 'subject':
+                        return (a.subject || '').localeCompare(b.subject || '');
+                    case 'priority':
+                        const priorityOrder = { urgent: 4, high: 3, medium: 2, low: 1 };
+                        return (priorityOrder[b.priority] || 0) - (priorityOrder[a.priority] || 0);
+                    default:
+                        return 0;
+                }
+            });
+        },
+        
+        async submitTicket() {
+            this.isLoading = true;
+            
+            try {
+                const response = await fetch('{% url "devdmv:api_create_support_ticket" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCSRFToken()
+                    },
+                    body: JSON.stringify(this.newTicket)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Add new ticket to list
+                    this.tickets.unshift({
+                        id: data.ticket.id,
+                        uuid: data.ticket.uuid,
+                        type: 'ticket',
+                        ticket_number: data.ticket.ticket_number,
+                        subject: data.ticket.subject,
+                        description: this.newTicket.description,
+                        category: this.newTicket.category,
+                        priority: this.newTicket.priority,
+                        status: 'open',
+                        created_at: new Date().toISOString(),
+                        is_read: true,
+                        is_starred: false,
+                        related_project: this.newTicket.related_project_id ? 
+                            this.userProjects.find(p => p.uuid === this.newTicket.related_project_id) : null
+                    });
+                    
+                    // Reset form and close modal
+                    this.newTicket = {
+                        subject: '',
+                        category: '',
+                        priority: 'medium',
+                        description: '',
+                        related_project_id: ''
+                    };
+                    this.showNewTicketModal = false;
+                    
+                    // Show success notification
+                    window.dispatchEvent(new CustomEvent('notify', {
+                        detail: {
+                            variant: 'success',
+                            title: 'Support Ticket Created',
+                            message: `Ticket #${data.ticket.ticket_number} has been created successfully!`,
+                        }
+                    }));
+                } else {
+                    window.dispatchEvent(new CustomEvent('notify', {
+                        detail: {
+                            variant: 'danger',
+                            title: 'Error Creating Ticket',
+                            message: data.error || 'Unable to create support ticket. Please try again.',
+                        }
+                    }));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                window.dispatchEvent(new CustomEvent('notify', {
+                    detail: {
+                        variant: 'danger',
+                        title: 'Connection Error',
+                        message: 'Unable to connect to server. Please check your connection and try again.',
+                    }
+                }));
+            } finally {
+                this.isLoading = false;
+            }
+        },
+        
+        // Helper methods
+        formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays === 1) {
+                return 'Today';
+            } else if (diffDays === 2) {
+                return 'Yesterday';
+            } else if (diffDays <= 7) {
+                return `${diffDays - 1} days ago`;
+            } else {
+                return date.toLocaleDateString();
+            }
+        },
+        
+        getPreviewText(item) {
+            if (item.type === 'email') {
+                const text = item.text_content || item.html_content;
+                return text ? text.replace(/<[^>]*>/g, '').substring(0, 100) + '...' : 'No preview available';
+            } else {
+                return item.description ? item.description.substring(0, 100) + '...' : 'No description';
+            }
+        },
+        
+        getPriorityClass(priority) {
+            switch (priority) {
+                case 'urgent':
+                    return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
+                case 'high':
+                    return 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200';
+                case 'medium':
+                    return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200';
+                case 'low':
+                    return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+                default:
+                    return 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
+            }
+        },
+        
+        getStatusClass(status) {
+            switch (status) {
+                case 'open':
+                    return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
+                case 'in_progress':
+                    return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200';
+                case 'resolved':
+                    return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+                case 'closed':
+                    return 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
+                default:
+                    return 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
+            }
+        },
+        
+        getTabTitle() {
+            switch (this.activeTab) {
+                case 'all': return 'All Messages';
+                case 'emails': return 'System Emails';
+                case 'tickets': return 'Support Tickets';
+                case 'unread': return 'Unread Messages';
+                case 'starred': return 'Starred Messages';
+                default: return 'Messages';
+            }
+        },
+        
+        // Count methods
+        getAllItemsCount() {
+            return this.allItems.length;
+        },
+        
+        getEmailsCount() {
+            return this.emails.length;
+        },
+        
+        getTicketsCount() {
+            return this.tickets.length;
+        },
+        
+        getUnreadCount() {
+            return this.allItems.filter(item => !item.is_read).length;
+        },
+        
+        getStarredCount() {
+            return this.allItems.filter(item => item.is_starred).length;
+        }
+    }));
+});
+</script>
+
+<style>
+[x-cloak] { display: none !important; }
+</style>
+{% endblock %}

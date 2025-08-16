@@ -1,0 +1,33 @@
+<!-- Test template structure demonstration -->
+
+<!-- default.html structure: -->
+<div class="animate__animated {% block content_padding %}p-4 sm:p-6 lg:p-8{% endblock %}">   
+    {% block content %}
+    <!-- Regular content with default padding -->
+    {% endblock %}
+</div>
+
+<!-- Regular template (uses default padding): -->
+{% extends 'components/layouts/default.html' %}
+{% block content %}
+    <h1>Regular Page</h1>
+    <p>This content has default padding: p-4 sm:p-6 lg:p-8</p>
+{% endblock %}
+
+<!-- Full-width template (overrides padding): -->
+{% extends 'components/layouts/default.html' %}
+{% block content_padding %}{% endblock %}
+{% block content %}
+    <div class="full-width-hero">
+        <h1>Full Width Page</h1>
+        <p>This content has no padding and spans full width</p>
+    </div>
+{% endblock %}
+
+<!-- Custom padding template: -->
+{% extends 'components/layouts/default.html' %}
+{% block content_padding %}p-2 sm:p-4 lg:p-6{% endblock %}
+{% block content %}
+    <h1>Custom Padding Page</h1>
+    <p>This content has custom padding: p-2 sm:p-4 lg:p-6</p>
+{% endblock %}
