@@ -50,6 +50,16 @@ def user_post_save_handler(sender, instance, created, **kwargs):
                 logger.info(f"Welcome email sent to new user: {instance.email}")
             except Exception as e:
                 logger.error(f"Failed to send welcome email to {instance.email}: {str(e)}")
+                # Create a notification as fallback if email fails
+                try:
+                    instance.create_notification(
+                        'system',
+                        'Welcome to DevDMV!',
+                        'Welcome to DevDMV! Your account has been successfully created. Start exploring our platform.',
+                        link="/dashboard/"
+                    )
+                except Exception as notification_error:
+                    logger.error(f"Failed to create welcome notification: {str(notification_error)}")
 
 
 @receiver(post_save, sender=Project)
@@ -286,17 +296,35 @@ def compress_image_signal(sender, instance, created, **kwargs):
     if instance.profile_picture and instance.profile_picture != 'default_images/face_images/default-user-image.png':
         try:
             # Only compress if the image exists and has changed
-            old_instance = User.objects.get(pk=instance.pk) if not created else None
-            if created or (old_instance and instance.profile_picture != old_instance.profile_picture):
-                compressed_image_io = compress_image(instance.profile_picture)
-                instance.profile_picture.save(
-                    instance.profile_picture.name,
-                    ContentFile(compressed_image_io.read()),
-                    save=False
-                )
-                instance.save(update_fields=['profile_picture'])
+            if created:
+                # For new users, compress the image
+                compressed_result = compress_image(instance.profile_picture)
+                if compressed_result:
+                    instance.profile_picture.save(
+                        instance.profile_picture.name,
+                        ContentFile(compressed_result.read()),
+                        save=False
+                    )
+                    instance.save(update_fields=['profile_picture'])
+            else:
+                # For existing users, check if image changed
+                try:
+                    old_instance = User.objects.get(pk=instance.pk)
+                    if instance.profile_picture != old_instance.profile_picture:
+                        compressed_result = compress_image(instance.profile_picture)
+                        if compressed_result:
+                            instance.profile_picture.save(
+                                instance.profile_picture.name,
+                                ContentFile(compressed_result.read()),
+                                save=False
+                            )
+                            instance.save(update_fields=['profile_picture'])
+                except User.DoesNotExist:
+                    logger.warning(f"Could not find previous instance of user {instance.pk} for image comparison")
+                    
         except Exception as e:
             logger.error(f"Error compressing image for user {instance.id}: {str(e)}")
+            # Continue without compression if there's an error
 
 
 @receiver(post_save, sender=Project)

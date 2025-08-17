@@ -745,7 +745,7 @@ def index(request):
         # For development environment, allow access to landing page
         if 'localhost' in request.get_host() or '127.0.0.1' in request.get_host():
             form = HeaderSignInForm()
-            return render(request, 'index.html', {'header_sign_in_form': form})
+            return render(request, 'home.html', {'header_sign_in_form': form})
         else:
             return render(request, 'pages/coming-soon.html')
 

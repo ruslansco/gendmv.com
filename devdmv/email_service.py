@@ -56,11 +56,9 @@ class EmailService:
             subject_template = Template(template.subject_template)
             subject = subject_template.render(Context(context))
             
-            # Render HTML content using Django template
-            html_content = render_to_string(
-                f'emails/{template.email_type}.html',
-                context
-            )
+            # Render HTML content from database template
+            html_template = Template(template.html_template)
+            html_content = html_template.render(Context(context))
             
             # Render text content if available
             text_content = None
@@ -95,6 +93,9 @@ class EmailService:
         # Render template
         rendered = self.render_template(template, context)
         
+        # Create JSON-serializable context for storage
+        serializable_context = self._make_context_serializable(context)
+        
         # Create email record
         email = Email.objects.create(
             email_type=email_type,
@@ -110,7 +111,7 @@ class EmailService:
             text_content=rendered['text_content'],
             priority=priority,
             scheduled_at=scheduled_at,
-            context_data=context,
+            context_data=serializable_context,
             related_project=related_project,
             related_notification=related_notification,
         )
@@ -119,6 +120,25 @@ class EmailService:
         template.increment_usage()
         
         return email
+    
+    def _make_context_serializable(self, context: Dict[str, Any]) -> Dict[str, Any]:
+        """Convert context to JSON-serializable format"""
+        serializable = {}
+        for key, value in context.items():
+            if hasattr(value, '_meta'):  # Django model instance
+                if hasattr(value, 'pk'):
+                    serializable[key] = {
+                        '_model': f"{value._meta.app_label}.{value._meta.model_name}",
+                        '_pk': value.pk,
+                        '_str': str(value)
+                    }
+                else:
+                    serializable[key] = str(value)
+            elif isinstance(value, (str, int, float, bool, list, dict, type(None))):
+                serializable[key] = value
+            else:
+                serializable[key] = str(value)
+        return serializable
     
     def send_email(self, email: Email, immediate: bool = False) -> bool:
         """Send an email (immediately or queue it)"""
@@ -199,12 +219,31 @@ class EmailService:
     # Convenience methods for specific email types
     def send_welcome_email(self, user: User) -> bool:
         """Send welcome email to new user"""
-        context = {
-            'user': user,
-            'login_url': self._get_site_url() + reverse('devdmv:auth_signin'),
-        }
-        email = self.create_email('welcome', user, context, priority='high')
-        return self.send_email(email)
+        try:
+            context = {
+                'user': user,
+                'login_url': self._get_site_url() + reverse('devdmv:auth_signin'),
+            }
+            email = self.create_email('welcome', user, context, priority='high')
+            return self.send_email(email)
+        except ValueError as e:
+            logger.error(f"Failed to send welcome email - template not found: {str(e)}")
+            # Create a notification as fallback
+            try:
+                user.create_notification(
+                    'system',
+                    'Welcome to DevDMV!',
+                    'Welcome to DevDMV! Your account has been successfully created. Start exploring our platform and discover all the amazing features we have to offer.',
+                    link="/dashboard/"
+                )
+                logger.info(f"Created welcome notification for user {user.email} as email fallback")
+                return True
+            except Exception as notification_error:
+                logger.error(f"Failed to create welcome notification: {str(notification_error)}")
+                return False
+        except Exception as e:
+            logger.error(f"Unexpected error sending welcome email: {str(e)}")
+            return False
     
     def send_email_verification(self, user: User, verification_url: str) -> bool:
         """Send email verification email"""

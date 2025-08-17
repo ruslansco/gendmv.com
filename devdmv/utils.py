@@ -13,6 +13,7 @@ from io import BytesIO
 import os
 import string
 import random
+import logging
 
 
 fake = Faker()
@@ -292,41 +293,49 @@ def convert_image_to_png(image_path):
 
 
 def compress_image(image_file):
-    # Open the uploaded image file
-    image = Image.open(image_file)
+    """Compress and watermark an image file, returning a BytesIO object"""
+    try:
+        # Open the uploaded image file
+        image = Image.open(image_file)
 
-    # Resize image using LANCZOS
-    width, height = image.size
-    image = image.resize((width, height), Image.Resampling.LANCZOS)
-    
-    # Create a background canvas with desired color
-    background_color = (40, 40, 43)
-    canvas = Image.new('RGBA', (width, height), background_color)
-    
-    # Paste the resized image onto the center of the canvas
-    canvas.paste(image, (0, 0))
+        # Resize image using LANCZOS
+        width, height = image.size
+        image = image.resize((width, height), Image.Resampling.LANCZOS)
+        
+        # Create a background canvas with desired color
+        background_color = (40, 40, 43)
+        canvas = Image.new('RGBA', (width, height), background_color)
+        
+        # Paste the resized image onto the center of the canvas
+        canvas.paste(image, (0, 0))
 
-    # Add watermark
-    draw = ImageDraw.Draw(canvas)
-    watermark_text = "DevDMV"
-    font_size = 35
+        # Add watermark
+        draw = ImageDraw.Draw(canvas)
+        watermark_text = "DevDMV"
+        font_size = 35
 
-    custom_font_path = os.path.join(settings.BASE_DIR, 'theme/static/assets/fonts/Montserrat-SemiBold.ttf')
-    font = ImageFont.truetype(custom_font_path, font_size) if custom_font_path else ImageFont.load_default()
+        custom_font_path = os.path.join(settings.BASE_DIR, 'theme/static/assets/fonts/Montserrat-SemiBold.ttf')
+        font = ImageFont.truetype(custom_font_path, font_size) if custom_font_path else ImageFont.load_default()
 
-    bbox = draw.textbbox((5, 5), watermark_text, font=font)
-    text_width = bbox[2] - bbox[0]
-    text_height = bbox[3] - bbox[1]
-    watermark_position = (canvas.width - text_width - 50, canvas.height - text_height - 50)
-    watermark_color = (255, 255, 255)
+        bbox = draw.textbbox((5, 5), watermark_text, font=font)
+        text_width = bbox[2] - bbox[0]
+        text_height = bbox[3] - bbox[1]
+        watermark_position = (canvas.width - text_width - 50, canvas.height - text_height - 50)
+        watermark_color = (255, 255, 255)
 
-    draw.text(watermark_position, watermark_text, fill=watermark_color, font=font, stroke_width=2, stroke_fill=(0, 0, 0))
+        draw.text(watermark_position, watermark_text, fill=watermark_color, font=font, stroke_width=2, stroke_fill=(0, 0, 0))
 
-    # Save the image to an in-memory BytesIO object without saving it to disk
-    compressed_image_io = BytesIO()
-
-    # Prepare the output without saving it directly
-    return compressed_image_io, canvas
+        # Save the image to an in-memory BytesIO object
+        compressed_image_io = BytesIO()
+        canvas.save(compressed_image_io, format='PNG', quality=85, optimize=True)
+        compressed_image_io.seek(0)  # Reset pointer to beginning
+        
+        return compressed_image_io
+        
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"Error in compress_image: {str(e)}")
+        return None
 
 def generate_user_token(user):
     return default_token_generator.make_token(user)  # Generate token

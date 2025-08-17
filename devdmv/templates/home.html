@@ -1,0 +1,1563 @@
+{% extends 'components/layouts/default.html' %} 
+{% load static %} 
+
+{% block content_padding %}{% endblock %}
+{% block content %}
+<!-- Hero Section with Dynamic Stats -->
+<section class="relative overflow-hidden pt-12 sm:pt-16 md:pt-20 lg:pt-24 pb-12 sm:pb-16 md:pb-20">
+    <div aria-hidden="true" class="absolute inset-0 h-max w-full m-auto grid grid-cols-2 -space-x-52 opacity-40 dark:opacity-20">
+        <div class="blur-[106px] h-56 bg-gradient-to-br from-primary to-purple-400 dark:from-blue-700"></div>
+        <div class="blur-[106px] h-32 bg-gradient-to-r from-cyan-400 to-sky-300 dark:to-indigo-600"></div>
+    </div>
+    <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="md:flex md:items-center md:space-x-8 lg:space-x-12">
+            <div class="md:w-1/2 lg:w-2/5 text-center md:text-left mb-10 md:mb-0">
+                <span class="inline-flex items-center rounded-full px-4 py-2 text-sm sm:text-base font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 animate-fade-in-up">
+                   <span class="bg-primary mr-2 inline-block h-2 w-2 rounded-full animate-pulse"></span>
+                    Trusted by 500+ Organizations in the DMV
+                </span>
+
+                <div x-data="{ url: '{% url 'devdmv:index' %}'}" class="mt-4 animate-fade-in-up-delay-100">
+                    <button @click="window.open(url)" class="focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 rounded-lg">
+                        <h1 class="text-5xl font-extrabold tracking-tight md:text-6xl xl:text-7xl leading-tight">
+                            <span class="relative bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400 transition-all duration-300 hover:brightness-125 hover:scale-105 transform">
+                                DevDMV 🚀
+                            </span>
+                        </h1>
+                    </button>
+                </div>
+
+                <h2 class="mt-3 text-3xl sm:text-4xl md:text-5xl font-extrabold bg-gradient-to-r from-slate-700 via-slate-800 to-slate-900 bg-clip-text text-transparent dark:from-slate-300 dark:via-slate-200 dark:to-slate-100 animate-fade-in-up-delay-200">
+                    Digital Excellence for Government & Nonprofits
+                </h2>
+
+                <p class="mt-6 text-xl sm:text-2xl md:text-2xl text-gray-700 dark:text-gray-200 max-w-2xl mx-auto md:mx-0 animate-fade-in-up-delay-300 leading-relaxed font-medium">
+                    Build secure, scalable web applications with enterprise-grade features. From concept to deployment in minutes, not months.
+                </p>
+
+                <!-- Stats Row -->
+                <div class="grid grid-cols-3 gap-4 mt-8 mb-8 animate-fade-in-up-delay-350">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">500+</div>
+                        <div class="text-xs text-gray-600 dark:text-gray-400">Projects Launched</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-600 dark:text-green-400">99.9%</div>
+                        <div class="text-xs text-gray-600 dark:text-gray-400">Uptime</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">24/7</div>
+                        <div class="text-xs text-gray-600 dark:text-gray-400">Support</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-center md:justify-start gap-4 mt-10 animate-fade-in-up-delay-400">
+                    <a href="{% url 'devdmv:create_project_start' %}" class="group inline-flex items-center justify-center px-8 py-4 border border-transparent text-base font-bold rounded-xl shadow-lg text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300 ease-in-out transform hover:-translate-y-1 hover:shadow-xl">
+                        <svg class="w-5 h-5 mr-2 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                        Start Your Project
+                    </a>
+                    <a href="#pricing" class="group inline-flex items-center justify-center px-8 py-4 border-2 border-gray-300 dark:border-gray-600 text-base font-bold rounded-xl text-gray-700 bg-white/80 backdrop-blur-sm hover:bg-white dark:border-gray-700 dark:text-gray-200 dark:bg-gray-800/80 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300 ease-in-out transform hover:-translate-y-1 hover:shadow-xl">
+                        <svg class="w-5 h-5 mr-2 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                        </svg>
+                        View Pricing
+                    </a>
+                </div>
+            </div>
+
+            <!-- Interactive Feature Showcase -->
+            <div class="md:w-1/2 lg:w-3/5 relative rounded-3xl shadow-2xl shadow-black/10 dark:shadow-white/5 overflow-hidden transition-all duration-300 animate-fade-in-right"
+                x-data="carousel({
+                    intervalTime: 6000,
+                    slides: [
+                        {
+                            imgSrc: '{% static 'assets/images/main-logo.png' %}',
+                            imgAlt: 'DevDMV building secure, scalable web applications for government agencies.',
+                            title: 'Empowering Government Agencies',
+                            description: 'Tailored digital solutions for enhanced efficiency, stringent compliance, and secure operations within the public sector.',
+                        },
+                        {
+                            imgSrc: '{% static 'assets/images/main-logo2.png' %}',
+                            imgAlt: 'DevDMV designing strategic digital systems for non-profit organizations.',
+                            title: 'Strategic Systems for Non-Profits',
+                            description: 'Custom-built applications that amplify your mission, streamline operations, and maximize your community impact.',
+                        },
+                        {
+                            imgSrc: '{% static 'assets/images/main-logo2.png' %}',
+                            imgAlt: 'DevDMV developing scalable web platforms for professional associations.',
+                            title: 'Scalable Platforms for Associations',
+                            description: 'Building robust web solutions to strengthen member engagement, optimize internal workflows, and foster organizational excellence.',
+                        },
+                        {   
+                            imgSrc: '{% static 'assets/images/main-logo3.png' %}',
+                            imgAlt: 'DevDMV developing secure web applications for federal contractors and consulting firms.',
+                            title: 'Solutions for Federal Contractors',
+                            description: 'Enhancing competitive advantage with secure, compliant applications for streamlined project management and data integrity.',
+                        },
+                    ]
+                })"
+                x-init="autoplay">
+                <div class="min-h-[60svh] md:min-h-[70vh] w-full flex items-center justify-center">
+                    <template x-for="(slide, index) in slides" :key="index">
+                        <div
+                            x-cloak
+                            x-show="currentSlideIndex == index + 1"
+                            class="absolute inset-0 flex items-center justify-center p-0"
+                            x-transition.opacity.duration.1000ms>
+                            <figure class="relative w-full h-full rounded-2xl overflow-hidden flex flex-col justify-end text-center pb-2 px-4">
+                                <img
+                                    class="absolute inset-0 w-full h-full object-cover object-center"
+                                    x-bind:src="slide.imgSrc"
+                                    x-bind:alt="slide.imgAlt" />
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                                <figcaption
+                                    class="relative z-10 mb-2 p-2 sm:p-4 md:p-6 text-center flex flex-col items-center justify-center
+                                        bg-white/20 dark:bg-gray-900/40 backdrop-blur-md rounded-2xl
+                                        border border-gray-800 dark:border-gray-800 shadow-lg shadow-black/10">
+                                <h3
+                                    x-text="slide.title"
+                                    x-bind:aria-describedby="'slide' + (index + 1) + 'Description'"
+                                    class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight leading-tight mb-2
+                                        text-white
+                                        drop-shadow-md"></h3>
+                                <p
+                                    x-text="slide.description"
+                                    x-bind:id="'slide' + (index + 1) + 'Description'"
+                                    class="text-md sm:text-lg md:text-xl font-medium max-w-xl opacity-90
+                                        text-white drop-shadow-sm">
+                                </p>
+                                </figcaption>
+                            </figure>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trust Indicators -->
+        <div class="mt-20 sm:mt-24 md:mt-32 text-center">
+            <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-6">
+                <span class="relative bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
+                    Powered by Enterprise-Grade Technology
+                </span>
+            </h3>
+            <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">Seamlessly integrates with your existing systems and workflows
+            </p>
+            <div class="relative overflow-hidden w-full">
+                <div class="flex w-max py-4" x-ref="logos" x-bind:class="{ 'animate-scroll': true }">
+                    <ul class="flex items-center space-x-12 sm:space-x-16 md:space-x-20 rounded-full bg-gray-900 dark:bg-gray-900/40 backdrop-blur-md rounded-2xl border border-gray-800 dark:border-gray-800 shadow-lg shadow-black/10">
+                        <template x-for="(logo, index) in ['google-cloud', 'meta', 'grok', 'openai', 'azure', 'airbnb']" :key="'logo-' + index">
+                            <li class="p-2 sm:p-4 opacity-70 grayscale transition duration-200 hover:grayscale-0 hover:opacity-100 flex items-center justify-center">
+                                <img :src="'{% static 'assets/images/brands/' %}' + logo + '.svg'"
+                                     class="h-10 sm:h-12 md:h-14 w-full max-w-full object-contain"
+                                     loading="lazy"
+                                     :alt="logo + ' logo'" />
+                            </li>
+                        </template>
+                        <template x-for="(logo, index) in ['google-cloud', 'meta', 'grok', 'openai', 'azure', 'airbnb']" :key="'logo-copy-' + index">
+                            <li class="p-2 sm:p-4 opacity-70 grayscale transition duration-200 hover:grayscale-0 hover:opacity-100 flex items-center justify-center">
+                                <img :src="'{% static 'assets/images/brands/' %}' + logo + '.svg'"
+                                     class="h-10 sm:h-12 md:h-14 w-full max-w-full object-contain"
+                                     loading="lazy"
+                                     :alt="logo + ' logo'" />
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="relative py-16 sm:py-20 md:py-24 overflow-hidden">
+	<div aria-hidden="true" class="absolute inset-0 h-max w-full m-auto grid grid-cols-2 -space-x-52 opacity-40 dark:opacity-20">
+		<div class="blur-[106px] h-56 bg-gradient-to-br from-primary to-purple-400 dark:from-blue-700"></div>
+		<div class="blur-[106px] h-32 bg-gradient-to-r from-cyan-400 to-sky-300 dark:to-indigo-600"></div>
+	</div>
+	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ">
+		<div class="relative"> 
+			<div class="flex items-center justify-center -space-x-2">
+				<img
+					loading="lazy"
+					width="400"
+					height="400"
+					src="{% static 'assets/images/avatar-2.webp' %}"
+					alt="member photo"
+					class="h-8 w-8 rounded-full object-cover" />
+				<img
+					loading="lazy"
+					width="200"
+					height="200"
+					src="{% static 'assets/images/avatar-1.webp' %}"
+					alt="member photo2"
+					class="h-12 w-12 rounded-full object-cover" />
+				<img
+					loading="lazy"
+					width="200"
+					height="200"
+					src="{% static 'assets/images/avatar.webp' %}"
+					alt="member photo3"
+					class="z-10 h-16 w-16 rounded-full object-cover" />
+				<img
+					loading="lazy"
+					width="200"
+					height="200"
+					src="{% static 'assets/images/avatar-4.webp' %}"
+					alt="member photo4"
+					class="relative h-12 w-12 rounded-full object-cover" />
+				<img
+					loading="lazy"
+					width="200"
+					height="200"
+					src="{% static 'assets/images/avatar-3.webp' %}"
+					alt="member photo5"
+					class="h-8 w-8 rounded-full object-cover" />
+			</div>
+
+			<div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center">
+				<h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight text-gray-900 dark:text-white mb-6">
+					<span class="relative tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
+						Ready to Build Your Next Strategic System?
+					</span>
+				</h2>
+
+				<p class="text-lg sm:text-xl md:text-xl font-normal text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+					Partner with DevDMV Strategic Systems to transform your vision into secure, scalable web applications. We offer a structured development process that ensures precision and efficiency, bringing your mission to life with unparalleled control and impact.
+				</p>
+
+                <div class="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-8 relative z-10">
+                    <div
+                        class="relative w-full overflow-hidden rounded-3xl "
+                        x-data="carousel({
+                            intervalTime: 6000,
+                            slides: [
+                                {
+                                    imgSrc: '{% static 'assets/images/main-logo.png' %}',
+                                    imgAlt: 'DevDMV building secure, scalable web applications for government.',
+                                    title: 'Empowering Government Agencies',
+                                    description: 'Tailored digital solutions for enhanced efficiency and security.',
+                                },
+                                {
+                                    imgSrc: '{% static 'assets/images/main-logo2.png' %}',
+                                    imgAlt: 'DevDMV streamlining federal contractor compliance.',
+                                    title: 'Streamlining Federal Contractor Compliance',
+                                    description: 'Expertise in navigating complex regulatory landscapes.',
+                                },
+                                {
+                                    imgSrc: '{% static 'assets/images/main-logo2.png' %}',
+                                    imgAlt: 'DevDMV creating custom applications for non-profits and associations.',
+                                    title: 'Custom Apps for Non-Profits & Associations',
+                                    description: 'Bringing your vision to life, from concept to deployment.',
+                                },
+                            ]
+                        })"
+                        x-init="autoplay">
+
+                        <div class="relative min-h-[50svh] w-full flex items-center justify-center">
+                            <template x-for="(slide, index) in slides" :key="index">
+                                <div
+                                    x-cloak
+                                    x-show="currentSlideIndex == index + 1"
+                                    class="absolute inset-0 flex items-center justify-center p-4 sm:p-6 md:p-8"
+                                    x-transition.opacity.duration.1000ms>
+                                    <figure class="relative w-full h-full rounded-2xl overflow-hidden flex flex-col justify-end text-center">
+                                        <img
+                                            class="absolute inset-0 w-full h-full object-cover object-center"
+                                            x-bind:src="slide.imgSrc"
+                                            x-bind:alt="slide.imgAlt" />
+
+                                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+
+                                        <figcaption class="relative z-10 p-6 sm:p-8 md:p-10 text-white flex flex-col items-center justify-center">
+                                            <h2
+                                                x-text="slide.title"
+                                                x-bind:aria-describedby="'slide' + (index + 1) + 'Description'"
+                                                class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-3">
+                                            </h2>
+                                            <p
+                                                x-text="slide.description"
+                                                x-bind:id="'slide' + (index + 1) + 'Description'"
+                                                class="text-lg sm:text-xl md:text-2xl font-medium max-w-2xl opacity-90">
+                                            </p>
+                                            <div class="flex flex-col sm:flex-row justify-center gap-4 mt-6">
+                                                <a
+                                                    href="/apps/create"
+                                                    class="inline-flex items-center justify-center px-8 py-4 border border-transparent text-base font-semibold rounded-full shadow-lg
+                                                        bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500
+                                                        transition-all duration-300 ease-in-out transform hover:-translate-y-0.5 hover:scale-105">
+                                                    Start Your Project Discovery
+                                                </a>
+                                                <a
+                                                    href="#about"
+                                                    class="inline-flex items-center justify-center px-8 py-4 border border-gray-300 text-base font-semibold rounded-full
+                                                        text-gray-700 bg-white hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700
+                                                        focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500
+                                                        transition-all duration-300 ease-in-out transform hover:-translate-y-0.5 hover:scale-105">
+                                                    Discover Our Process
+                                                </a>
+                                            </div>
+                                        </figcaption>
+                                    </figure>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="relative py-16 sm:py-20 md:py-24 overflow-hidden">
+    <div aria-hidden="true" class="absolute inset-0 top-60 grid grid-cols-2 -space-x-52 opacity-50 dark:opacity-30">
+        <div class="h-60 bg-gradient-to-br from-blue-400 to-purple-400 blur-[106px] dark:from-blue-700"></div>
+        <div class="h-40 bg-gradient-to-r from-cyan-400 to-sky-300 blur-[106px] dark:to-indigo-600"></div>
+    </div>
+
+    <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white leading-tight">
+                <span class="relative tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
+Watch Our Story
+                </span>      
+            </h2>
+            <p class="mt-4 text-lg sm:text-xl md:text-xl font-normal text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+                Discover how we empower government agencies, federal contractors, and non-profits with cutting-edge digital solutions.
+            </p>
+        </div>
+
+
+        <div class="relative w-full rounded-3xl overflow-hidden shadow-2xl bg-black"
+             x-data="{ videoId: 'LOJs1s4WIiw' }"> <div class="aspect-w-16 aspect-h-9">
+                <iframe
+                    :src="`https://www.youtube.com/embed/${videoId}?autoplay=0&rel=0&modestbranding=1`"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen
+                    class="absolute top-0 left-0 w-full h-full"
+                    title="Our Company Overview Video">
+                </iframe>
+            </div>
+        </div>
+</section>
+
+<section class="relative py-16 sm:py-20 md:py-24 overflow-hidden">
+	<div aria-hidden="true" class="absolute inset-0 h-max w-full m-auto grid grid-cols-2 -space-x-52 opacity-40 dark:opacity-20">
+		<div class="blur-[106px] h-56 bg-gradient-to-br from-primary to-purple-400 dark:from-blue-700"></div>
+		<div class="blur-[106px] h-32 bg-gradient-to-r from-cyan-400 to-sky-300 dark:to-indigo-600"></div>
+	</div>
+    <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center mb-12 sm:mb-16 md:mb-20">
+            <h2
+                class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight mb-6">
+				<span class="relative tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-400 dark:via-purple-400 dark:to-indigo-400">
+                     Power Your Mission with DevDMV Strategic Systems' Core Capabilities
+                </span>
+            </h2>
+            <div class="w-24 h-1 bg-gradient-to-r from-blue-500 to-indigo-500 mx-auto mb-6 rounded-full"></div>
+            <p class="text-xl sm:text-2xl md:text-2xl font-normal text-gray-600 dark:text-gray-300 max-w-4xl mx-auto leading-relaxed">
+                 Enhance your custom web applications with robust features and seamless integrations designed to simplify complex operations, boost performance, and ensure sustainable growth for your organization.
+            </p>
+        </div>
+
+        <div
+            class="mt-12 sm:mt-16 md:mt-20 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          
+            <div class="group flex flex-col p-8 rounded-3xl border border-gray-200 dark:border-gray-700
+                        bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 shadow-xl shadow-black/5 dark:shadow-white/5
+                        transition-all duration-500 ease-in-out transform hover:-translate-y-3 hover:shadow-2xl hover:border-blue-300 dark:hover:border-blue-600">
+               <div class="group flex gap-6 px-2 py-4 cursor-pointer">
+					<div class="flex items-center justify-center gap-4">
+						<div class="flex flex-col justify-between text-center h-full">
+							<div class="font-nycd text-lg text-blue-600 dark:text-blue-400 mb-2 font-semibold">
+								Safety You Can Trust
+							</div>
+							<h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
+								Enterprise-Grade Security
+							</h3>
+							<p class="text-lg text-gray-600 dark:text-gray-400 mb-3 leading-relaxed">
+								Protect sensitive information and ensure peace of mind with advanced encryption, automated backups, and proactive threat detection protocols, built for public sector standards.
+							</p>
+						</div>
+					</div>
+				</div>
+
+				<div
+					class="relative group-hover:-translate-y-1 transition-transform duration-500 ease-in-out">
+					<img
+						class="group-hover:opacity-0 transition-opacity duration-500"
+						src="https://cruip-tutorials.vercel.app/cards-hover-effect/card-02.png"
+						width="350"
+						height="240"
+						alt="Card image 02" />
+					<img
+						class="absolute top-0 left-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+						src="https://cruip-tutorials.vercel.app/cards-hover-effect/card-02-hover.png"
+						width="350"
+						height="240"
+						alt="Card image 02 displaying on hover"
+						aria-hidden="true" />
+				</div>
+				<div class="text-center">
+					<a href="#" class="mt-auto inline-flex items-center text-blue-600 dark:text-blue-400 font-semibold hover:underline">
+						Learn More about Security Measures
+						<svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+					</a>
+				</div>
+            </div>
+
+            <div class="group flex flex-col p-8 rounded-3xl border border-gray-200 dark:border-gray-700
+                        bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 shadow-xl shadow-black/5 dark:shadow-white/5
+                        transition-all duration-500 ease-in-out transform hover:-translate-y-3 hover:shadow-2xl hover:border-blue-300 dark:hover:border-blue-600">
+				<div class="group flex gap-6 px-2 py-4 cursor-pointer">
+					<div class="flex items-center justify-center gap-4">
+						<div class="flex flex-col justify-between text-center h-full">
+							<div class="font-nycd text-lg text-blue-600 dark:text-blue-400 mb-2 font-semibold">
+								Informed Decision-Making
+							</div>
+							<h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
+								Actionable Analytics & Insights
+							</h3>
+							<p class="text-lg text-gray-600 dark:text-gray-400 mb-3 leading-relaxed">
+								Unlock real-time, customizable data visualization and comprehensive reports to optimize your application's performance and maximize impact. Understand your audience, track critical trends, and confidently evolve with strategic insights.
+							</p>
+						</div>
+					</div>
+				</div>
+
+				<div
+					class="relative group-hover:-translate-y-1 transition-transform duration-500 ease-in-out">
+					<img
+						class="group-hover:opacity-0 transition-opacity duration-500"
+						src="https://cruip-tutorials.vercel.app/cards-hover-effect/card-01.png"
+						width="350"
+						height="240"
+						alt="Card image 01" />
+					<img
+						class="absolute top-0 left-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+						src="https://cruip-tutorials.vercel.app/cards-hover-effect/card-01-hover.png"
+						width="350"
+						height="240"
+						alt="Card image 01 displaying on hover"
+						aria-hidden="true" />
+				</div>
+				<div class="text-center">
+					<a href="#" class="mt-auto inline-flex items-center text-blue-600 dark:text-blue-400 font-semibold hover:underline">
+						Explore Analytics Solutions
+						<svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+					</a>
+				</div>
+            </div>
+
+            <div class="group flex flex-col p-8 rounded-3xl border border-gray-200 dark:border-gray-700
+                        bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 shadow-xl shadow-black/5 dark:shadow-white/5
+                        transition-all duration-500 ease-in-out transform hover:-translate-y-3 hover:shadow-2xl hover:border-blue-300 dark:hover:border-blue-600">
+                <div class="group flex gap-6 px-2 py-4 cursor-pointer">
+					<div class="flex items-center justify-center gap-4">
+						<div class="flex flex-col justify-between text-center h-full">
+							<div class="font-nycd text-lg text-indigo-500 mb-2 font-semibold">
+								Streamlined Oversight
+							</div>
+							<h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
+								Customizable Performance Reports
+							</h3>
+							<p class="text-lg text-gray-600 dark:text-gray-400 mb-3 leading-relaxed">
+								Gain streamlined oversight with automated, tailored reports on application performance and key operational trends. Track progress, define clear objectives, and monitor your impact with ease.
+							</p>
+						</div>
+					</div>
+				</div>
+
+				<div
+					class="relative group-hover:-translate-y-1 transition-transform duration-500 ease-in-out">
+					<img
+						class="group-hover:opacity-0 transition-opacity duration-500"
+						src="https://cruip-tutorials.vercel.app/cards-hover-effect/card-03.png"
+						width="350"
+						height="240"
+						alt="Card image 03" />
+					<img
+						class="absolute top-0 left-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+						src="https://cruip-tutorials.vercel.app/cards-hover-effect/card-03-hover.png"
+						width="350"
+						height="240"
+						alt="Card image 03 displaying on hover"
+						aria-hidden="true" />
+				</div>
+				<div class="text-center">
+					<a href="#" class="mt-auto inline-flex items-center text-blue-600 dark:text-blue-400 font-semibold hover:underline">
+						View Reporting Capabilities
+						<svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+					</a>
+				</div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- Pricing Section -->
+<section id="pricing" class="relative py-16 sm:py-20 md:py-24 overflow-hidden">
+    <div aria-hidden="true" class="absolute inset-0 h-max w-full m-auto grid grid-cols-2 -space-x-52 opacity-40 dark:opacity-20">
+        <div class="blur-[106px] h-56 bg-gradient-to-br from-primary to-purple-400 dark:from-blue-700"></div>
+        <div class="blur-[106px] h-32 bg-gradient-to-r from-cyan-400 to-sky-300 dark:to-indigo-600"></div>
+    </div>
+    <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center mb-12 sm:mb-16 md:mb-20">
+            <span class="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 mb-4">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                </svg>
+                Transparent Pricing
+            </span>
+            <h2 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight text-gray-900 dark:text-white mb-6">
+                <span class="relative tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
+                    Plans That Scale With Your Mission
+                </span>
+            </h2>
+            <p class="text-xl sm:text-2xl md:text-2xl font-normal text-gray-600 dark:text-gray-300 max-w-4xl mx-auto leading-relaxed">
+                Choose the perfect plan for your organization. Start simple, scale seamlessly, and only pay for what you need.
+            </p>
+        </div>
+
+        <!-- Pricing Toggle -->
+        <div class="flex justify-center mb-12" x-data="{ billingCycle: 'one-time' }">
+            <div class="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-1 border border-gray-200 dark:border-gray-700">
+                <button @click="billingCycle = 'one-time'" 
+                        :class="billingCycle === 'one-time' ? 'bg-blue-600 text-white' : 'text-gray-600 dark:text-gray-300'"
+                        class="px-6 py-2 rounded-lg font-medium transition-all duration-200">
+                    One-Time Payment
+                </button>
+                <button @click="billingCycle = 'recurring'" 
+                        :class="billingCycle === 'recurring' ? 'bg-blue-600 text-white' : 'text-gray-600 dark:text-gray-300'"
+                        class="px-6 py-2 rounded-lg font-medium transition-all duration-200">
+                    Monthly Subscription
+                </button>
+            </div>
+        </div>
+
+        <!-- Pricing Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12" x-data="{ billingCycle: 'one-time' }">
+            <!-- Starter Plan -->
+            <div class="relative bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl p-8 transition-all duration-300 hover:shadow-2xl hover:scale-105">
+                <div class="text-center">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Starter</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-6">Perfect for small organizations</p>
+                    
+                    <div class="mb-8">
+                        <span x-show="billingCycle === 'one-time'" class="text-5xl font-bold text-gray-900 dark:text-white">$99</span>
+                        <span x-show="billingCycle === 'recurring'" class="text-5xl font-bold text-gray-900 dark:text-white">$9</span>
+                        <span x-show="billingCycle === 'one-time'" class="text-lg text-gray-600 dark:text-gray-400">/one-time</span>
+                        <span x-show="billingCycle === 'recurring'" class="text-lg text-gray-600 dark:text-gray-400">/month</span>
+                    </div>
+
+                    <ul class="text-left space-y-4 mb-8">
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">Up to 3 projects</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">1GB storage</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">Basic templates</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">Email support</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">SSL certificate</span>
+                        </li>
+                    </ul>
+
+                    <a href="{% url 'devdmv:create_project_start' %}" class="w-full block bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105">
+                        Get Started
+                    </a>
+                </div>
+            </div>
+
+            <!-- Pro Plan (Most Popular) -->
+            <div class="relative bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/20 dark:to-indigo-900/20 backdrop-blur-sm rounded-2xl border-2 border-blue-500 shadow-2xl p-8 scale-105 transition-all duration-300 hover:scale-110">
+                <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                    <span class="bg-blue-600 text-white px-6 py-2 rounded-full text-sm font-bold">Most Popular</span>
+                </div>
+                
+                <div class="text-center">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Pro</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-6">For growing organizations</p>
+                    
+                    <div class="mb-8">
+                        <span x-show="billingCycle === 'one-time'" class="text-5xl font-bold text-blue-600">$249</span>
+                        <span x-show="billingCycle === 'recurring'" class="text-5xl font-bold text-blue-600">$29</span>
+                        <span x-show="billingCycle === 'one-time'" class="text-lg text-gray-600 dark:text-gray-400">/one-time</span>
+                        <span x-show="billingCycle === 'recurring'" class="text-lg text-gray-600 dark:text-gray-400">/month</span>
+                    </div>
+
+                    <ul class="text-left space-y-4 mb-8">
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">Up to 10 projects</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">10GB storage</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">Premium templates</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">Priority support</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">Advanced analytics</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">Custom domains</span>
+                        </li>
+                    </ul>
+
+                    <a href="{% url 'devdmv:create_project_start' %}" class="w-full block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105">
+                        Start Pro
+                    </a>
+                </div>
+            </div>
+
+            <!-- E-Commerce Plan -->
+            <div class="relative bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl p-8 transition-all duration-300 hover:shadow-2xl hover:scale-105">
+                <div class="text-center">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">E-Commerce</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-6">For online businesses</p>
+                    
+                    <div class="mb-8">
+                        <span x-show="billingCycle === 'one-time'" class="text-5xl font-bold text-gray-900 dark:text-white">$499</span>
+                        <span x-show="billingCycle === 'recurring'" class="text-5xl font-bold text-gray-900 dark:text-white">$99</span>
+                        <span x-show="billingCycle === 'one-time'" class="text-lg text-gray-600 dark:text-gray-400">/one-time</span>
+                        <span x-show="billingCycle === 'recurring'" class="text-lg text-gray-600 dark:text-gray-400">/month</span>
+                    </div>
+
+                    <ul class="text-left space-y-4 mb-8">
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">Unlimited projects</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">100GB storage</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">E-commerce templates</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">24/7 phone support</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">Payment processing</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-600 dark:text-gray-300">White-label options</span>
+                        </li>
+                    </ul>
+
+                    <a href="{% url 'devdmv:create_project_start' %}" class="w-full block bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105">
+                        Go E-Commerce
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enterprise Notice -->
+        <div class="mt-16 text-center">
+            <div class="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 rounded-2xl p-8 border border-gray-200 dark:border-gray-700">
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Need Something Custom?</h3>
+                <p class="text-lg text-gray-600 dark:text-gray-400 mb-6">
+                    Large organizations with specific requirements can benefit from our Enterprise solutions with custom pricing, dedicated support, and tailored features.
+                </p>
+                <a href="#contact" class="inline-flex items-center px-6 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold rounded-xl hover:bg-gray-800 dark:hover:bg-gray-100 transition-all duration-300">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                    </svg>
+                    Contact Sales
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Showcase -->
+<section class="relative py-16 sm:py-20 md:py-24 overflow-hidden">
+    <div aria-hidden="true" class="absolute inset-0 h-max w-full m-auto grid grid-cols-2 -space-x-52 opacity-40 dark:opacity-20">
+        <div class="blur-[106px] h-56 bg-gradient-to-br from-primary to-purple-400 dark:from-blue-700"></div>
+        <div class="blur-[106px] h-32 bg-gradient-to-r from-cyan-400 to-sky-300 dark:to-indigo-600"></div>
+    </div>
+    <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center mb-12 sm:mb-16 md:mb-20">
+            <h2 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight text-gray-900 dark:text-white mb-6">
+                <span class="relative tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-400 dark:via-purple-400 dark:to-indigo-400">
+                    Everything You Need to Succeed
+                </span>
+            </h2>
+            <div class="w-24 h-1 bg-gradient-to-r from-blue-500 to-indigo-500 mx-auto mb-6 rounded-full"></div>
+            <p class="text-xl sm:text-2xl md:text-2xl font-normal text-gray-600 dark:text-gray-300 max-w-4xl mx-auto leading-relaxed">
+                Powerful features designed for government agencies, nonprofits, and associations to streamline operations and maximize impact.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Security & Compliance -->
+            <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl p-8 transition-all duration-300 hover:shadow-2xl hover:scale-105">
+                <div class="w-16 h-16 bg-gradient-to-br from-red-500 to-pink-600 rounded-2xl flex items-center justify-center mb-6">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Enterprise Security</h3>
+                <ul class="space-y-2 text-gray-600 dark:text-gray-400">
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        SOC 2 Type II Compliance
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        HIPAA & GDPR Ready
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        End-to-End Encryption
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Regular Security Audits
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Performance & Scalability -->
+            <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl p-8 transition-all duration-300 hover:shadow-2xl hover:scale-105">
+                <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mb-6">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Lightning Fast</h3>
+                <ul class="space-y-2 text-gray-600 dark:text-gray-400">
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        99.9% Uptime SLA
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Global CDN Network
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Auto-Scaling Infrastructure
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Performance Monitoring
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Integration & APIs -->
+            <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl p-8 transition-all duration-300 hover:shadow-2xl hover:scale-105">
+                <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center mb-6">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Seamless Integration</h3>
+                <ul class="space-y-2 text-gray-600 dark:text-gray-400">
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        RESTful API Access
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Third-party Connectors
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Webhook Support
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        SSO Integration
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Analytics & Reporting -->
+            <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl p-8 transition-all duration-300 hover:shadow-2xl hover:scale-105">
+                <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-violet-600 rounded-2xl flex items-center justify-center mb-6">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Advanced Analytics</h3>
+                <ul class="space-y-2 text-gray-600 dark:text-gray-400">
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Real-time Dashboards
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Custom Reports
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Goal Tracking
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Data Export Tools
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Support & Training -->
+            <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl p-8 transition-all duration-300 hover:shadow-2xl hover:scale-105">
+                <div class="w-16 h-16 bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl flex items-center justify-center mb-6">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192L5.636 18.364M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Expert Support</h3>
+                <ul class="space-y-2 text-gray-600 dark:text-gray-400">
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        24/7 Technical Support
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Onboarding Training
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Knowledge Base
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Video Tutorials
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Templates & Customization -->
+            <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl p-8 transition-all duration-300 hover:shadow-2xl hover:scale-105">
+                <div class="w-16 h-16 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl flex items-center justify-center mb-6">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Design Freedom</h3>
+                <ul class="space-y-2 text-gray-600 dark:text-gray-400">
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        50+ Professional Templates
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Drag & Drop Builder
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Mobile Responsive
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-4 h-4 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Brand Customization
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- Problem-Solution Section -->
+<section class="relative overflow-hidden">
+    <div aria-hidden="true" class="absolute inset-0 h-max w-full m-auto grid grid-cols-2 -space-x-52 opacity-40 dark:opacity-20">
+        <div class="blur-[106px] h-56 bg-gradient-to-br from-primary to-purple-400 dark:from-blue-700"></div>
+        <div class="blur-[106px] h-32 bg-gradient-to-r from-cyan-400 to-sky-300 dark:to-indigo-600"></div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="relative">
+            <div class="text-center max-w-4xl mx-auto mb-16">
+                <span class="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 mb-4">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                    </svg>
+                    The Problem with Traditional Development
+                </span>
+                
+                <h2 class="text-4xl sm:text-5xl md:text-6xl font-black text-center mb-8">
+                    <span class="relative bg-gradient-to-r from-gray-700 to-gray-900 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-500">
+                        Months of Development.<br>
+                        <span class="text-red-600 dark:text-red-400">Endless Revisions.</span><br>
+                        <span class="text-green-600 dark:text-green-400">Zero Results.</span>
+                    </span>
+                </h2>
+            </div>
+
+            <!-- Problem vs Solution Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-20">
+                <!-- Problems -->
+                <div class="space-y-6">
+                    <h3 class="text-2xl font-bold text-red-600 dark:text-red-400 mb-6">❌ Traditional Development Pain Points</h3>
+                    <div class="space-y-4">
+                        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 dark:text-white">6-12 Month Timelines</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">By the time your site launches, your needs have changed</p>
+                        </div>
+                        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 dark:text-white">$50,000+ Development Costs</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Custom development drains budgets with hidden fees</p>
+                        </div>
+                        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 dark:text-white">Security Vulnerabilities</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Junior developers miss critical compliance requirements</p>
+                        </div>
+                        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 dark:text-white">Vendor Lock-in</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Proprietary systems trap you with one provider</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Solutions -->
+                <div class="space-y-6">
+                    <h3 class="text-2xl font-bold text-green-600 dark:text-green-400 mb-6">✅ The DevDMV Advantage</h3>
+                    <div class="space-y-4">
+                        <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 dark:text-white">Launch in 24-48 Hours</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Pre-built templates with custom features ready to deploy</p>
+                        </div>
+                        <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 dark:text-white">Starting at $99 One-Time</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Transparent pricing with no hidden costs or surprises</p>
+                        </div>
+                        <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 dark:text-white">Enterprise-Grade Security</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">SOC 2, HIPAA, and FedRAMP compliance built-in</p>
+                        </div>
+                        <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 dark:text-white">Open Source Foundation</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Full code ownership with export capabilities</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+<!-- Testimonials Section -->
+<section class="relative py-16 sm:py-20 md:py-24 overflow-hidden bg-gray-50 dark:bg-gray-900/50">
+    <div aria-hidden="true" class="absolute inset-0 h-max w-full m-auto grid grid-cols-2 -space-x-52 opacity-40 dark:opacity-20">
+        <div class="blur-[106px] h-56 bg-gradient-to-br from-primary to-purple-400 dark:from-blue-700"></div>
+        <div class="blur-[106px] h-32 bg-gradient-to-r from-cyan-400 to-sky-300 dark:to-indigo-600"></div>
+    </div>
+    <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center mb-12 sm:mb-16 md:mb-20">
+            <span class="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 mb-4">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                </svg>
+                Client Success Stories
+            </span>
+            <h2 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight text-gray-900 dark:text-white mb-6">
+                <span class="relative tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
+                    Trusted by Organizations Nationwide
+                </span>
+            </h2>
+            <p class="text-xl sm:text-2xl md:text-2xl font-normal text-gray-600 dark:text-gray-300 max-w-4xl mx-auto leading-relaxed">
+                See how government agencies, nonprofits, and associations are transforming their digital presence with DevDMV.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Testimonial 1 -->
+            <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl p-8 transition-all duration-300 hover:shadow-2xl hover:scale-105">
+                <div class="flex items-center mb-6">
+                    <div class="flex text-yellow-400">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <blockquote class="text-gray-700 dark:text-gray-300 mb-6 text-lg italic">
+                    "DevDMV transformed our digital presence completely. What used to take months now takes days. Our community engagement has increased by 300% since launching our new platform."
+                </blockquote>
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold text-lg mr-4">
+                        SJ
+                    </div>
+                    <div>
+                        <div class="font-bold text-gray-900 dark:text-white">Sarah Johnson</div>
+                        <div class="text-gray-600 dark:text-gray-400">Director of Communications</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-500">Montgomery County Government</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonial 2 -->
+            <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl p-8 transition-all duration-300 hover:shadow-2xl hover:scale-105">
+                <div class="flex items-center mb-6">
+                    <div class="flex text-yellow-400">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <blockquote class="text-gray-700 dark:text-gray-300 mb-6 text-lg italic">
+                    "The security features are outstanding. We needed HIPAA compliance for our health services program, and DevDMV delivered beyond our expectations. Implementation was seamless."
+                </blockquote>
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center text-white font-bold text-lg mr-4">
+                        MR
+                    </div>
+                    <div>
+                        <div class="font-bold text-gray-900 dark:text-white">Michael Rodriguez</div>
+                        <div class="text-gray-600 dark:text-gray-400">Executive Director</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-500">Health & Human Services Coalition</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonial 3 -->
+            <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl p-8 transition-all duration-300 hover:shadow-2xl hover:scale-105">
+                <div class="flex items-center mb-6">
+                    <div class="flex text-yellow-400">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <blockquote class="text-gray-700 dark:text-gray-300 mb-6 text-lg italic">
+                    "Our membership portal integration was flawless. The e-commerce features helped us increase online donations by 250%. Best investment we've made in years."
+                </blockquote>
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-violet-600 rounded-full flex items-center justify-center text-white font-bold text-lg mr-4">
+                        LC
+                    </div>
+                    <div>
+                        <div class="font-bold text-gray-900 dark:text-white">Lisa Chen</div>
+                        <div class="text-gray-600 dark:text-gray-400">Technology Manager</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-500">National Education Association</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Banner -->
+        <div class="mt-16 bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl p-8 transition-all duration-300 hover:shadow-2xl hover:scale-105 rounded-2xl p-8 text-center text-white">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="text-3xl md:text-4xl font-bold mb-2">98%</div>
+                    <div class="text-blue-100">Client Satisfaction</div>
+                </div>
+                <div>
+                    <div class="text-3xl md:text-4xl font-bold mb-2">500+</div>
+                    <div class="text-blue-100">Projects Launched</div>
+                </div>
+                <div>
+                    <div class="text-3xl md:text-4xl font-bold mb-2">99.9%</div>
+                    <div class="text-blue-100">Uptime Guarantee</div>
+                </div>
+                <div>
+                    <div class="text-3xl md:text-4xl font-bold mb-2">24/7</div>
+                    <div class="text-blue-100">Expert Support</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="relative py-16 sm:py-20 md:py-24 overflow-hidden">
+    <div aria-hidden="true" class="absolute inset-0 h-max w-full m-auto grid grid-cols-2 -space-x-52 opacity-40 dark:opacity-20">
+        <div class="blur-[106px] h-56 bg-gradient-to-br from-primary to-purple-400 dark:from-blue-700"></div>
+        <div class="blur-[106px] h-32 bg-gradient-to-r from-cyan-400 to-sky-300 dark:to-indigo-600"></div>
+    </div>
+    <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center mb-12 sm:mb-16 md:mb-20">
+            <span class="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 mb-4">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Frequently Asked Questions
+            </span>
+            <h2 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight text-gray-900 dark:text-white mb-6">
+                <span class="relative tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
+                    Got Questions? We Have Answers
+                </span>
+            </h2>
+            <p class="text-xl sm:text-2xl md:text-2xl font-normal text-gray-600 dark:text-gray-300 max-w-4xl mx-auto leading-relaxed">
+                Everything you need to know about DevDMV's platform, pricing, and services.
+            </p>
+        </div>
+
+        <div class="max-w-4xl mx-auto">
+            <div x-data="{ activeTab: 0 }" class="space-y-4">
+                <!-- FAQ Item 1 -->
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-lg">
+                    <div @click="activeTab = activeTab === 0 ? -1 : 0" 
+                            class="w-full text-left p-6 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-2xl">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-gray-900 dark:text-white">
+                                How quickly can we get our project live?
+                            </h3>
+                            <svg :class="{ 'rotate-180': activeTab === 0 }" 
+                                 class="w-5 h-5 text-gray-500 transition-transform duration-200" 
+                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div x-show="activeTab === 0" x-transition class="px-6 pb-6">
+                        <p class="text-gray-600 dark:text-gray-400">
+                            Most projects go live within 24-48 hours using our pre-built templates. Custom implementations typically take 1-2 weeks depending on complexity. Our team works closely with you to ensure the fastest possible deployment while maintaining quality and security standards.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 2 -->
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-lg">
+                    <div @click="activeTab = activeTab === 1 ? -1 : 1" 
+                            class="w-full text-left p-6 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-2xl">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-gray-900 dark:text-white">
+                                What security and compliance standards do you meet?
+                            </h3>
+                            <svg :class="{ 'rotate-180': activeTab === 1 }" 
+                                 class="w-5 h-5 text-gray-500 transition-transform duration-200" 
+                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div x-show="activeTab === 1" x-transition class="px-6 pb-6">
+                        <p class="text-gray-600 dark:text-gray-400">
+                            We maintain SOC 2 Type II compliance, HIPAA readiness, and GDPR compliance. Our infrastructure includes end-to-end encryption, regular security audits, and 24/7 monitoring. We're also working towards FedRAMP authorization for federal agency requirements.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 3 -->
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-lg">
+                    <div @click="activeTab = activeTab === 2 ? -1 : 2" 
+                            class="w-full text-left p-6 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-2xl">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-gray-900 dark:text-white">
+                                Can we integrate with our existing systems?
+                            </h3>
+                            <svg :class="{ 'rotate-180': activeTab === 2 }" 
+                                 class="w-5 h-5 text-gray-500 transition-transform duration-200" 
+                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div x-show="activeTab === 2" x-transition class="px-6 pb-6">
+                        <p class="text-gray-600 dark:text-gray-400">
+                            Absolutely! We offer comprehensive API access, webhook support, and pre-built connectors for popular systems like Salesforce, Microsoft 365, Google Workspace, and more. Our integration team can help connect virtually any system through our RESTful APIs.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 4 -->
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-lg">
+                    <button @click="activeTab = activeTab === 3 ? -1 : 3" 
+                            class="w-full text-left p-6 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-2xl">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-gray-900 dark:text-white">
+                                What kind of support do you provide?
+                            </h3>
+                            <svg :class="{ 'rotate-180': activeTab === 3 }" 
+                                 class="w-5 h-5 text-gray-500 transition-transform duration-200" 
+                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </button>
+                    <div x-show="activeTab === 3" x-transition class="px-6 pb-6">
+                        <p class="text-gray-600 dark:text-gray-400">
+                            We provide 24/7 technical support, comprehensive onboarding training, and ongoing success management. Pro and E-Commerce plans include priority support with faster response times. We also offer extensive documentation, video tutorials, and a community forum.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 5 -->
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-lg">
+                    <div @click="activeTab = activeTab === 4 ? -1 : 4" 
+                            class="w-full text-left p-6 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-2xl">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-gray-900 dark:text-white">
+                                Do you offer custom development services?
+                            </h3>
+                            <svg :class="{ 'rotate-180': activeTab === 4 }" 
+                                 class="w-5 h-5 text-gray-500 transition-transform duration-200" 
+                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div x-show="activeTab === 4" x-transition class="px-6 pb-6">
+                        <p class="text-gray-600 dark:text-gray-400">
+                            Yes! Our professional services team can handle custom features, complex integrations, and enterprise-level implementations. We work with your specific requirements to build tailored solutions that fit your organization's unique needs and workflows.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 6 -->
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700 shadow-lg">
+                    <div @click="activeTab = activeTab === 5 ? -1 : 5" 
+                            class="w-full text-left p-6 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-2xl">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-gray-900 dark:text-white">
+                                What happens to our data if we need to migrate away?
+                            </h3>
+                            <svg :class="{ 'rotate-180': activeTab === 5 }" 
+                                 class="w-5 h-5 text-gray-500 transition-transform duration-200" 
+                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div x-show="activeTab === 5" x-transition class="px-6 pb-6">
+                        <p class="text-gray-600 dark:text-gray-400">
+                            We believe in data portability and never lock you in. All your data is exportable in standard formats (CSV, JSON, XML). We provide comprehensive data export tools and can assist with migration planning to ensure a smooth transition if needed.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Support -->
+            <div class="mt-12 text-center">
+                <div class="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 rounded-2xl p-8 border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Still Have Questions?</h3>
+                    <p class="text-lg text-gray-600 dark:text-gray-400 mb-6">
+                        Our team is here to help! Get in touch with our experts for personalized answers and guidance.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <a href="#contact" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all duration-300">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                            </svg>
+                            Contact Support
+                        </a>
+                        <a href="{% url 'devdmv:create_project_start' %}" class="inline-flex items-center px-6 py-3 bg-gray-600 text-white font-bold rounded-xl hover:bg-gray-700 transition-all duration-300">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                            Start Free Trial
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('carousel', (options) => ({
+            currentSlideIndex: 1,
+            intervalTime: options.intervalTime || 3000,
+            slides: options.slides || [],
+            autoplayInterval: null,
+
+            init() {
+                this.$watch('currentSlideIndex', () => {
+                    // console.log('Current slide:', this.currentSlideIndex);
+                });
+            },
+
+            autoplay() {
+                this.autoplayInterval = setInterval(() => {
+                    this.nextSlide();
+                }, this.intervalTime);
+            },
+
+            nextSlide() {
+                this.currentSlideIndex = (this.currentSlideIndex % this.slides.length) + 1;
+            },
+
+            prevSlide() {
+                this.currentSlideIndex = (this.currentSlideIndex - 2 + this.slides.length) % this.slides.length + 1;
+            },
+
+            stopAutoplay() {
+                clearInterval(this.autoplayInterval);
+            },
+
+            startAutoplay() {
+                this.autoplay();
+            },
+
+            // Optional: Add methods for manual navigation (prev/next buttons if you add them)
+            goToSlide(index) {
+                this.currentSlideIndex = index;
+                this.stopAutoplay(); // Stop autoplay on manual interaction
+                this.startAutoplay(); // Restart autoplay
+            }
+        }));
+
+		Alpine.data("pricingSlider", () => ({
+			value: 2,
+			prices: [
+				{
+					contacts: "1K",
+					plans: {
+						starter: "5",
+						business: "9",
+					},
+				},
+				{
+					contacts: "5K",
+					plans: {
+						starter: "19",
+						business: "29",
+					},
+				},
+				{
+					contacts: "10K",
+					plans: {
+						starter: "29",
+						business: "49",
+					},
+				},
+				{
+					contacts: "15K",
+					plans: {
+						starter: "39",
+						business: "59",
+					},
+				},
+				{
+					contacts: "1M",
+					plans: {
+						starter: "1,490",
+						business: "2,490",
+					},
+				},
+			],
+			segmentsWidth: "100%",
+			progress: "0%",
+			segments: 1,
+			calculateProgress() {
+				this.segmentsWidth = 100 / this.segments + "%";
+				this.progress = (100 / this.segments) * this.value + "%";
+			},
+			init() {
+				this.segments = this.prices.length - 1;
+				this.calculateProgress();
+				this.$watch("value", () => this.calculateProgress());
+			},
+		}));
+	});
+	
+</script>
+
+<style>
+    /* Add subtle entrance animations for a more dynamic feel */
+    @keyframes fadeInUpthenScale {
+        from {
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @keyframes fadeInRight {
+        from {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .animate-fade-in-up {
+        animation: fadeInUpthenScale 0.8s ease-out forwards;
+    }
+
+    .animate-fade-in-up-delay-100 {
+        animation: fadeInUpthenScale 0.8s ease-out 0.1s forwards;
+        opacity: 0; /* Ensure it starts hidden */
+    }
+
+    .animate-fade-in-up-delay-200 {
+        animation: fadeInUpthenScale 0.8s ease-out 0.2s forwards;
+        opacity: 0;
+    }
+
+    .animate-fade-in-up-delay-300 {
+        animation: fadeInUpthenScale 0.8s ease-out 0.3s forwards;
+        opacity: 0;
+    }
+
+    .animate-fade-in-up-delay-400 {
+        animation: fadeInUpthenScale 0.8s ease-out 0.4s forwards;
+        opacity: 0;
+    }
+
+    .animate-fade-in-right {
+        animation: fadeInRight 0.8s ease-out 0.5s forwards; /* Adjust delay for sequential appearance */
+        opacity: 0;
+    }
+    @keyframes scroll {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-50%);
+        }
+    }
+    .animate-scroll {
+        animation: scroll 30s linear infinite; /* Adjusted speed for smoother scroll */
+    }
+</style>
+{% endblock %}

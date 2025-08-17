@@ -43,7 +43,8 @@ class HeaderSignInForm(forms.Form):
             'class': 'form-input',
             'placeholder': 'Enter Email',
             'required': True,
-                                'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
+            '@focus': 'toggleCaptcha()',
+            'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
         }),
     max_length=50,
     )
@@ -54,7 +55,7 @@ class HeaderSignInForm(forms.Form):
             'class': 'form-input',
             'placeholder': 'Enter Password',
             'required': True,
-                                'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
+            'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
         }),
     max_length=50,
     )
@@ -81,7 +82,7 @@ class SignInForm(forms.Form):
             'placeholder': 'Enter Email',
             'required': True,
             'x-model': 'userEmail',
-                    'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
+            'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
         }),
         max_length=50,
     )
@@ -94,7 +95,7 @@ class SignInForm(forms.Form):
             'required': True,
             'x-model': 'userPassword',
             '@focus': 'toggleCaptcha()',
-                    'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
+            'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
         }),
         max_length=50,
     )
