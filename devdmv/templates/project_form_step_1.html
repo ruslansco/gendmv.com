@@ -9,87 +9,88 @@
 	x-transition:enter-start="opacity-0 translate-y-4 scale-95"
 	x-transition:enter-end="opacity-100 translate-y-0 scale-100">
 	
-	<!-- Modern Header Section -->
-	<div class="relative mb-8">
+	<!-- Modern Header Section - Mobile Responsive -->
+	<div class="relative mb-4 sm:mb-8">
 		<!-- Header Content -->
-		<div class="text-center max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-			<!-- Main Title -->
-			<h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+		<div class="text-center max-w-4xl mx-auto px-3 sm:px-6 lg:px-8">
+			<!-- Main Title - Mobile Responsive -->
+			<h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-2 sm:mb-4 leading-tight">
 				<span x-text="sectionTitle || 'General Information'"></span>
 			</h1>
 
-			<!-- Subtitle -->
+			<!-- Subtitle - Mobile Responsive -->
 			<p x-text="sectionSubTitle || 'Tell us about your organization and project goals'" 
-				class="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto leading-relaxed">
+				class="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto leading-relaxed px-2">
 			</p>
 		</div>
 	</div>
 
-	<!-- Modern Form Container -->
-	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-		<div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-			<div class="grid lg:grid-cols-2 min-h-[600px]">
-				<!-- Left Panel - Form Content -->
-				<div class="p-6 lg:p-8">
-					<!-- Search and Navigation Header -->
-					<div class="mb-6">
+	<!-- Modern Form Container - Mobile Responsive -->
+	<div class="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 mobile-form-container">
+		<div class="bg-white dark:bg-gray-900 rounded-xl sm:rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+			<div class="grid lg:grid-cols-2 min-h-[400px] sm:min-h-[600px] mobile-single-column">
+				<!-- Left Panel - Form Content - Mobile Responsive -->
+				<div class="p-3 sm:p-6 lg:p-8">
+					<!-- Search and Navigation Header - Mobile Responsive -->
+					<div class="mb-4 sm:mb-6">
 						<template x-if="organizationType">
 							<button
 								@click="clearSelectedOrganizationTypeDetails()"
 								type="button"
-								class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200">
-								<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+								class="inline-flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-md sm:rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200">
+								<svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
 									<path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
 								</svg>
-								Back to Categories
+								<span class="hidden xs:inline">Back to Categories</span>
+								<span class="xs:hidden">Back</span>
 							</button>
 						</template>
 						
-						<div class="mt-4" x-show="Object.keys(selectedOrganizationTypeDetails).length === 0">
+						<div class="mt-3 sm:mt-4" x-show="Object.keys(selectedOrganizationTypeDetails).length === 0">
 							<div class="relative">
 								<input
 									type="text"
 									placeholder="Search organization types..."
-									class="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200" />
-								<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-									<svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									class="w-full pl-8 sm:pl-10 pr-3 sm:pr-4 py-2.5 sm:py-3 text-sm sm:text-base border border-gray-300 dark:border-gray-600 rounded-md sm:rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200" />
+								<div class="absolute inset-y-0 left-0 pl-2 sm:pl-3 flex items-center pointer-events-none">
+									<svg class="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
 									</svg>
 								</div>
 							</div>
 						</div>
 					</div>
-					<!-- Organization Type Selection -->
+					<!-- Organization Type Selection - Mobile Responsive -->
 					<template x-if="Object.keys(selectedOrganizationTypeDetails).length === 0">
-						<div class="space-y-4 max-h-[500px] overflow-y-auto">
-							<h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+						<div class="space-y-3 sm:space-y-4 max-h-[400px] sm:max-h-[500px] overflow-y-auto">
+							<h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white mb-3 sm:mb-4">
 								Select Your Organization Type
 							</h2>
 							<template x-for="(item, index) in organizationTypeItems" :key="item.org_type">
 								<div
-									class="group cursor-pointer p-4 border border-gray-200 dark:border-gray-700 rounded-xl hover:border-indigo-300 dark:hover:border-indigo-600 hover:shadow-md transition-all duration-200"
+									class="group cursor-pointer p-3 sm:p-4 border border-gray-200 dark:border-gray-700 rounded-lg sm:rounded-xl hover:border-indigo-300 dark:hover:border-indigo-600 hover:shadow-md transition-all duration-200"
 									:class="{
 										'border-indigo-500 dark:border-indigo-400 bg-indigo-50 dark:bg-indigo-900/20': organizationType === item.org_type
 									}"
 									@click="selectOrganizationType(item)"
 								>
-									<div class="flex items-start gap-4">
-										<!-- Icon -->
-										<div class="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
-											<div x-html="item.icon" class="w-6 h-6 text-white"></div>
+									<div class="flex items-start gap-2 sm:gap-4">
+										<!-- Icon - Mobile Responsive -->
+										<div class="flex-shrink-0 w-8 h-8 sm:w-12 sm:h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+											<div x-html="item.icon" class="w-4 h-4 sm:w-6 sm:h-6 text-white"></div>
 										</div>
 										
-										<!-- Content -->
+										<!-- Content - Mobile Responsive -->
 										<div class="flex-1 min-w-0">
-											<h3 x-text="item.name" class="text-lg font-medium text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-200"></h3>
-											<p x-text="item.description" class="mt-1 text-sm text-gray-600 dark:text-gray-400 line-clamp-2"></p>
+											<h3 x-text="item.name" class="text-base sm:text-lg font-medium text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-200"></h3>
+											<p x-text="item.description" class="mt-1 text-xs sm:text-sm text-gray-600 dark:text-gray-400 line-clamp-2"></p>
 										</div>
 										
-										<!-- Selection Indicator -->
+										<!-- Selection Indicator - Mobile Responsive -->
 										<div class="flex-shrink-0">
-											<div class="w-6 h-6 rounded-full border-2 transition-all duration-200"
+											<div class="w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 transition-all duration-200"
 												 :class="organizationType === item.org_type ? 'border-indigo-500 bg-indigo-500' : 'border-gray-300 dark:border-gray-600'">
-												<svg x-show="organizationType === item.org_type" class="w-4 h-4 text-white m-0.5" fill="currentColor" viewBox="0 0 20 20">
+												<svg x-show="organizationType === item.org_type" class="w-3 h-3 sm:w-4 sm:h-4 text-white m-0.5" fill="currentColor" viewBox="0 0 20 20">
 													<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
 												</svg>
 											</div>
@@ -99,13 +100,13 @@
 							</template>
 						</div>
 					</template>
-					<!-- Form Fields -->
+					<!-- Form Fields - Mobile Responsive -->
 					<template x-if="Object.keys(selectedOrganizationTypeDetails).length > 0">
-						<div class="space-y-6 max-h-[500px] overflow-y-auto">
+						<div class="space-y-4 sm:space-y-6 max-h-[400px] sm:max-h-[500px] overflow-y-auto">
 							
-							<!-- Organization Type Field -->
-							<div class="space-y-2">
-								<label class="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
+							<!-- Organization Type Field - Mobile Responsive -->
+							<div class="space-y-1 sm:space-y-2">
+								<label class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium text-gray-900 dark:text-white">
 									<span class="text-red-500 text-xs">*</span>
 									Primary Sector of Your Organization
 								</label>
@@ -115,20 +116,20 @@
 										type="text" 
 										readonly 
 										disabled
-										class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white cursor-not-allowed"
+										class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md sm:rounded-lg text-gray-900 dark:text-white cursor-not-allowed text-sm sm:text-base py-2 sm:py-2.5 px-3 sm:px-4"
 									/>
-									<div class="absolute inset-y-0 right-0 flex items-center pr-3">
-										<svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+									<div class="absolute inset-y-0 right-0 flex items-center pr-2 sm:pr-3">
+										<svg class="w-4 h-4 sm:w-5 sm:h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
 											<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
 										</svg>
 									</div>
 								</div>
-								<p class="text-sm text-green-600 dark:text-green-400">✓ Looks great!</p>
+								<p class="text-xs sm:text-sm text-green-600 dark:text-green-400">✓ Looks great!</p>
 							</div>
 
-							<!-- Project Goal Field -->
-							<div class="space-y-2">
-								<label class="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
+							<!-- Project Goal Field - Mobile Responsive -->
+							<div class="space-y-1 sm:space-y-2">
+								<label class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium text-gray-900 dark:text-white">
 									<span class="text-red-500 text-xs">*</span>
 									What is the main challenge or goal this project aims to address?
 								</label>
@@ -137,7 +138,7 @@
 									name="goal"
 									x-model="projectGoalSlug"
 									@change="selectProjectGoal($event); $store.projectFormStore.clearFieldError($el)"
-									class="w-full text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+									class="w-full text-sm sm:text-base border border-gray-300 dark:border-gray-600 rounded-md sm:rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 py-2 sm:py-2.5 px-3 sm:px-4"
 								>
 									<option value="">Select a project goal...</option>
 									<template x-for="item in projectGoalItems" :key="item.challenge_type">
@@ -145,13 +146,13 @@
 									</template>
 								</select>
 								<template x-if="projectGoalSlug">
-									<p class="text-sm text-green-600 dark:text-green-400">✓ Great choice!</p>
+									<p class="text-xs sm:text-sm text-green-600 dark:text-green-400">✓ Great choice!</p>
 								</template>
 							</div>
 
-							<!-- Project Description Field -->
-							<div class="space-y-2">
-								<label class="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
+							<!-- Project Description Field - Mobile Responsive -->
+							<div class="space-y-1 sm:space-y-2">
+								<label class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium text-gray-900 dark:text-white">
 									<span class="text-red-500 text-xs">*</span>
 									Brief Project Background / Challenge
 								</label>
@@ -161,91 +162,91 @@
 										@input="updateFormData(); $store.projectFormStore.clearFieldError($el)" 
 										id="project_description" 
 										name="description" 
-										rows="4" 
+										rows="3" 
 										placeholder="In 2-4 sentences, please describe the specific problem or opportunity this solution is designed to address..."
-										class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 resize-none"
+										class="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-base border border-gray-300 dark:border-gray-600 rounded-md sm:rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-0 focus:border-transparent transition-all duration-200 resize-none"
 										:class="{'border-green-500 dark:border-green-400': projectDescription.length > 0}"
 									></textarea>
-									<div class="absolute bottom-3 right-3" x-show="projectDescription.length > 0">
-										<svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+									<div class="absolute bottom-2 sm:bottom-3 right-2 sm:right-3" x-show="projectDescription.length > 0">
+										<svg class="w-4 h-4 sm:w-5 sm:h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
 											<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
 										</svg>
 									</div>
 								</div>
 								<template x-if="projectDescription.length > 0">
-									<p class="text-sm text-green-600 dark:text-green-400">✓ Awesome, let's dive deeper!</p>
+									<p class="text-xs sm:text-sm text-green-600 dark:text-green-400">✓ Awesome, let's dive deeper!</p>
 								</template>
 								<template x-if="projectDescription.length === 0">
-									<p class="text-sm text-gray-500 dark:text-gray-400">Please provide a brief description of your project background.</p>
+									<p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Please provide a brief description of your project background.</p>
 								</template>
 							</div>
 
 						</div>
 					</template>
 				</div>
-				<!-- Right Panel - Visual Content -->
-				<div class="relative bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-gray-800 dark:via-gray-900 dark:to-gray-800 p-6 lg:p-8 flex items-center justify-center">
+				<!-- Right Panel - Visual Content - Mobile Responsive -->
+				<div class="relative bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-gray-800 dark:via-gray-900 dark:to-gray-800 p-4 sm:p-6 lg:p-8 flex items-center justify-center">
 					
-					<!-- Default State -->
+					<!-- Default State - Mobile Responsive -->
 					<template x-if="Object.keys(selectedOrganizationTypeDetails).length === 0">
-						<div class="text-center max-w-md">
-							<div class="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center">
-								<svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<div class="text-center max-w-md px-2">
+							<div class="w-16 h-16 sm:w-24 sm:h-24 mx-auto mb-4 sm:mb-6 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl sm:rounded-2xl flex items-center justify-center">
+								<svg class="w-8 h-8 sm:w-12 sm:h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
 								</svg>
 							</div>
-							<h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+							<h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4">
 								DevDMV Strategic Systems
 							</h3>
-							<p class="text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
+							<p class="text-sm sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
 								We craft secure, custom web applications that empower D.C.'s government, nonprofit, and association leaders.
 							</p>
-							<div class="mt-8 space-y-3">
-								<div class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-									<div class="w-2 h-2 bg-green-500 rounded-full"></div>
+							<div class="mt-4 sm:mt-8 space-y-2 sm:space-y-3">
+								<div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+									<div class="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-green-500 rounded-full"></div>
 									Secure & Compliant Solutions
 								</div>
-								<div class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-									<div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+								<div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+									<div class="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-500 rounded-full"></div>
 									Custom Development
 								</div>
-								<div class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-									<div class="w-2 h-2 bg-purple-500 rounded-full"></div>
+								<div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+									<div class="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-purple-500 rounded-full"></div>
 									D.C. Metro Expertise
 								</div>
 							</div>
 						</div>
 					</template>
 
-					<!-- Selected Organization State -->
+					<!-- Selected Organization State - Mobile Responsive -->
 					<template x-if="Object.keys(selectedOrganizationTypeDetails).length > 0">
-						<div class="text-center max-w-md">
-							<div class="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center">
-								<svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<div class="text-center max-w-md px-2">
+							<div class="w-16 h-16 sm:w-24 sm:h-24 mx-auto mb-4 sm:mb-6 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl sm:rounded-2xl flex items-center justify-center">
+								<svg class="w-8 h-8 sm:w-12 sm:h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
 								</svg>
 							</div>
 							<h3 x-text="selectedOrganizationTypeDetails.title || 'Organization Selected'" 
-								class="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+								class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4">
 							</h3>
 							<p x-text="selectedOrganizationTypeDetails.description || 'Great choice! Please fill out the form details to continue.'" 
-							   class="text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
+							   class="text-sm sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
 							</p>
-							<div class="mt-8 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-								<div class="flex items-center gap-2 text-green-700 dark:text-green-400">
-									<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+							<div class="mt-4 sm:mt-8 p-3 sm:p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+								<div class="flex items-center gap-1 sm:gap-2 text-green-700 dark:text-green-400">
+									<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 20 20">
 										<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
 									</svg>
-									<span class="text-sm font-medium">Ready to proceed</span>
+									<span class="text-xs sm:text-sm font-medium">Ready to proceed</span>
 								</div>
 							</div>
 						</div>
 					</template>
 
-					<!-- Background Decoration -->
+					<!-- Background Decoration - Mobile Responsive -->
 					<div class="absolute inset-0 pointer-events-none overflow-hidden">
-						<div class="absolute -top-4 -right-4 w-24 h-24 bg-gradient-to-br from-indigo-200 to-purple-200 dark:from-indigo-800 dark:to-purple-800 rounded-full opacity-20"></div>
-						<div class="absolute -bottom-8 -left-8 w-32 h-32 bg-gradient-to-tr from-cyan-200 to-blue-200 dark:from-cyan-800 dark:to-blue-800 rounded-full opacity-20"></div>
+						<div class="absolute -top-2 sm:-top-4 -right-2 sm:-right-4 w-16 h-16 sm:w-24 sm:h-24 bg-gradient-to-br from-indigo-200 to-purple-200 dark:from-indigo-800 dark:to-purple-800 rounded-full opacity-20"></div>
+						<div class="absolute -bottom-4 sm:-bottom-8 -left-4 sm:-left-8 w-20 h-20 sm:w-32 sm:h-32 bg-gradient-to-tr from-cyan-200 to-blue-200 dark:from-cyan-800 dark:to-blue-800 rounded-full opacity-20"></div>
 					</div>
 				</div>
 			</div>

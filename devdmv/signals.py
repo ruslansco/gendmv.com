@@ -222,23 +222,23 @@ def log_user_ip(sender, user, request, **kwargs):
             )
             
             # Send security alert for new IP addresses
-            if EMAIL_SERVICE_AVAILABLE and getattr(settings, 'SEND_LOGIN_ALERTS', True):
-                try:
-                    send_security_alert(
-                        user,
-                        'login_success',
-                        {
-                            'ip_address': ip_address,
-                            'location': f"{ip_record.city}, {ip_record.state}" if ip_record.city else "Unknown",
-                            'device_info': parse_user_agent(user_agent),
-                            'browser_info': parse_user_agent(user_agent),
-                            'os_info': parse_user_agent(user_agent),
-                            'event_time': timezone.now(),
-                        }
-                    )
-                    logger.info(f"Security alert sent for new login from {ip_address}")
-                except Exception as e:
-                    logger.error(f"Failed to send security alert: {str(e)}")
+            #if EMAIL_SERVICE_AVAILABLE and getattr(settings, 'SEND_LOGIN_ALERTS', True):
+            #    try:
+            #        send_security_alert(
+            #            user,
+            #            'login_success',
+            #            {
+            #                'ip_address': ip_address,
+            #                'location': f"{ip_record.city}, {ip_record.state}" if ip_record.city else "Unknown",
+            #                'device_info': parse_user_agent(user_agent),
+            #                'browser_info': parse_user_agent(user_agent),
+            #                'os_info': parse_user_agent(user_agent),
+            #                'event_time': timezone.now(),
+            #            }
+            #        )
+            #        logger.info(f"Security alert sent for new login from {ip_address}")
+            #    except Exception as e:
+           #         logger.error(f"Failed to send security alert: {str(e)}")
 
             # Create notification for new location sign-in
             if ip_record.city and ip_record.country:  # Only notify if location data exists

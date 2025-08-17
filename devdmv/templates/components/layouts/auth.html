@@ -94,7 +94,10 @@
             isProduction: '{{ is_production }}',
             showCaptcha: false,
             captchaVerified: this.isProduction == 'True' ? false : true,
-            
+            init() {
+                // Check if the environment is production and set the captcha visibility accordingly
+                this.toggleCaptcha();
+            },
             // Initializes the CAPTCHA visibility based on the environment
             toggleCaptcha() {
                 if (!this.showCaptcha && this.isProduction == 'True') {

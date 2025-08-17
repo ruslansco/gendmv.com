@@ -373,10 +373,10 @@ class GoogleLoginApi(View):
         
         user, created = User.objects.get_or_create(email=user_email)
         if created:
-            user.first_name = user_info['given_name']
-            user.last_name = user_info['family_name']
-            user.full_name = user_info['name']
-            user.profile_picture = user_info['profile_picture']
+            user.first_name = user_info['given_name'] if user_info.get('given_name') else None
+            user.last_name = user_info['family_name'] if user_info.get('family_name') else None
+            user.full_name = user_info['name'] if user_info.get('name') else None
+            user.profile_picture = user_info['profile_picture'] if user_info.get('profile_picture') else None
             #user.is_email_verified = user_info['email_verified']
             user.username = utils.generate_username(user_info['given_name'], user_info['family_name'])
             user.save()

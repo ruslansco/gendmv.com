@@ -80,7 +80,7 @@ def send_verification_email(user_email, user_full_name, uid, token, domain):
     mail_subject = 'Activate your account'
 
     # Render the HTML content for the email
-    html_content = render_to_string('emails/verification_email.html', {
+    html_content = render_to_string('emails/email_verification.html', {
         'user_full_name': user_full_name,
         'domain': domain,
         'uid': uid,
