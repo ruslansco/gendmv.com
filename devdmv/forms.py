@@ -254,6 +254,49 @@ class VerificationForm(forms.Form):
         }),
         max_length=64,  # Adjust the length based on your token's length
     )
+
+
+class PasswordResetNewPasswordForm(forms.Form):
+    """Password reset form without captcha validation since user already validated via email token"""
+    new_password = forms.CharField(
+        label='New Password',
+        widget=forms.PasswordInput(attrs={
+            'id': 'new_password', 
+            'class': 'form-input placeholder:text-white-dark',
+            'placeholder': 'Enter new password',
+            'required': True,
+        }),
+        max_length=50,
+    )
+    confirm_password = forms.CharField(
+        label='Confirm Password',
+        widget=forms.PasswordInput(attrs={
+            'id': 'confirm_password', 
+            'class': 'form-input placeholder:text-white-dark', 
+            'placeholder': 'Confirm new password',
+            'required': True,
+        }),
+        max_length=50,
+    )
+
+    def clean_new_password(self):
+        new_password = self.cleaned_data.get('new_password')
+        try:
+            validate_password(new_password)
+        except ValidationError as e:
+            raise forms.ValidationError(e.messages)
+        return new_password
+
+    def clean(self):
+        cleaned_data = super().clean()
+        new_password = cleaned_data.get("new_password")
+        confirm_password = cleaned_data.get("confirm_password")
+
+        if new_password and confirm_password and new_password != confirm_password:
+            self.add_error('confirm_password', "Passwords do not match.")
+        
+        # No captcha validation for password reset
+        return cleaned_data
     
 
 class EditUserForm(forms.ModelForm):

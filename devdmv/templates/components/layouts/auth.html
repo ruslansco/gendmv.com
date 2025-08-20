@@ -133,6 +133,21 @@
             
             // Smart captcha visibility determination
             determineCaptchaVisibility() {
+                const currentPage = window.location.pathname;
+                
+                // Skip captcha on localhost unless explicitly required by backend
+                if (this.isLocalHost === 'True') {
+                    console.log('Running on localhost - skipping captcha by default');
+                    this.captchaVerified = true;
+                    
+                    // Only show if backend explicitly requires it or testing
+                    if (this.captchaRequired || localStorage.getItem('test_captcha') === 'true') {
+                        this.showCaptcha = true;
+                        this.captchaVerified = false;
+                    }
+                    return;
+                }
+                
                 // Always check backend requirement first
                 if (this.captchaRequired) {
                     this.showCaptcha = true;
@@ -140,13 +155,16 @@
                     return;
                 }
                 
-                // Fallback to client-side logic for additional security
+                // Always show captcha on signup pages for better UX (prevents form data loss) - but only in production
+                if (currentPage.includes('signup') && this.isProduction === 'True') {
+                    this.showCaptcha = true;
+                    this.captchaVerified = false;
+                    return;
+                }
+                
+                // For signin pages, use smart logic based on attempts
                 if (this.isProduction === 'True') {
-                    const currentPage = window.location.pathname;
-                    
-                    if (this.failedAttempts >= 2 || 
-                        this.suspiciousActivity || 
-                        (currentPage.includes('signup') && this.failedAttempts >= 1)) {
+                    if (this.failedAttempts >= 2 || this.suspiciousActivity) {
                         this.showCaptcha = true;
                         this.captchaVerified = false;
                     } else {

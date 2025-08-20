@@ -252,19 +252,8 @@
                                     <div x-show="showCaptcha" x-transition class="space-y-3">
                                         <div class="flex justify-center items-center">
                                             <div class="p-3 sm:p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 backdrop-blur-sm shadow-sm">
-                                                <!-- Captcha Loading State -->
-                                                <div x-show="!captchaLoaded" class="flex items-center justify-center p-4">
-                                                    <div class="flex items-center space-x-2 text-gray-500 dark:text-gray-400">
-                                                        <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
-                                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                                        </svg>
-                                                        <span class="text-sm">Loading security verification...</span>
-                                                    </div>
-                                                </div>
-                                                
-                                                <!-- Captcha Container -->
-                                                <div x-show="captchaLoaded" class="g-recaptcha" 
+                                                <!-- Captcha Container (Always Visible) -->
+                                                <div class="g-recaptcha" 
                                                      data-sitekey="{{google_captcha_site_key}}" 
                                                      data-callback="markCaptchaVerified" 
                                                      data-expired-callback="onCaptchaExpired"
@@ -453,6 +442,17 @@
                 return !emailPattern.test(this.userEmail);
             },
 
+            // Get security validation status from captcha component
+            get isSecurityValid() {
+                // Find the captcha component on the page
+                const captchaElement = document.querySelector('[x-data*="captcha"]');
+                if (captchaElement && captchaElement._x_dataStack && captchaElement._x_dataStack[0]) {
+                    return captchaElement._x_dataStack[0].isSecurityValid;
+                }
+                // Fallback - if no captcha component found, assume valid
+                return true;
+            },
+
             // Validation Methods
             isCustomText(value) {
                 if (value === 'user_email') {
@@ -517,11 +517,31 @@
                         throw new Error('Please complete the security verification.');
                     }
                     
-                    // Simulate API delay for UX demonstration
-                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    // Submit the actual form to Django backend
+                    const form = document.querySelector('form');
+                    const formData = new FormData(form);
                     
-                    // Submit the actual form
-                    document.querySelector('form').submit();
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        // If AJAX request succeeds, redirect or handle success
+                        const responseText = await response.text();
+                        if (response.redirected || responseText.includes('success')) {
+                            window.location.href = response.url || '/dashboard/';
+                        } else {
+                            // If no redirect, submit the form traditionally
+                            form.submit();
+                        }
+                    } else {
+                        // If AJAX fails, fall back to traditional form submission
+                        form.submit();
+                    }
                 } catch (error) {
                     console.error('Form submission error:', error);
                     this.isSubmitting = false;
@@ -531,6 +551,14 @@
                     
                     // Show error notification
                     alert(error.message || 'An error occurred during sign in. Please try again.');
+                }
+            },
+
+            // Track failed attempt by calling captcha component method
+            trackFailedAttempt() {
+                const captchaElement = document.querySelector('[x-data*="captcha"]');
+                if (captchaElement && captchaElement._x_dataStack && captchaElement._x_dataStack[0] && captchaElement._x_dataStack[0].trackFailedAttempt) {
+                    captchaElement._x_dataStack[0].trackFailedAttempt();
                 }
             },
 

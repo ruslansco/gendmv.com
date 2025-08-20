@@ -2,6 +2,7 @@ from django import forms
 from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse, HttpResponseRedirect, HttpResponseServerError, StreamingHttpResponse, HttpResponseBadRequest
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 from django.core.serializers.json import DjangoJSONEncoder  
 from django.core.exceptions import ValidationError, PermissionDenied
@@ -24,7 +25,7 @@ from django.db import transaction
 
 from devdmv.choices import CATEGORY_CHOICES, ESTIMATED_BUDGET_CHOICES, WEB_PLATFORM_CHOICES, INDUSTRY_CHOICES, ORGANIZATION_TYPE_CHOICES, PROJECT_TYPE_CHOICES, MAIN_CHALLENGE_CHOICES
 from devdmv.models import User, IPAddress, Notification, Chat, Message, UserSubscription, ProjectType, Project, TemplateCategory, Template, ProjectFeature, DomainPricing, ProjectFeatureSelection, ServerConfig, Email, SupportTicket, SupportTicketResponse, PaymentTransaction, SUPPORT_TICKET_CATEGORY_CHOICES, SUPPORT_TICKET_PRIORITY_CHOICES, SUPPORT_TICKET_STATUS_CHOICES
-from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, ProjectForm, UserProfileImageForm, VerificationForm, PasswordResetForm, NewPasswordForm, SubscriptionForm, Step1Form, Step2Form, Step3Form, Step4Form, Step5Form, SupportTicketForm
+from devdmv.forms import EditUserForm, UserUsernameForm, UserSocialMediaForm, SignUpForm, SignInForm, HeaderSignInForm, ProjectForm, UserProfileImageForm, VerificationForm, PasswordResetForm, NewPasswordForm, PasswordResetNewPasswordForm, SubscriptionForm, Step1Form, Step2Form, Step3Form, Step4Form, Step5Form, SupportTicketForm
 from devdmv.signals import user_signed_in
 from decimal import Decimal
 import json
@@ -394,17 +395,6 @@ class GoogleLoginApi(View):
         
         
 def auth_signup(request):
-    # Security tracking for captcha requirement
-    session_attempts = request.session.get('signup_attempts', 0)
-    client_ip = utils.get_client_ip(request)
-    
-    # Determine if captcha is required
-    require_captcha = (
-        not settings.DEBUG and 
-        (session_attempts >= 1 or 
-         cache.get(f'failed_signup_{client_ip}', 0) >= 2)
-    )
-    
     if request.method == 'POST':
         form = SignUpForm(request.POST)
         if form.is_valid():
@@ -432,20 +422,49 @@ def auth_signup(request):
                 send_verification_email.delay(user.email, user.full_name, uid, token, current_site.domain)
                 
                 # Reset security tracking on successful signup
+                client_ip = utils.get_client_ip(request)
                 request.session.pop('signup_attempts', None)
                 cache.delete(f'failed_signup_{client_ip}')
                 
                 login(request, user)
                 messages.success(request, 'Your account has been successfully created.')
+                
+                # Handle AJAX requests
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return JsonResponse({
+                        'success': True,
+                        'message': 'Your account has been successfully created.',
+                        'redirect_url': reverse('devdmv:index')
+                    })
+                
                 return redirect('devdmv:index')
             else:
                 messages.error(request, 'User creation failed. Please try again.')
+                
+                # Handle AJAX requests
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return JsonResponse({
+                        'success': False,
+                        'message': 'User creation failed. Please try again.',
+                        'errors': {'__all__': ['User creation failed. Please try again.']}
+                    })
+                
                 return redirect('devdmv:auth_signup')
         else:
             # Track failed attempts
-            request.session['signup_attempts'] = session_attempts + 1
+            client_ip = utils.get_client_ip(request)
+            session_attempts = request.session.get('signup_attempts', 0) + 1
+            request.session['signup_attempts'] = session_attempts
             failed_attempts = cache.get(f'failed_signup_{client_ip}', 0) + 1
             cache.set(f'failed_signup_{client_ip}', failed_attempts, 3600)  # 1 hour
+            
+            # Handle AJAX requests
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': False,
+                    'message': 'Please correct the errors below.',
+                    'errors': form.errors
+                })
             
             for error in form.errors.values():
                 messages.error(request, error)
@@ -454,8 +473,6 @@ def auth_signup(request):
     
     context = {
         'sign_up_form': form,
-        'require_captcha': require_captcha,
-        'signup_attempts': session_attempts
     }
     return render(request, 'auth/signup.html', context)
 
@@ -463,17 +480,6 @@ def auth_signup(request):
 def auth_signin(request):
     if request.user.is_authenticated:
         return redirect('devdmv:index')
-    
-    # Security tracking for captcha requirement
-    session_attempts = request.session.get('signin_attempts', 0)
-    client_ip = utils.get_client_ip(request)
-    
-    # Determine if captcha is required
-    require_captcha = (
-        not settings.DEBUG and 
-        (session_attempts >= 2 or 
-         cache.get(f'failed_signin_{client_ip}', 0) >= 3)
-    )
     
     if request.method == 'POST':
         form = SignInForm(request.POST)
@@ -485,40 +491,80 @@ def auth_signin(request):
                 user = authenticate(request, username=user.username, password=password)
                 if user:
                     # Reset security tracking on successful login
+                    client_ip = utils.get_client_ip(request)
                     request.session.pop('signin_attempts', None)
                     cache.delete(f'failed_signin_{client_ip}')
                     
                     login(request, user)
                     user_signed_in.send(sender=None, user=user, request=request)  # Trigger custom signal
                     messages.success(request, "Successfully signed in")
+                    
+                    # Handle AJAX requests
+                    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                        return JsonResponse({
+                            'success': True,
+                            'message': 'Successfully signed in',
+                            'redirect_url': reverse('devdmv:index')
+                        })
+                    
                     return redirect('devdmv:index')
                 else:
                     # Track failed attempts
-                    request.session['signin_attempts'] = session_attempts + 1
+                    client_ip = utils.get_client_ip(request)
+                    session_attempts = request.session.get('signin_attempts', 0) + 1
+                    request.session['signin_attempts'] = session_attempts
                     failed_attempts = cache.get(f'failed_signin_{client_ip}', 0) + 1
                     cache.set(f'failed_signin_{client_ip}', failed_attempts, 3600)  # 1 hour
                     
                     messages.error(request, "Invalid credentials.")
+                    
+                    # Handle AJAX requests
+                    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                        return JsonResponse({
+                            'success': False,
+                            'message': 'Invalid credentials.',
+                            'errors': {'__all__': ['Invalid credentials.']}
+                        })
+                    
                     return redirect('devdmv:auth_signin')
             except User.DoesNotExist:
                 # Track failed attempts
-                request.session['signin_attempts'] = session_attempts + 1
+                client_ip = utils.get_client_ip(request)
+                session_attempts = request.session.get('signin_attempts', 0) + 1
+                request.session['signin_attempts'] = session_attempts
                 failed_attempts = cache.get(f'failed_signin_{client_ip}', 0) + 1
                 cache.set(f'failed_signin_{client_ip}', failed_attempts, 3600)  # 1 hour
                 
                 messages.error(request, "Invalid credentials.")
+                
+                # Handle AJAX requests
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return JsonResponse({
+                        'success': False,
+                        'message': 'Invalid credentials.',
+                        'errors': {'__all__': ['Invalid credentials.']}
+                    })
+                
                 return redirect('devdmv:auth_signin')
         else:
             # Track failed attempts for form validation errors
-            request.session['signin_attempts'] = session_attempts + 1
+            session_attempts = request.session.get('signin_attempts', 0) + 1
+            request.session['signin_attempts'] = session_attempts
+            
+            # Handle AJAX requests
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': False,
+                    'message': 'Please correct the errors below.',
+                    'errors': form.errors
+                })
+            
             messages.error(request, form.errors.as_text())
     else:
         form = SignInForm()
     
     context = {
         'sign_in_form': form,
-        'require_captcha': require_captcha,
-        'signin_attempts': session_attempts
     }
     return render(request, 'auth/signin.html', context)
 
@@ -542,23 +588,62 @@ def auth_recover_account(request):
                 if user.is_email_verified:  
                     send_password_reset_email.delay(user.email, user.full_name, uid, token, current_site.domain)
                     messages.success(request, 'A password reset link has been sent to your email address.')
+                    
+                    # Handle AJAX requests
+                    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                        return JsonResponse({
+                            'success': True,
+                            'message': 'A password reset link has been sent to your email address.',
+                            'redirect_url': reverse('devdmv:auth_signin')
+                        })
+                    
                     return redirect('devdmv:auth_signin')
                 else:
                     send_verification_email.delay(user.email, user.full_name, uid, token, current_site.domain)
                     password_reset_form = PasswordResetForm()
                     messages.error(request, 'Account recovery failed. Please confirm your email by clicking the verification link sent to your inbox.')
+                    
+                    # Handle AJAX requests
+                    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                        return JsonResponse({
+                            'success': False,
+                            'message': 'Account recovery failed. Please confirm your email by clicking the verification link sent to your inbox.',
+                            'redirect_url': reverse('devdmv:auth_signin')
+                        })
+                    
                     return redirect('devdmv:auth_signin')
                 
             except User.DoesNotExist:
                 messages.error(request, 'Unable to recover account. Please check your email and try again.')
+                
+                # Handle AJAX requests
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return JsonResponse({
+                        'success': False,
+                        'message': 'Unable to recover account. Please check your email and try again.',
+                        'errors': {'email': ['Unable to recover account. Please check your email and try again.']}
+                    })
+                
                 return redirect('devdmv:auth_recover_account')
         else:
+            # Handle AJAX requests
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': False,
+                    'message': 'Please correct the errors below.',
+                    'errors': password_reset_form.errors
+                })
+            
             for error in password_reset_form.errors.values():
                 messages.error(request, error)
             return redirect('devdmv:auth_recover_account')
     else:
         password_reset_form = PasswordResetForm()
-    return render(request, 'auth/recover.html', {'password_reset_form': password_reset_form})
+    
+    context = {
+        'password_reset_form': password_reset_form
+    }
+    return render(request, 'auth/recover.html', context)
 
 def generate_email_verification(request):
     """Generate an email verification for the user's email using the token."""
@@ -2339,7 +2424,7 @@ def update_user_password(request, user_uuid, token):
 
     if user is not None and default_token_generator.check_token(user, token):
         if request.method == 'POST':
-            new_password_form = NewPasswordForm(request.POST)
+            new_password_form = PasswordResetNewPasswordForm(request.POST)
             if new_password_form.is_valid():
                 new_password = new_password_form.cleaned_data['new_password']
                 user.set_password(new_password)  # Set the new password
@@ -2349,7 +2434,7 @@ def update_user_password(request, user_uuid, token):
                 
                 # Optional: To keep the user’s session active if already logged in
                 # update_session_auth_hash(request, user)
-                messages.success(request, 'Your password has been reset successfully.')
+                messages.success(request, 'Your password has been reset successfully. You can now sign in with your new password.')
                 
                 # Optional: Automatically log the user in after password reset
                 # login(request, user)
@@ -2358,14 +2443,24 @@ def update_user_password(request, user_uuid, token):
             else:
                 messages.error(request, 'Please correct the errors and try again.')
         else:
-            new_password_form = NewPasswordForm()
+            new_password_form = PasswordResetNewPasswordForm()
         return render(request, 'auth/set_password.html', {
             'new_password_form': new_password_form,
             'token': token,
             'user_uuid': user_uuid
         })
     else:
-        messages.error(request, 'The reset link is invalid or has expired.')
+        error_message = 'The reset link is invalid or has expired. Please request a new password reset.'
+        
+        # Handle AJAX requests for invalid tokens
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return JsonResponse({
+                'success': False,
+                'message': error_message,
+                'redirect_url': reverse('devdmv:auth_recover_account')
+            }, status=400)
+        
+        messages.error(request, error_message)
         return redirect('devdmv:auth_recover_account')
     
     
