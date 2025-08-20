@@ -44,6 +44,8 @@ def google_analytics_context_processor(request):
     """
     Returns analytics and CAPTCHA keys, and checks if the environment is localhost.
     """
+    from django.core.cache import cache
+    from . import utils
 
     current_site = get_current_site(request)
     hostname = current_site.domain
@@ -55,11 +57,30 @@ def google_analytics_context_processor(request):
     # Checking against a production domain or environment variable
     production_domains = ['devdmv.com']
     is_production = hostname in production_domains
+    
+    # Security tracking for captcha requirement
+    client_ip = utils.get_client_ip(request)
+    current_path = request.path
+    
+    # Determine captcha requirements based on current page and security tracking
+    captcha_required = False
+    if not settings.DEBUG:
+        if 'signin' in current_path:
+            session_attempts = request.session.get('signin_attempts', 0)
+            ip_attempts = cache.get(f'failed_signin_{client_ip}', 0)
+            captcha_required = session_attempts >= 2 or ip_attempts >= 3
+        elif 'signup' in current_path:
+            session_attempts = request.session.get('signup_attempts', 0)
+            ip_attempts = cache.get(f'failed_signup_{client_ip}', 0)
+            captcha_required = session_attempts >= 1 or ip_attempts >= 2
+    
     return {
         'google_captcha_site_key': settings.GOOGLE_RECAPTCHA_SITE_KEY if not settings.DEBUG and settings.GOOGLE_RECAPTCHA_SITE_KEY else None,
         'google_maps_site_key': settings.GOOGLE_MAPS_API_KEY,
         'is_localhost': is_localhost,
         'is_production': is_production,
+        'captcha_required': captcha_required,
+        'client_ip_hash': hash(client_ip) if client_ip else None,  # For debugging without exposing real IP
     }
     
 ################ RETIRED CODE #################

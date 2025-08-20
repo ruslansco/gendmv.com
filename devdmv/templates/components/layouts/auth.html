@@ -89,24 +89,181 @@
 
 <script>
     document.addEventListener("alpine:init", () => {
+        // Enhanced Global Captcha Management System
         Alpine.data('captcha', () => ({
             isLocalHost: '{{ is_localhost }}',
             isProduction: '{{ is_production }}',
+            captchaRequired: {% if captcha_required %}true{% else %}false{% endif %},
             showCaptcha: false,
-            captchaVerified: this.isProduction == 'True' ? false : true,
+            captchaVerified: false,
+            captchaLoaded: false,
+            captchaError: false,
+            captchaTheme: 'light',
+            
+            // Security tracking
+            failedAttempts: 0,
+            suspiciousActivity: false,
+            lastAttemptTime: null,
+            
             init() {
-                // Check if the environment is production and set the captcha visibility accordingly
-                this.toggleCaptcha();
+                console.log('Enhanced Captcha System Initialized');
+                console.log('Backend captcha required:', this.captchaRequired);
+                this.initializeSecurityTracking();
+                this.determineCaptchaVisibility();
+                this.setupThemeWatcher();
+                this.setupCaptchaLoadWatcher();
             },
-            // Initializes the CAPTCHA visibility based on the environment
-            toggleCaptcha() {
-                if (!this.showCaptcha && this.isProduction == 'True') {
-                    this.showCaptcha = true;
+            
+            // Initialize security tracking from localStorage
+            initializeSecurityTracking() {
+                const currentPage = window.location.pathname;
+                const storageKey = currentPage.includes('signin') ? 'signin_attempts' : 'signup_attempts';
+                
+                this.failedAttempts = parseInt(localStorage.getItem(storageKey) || '0');
+                this.lastAttemptTime = localStorage.getItem(`${storageKey}_time`);
+                
+                // Check for rapid successive attempts (potential bot behavior)
+                if (this.lastAttemptTime) {
+                    const timeDiff = Date.now() - parseInt(this.lastAttemptTime);
+                    if (timeDiff < 30000 && this.failedAttempts > 0) { // Less than 30 seconds
+                        this.suspiciousActivity = true;
+                    }
                 }
             },
+            
+            // Smart captcha visibility determination
+            determineCaptchaVisibility() {
+                // Always check backend requirement first
+                if (this.captchaRequired) {
+                    this.showCaptcha = true;
+                    this.captchaVerified = false;
+                    return;
+                }
+                
+                // Fallback to client-side logic for additional security
+                if (this.isProduction === 'True') {
+                    const currentPage = window.location.pathname;
+                    
+                    if (this.failedAttempts >= 2 || 
+                        this.suspiciousActivity || 
+                        (currentPage.includes('signup') && this.failedAttempts >= 1)) {
+                        this.showCaptcha = true;
+                        this.captchaVerified = false;
+                    } else {
+                        this.captchaVerified = true;
+                    }
+                } else {
+                    // In development, only show if explicitly testing
+                    this.captchaVerified = true;
+                    const testCaptcha = localStorage.getItem('test_captcha');
+                    if (testCaptcha === 'true') {
+                        this.showCaptcha = true;
+                        this.captchaVerified = false;
+                    }
+                }
+            },
+            
+            // Setup theme watcher for captcha
+            setupThemeWatcher() {
+                const updateCaptchaTheme = () => {
+                    this.captchaTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+                    this.reloadCaptcha();
+                };
+                
+                // Watch for theme changes
+                const observer = new MutationObserver((mutations) => {
+                    mutations.forEach((mutation) => {
+                        if (mutation.attributeName === 'class') {
+                            updateCaptchaTheme();
+                        }
+                    });
+                });
+                
+                observer.observe(document.documentElement, {
+                    attributes: true,
+                    attributeFilter: ['class']
+                });
+                
+                updateCaptchaTheme();
+            },
+            
+            // Setup captcha load watcher
+            setupCaptchaLoadWatcher() {
+                // Wait for reCAPTCHA to load
+                const checkCaptchaLoad = () => {
+                    if (typeof grecaptcha !== 'undefined') {
+                        this.captchaLoaded = true;
+                        grecaptcha.ready(() => {
+                            console.log('reCAPTCHA is ready');
+                        });
+                    } else {
+                        setTimeout(checkCaptchaLoad, 100);
+                    }
+                };
+                
+                if (this.showCaptcha) {
+                    checkCaptchaLoad();
+                }
+            },
+            
+            // Reload captcha with current theme
+            reloadCaptcha() {
+                if (this.captchaLoaded && this.showCaptcha) {
+                    const captchaElement = document.querySelector('.g-recaptcha');
+                    if (captchaElement && typeof grecaptcha !== 'undefined') {
+                        grecaptcha.reset();
+                    }
+                }
+            },
+            
+            // Mark captcha as verified
             markCaptchaVerified() {
                 this.captchaVerified = true;
+                this.captchaError = false;
+                console.log('Captcha verified successfully');
             },
+            
+            // Handle captcha error
+            handleCaptchaError() {
+                this.captchaError = true;
+                this.captchaVerified = false;
+                console.log('Captcha verification failed');
+            },
+            
+            // Track failed attempt
+            trackFailedAttempt() {
+                const currentPage = window.location.pathname;
+                const storageKey = currentPage.includes('signin') ? 'signin_attempts' : 'signup_attempts';
+                
+                this.failedAttempts++;
+                this.lastAttemptTime = Date.now();
+                
+                localStorage.setItem(storageKey, this.failedAttempts.toString());
+                localStorage.setItem(`${storageKey}_time`, this.lastAttemptTime.toString());
+                
+                // Show captcha after multiple failed attempts
+                if (this.failedAttempts >= 2) {
+                    this.showCaptcha = true;
+                    this.captchaVerified = false;
+                }
+            },
+            
+            // Reset security tracking on successful login
+            resetSecurityTracking() {
+                const currentPage = window.location.pathname;
+                const storageKey = currentPage.includes('signin') ? 'signin_attempts' : 'signup_attempts';
+                
+                localStorage.removeItem(storageKey);
+                localStorage.removeItem(`${storageKey}_time`);
+                this.failedAttempts = 0;
+                this.suspiciousActivity = false;
+            },
+            
+            // Get form validation status including captcha
+            get isSecurityValid() {
+                if (!this.showCaptcha) return true;
+                return this.captchaVerified && !this.captchaError;
+            }
         }));
         
         Alpine.data("scrollToTop", () => ({
@@ -131,6 +288,41 @@
             },
         }));
     });
+
+    // Enhanced Global reCAPTCHA Callbacks
+    function markCaptchaVerified() {
+        console.log('Global captcha callback triggered');
+        // Find and update all captcha components
+        const captchaComponents = document.querySelectorAll('[x-data*="captcha"]');
+        captchaComponents.forEach(component => {
+            if (component._x_dataStack && component._x_dataStack[0].markCaptchaVerified) {
+                component._x_dataStack[0].markCaptchaVerified();
+            }
+        });
+    }
+
+    function onCaptchaError() {
+        console.log('Global captcha error callback triggered');
+        // Find and update all captcha components
+        const captchaComponents = document.querySelectorAll('[x-data*="captcha"]');
+        captchaComponents.forEach(component => {
+            if (component._x_dataStack && component._x_dataStack[0].handleCaptchaError) {
+                component._x_dataStack[0].handleCaptchaError();
+            }
+        });
+    }
+
+    function onCaptchaExpired() {
+        console.log('Captcha expired, resetting...');
+        // Find and update all captcha components
+        const captchaComponents = document.querySelectorAll('[x-data*="captcha"]');
+        captchaComponents.forEach(component => {
+            if (component._x_dataStack && component._x_dataStack[0].handleCaptchaError) {
+                component._x_dataStack[0].handleCaptchaError();
+            }
+        });
+    }
+    
     function invalidSignInMethod(signInMethod) {
         showNotificationlert('warning', `${signInMethod} sign-up method is currently under maintenance. Please try other methods.`, 'top', false, 5000);
     }

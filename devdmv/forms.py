@@ -73,7 +73,7 @@ class HeaderSignInForm(forms.Form):
                 self.add_error(None, 'Invalid reCAPTCHA. Please try again.')
         return cleaned_data
      
-class SignInForm(forms.Form):
+class SignInForm(RecaptchaFormMixin, forms.Form):
     email = forms.EmailField(
         label='Email',
         widget=forms.EmailInput(attrs={
@@ -99,22 +99,8 @@ class SignInForm(forms.Form):
         }),
         max_length=50,
     )
-
-    def clean(self):
-        cleaned_data = super().clean()
-        if not settings.DEBUG:
-            recaptcha_response = self.data.get('g-recaptcha-response')
-            data = {
-                'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
-                'response': recaptcha_response
-            }
-            r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
-            result = r.json()
-            if not result.get('success'):
-                self.add_error(None, 'Invalid reCAPTCHA. Please try again.')
-        return cleaned_data
     
-class SignUpForm(forms.Form):
+class SignUpForm(RecaptchaFormMixin, forms.Form):
     first_name = forms.CharField(
         label='First Name', 
         min_length=2, 
@@ -186,22 +172,8 @@ class SignUpForm(forms.Form):
             raise forms.ValidationError(e.messages)
         return password
 
-    def clean(self):
-        cleaned_data = super().clean()
-        if not settings.DEBUG:
-            recaptcha_response = self.data.get('g-recaptcha-response')
-            data = {
-                'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
-                'response': recaptcha_response
-            }
-            r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
-            result = r.json()
-            if not result.get('success'):
-                self.add_error(None, 'Invalid reCAPTCHA. Please try again.')
-        return cleaned_data
 
-
-class PasswordResetForm(forms.Form):
+class PasswordResetForm(RecaptchaFormMixin, forms.Form):
     email = forms.EmailField(
     label='Email',
     widget=forms.EmailInput(attrs={
@@ -218,20 +190,6 @@ class PasswordResetForm(forms.Form):
         if not User.objects.filter(email=email).exists():
             raise forms.ValidationError("No user is associated with this email address.")
         return email
-    
-    def clean(self):
-        cleaned_data = super().clean()
-        if not settings.DEBUG:
-            recaptcha_response = self.data.get('g-recaptcha-response')
-            data = {
-                'secret': settings.GOOGLE_RECAPTCHA_SECRET_KEY,
-                'response': recaptcha_response
-            }
-            r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
-            result = r.json()
-            if not result.get('success'):
-                self.add_error(None, 'Invalid reCAPTCHA. Please try again.')
-        return cleaned_data
 
 
 class NewPasswordForm(forms.Form):

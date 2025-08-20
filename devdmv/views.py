@@ -394,6 +394,17 @@ class GoogleLoginApi(View):
         
         
 def auth_signup(request):
+    # Security tracking for captcha requirement
+    session_attempts = request.session.get('signup_attempts', 0)
+    client_ip = utils.get_client_ip(request)
+    
+    # Determine if captcha is required
+    require_captcha = (
+        not settings.DEBUG and 
+        (session_attempts >= 1 or 
+         cache.get(f'failed_signup_{client_ip}', 0) >= 2)
+    )
+    
     if request.method == 'POST':
         form = SignUpForm(request.POST)
         if form.is_valid():
@@ -420,6 +431,10 @@ def auth_signup(request):
                 uid = utils.generate_user_uid(user.uuid)
                 send_verification_email.delay(user.email, user.full_name, uid, token, current_site.domain)
                 
+                # Reset security tracking on successful signup
+                request.session.pop('signup_attempts', None)
+                cache.delete(f'failed_signup_{client_ip}')
+                
                 login(request, user)
                 messages.success(request, 'Your account has been successfully created.')
                 return redirect('devdmv:index')
@@ -427,16 +442,39 @@ def auth_signup(request):
                 messages.error(request, 'User creation failed. Please try again.')
                 return redirect('devdmv:auth_signup')
         else:
+            # Track failed attempts
+            request.session['signup_attempts'] = session_attempts + 1
+            failed_attempts = cache.get(f'failed_signup_{client_ip}', 0) + 1
+            cache.set(f'failed_signup_{client_ip}', failed_attempts, 3600)  # 1 hour
+            
             for error in form.errors.values():
                 messages.error(request, error)
     else:
         form = SignUpForm()
-    return render(request, 'auth/signup.html', {'sign_up_form': form})
+    
+    context = {
+        'sign_up_form': form,
+        'require_captcha': require_captcha,
+        'signup_attempts': session_attempts
+    }
+    return render(request, 'auth/signup.html', context)
 
 
 def auth_signin(request):
     if request.user.is_authenticated:
         return redirect('devdmv:index')
+    
+    # Security tracking for captcha requirement
+    session_attempts = request.session.get('signin_attempts', 0)
+    client_ip = utils.get_client_ip(request)
+    
+    # Determine if captcha is required
+    require_captcha = (
+        not settings.DEBUG and 
+        (session_attempts >= 2 or 
+         cache.get(f'failed_signin_{client_ip}', 0) >= 3)
+    )
+    
     if request.method == 'POST':
         form = SignInForm(request.POST)
         if form.is_valid():
@@ -446,21 +484,43 @@ def auth_signin(request):
                 user = User.objects.get(email=email)
                 user = authenticate(request, username=user.username, password=password)
                 if user:
+                    # Reset security tracking on successful login
+                    request.session.pop('signin_attempts', None)
+                    cache.delete(f'failed_signin_{client_ip}')
+                    
                     login(request, user)
                     user_signed_in.send(sender=None, user=user, request=request)  # Trigger custom signal
                     messages.success(request, "Successfully signed in")
                     return redirect('devdmv:index')
                 else:
+                    # Track failed attempts
+                    request.session['signin_attempts'] = session_attempts + 1
+                    failed_attempts = cache.get(f'failed_signin_{client_ip}', 0) + 1
+                    cache.set(f'failed_signin_{client_ip}', failed_attempts, 3600)  # 1 hour
+                    
                     messages.error(request, "Invalid credentials.")
                     return redirect('devdmv:auth_signin')
             except User.DoesNotExist:
+                # Track failed attempts
+                request.session['signin_attempts'] = session_attempts + 1
+                failed_attempts = cache.get(f'failed_signin_{client_ip}', 0) + 1
+                cache.set(f'failed_signin_{client_ip}', failed_attempts, 3600)  # 1 hour
+                
                 messages.error(request, "Invalid credentials.")
                 return redirect('devdmv:auth_signin')
         else:
+            # Track failed attempts for form validation errors
+            request.session['signin_attempts'] = session_attempts + 1
             messages.error(request, form.errors.as_text())
     else:
         form = SignInForm()
-    return render(request, 'auth/signin.html', {'sign_in_form': form})
+    
+    context = {
+        'sign_in_form': form,
+        'require_captcha': require_captcha,
+        'signin_attempts': session_attempts
+    }
+    return render(request, 'auth/signin.html', context)
 
 
 def auth_signout(request):

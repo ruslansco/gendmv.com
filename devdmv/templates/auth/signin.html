@@ -248,6 +248,57 @@
                                         </div>
                                     </div>
                                     
+                                    <!-- Enhanced Captcha Section -->
+                                    <div x-show="showCaptcha" x-transition class="space-y-3">
+                                        <div class="flex justify-center items-center">
+                                            <div class="p-3 sm:p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 backdrop-blur-sm shadow-sm">
+                                                <!-- Captcha Loading State -->
+                                                <div x-show="!captchaLoaded" class="flex items-center justify-center p-4">
+                                                    <div class="flex items-center space-x-2 text-gray-500 dark:text-gray-400">
+                                                        <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                        </svg>
+                                                        <span class="text-sm">Loading security verification...</span>
+                                                    </div>
+                                                </div>
+                                                
+                                                <!-- Captcha Container -->
+                                                <div x-show="captchaLoaded" class="g-recaptcha" 
+                                                     data-sitekey="{{google_captcha_site_key}}" 
+                                                     data-callback="markCaptchaVerified" 
+                                                     data-expired-callback="onCaptchaExpired"
+                                                     data-error-callback="onCaptchaError"
+                                                     :data-theme="captchaTheme">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Captcha Error Message -->
+                                        <div x-show="captchaError" x-transition class="text-center">
+                                            <p class="text-xs sm:text-sm text-red-600 dark:text-red-400">
+                                                Security verification failed. Please try again.
+                                            </p>
+                                        </div>
+                                        
+                                        <!-- Security Notice -->
+                                        <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-lg p-3">
+                                            <div class="flex items-start space-x-2">
+                                                <svg class="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                                                </svg>
+                                                <div>
+                                                    <p class="text-xs font-medium text-amber-800 dark:text-amber-200">
+                                                        Security verification required
+                                                    </p>
+                                                    <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">
+                                                        This helps us protect your account from unauthorized access.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
                                     <!-- Remember Me & Forgot Password -->
                                     <div class="flex items-center justify-between py-4 sm:py-5 border-t border-gray-200 dark:border-gray-700">
                                         <div class="flex items-center">
@@ -273,7 +324,7 @@
                                 <button
                                     id="signInButton"
                                     type="submit"
-                                    :disabled="isSubmitting || !isFormValid"
+                                    :disabled="isSubmitting || !isFormValid || !isSecurityValid"
                                     class="group relative w-full flex justify-center items-center py-3 sm:py-4 px-4 sm:px-6 border border-transparent text-sm sm:text-base font-semibold rounded-lg sm:rounded-xl text-white bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                                     :class="{
                                         'bg-gray-400 from-gray-400 to-gray-500': isSubmitting,
@@ -461,6 +512,11 @@
                         throw new Error('Please fill in all required fields correctly.');
                     }
                     
+                    // Check captcha if required
+                    if (!this.isSecurityValid) {
+                        throw new Error('Please complete the security verification.');
+                    }
+                    
                     // Simulate API delay for UX demonstration
                     await new Promise(resolve => setTimeout(resolve, 1000));
                     
@@ -470,7 +526,10 @@
                     console.error('Form submission error:', error);
                     this.isSubmitting = false;
                     
-                    // Show error notification (you can enhance this)
+                    // Track failed attempt for security
+                    this.trackFailedAttempt();
+                    
+                    // Show error notification
                     alert(error.message || 'An error occurred during sign in. Please try again.');
                 }
             },
@@ -482,68 +541,7 @@
                 });
             }
         }));
-
-        // Enhanced Captcha Management
-        Alpine.data('captcha', () => ({
-            isLocalHost: '{{ is_localhost }}',
-            isProduction: '{{ is_production }}',
-            showCaptcha: false,
-            captchaVerified: this.isProduction == 'True' ? false : true,
-            
-            init() {
-                // Show captcha after first failed attempt or suspicious activity
-                const failedAttempts = localStorage.getItem('signin_attempts') || 0;
-                if (failedAttempts > 2) {
-                    this.showCaptcha = true;
-                }
-            },
-            
-            markVerified() {
-                this.captchaVerified = true;
-            }
-        }));
-
-        // Theme Management Enhancement
-        Alpine.data('theme', () => ({
-            isDark: localStorage.getItem('theme') === 'dark' || 
-                   (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches),
-            
-            toggle() {
-                this.isDark = !this.isDark;
-                localStorage.setItem('theme', this.isDark ? 'dark' : 'light');
-                this.updateTheme();
-            },
-            
-            updateTheme() {
-                if (this.isDark) {
-                    document.documentElement.classList.add('dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                }
-            },
-            
-            init() {
-                this.updateTheme();
-                
-                // Listen for system theme changes
-                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-                    if (!localStorage.getItem('theme')) {
-                        this.isDark = e.matches;
-                        this.updateTheme();
-                    }
-                });
-            }
-        }));
     });
-
-    // Global reCAPTCHA callback
-    function markCaptchaVerified() {
-        // Find the Alpine component and mark captcha as verified
-        const captchaComponent = document.querySelector('[x-data*="captcha"]');
-        if (captchaComponent && captchaComponent._x_dataStack) {
-            captchaComponent._x_dataStack[0].markVerified();
-        }
-    }
 
     // Enhanced Form Focus Management
     document.addEventListener('DOMContentLoaded', function() {
@@ -563,16 +561,6 @@
                 }
             }
         });
-
-        // Track failed login attempts for security
-        const form = document.querySelector('form');
-        if (form) {
-            form.addEventListener('submit', function() {
-                // This will be handled by the server, but we can track attempts
-                const attempts = parseInt(localStorage.getItem('signin_attempts') || '0');
-                localStorage.setItem('signin_attempts', attempts + 1);
-            });
-        }
     });
 
     // Add CSS animations for enhanced UX

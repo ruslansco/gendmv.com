@@ -163,6 +163,7 @@
 							</div>
 						</div>
 					</template>
+					
 					<!-- Features Summary -->
 					<div class="mt-6 space-y-4">
 						<!-- Selected Features Count -->
@@ -172,34 +173,6 @@
 									<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
 								</svg>
 								<span class="text-sm font-medium text-indigo-800 dark:text-indigo-200" x-text="`${$store.projectFormStore.projectFormData.features.selected_features.length} features selected`"></span>
-							</div>
-						</div>
-
-						<!-- Cost Summary -->
-						<div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
-							<h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3 text-center">Cost Summary</h4>
-							<div class="grid grid-cols-2 gap-4">
-								<!-- Recurring Cost -->
-								<div class="text-center">
-									<div class="flex items-center justify-center gap-2 mb-1">
-										<svg class="w-4 h-4 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-										</svg>
-										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">Monthly</span>
-									</div>
-									<div class="text-lg font-semibold text-green-600 dark:text-green-400" x-text="`$${$store.projectFormStore.projectFormData.payment.total_recurring_cost}`"></div>
-								</div>
-
-								<!-- One-time Cost -->
-								<div class="text-center">
-									<div class="flex items-center justify-center gap-2 mb-1">
-										<svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
-										</svg>
-										<span class="text-sm font-medium text-gray-700 dark:text-gray-300">One-time</span>
-									</div>
-									<div class="text-lg font-semibold text-blue-600 dark:text-blue-400" x-text="`$${$store.projectFormStore.projectFormData.payment.total_one_time_cost}`"></div>
-								</div>
 							</div>
 						</div>
 					</div>

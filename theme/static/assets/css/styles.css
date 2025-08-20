@@ -9575,6 +9575,11 @@ pre {
   background-color: rgb(243 244 246 / 0.8);
 }
 
+.bg-amber-50 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 251 235 / var(--tw-bg-opacity));
+}
+
 .bg-opacity-0 {
   --tw-bg-opacity: 0;
 }
@@ -15820,6 +15825,10 @@ pre {
   border-color: rgb(55 65 81 / 0.3);
 }
 
+:is(.dark .dark\:border-amber-800\/50) {
+  border-color: rgb(146 64 14 / 0.5);
+}
+
 :is(.dark .dark\:border-b-white) {
   --tw-border-opacity: 1;
   border-bottom-color: rgb(255 255 255 / var(--tw-border-opacity));
@@ -16274,6 +16283,10 @@ pre {
 
 :is(.dark .dark\:bg-gray-800\/95) {
   background-color: rgb(31 41 55 / 0.95);
+}
+
+:is(.dark .dark\:bg-amber-900\/20) {
+  background-color: rgb(120 53 15 / 0.2);
 }
 
 :is(.dark .dark\:bg-opacity-60) {
