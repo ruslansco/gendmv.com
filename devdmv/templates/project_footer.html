@@ -1,0 +1,152 @@
+{% load static %}
+<!-- Enhanced Sticky Form Navigation (Hidden on final step) - Mobile Responsive -->
+<div 
+    x-show="$store.projectFormStore.projectFormData.project_form.current_step < $store.projectFormStore.projectFormData.project_form.total_steps"
+    class="mx-auto w-full sm:w-3/4 md:w-2/3 lg:w-1/2 sticky bottom-4 left-0 z-20">
+    <!-- Navigation Container with Glassmorphism Effect -->
+    <div class="relative bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 rounded-2xl shadow-xl mx-4 my-4 p-4">
+        
+        <!-- Button Container -->
+        <div class="flex justify-between items-center gap-4">
+            <!-- Previous Button -->
+            <button
+                @click="direction = 'left'; $store.projectFormStore.switchStep($store.projectFormStore.projectFormData.project_form.current_step - 1)"
+                :disabled="$store.projectFormStore.projectFormData.project_form.current_step === 1" 
+                type="button"
+                class="group nav-button-glow nav-focus inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 min-w-[120px] justify-center nav-button-text"
+                :class="{
+                    'bg-gray-100 text-gray-400 cursor-not-allowed dark:bg-gray-800 dark:text-gray-600': $store.projectFormStore.projectFormData.project_form.current_step === 1,
+                    'bg-gray-50 text-gray-700 hover:bg-gray-100 hover:shadow-md dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-600 hover:scale-105': $store.projectFormStore.projectFormData.project_form.current_step > 1
+                }">
+                <!-- Back Icon with Animation -->
+                <svg class="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5" 
+                        :class="{'opacity-50': $store.projectFormStore.projectFormData.project_form.current_step === 1}"
+                        fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                </svg>
+                <span class="hidden sm:inline">Previous</span>
+                <span class="sm:hidden">Back</span>
+            </button>
+
+            <!-- Center Section with Cart Button and Step Dots -->
+            <div class="flex flex-col items-center gap-3">
+                <!-- Cart Trigger Button - Integrated into Navigation -->
+                <div class="relative">
+                    <button 
+                        @click.prevent="$dispatch('toggle-cart')"
+                        type="button"
+                        class="group  bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-700 dark:hover:bg-indigo-600 text-white p-3 rounded-xl shadow-lg hover:shadow-xl transform transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 border border-indigo-500/20 dark:border-indigo-400/20 relative"
+                    >
+                        <svg class="w-5 h-5 transition-transform duration-300" 
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                        </svg>
+                    </button>
+                    <!-- Enhanced Item Count Badge -->
+                    <div 
+                        x-show="itemCount > 0" 
+                        x-text="itemCount"
+                        class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-lg ring-2 ring-white dark:ring-gray-900 z-10"
+                        x-transition:enter="transition ease-out duration-300 transform"
+                        x-transition:enter-start="opacity-0 scale-0 rotate-180"
+                        x-transition:enter-end="opacity-100 scale-100 rotate-0"
+                    ></div>
+                </div>
+
+                <!-- Interactive Step Dots Indicator -->
+                <div class="hidden sm:flex items-center gap-1" role="tablist" aria-label="Form progress">
+                    <template x-for="step in $store.projectFormStore.projectFormData.project_form.total_steps" :key="step">
+                        <button
+                            type="button"
+                            @click="$store.projectFormStore.projectFormData.project_form.current_step < $store.projectFormStore.projectFormData.project_form.total_steps ? $store.projectFormStore.switchStep(step) : null"
+                            :disabled="$store.projectFormStore.projectFormData.project_form.current_step === $store.projectFormStore.projectFormData.project_form.total_steps"
+                            :aria-label="`Go to step ${step}`"
+                            :aria-current="step === $store.projectFormStore.projectFormData.project_form.current_step ? 'step' : false"
+                            class="w-3 h-3 rounded-full transition-all duration-300 border-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                            :class="{
+                                'bg-gradient-to-r from-blue-600 to-indigo-600 border-blue-600 scale-125 shadow-md': step === $store.projectFormStore.projectFormData.project_form.current_step,
+                                'bg-green-500 border-green-500 hover:scale-110 cursor-pointer': step < $store.projectFormStore.projectFormData.project_form.current_step && $store.projectFormStore.projectFormData.project_form.current_step < $store.projectFormStore.projectFormData.project_form.total_steps,
+                                'bg-green-500 border-green-500 cursor-not-allowed': step < $store.projectFormStore.projectFormData.project_form.current_step && $store.projectFormStore.projectFormData.project_form.current_step === $store.projectFormStore.projectFormData.project_form.total_steps,
+                                'bg-gray-300 border-gray-300 dark:bg-gray-600 dark:border-gray-600 hover:bg-gray-400 hover:scale-110 cursor-pointer': step > $store.projectFormStore.projectFormData.project_form.current_step && $store.projectFormStore.projectFormData.project_form.current_step < $store.projectFormStore.projectFormData.project_form.total_steps,
+                                'bg-gray-300 border-gray-300 dark:bg-gray-600 dark:border-gray-600 cursor-not-allowed': step > $store.projectFormStore.projectFormData.project_form.current_step && $store.projectFormStore.projectFormData.project_form.current_step === $store.projectFormStore.projectFormData.project_form.total_steps
+                                }">
+                        </button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Next/Submit Button -->
+            <div class="flex items-center gap-2">
+                <!-- Next Button (Hidden on Step 5) -->
+                <button
+                    @click="direction = 'right'; $store.projectFormStore.switchStep($store.projectFormStore.projectFormData.project_form.current_step + 1)"
+                    type="button" 
+                    x-show="$store.projectFormStore.projectFormData.project_form.current_step < $store.projectFormStore.projectFormData.project_form.total_steps && $store.projectFormStore.projectFormData.project_form.current_step !== 5"
+                    class="group nav-button-glow nav-focus inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 min-w-[120px] justify-center transform hover:scale-105 nav-button-text">
+                    <span class="hidden sm:inline">Continue</span>
+                    <span class="sm:hidden">Next</span>
+                    <!-- Next Icon with Animation -->
+                    <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" 
+                            fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </button>
+                
+                <!-- Complete Payment Button (Only on Step 5) -->
+                <button 
+                    @click="console.log('Complete Payment button clicked'); window.dispatchEvent(new CustomEvent('complete-payment', { bubbles: true }))"
+                    type="button"
+                    x-show="$store.projectFormStore.projectFormData.project_form.current_step === 5"
+                    :disabled="!$store.projectFormStore.projectFormData.payment.plan || $store.projectFormStore.projectFormData.project_form.is_loading"
+                    class="group nav-button-glow nav-focus inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 min-w-[140px] justify-center transform hover:scale-105 nav-button-text disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                    :class="{ 'btn-loading': $store.projectFormStore.projectFormData.project_form.is_loading }">
+                    <span class="hidden sm:inline" x-show="!$store.projectFormStore.projectFormData.project_form.is_loading">Complete Payment</span>
+                    <span class="sm:hidden" x-show="!$store.projectFormStore.projectFormData.project_form.is_loading">Pay Now</span>
+                    <span x-show="$store.projectFormStore.projectFormData.project_form.is_loading">Processing...</span>
+                    <!-- Payment Icon -->
+                    <svg class="w-4 h-4 transition-transform duration-200 group-hover:scale-110" 
+                            x-show="!$store.projectFormStore.projectFormData.project_form.is_loading"
+                            fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                </button>
+                
+                <!-- Submit Button (Only on Final Step) -->
+                <button 
+                    type="submit" 
+                    x-show="$store.projectFormStore.projectFormData.project_form.current_step === $store.projectFormStore.projectFormData.project_form.total_steps"
+                    :disabled="$store.projectFormStore.projectFormData.project_form.is_loading"
+                    class="group nav-button-glow nav-focus inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 min-w-[140px] justify-center transform hover:scale-105 nav-button-text"
+                    :class="{ 'btn-loading': $store.projectFormStore.projectFormData.project_form.is_loading }">
+                    <span class="hidden sm:inline" x-show="!$store.projectFormStore.projectFormData.project_form.is_loading">Complete Order</span>
+                    <span class="sm:hidden" x-show="!$store.projectFormStore.projectFormData.project_form.is_loading">Submit</span>
+                    <span x-show="$store.projectFormStore.projectFormData.project_form.is_loading">Processing...</span>
+                    <!-- Check Icon -->
+                    <svg class="w-4 h-4 transition-transform duration-200 group-hover:scale-110" 
+                            x-show="!$store.projectFormStore.projectFormData.project_form.is_loading"
+                            fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Enhanced Keyboard shortcuts hint with tooltips -->
+        <div class="hidden sm:flex justify-center mt-3 text-xs text-gray-500 dark:text-gray-400">
+            <div class="flex items-center gap-6 bg-gray-50 dark:bg-gray-800/50 rounded-lg px-3 py-1">
+                <span class="flex items-center gap-1">
+                    <kbd class="px-1.5 py-0.5 text-xs font-mono bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded">←</kbd>
+                    <span>Previous</span>
+                </span>
+                <span class="flex items-center gap-1">
+                    <kbd class="px-1.5 py-0.5 text-xs font-mono bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded">→</kbd>
+                    <span>Next</span>
+                </span>
+                <span class="flex items-center gap-1">
+                    <kbd class="px-1.5 py-0.5 text-xs font-mono bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded">1-7</kbd>
+                    <span>Jump to step</span>
+                </span>
+            </div>
+        </div>
+    </div>
+</div>     

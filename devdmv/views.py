@@ -1663,19 +1663,42 @@ def _handle_step_5(request, project, submitted_step):
             subscription_id = None
             if payment_type == 'recurring' and recurring_cost > 0 and customer:
                 try:
-                    # Create subscription for recurring payments
+                    # Create product first
+                    product_name = f"{plan} Plan - {project.project_name}"
+                    product_description = f"Monthly subscription for {project.project_name}"
+                    
+                    # Sanitize product name and description for Stripe
+                    # Remove or replace problematic characters
+                    safe_product_name = ''.join(c for c in product_name if c.isprintable())[:127]  # Stripe limit
+                    safe_product_description = ''.join(c for c in product_description if c.isprintable())[:300]  # Reasonable limit
+                    
+                    product = stripe.Product.create(
+                        name=safe_product_name,
+                        description=safe_product_description,
+                        metadata={
+                            'project_id': str(project.uuid),
+                            'user_id': request.user.id,
+                            'plan': plan
+                        }
+                    )
+                    
+                    # Create price for the product
+                    price = stripe.Price.create(
+                        product=product.id,
+                        unit_amount=int(recurring_cost * 100),
+                        currency='usd',
+                        recurring={'interval': 'month'},
+                        metadata={
+                            'project_id': str(project.uuid),
+                            'plan': plan
+                        }
+                    )
+                    
+                    # Create subscription using the price
                     subscription = stripe.Subscription.create(
                         customer=customer.id,
                         items=[{
-                            'price_data': {
-                                'currency': 'usd',
-                                'product': {
-                                    'name': f'{plan} Plan - {project.project_name}',
-                                    'description': f'Monthly subscription for {project.project_name}'
-                                },
-                                'unit_amount': int(recurring_cost * 100),
-                                'recurring': {'interval': 'month'}
-                            }
+                            'price': price.id
                         }],
                         expand=['latest_invoice.payment_intent'],
                         metadata={

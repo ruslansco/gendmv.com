@@ -139,11 +139,7 @@
         padding: 0.75rem !important;
     }
     
-    /* Mobile progress bar */
-    .mobile-progress-compact {
-        margin: 0.5rem 1rem !important;
-    }
-    
+
     /* Mobile keyboard shortcuts - hide on very small screens */
     .mobile-hide-shortcuts {
         display: none !important;
@@ -258,12 +254,11 @@
             {% include 'project_form_step_5.html' %}
             {% include 'project_form_step_6.html' %}
             {% include 'project_form_step_7.html' %}
-              <!-- Section Title - Mobile Responsive -->
-            <div class="mx-auto text-center max-w-3xl my-3 sm:my-5 p-2 sm:p-4 mobile-section-header">
-                 <p class="text-center text-sm sm:text-base bg-gradient-to-r from-indigo-700 to-cyan-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-300 leading-relaxed px-2"> This brief inquiry helps us understand your unique digital challenges and strategic vision, so we can prepare a personalized consultation tailored to your needs. </p>
-            </div>
+
+            {% include 'project_footer.html' %}
+
             <!-- Enhanced Top Step Indicator - Mobile Responsive -->
-            <div class="mx-auto w-full px-4 sm:px-6 lg:w-2/3 sticky top-4 z-20 relative my-4 sm:my-7 text-center md:mb-9 mobile-progress-compact">
+            <div class="mx-auto w-full px-4 sm:px-6 lg:w-2/3 sticky top-4 z-20 relative my-4 sm:my-7 text-center md:mb-9">
                 <!-- Step Counter Badge - Mobile Optimized -->
                 <div class="relative py-1 sm:py-2 mb-2 sm:mb-4">
                     <div class="inline-flex items-center gap-1 sm:gap-2 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg">
@@ -272,166 +267,21 @@
                                 class="text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300"></span>
                     </div>
                 </div>
-                
-                <!-- Progress Bar Background - Mobile Responsive -->
-                <div class="relative bg-gray-200 dark:bg-gray-700 h-0.5 sm:h-1 rounded-full mx-2 sm:mx-4">
-                    <!-- Progress Bar Fill -->
-                    <div class="absolute top-0 left-0 h-full bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full transition-all duration-500 ease-out"
-                         :style="`width: ${($store.projectFormStore.projectFormData.project_form.current_step / $store.projectFormStore.projectFormData.project_form.total_steps) * 100}%`">
-                    </div>
+            </div>
+            <!-- Progress Bar Background - Mobile Responsive -->
+            <div class="relative bg-gray-200 dark:bg-gray-700 h-0.5 sm:h-1 rounded-full mx-2 sm:mx-4">
+                <!-- Progress Bar Fill -->
+                <div class="absolute top-0 left-0 h-full bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full transition-all duration-500 ease-out"
+                        :style="`width: ${($store.projectFormStore.projectFormData.project_form.current_step / $store.projectFormStore.projectFormData.project_form.total_steps) * 100}%`">
                 </div>
             </div>
-          <!-- Enhanced Sticky Form Navigation (Hidden on final step) - Mobile Responsive -->
-            <div 
-                x-show="$store.projectFormStore.projectFormData.project_form.current_step < $store.projectFormStore.projectFormData.project_form.total_steps"
-                class="mx-auto w-full px-2 sm:px-4 lg:w-1/2 sticky bottom-2 sm:bottom-4 left-0 z-20 mobile-nav-sticky">
-                <!-- Navigation Container with Glassmorphism Effect - Mobile Optimized -->
-                <div class="relative bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 rounded-xl sm:rounded-2xl shadow-xl p-2 sm:p-4 mobile-nav-extra-compact">
-                    
-                    <!-- Button Container - Mobile Responsive -->
-                    <div class="flex justify-between items-center gap-2 sm:gap-4">
-                        <!-- Previous Button - Mobile Optimized -->
-                        <button
-                            @click="direction = 'left'; $store.projectFormStore.switchStep($store.projectFormStore.projectFormData.project_form.current_step - 1)"
-                            :disabled="$store.projectFormStore.projectFormData.project_form.current_step === 1" 
-                            type="button"
-                            class="group nav-button-glow nav-focus inline-flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold rounded-lg sm:rounded-xl transition-all duration-300 min-w-[80px] sm:min-w-[120px] justify-center nav-button-text"
-                            :class="{
-                                'bg-gray-100 text-gray-400 cursor-not-allowed dark:bg-gray-800 dark:text-gray-600': $store.projectFormStore.projectFormData.project_form.current_step === 1,
-                                'bg-gray-50 text-gray-700 hover:bg-gray-100 hover:shadow-md dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-600 hover:scale-105': $store.projectFormStore.projectFormData.project_form.current_step > 1
-                            }">
-                            <!-- Back Icon with Animation -->
-                            <svg class="w-3 h-3 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:-translate-x-0.5" 
-                                 :class="{'opacity-50': $store.projectFormStore.projectFormData.project_form.current_step === 1}"
-                                 fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
-                            </svg>
-                            <span class="hidden xs:inline sm:inline">Previous</span>
-                            <span class="xs:hidden sm:hidden">Back</span>
-                        </button>
 
-                        <!-- Center Section with Cart Button and Step Dots - Mobile Responsive -->
-                        <div class="flex flex-col items-center gap-2 sm:gap-3">
-                            <!-- Cart Trigger Button - Mobile Optimized -->
-                            <div class="relative">
-                                <button 
-                                    @click.prevent="$dispatch('toggle-cart')"
-                                    type="button"
-                                    class="group nav-button-glow bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-700 dark:hover:bg-indigo-600 text-white p-2 sm:p-3 rounded-lg sm:rounded-xl shadow-lg hover:shadow-xl transform transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 border border-indigo-500/20 dark:border-indigo-400/20 relative cart-button-mobile"
-                                >
-                                    <svg class="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300" 
-                                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
-                                    </svg>
-                                </button>
-                                <!-- Enhanced Item Count Badge - Mobile Optimized -->
-                                <div 
-                                    x-show="itemCount > 0" 
-                                    x-text="itemCount"
-                                    class="absolute -top-1 sm:-top-2 -right-1 sm:-right-2 bg-red-500 text-white text-xs font-bold rounded-full w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center shadow-lg ring-2 ring-white dark:ring-gray-900 z-10"
-                                    x-transition:enter="transition ease-out duration-300 transform"
-                                    x-transition:enter-start="opacity-0 scale-0 rotate-180"
-                                    x-transition:enter-end="opacity-100 scale-100 rotate-0"
-                                ></div>
-                            </div>
-
-                            <!-- Interactive Step Dots Indicator - Mobile Responsive -->
-                            <div class="hidden xs:flex sm:flex items-center gap-0.5 sm:gap-1 mobile-step-dots-compact" role="tablist" aria-label="Form progress">
-                                <template x-for="step in $store.projectFormStore.projectFormData.project_form.total_steps" :key="step">
-                                    <button
-                                        type="button"
-                                        @click="$store.projectFormStore.projectFormData.project_form.current_step < $store.projectFormStore.projectFormData.project_form.total_steps ? $store.projectFormStore.switchStep(step) : null"
-                                        :disabled="$store.projectFormStore.projectFormData.project_form.current_step === $store.projectFormStore.projectFormData.project_form.total_steps"
-                                        :aria-label="`Go to step ${step}`"
-                                        :aria-current="step === $store.projectFormStore.projectFormData.project_form.current_step ? 'step' : false"
-                                        class="w-2 h-2 sm:w-3 sm:h-3 rounded-full transition-all duration-300 border-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                                        :class="{
-                                            'bg-gradient-to-r from-blue-600 to-indigo-600 border-blue-600 scale-125 shadow-md': step === $store.projectFormStore.projectFormData.project_form.current_step,
-                                            'bg-green-500 border-green-500 hover:scale-110 cursor-pointer': step < $store.projectFormStore.projectFormData.project_form.current_step && $store.projectFormStore.projectFormData.project_form.current_step < $store.projectFormStore.projectFormData.project_form.total_steps,
-                                            'bg-green-500 border-green-500 cursor-not-allowed': step < $store.projectFormStore.projectFormData.project_form.current_step && $store.projectFormStore.projectFormData.project_form.current_step === $store.projectFormStore.projectFormData.project_form.total_steps,
-                                            'bg-gray-300 border-gray-300 dark:bg-gray-600 dark:border-gray-600 hover:bg-gray-400 hover:scale-110 cursor-pointer': step > $store.projectFormStore.projectFormData.project_form.current_step && $store.projectFormStore.projectFormData.project_form.current_step < $store.projectFormStore.projectFormData.project_form.total_steps,
-                                            'bg-gray-300 border-gray-300 dark:bg-gray-600 dark:border-gray-600 cursor-not-allowed': step > $store.projectFormStore.projectFormData.project_form.current_step && $store.projectFormStore.projectFormData.project_form.current_step === $store.projectFormStore.projectFormData.project_form.total_steps
-                                         }">
-                                    </button>
-                                </template>
-                            </div>
-                        </div>
-
-                        <!-- Next/Submit Button - Mobile Responsive -->
-                        <div class="flex items-center gap-1 sm:gap-2">
-                            <!-- Next Button (Hidden on Step 5) - Mobile Optimized -->
-                            <button
-                                @click="direction = 'right'; $store.projectFormStore.switchStep($store.projectFormStore.projectFormData.project_form.current_step + 1)"
-                                type="button" 
-                                x-show="$store.projectFormStore.projectFormData.project_form.current_step < $store.projectFormStore.projectFormData.project_form.total_steps && $store.projectFormStore.projectFormData.project_form.current_step !== 5"
-                                class="group nav-button-glow nav-focus inline-flex items-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-lg sm:rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 min-w-[80px] sm:min-w-[120px] justify-center transform hover:scale-105 nav-button-text">
-                                <span class="hidden xs:inline sm:inline">Continue</span>
-                                <span class="xs:hidden sm:hidden">Next</span>
-                                <!-- Next Icon with Animation -->
-                                <svg class="w-3 h-3 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:translate-x-0.5" 
-                                     fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
-                                </svg>
-                            </button>
-                            
-                            <!-- Complete Payment Button (Only on Step 5) - Mobile Optimized -->
-                            <button 
-                                @click="console.log('Complete Payment button clicked'); window.dispatchEvent(new CustomEvent('complete-payment', { bubbles: true }))"
-                                type="button"
-                                x-show="$store.projectFormStore.projectFormData.project_form.current_step === 5"
-                                :disabled="!$store.projectFormStore.projectFormData.payment.plan || $store.projectFormStore.projectFormData.project_form.is_loading"
-                                class="group nav-button-glow nav-focus inline-flex items-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-lg sm:rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 min-w-[100px] sm:min-w-[140px] justify-center transform hover:scale-105 nav-button-text disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-                                :class="{ 'btn-loading': $store.projectFormStore.projectFormData.project_form.is_loading }">
-                                <span class="hidden xs:inline sm:inline" x-show="!$store.projectFormStore.projectFormData.project_form.is_loading">Complete Payment</span>
-                                <span class="xs:hidden sm:hidden" x-show="!$store.projectFormStore.projectFormData.project_form.is_loading">Pay Now</span>
-                                <span x-show="$store.projectFormStore.projectFormData.project_form.is_loading">Processing...</span>
-                                <!-- Payment Icon -->
-                                <svg class="w-3 h-3 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:scale-110" 
-                                     x-show="!$store.projectFormStore.projectFormData.project_form.is_loading"
-                                     fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                                </svg>
-                            </button>
-                            
-                            <!-- Submit Button (Only on Final Step) - Mobile Optimized -->
-                            <button 
-                                type="submit" 
-                                x-show="$store.projectFormStore.projectFormData.project_form.current_step === $store.projectFormStore.projectFormData.project_form.total_steps"
-                                :disabled="$store.projectFormStore.projectFormData.project_form.is_loading"
-                                class="group nav-button-glow nav-focus inline-flex items-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 rounded-lg sm:rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 min-w-[100px] sm:min-w-[140px] justify-center transform hover:scale-105 nav-button-text"
-                                :class="{ 'btn-loading': $store.projectFormStore.projectFormData.project_form.is_loading }">
-                                <span class="hidden xs:inline sm:inline" x-show="!$store.projectFormStore.projectFormData.project_form.is_loading">Complete Order</span>
-                                <span class="xs:hidden sm:hidden" x-show="!$store.projectFormStore.projectFormData.project_form.is_loading">Submit</span>
-                                <span x-show="$store.projectFormStore.projectFormData.project_form.is_loading">Processing...</span>
-                                <!-- Check Icon -->
-                                <svg class="w-3 h-3 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:scale-110" 
-                                     x-show="!$store.projectFormStore.projectFormData.project_form.is_loading"
-                                     fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                    
-                    <!-- Enhanced Keyboard shortcuts hint with tooltips - Mobile Hidden -->
-                    <div class="hidden md:flex justify-center mt-3 text-xs text-gray-500 dark:text-gray-400 mobile-hide-shortcuts">
-                        <div class="flex items-center gap-6 bg-gray-50 dark:bg-gray-800/50 rounded-lg px-3 py-1">
-                            <span class="flex items-center gap-1">
-                                <kbd class="px-1.5 py-0.5 text-xs font-mono bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded">←</kbd>
-                                <span>Previous</span>
-                            </span>
-                            <span class="flex items-center gap-1">
-                                <kbd class="px-1.5 py-0.5 text-xs font-mono bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded">→</kbd>
-                                <span>Next</span>
-                            </span>
-                            <span class="flex items-center gap-1">
-                                <kbd class="px-1.5 py-0.5 text-xs font-mono bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded">1-7</kbd>
-                                <span>Jump to step</span>
-                            </span>
-                        </div>
-                    </div>
-                </div>
+                   
+            <!-- Section Title - Mobile Responsive -->
+            <div class="mx-auto text-center max-w-3xl my-3 sm:my-5 p-2 sm:p-4 mobile-section-header">
+                 <p class="text-center text-sm sm:text-base bg-gradient-to-r from-indigo-700 to-cyan-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-300 leading-relaxed px-2"> This brief inquiry helps us understand your unique digital challenges and strategic vision, so we can prepare a personalized consultation tailored to your needs. </p>
             </div>
+
         </form>
     </div>
 </div>
@@ -502,7 +352,7 @@
     });
     document.addEventListener('alpine:init', () => {
         Alpine.data('generalInformationSection', () => ({
-            sectionTitle: "⚡ Tell Us About Your Project",
+            sectionTitle: "⚡ Let's Build Your Web App",
             sectionSubTitle: "Help us understand the core challenge you're looking to solve",
             sectionHelperText1: "Unlock Your",
             sectionHelperText2: "Digital Potential",
@@ -678,29 +528,29 @@
                 }
                 
                 // Initialize both selects regardless of their current values
-                this.$nextTick(() => {
-                    // Initialize organization industry select
-                    const select = document.getElementById("organization_industry_selectable");
-                    if (select) {
-                        if (this.organizationIndustrySlug) {
-                            select.value = this.organizationIndustrySlug;
-                        } else {
-                            select.value = ''; // Reset if no match found
-                        }
-                        NiceSelect.bind(select, { searchable: true, placeholder: 'Choose an industry' });
-                    }
+               //this.$nextTick(() => {
+                //    // Initialize organization industry select
+                //    const select = document.getElementById("organization_industry_selectable");
+                //    if (select) {
+                //        if (this.organizationIndustrySlug) {
+                //            select.value = this.organizationIndustrySlug;
+                //       } else {
+                //            select.value = ''; // Reset if no match found
+                //        }
+                //        NiceSelect.bind(select, { searchable: true, placeholder: 'Choose an industry' });
+                //   }
                     
                     // Initialize project budget select
-                    const select2 = document.getElementById("project_budget_selectable");
-                    if (select2) {
-                        if (this.projectBudget) {
-                            select2.value = this.projectBudget;
-                        } else {
-                            select2.value = '';
-                        }
-                        NiceSelect.bind(select2, { searchable: false, placeholder: 'Select a budget' });
-                    }
-                });
+                    //const select2 = document.getElementById("project_budget_selectable");
+                    //if (select2) {
+                    //    if (this.projectBudget) {
+                    //        select2.value = this.projectBudget;
+                    //    } else {
+                    //        select2.value = '';
+                    //    }
+                    //   NiceSelect.bind(select2, { searchable: false, placeholder: 'Select a budget' });
+                    //}
+                //});
              },
 
              selectOrganizationIndustry(event) {
