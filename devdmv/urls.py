@@ -25,8 +25,8 @@ urlpatterns = [
     path('auth/reset-verify/<str:uidb64>/<token>/', views.auth_password_reset_verification, name='auth_password_reset_verification'),
 
     # Public Pages   
-    path('support/', views.display_support, name='display_support'),
-    path('about/', views.display_about, name='display_about'),
+    path('support/', login_required(views.display_support), name='display_support'),
+    path('about/', login_required(views.display_about), name='display_about'),
     path('contact/', login_required(views.display_contact), name='display_contact'),
 
     # User Profile
@@ -59,7 +59,7 @@ urlpatterns = [
     # New Project
     path("apps/new/", login_required(views.create_project_start), name="create_project_start"),  # Start the process
     path("apps/<uuid:project_id>/create/", login_required(views.create_project_step), name="create_project_step"),
-    path("apps/<uuid:project_id>/complete/", views.create_project_complete, name="create_project_complete"),
+    path("apps/<uuid:project_id>/complete/", login_required(views.create_project_complete), name="create_project_complete"),
 
     # Admin/Superuser
     path('administration/dashboard/', login_required(views.admin_dashboard), name='admin_dashboard'),
@@ -80,11 +80,11 @@ urlpatterns = [
     path('api/v1/mailbox/refresh/', login_required(views.api_refresh_mailbox), name='api_refresh_mailbox'),
     
     # Usage Tracking & Business APIs
-    path('api/v1/usage/track/', views.api_track_usage, name='api_track_usage'),
-    path('api/v1/usage/summary/', views.api_get_usage_summary, name='api_get_usage_summary'),
-    path('api/v1/billing/preview/', views.api_get_billing_preview, name='api_get_billing_preview'),
-    path('api/v1/feature/access/', views.api_check_feature_access, name='api_check_feature_access'),
-    path('api/v1/feature/analyze/', views.analyze_feature_request, name='analyze_feature_request'),
+    path('api/v1/usage/track/', login_required(views.api_track_usage), name='api_track_usage'),
+    path('api/v1/usage/summary/', login_required(views.api_get_usage_summary), name='api_get_usage_summary'),
+    path('api/v1/billing/preview/', login_required(views.api_get_billing_preview), name='api_get_billing_preview'),
+    path('api/v1/feature/access/', login_required(views.api_check_feature_access), name='api_check_feature_access'),
+    path('api/v1/feature/analyze/', login_required(views.analyze_feature_request), name='analyze_feature_request'),
     
     # Stripe Webhooks
     path('webhooks/stripe/', views.stripe_webhook, name='stripe_webhook'),

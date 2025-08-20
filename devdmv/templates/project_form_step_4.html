@@ -38,29 +38,128 @@
 	x-transition:leave="transform transition ease-in blur-md opacity-0"
 	x-transition:leave-start="opacity-100 blur-none"
 	x-transition:leave-end="opacity-0 blur-md"
-	x-transition:enter="transform transition ease-out duration-500 translate-x-full"
-	x-transition:enter-start="opacity-0 translate-x-full"
-	x-transition:enter-end="opacity-100 translate-x-0">
+	x-transition:enter="transform transition ease-out duration-500"
+	x-transition:enter-start="opacity-0 translate-y-4 scale-95"
+	x-transition:enter-end="opacity-100 translate-y-0 scale-100">
 	
-	<!-- Modern Header -->
-	<div class="max-w-4xl mx-auto text-center mb-6 sm:mb-8 px-4">
-		<div class="mb-4 sm:mb-6">
-			<h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">
-				<span x-text="sectionTitle"></span>
-			</h1>
-			<p class="text-base sm:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto" x-text="sectionSubTitle"></p>
+	<!-- Enhanced Modern Header with Visual Progress -->
+	<div class="max-w-5xl mx-auto text-center mb-12">
+		<!-- Progress Indicator -->
+		<div class="mb-8">
+			<div class="flex items-center justify-center space-x-4 mb-6">
+				<div class="flex items-center">
+					<div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center text-white text-sm font-bold">
+						<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+							<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+						</svg>
+					</div>
+					<span class="ml-2 text-sm font-medium text-green-600 dark:text-green-400">Organization Type</span>
+				</div>
+				<div class="w-12 h-0.5 bg-green-600"></div>
+				<div class="flex items-center">
+					<div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center text-white text-sm font-bold">
+						<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+							<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+						</svg>
+					</div>
+					<span class="ml-2 text-sm font-medium text-green-600 dark:text-green-400">Project Details</span>
+				</div>
+				<div class="w-12 h-0.5 bg-green-600"></div>
+				<div class="flex items-center">
+					<div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center text-white text-sm font-bold">
+						<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+							<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+						</svg>
+					</div>
+					<span class="ml-2 text-sm font-medium text-green-600 dark:text-green-400">Requirements</span>
+				</div>
+				<div class="w-12 h-0.5 bg-indigo-600"></div>
+				<div class="flex items-center">
+					<div class="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold animate-pulse">
+						4
+					</div>
+					<span class="ml-2 text-sm font-medium text-indigo-600 dark:text-indigo-400">Template Selection</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Animated Header Content -->
+		<div class="mb-8">
+			<div class="relative">
+				<h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 leading-tight">
+					<span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
+						<span x-text="sectionTitle || 'Template Selection'"></span>
+					</span>
+				</h1>
+				<div class="absolute -top-4 -right-4 w-8 h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full opacity-20 animate-bounce"></div>
+				<div class="absolute -bottom-2 -left-2 w-6 h-6 bg-gradient-to-br from-pink-400 to-red-500 rounded-full opacity-30 animate-pulse"></div>
+			</div>
+			<p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed"
+			   x-text="sectionSubTitle || 'Choose a beautiful template that fits your vision'">
+			</p>
+		</div>
+
+		<!-- Key Benefits Banner -->
+		<div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+			<div class="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-4 border border-blue-200 dark:border-blue-800">
+				<div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center mb-3 mx-auto">
+					<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+						<path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+					</svg>
+				</div>
+				<h3 class="font-semibold text-blue-900 dark:text-blue-100 mb-1">Live Preview</h3>
+				<p class="text-sm text-blue-700 dark:text-blue-300">See before you choose</p>
+			</div>
+			<div class="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl p-4 border border-purple-200 dark:border-purple-800">
+				<div class="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center mb-3 mx-auto">
+					<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zM21 5a2 2 0 00-2-2h-4a2 2 0 00-2 2v12a4 4 0 004 4h4a2 2 0 002-2V5z"></path>
+					</svg>
+				</div>
+				<h3 class="font-semibold text-purple-900 dark:text-purple-100 mb-1">Professional Design</h3>
+				<p class="text-sm text-purple-700 dark:text-purple-300">Industry-tested layouts</p>
+			</div>
+			<div class="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-4 border border-green-200 dark:border-green-800">
+				<div class="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center mb-3 mx-auto">
+					<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+					</svg>
+				</div>
+				<h3 class="font-semibold text-green-900 dark:text-green-100 mb-1">Fast Setup</h3>
+				<p class="text-sm text-green-700 dark:text-green-300">Ready in minutes</p>
+			</div>
 		</div>
 	</div>
 
-	<!-- Main Content Container -->
+	<!-- Enhanced Modern Form Container with Visual Appeal -->
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-		<div class="bg-white dark:bg-gray-900 rounded-xl sm:rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+		<div class="relative bg-white dark:bg-gray-900 rounded-3xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700">
+			<!-- Decorative Background Elements -->
+			<div class="absolute inset-0 bg-gradient-to-br from-indigo-50/30 via-transparent to-purple-50/30 dark:from-indigo-900/10 dark:via-transparent dark:to-purple-900/10"></div>
+			<div class="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-blue-100/40 to-transparent dark:from-blue-900/20 rounded-full -translate-y-48 translate-x-48"></div>
+			<div class="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-purple-100/40 to-transparent dark:from-purple-900/20 rounded-full translate-y-48 -translate-x-48"></div>
 			
-			<!-- Mobile Categories Toggle Button -->
-			<div class="lg:hidden bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-4" x-data="{ mobileMenuOpen: false }">
+			<!-- Enhanced Mobile Categories Toggle Button -->
+			<div class="lg:hidden bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 border-b border-gray-200 dark:border-gray-700 p-6 relative" x-data="{ mobileMenuOpen: false }">
+				<div class="flex items-center space-x-4 mb-4">
+					<div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+						<svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+						</svg>
+					</div>
+					<div>
+						<h2 class="text-lg font-bold text-gray-900 dark:text-white">
+							Template Categories
+						</h2>
+						<p class="text-sm text-gray-600 dark:text-gray-400">
+							Browse by category or search for specific templates
+						</p>
+					</div>
+				</div>
 				<button 
 					@click="mobileMenuOpen = !mobileMenuOpen"
-					class="flex items-center justify-between w-full p-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+					class="flex items-center justify-between w-full p-4 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 shadow-sm hover:shadow-md"
 				>
 					<div class="flex items-center space-x-3">
 						<svg class="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -76,7 +175,7 @@
 					</svg>
 				</button>
 
-				<!-- Mobile Categories Dropdown -->
+				<!-- Enhanced Mobile Categories Dropdown -->
 				<div 
 					x-show="mobileMenuOpen" 
 					x-transition:enter="transition ease-out duration-200"
@@ -85,18 +184,17 @@
 					x-transition:leave="transition ease-in duration-150"
 					x-transition:leave-start="transform opacity-100 scale-100"
 					x-transition:leave-end="transform opacity-0 scale-95"
-					class="mt-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg max-h-64 overflow-y-auto"
+					class="mt-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg max-h-64 overflow-y-auto"
 				>
-					<!-- Mobile Search -->
+					<!-- Enhanced Mobile Search -->
 					<div class="p-4 border-b border-gray-200 dark:border-gray-700">
-						<div class="relative">
+						<div class="relative group">
 							<input
 								x-model="searchedCategory"
 								@input="searchCategoryResults()"
 								type="text"
 								placeholder="Search categories..."
-								class="w-full px-4 py-2 pl-10 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
-								style="padding-inline-start: 2.5rem;"
+								class="w-full px-4 py-3 pl-10 text-sm border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md group-hover:border-gray-400 dark:group-hover:border-gray-500"
 								/>
 							<div class="absolute left-3 top-1/2 transform -translate-y-1/2">
 								<svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -107,19 +205,19 @@
 						</div>
 					</div>
 
-					<!-- Mobile Categories List -->
-					<div class="p-2">
+					<!-- Enhanced Mobile Categories List -->
+					<div class="p-3">
 						<template x-for="category in searchCategoryResults" :key="category.slug">
 							<button
 								@click="clickSelectCategory(category); mobileMenuOpen = false"
 								type="button"
-								class="w-full text-left p-3 rounded-lg transition-all duration-200 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-700"
+								class="w-full text-left p-4 rounded-xl transition-all duration-200 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-700 hover:scale-[1.02] transform"
 								:class="selectedCategory === category.slug 
-									? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200' 
+									? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 border border-indigo-300 dark:border-indigo-700' 
 									: 'text-gray-700 dark:text-gray-300'"
 							>
-								<div class="flex-shrink-0 w-6 h-6 bg-gray-200 dark:bg-gray-600 rounded-lg flex items-center justify-center">
-									<svg class="w-3 h-3 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+								<div class="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+									<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
 										<path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
 									</svg>
 								</div>
@@ -130,23 +228,38 @@
 				</div>
 			</div>
 
-			<div class="grid lg:grid-cols-4 min-h-[500px] sm:min-h-[700px]">
+			<div class="relative grid lg:grid-cols-4 min-h-[500px] sm:min-h-[700px]">
 				
-				<!-- Left Sidebar - Categories (Desktop Only) -->
-				<div class="hidden lg:block lg:col-span-1 bg-gray-50 dark:bg-gray-800 p-6 border-r border-gray-200 dark:border-gray-700">
-					<div class="mb-6">
-						<h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Template Categories</h2>
+				<!-- Enhanced Left Sidebar - Categories (Desktop Only) -->
+				<div class="hidden lg:block lg:col-span-1 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 p-8 border-r border-gray-200 dark:border-gray-700 relative">
+					<!-- Panel Header with Icon -->
+					<div class="mb-8">
+						<div class="flex items-center space-x-4 mb-6">
+							<div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+								<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+								</svg>
+							</div>
+							<div>
+								<h2 class="text-xl font-bold text-gray-900 dark:text-white">
+									Template Categories
+								</h2>
+								<p class="text-gray-600 dark:text-gray-400">
+									Browse by category
+								</p>
+							</div>
+						</div>
 						
-						<!-- Desktop Search Input -->
-						<div class="relative mb-4">
+						<!-- Enhanced Desktop Search Input -->
+						<div class="relative group">
 							<input
 								x-model="searchedCategory"
 								@input="searchCategoryResults()"
 								type="text"
 								placeholder="Search categories..."
-								class="w-full px-4 py-3 pl-10 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+								class="w-full px-4 py-4 pl-12 text-base border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 transition-all duration-300 shadow-sm hover:shadow-md group-hover:border-gray-400 dark:group-hover:border-gray-500"
 							/>
-							<div class="absolute left-3 top-1/2 transform -translate-y-1/2">
+							<div class="absolute left-4 top-1/2 transform -translate-y-1/2">
 								<svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
 									<circle cx="11.5" cy="11.5" r="9.5" stroke="currentColor" stroke-width="1.5" opacity="0.5"></circle>
 									<path d="M18.5 18.5L22 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
@@ -155,30 +268,332 @@
 						</div>
 					</div>
 
-					<!-- Desktop Categories List -->
-					<div class="space-y-2 max-h-[500px] overflow-y-auto">
+					<!-- Enhanced Desktop Categories List -->
+					<div class="space-y-3 max-h-[500px] overflow-y-auto">
 						<template x-for="category in searchCategoryResults" :key="category.slug">
 							<button
 								@click="clickSelectCategory(category)"
 								type="button"
-								class="w-full text-left p-3 rounded-lg transition-all duration-200 flex items-center gap-3"
+								class="w-full text-left p-4 rounded-xl transition-all duration-300 flex items-center gap-4 transform hover:scale-[1.02] hover:shadow-lg"
 								:class="selectedCategory === category.slug 
-									? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 border border-indigo-300 dark:border-indigo-600' 
-									: 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'"
+									? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 border border-indigo-300 dark:border-indigo-600 shadow-md scale-[1.02]' 
+									: 'text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-gray-800 border border-transparent hover:border-gray-200 dark:hover:border-gray-600'"
 							>
-								<div class="flex-shrink-0 w-8 h-8 bg-gray-200 dark:bg-gray-600 rounded-lg flex items-center justify-center">
-									<svg class="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+								<div class="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+									<svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
 										<path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
 									</svg>
 								</div>
-								<span class="font-medium" x-text="category.name"></span>
+								<span class="font-medium text-base" x-text="category.name"></span>
 							</button>
 						</template>
 					</div>
+
+					<!-- Background Decoration -->
+					<div class="absolute inset-0 pointer-events-none overflow-hidden">
+						<div class="absolute -top-4 -right-4 w-24 h-24 bg-gradient-to-br from-indigo-200 to-purple-200 dark:from-indigo-800 dark:to-purple-800 rounded-full opacity-20"></div>
+						<div class="absolute -bottom-8 -left-8 w-32 h-32 bg-gradient-to-tr from-cyan-200 to-blue-200 dark:from-cyan-800 dark:to-blue-800 rounded-full opacity-20"></div>
+					</div>
 				</div>
 
-				<!-- Main Content - Templates -->
-				<div class="lg:col-span-3 p-4 sm:p-6 lg:p-8 flex flex-col">
+				<!-- Enhanced Right Content - Templates -->
+				<div class="lg:col-span-3 p-6 lg:p-8 bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-700 relative">
+					<!-- Background Decoration -->
+					<div class="absolute inset-0 pointer-events-none overflow-hidden">
+						<div class="absolute top-10 right-10 w-32 h-32 bg-gradient-to-br from-blue-200 to-indigo-200 dark:from-blue-800 dark:to-indigo-800 rounded-full opacity-20"></div>
+						<div class="absolute bottom-20 left-20 w-24 h-24 bg-gradient-to-tr from-purple-200 to-pink-200 dark:from-purple-800 dark:to-pink-800 rounded-full opacity-20"></div>
+					</div>
+
+					<!-- Enhanced Content Header -->
+					<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8 relative z-10">
+						<div>
+							<h2 class="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white mb-2">
+								Choose Your Template
+							</h2>
+							<p class="text-gray-600 dark:text-gray-400 text-lg">
+								Professional designs ready to customize for your business
+							</p>
+						</div>
+						
+						<!-- Enhanced Template Count Badge -->
+						<div class="mt-4 lg:mt-0">
+							<div class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-indigo-100 to-blue-100 dark:from-indigo-900 dark:to-blue-900 text-indigo-800 dark:text-indigo-200 rounded-full border border-indigo-200 dark:border-indigo-700">
+								<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+								</svg>
+								<span x-text="(recommendedTemplates.length > 0 ? recommendedTemplates : templateItems).length"></span> Templates Available
+							</div>
+						</div>
+					</div>
+
+					<!-- Enhanced Templates Grid -->
+					<div class="relative z-10">
+						<!-- Enhanced Selected Template Preview -->
+						<template x-if="selectedTemplate">
+							<div class="mb-8 p-6 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-2xl border border-green-200 dark:border-green-700/50 shadow-lg">
+								<div class="grid md:grid-cols-2 gap-6 items-center">
+									<div>
+										<div class="flex items-center gap-3 mb-3">
+											<div class="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg">
+												<svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+													<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+												</svg>
+											</div>
+											<div>
+												<h3 class="text-xl font-bold text-gray-900 dark:text-white" x-text="selectedTemplate.name"></h3>
+												<p class="text-sm text-green-600 dark:text-green-400 font-medium">Selected Template</p>
+											</div>
+										</div>
+										<p class="text-gray-600 dark:text-gray-400 mb-4" x-text="selectedTemplate.description"></p>
+										<div class="flex items-center gap-3">
+											<template x-if="selectedTemplate.is_premium">
+												<span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gradient-to-r from-yellow-100 to-amber-100 text-yellow-800 dark:from-yellow-900 dark:to-amber-900 dark:text-yellow-200 border border-yellow-200 dark:border-yellow-700">
+													<svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+														<path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+													</svg>
+													Premium Template
+												</span>
+											</template>
+											<template x-if="!selectedTemplate.is_premium">
+												<span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 dark:from-green-900 dark:to-emerald-900 dark:text-green-200 border border-green-200 dark:border-green-700">
+													<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+													</svg>
+													Free Template
+												</span>
+											</template>
+											<template x-if="selectedTemplate.demo_url">
+												<button 
+													@click="window.open(selectedTemplate.demo_url, '_blank')"
+													class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-300 shadow-sm hover:shadow-md font-medium"
+												>
+													<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+													</svg>
+													Preview
+												</button>
+											</template>
+										</div>
+									</div>
+									<div class="relative">
+										<img 
+											:src="selectedTemplate.featured_image || '/static/images/default_image.jpg'" 
+											:alt="selectedTemplate.name"
+											class="w-full h-48 object-cover rounded-xl shadow-lg"
+										/>
+										<div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent rounded-xl"></div>
+									</div>
+								</div>
+							</div>
+						</template>
+
+						<!-- Enhanced Templates Grid Header -->
+						<div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
+							<div>
+								<h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">
+									<span x-show="selectedCategory">Available Templates</span>
+									<span x-show="!selectedCategory">All Templates</span>
+								</h3>
+								<p class="text-gray-600 dark:text-gray-400">
+									Choose from our collection of professional designs
+								</p>
+							</div>
+							
+							<!-- Enhanced Sort Dropdown -->
+							<div class="relative" x-data="{ sortOpen: false }">
+								<button 
+									type="button"
+									@click.stop="sortOpen = !sortOpen"
+									class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-300 shadow-sm hover:shadow-md min-w-[140px] justify-between"
+								>
+									<div class="flex items-center gap-2">
+										<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+										</svg>
+										<span x-text="sortLabel || 'Sort by'"></span>
+									</div>
+									<svg class="w-4 h-4 transition-transform" :class="sortOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+									</svg>
+								</button>
+								
+								<div 
+									x-show="sortOpen" 
+									@click.outside="sortOpen = false"
+									x-transition:enter="transition ease-out duration-200"
+									x-transition:enter-start="transform opacity-0 scale-95"
+									x-transition:enter-end="transform opacity-100 scale-100"
+									x-transition:leave="transition ease-in duration-150"
+									x-transition:leave-start="transform opacity-100 scale-100"
+									x-transition:leave-end="transform opacity-0 scale-95"
+									class="absolute right-0 z-20 mt-2 w-48 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg overflow-hidden"
+								>
+									<div class="py-2">
+										<button 
+											type="button"
+											@click.stop="sortTemplates('name'); sortOpen = false"
+											class="block w-full text-left px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+										>
+											Name (A-Z)
+										</button>
+										<button 
+											type="button"
+											@click.stop="sortTemplates('name_desc'); sortOpen = false"
+											class="block w-full text-left px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+										>
+											Name (Z-A)
+										</button>
+										<button 
+											type="button"
+											@click.stop="sortTemplates('premium'); sortOpen = false"
+											class="block w-full text-left px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+										>
+											Premium First
+										</button>
+										<button 
+											type="button"
+											@click.stop="sortTemplates('free'); sortOpen = false"
+											class="block w-full text-left px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+										>
+											Free First
+										</button>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Enhanced Templates Grid -->
+						<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
+							<template x-for="template in (recommendedTemplates.length > 0 ? recommendedTemplates : templateItems)" :key="template.uuid">
+								<div class="group relative">
+									<!-- Enhanced Template Card -->
+									<div 
+										class="relative bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-indigo-300 dark:hover:border-indigo-600 transform hover:-translate-y-2 cursor-pointer"
+										:class="selectedTemplate?.uuid === template.uuid ? 'ring-4 ring-indigo-500 ring-opacity-50 shadow-xl border-indigo-500 dark:border-indigo-400 scale-[1.02]' : ''"
+										@click="selectTemplate(template)"
+									>
+										<!-- Enhanced Selection Indicator -->
+										<div 
+											x-show="selectedTemplate?.uuid === template.uuid"
+											x-transition:enter="transition ease-out duration-300"
+											x-transition:enter-start="opacity-0 scale-0"
+											x-transition:enter-end="opacity-100 scale-100"
+											class="absolute top-4 right-4 z-20 w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center shadow-lg"
+										>
+											<svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+											</svg>
+										</div>
+
+										<!-- Enhanced Template Preview -->
+										<div class="relative overflow-hidden aspect-video bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-600">
+											<img 
+												:src="template.featured_image || '/static/images/default_image.jpg'" 
+												:alt="template.name"
+												class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+												loading="lazy"
+											/>
+											
+											<!-- Enhanced Overlay on Hover -->
+											<div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300 flex items-center justify-center">
+												<div class="transform translate-y-8 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300 flex gap-3">
+													<div class="bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg">
+														<span x-show="selectedTemplate?.uuid !== template.uuid">Select Template</span>
+														<span x-show="selectedTemplate?.uuid === template.uuid" class="text-green-600 dark:text-green-400">✓ Selected</span>
+													</div>
+													<template x-if="template.demo_url">
+														<button 
+															@click.stop="window.open(template.demo_url, '_blank')"
+															class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg transition-colors duration-300"
+														>
+															Preview
+														</button>
+													</template>
+												</div>
+											</div>
+										</div>
+
+										<!-- Enhanced Template Info -->
+										<div class="p-6">
+											<div class="flex items-start justify-between mb-3">
+												<h3 class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-300" x-text="template.name"></h3>
+												<template x-if="template.is_premium">
+													<span class="flex-shrink-0 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gradient-to-r from-yellow-100 to-amber-100 text-yellow-800 dark:from-yellow-900 dark:to-amber-900 dark:text-yellow-200 border border-yellow-200 dark:border-yellow-700">
+														<svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+															<path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+														</svg>
+														Premium
+													</span>
+												</template>
+											</div>
+											
+											<p class="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2" x-text="template.description"></p>
+											
+											<!-- Enhanced Template Features -->
+											<div class="flex items-center justify-between">
+												<div class="flex items-center space-x-3 text-xs text-gray-500 dark:text-gray-400">
+													<div class="flex items-center">
+														<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+															<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+														</svg>
+														<span>Responsive</span>
+													</div>
+													<div class="flex items-center">
+														<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+															<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+														</svg>
+														<span>Fast</span>
+													</div>
+												</div>
+												
+												<!-- Enhanced Action Button -->
+												<button
+													@click.stop="selectTemplate(template)"
+													class="px-4 py-2 text-sm font-medium rounded-xl transition-all duration-300 transform hover:scale-105"
+													:class="selectedTemplate?.uuid === template.uuid 
+														? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg' 
+														: 'bg-gradient-to-r from-indigo-500 to-blue-600 text-white hover:from-indigo-600 hover:to-blue-700 shadow-md hover:shadow-lg'"
+												>
+													<span x-show="selectedTemplate?.uuid !== template.uuid">Select</span>
+													<span x-show="selectedTemplate?.uuid === template.uuid">✓ Selected</span>
+												</button>
+											</div>
+										</div>
+									</div>
+								</div>
+							</template>
+						</div>
+
+						<!-- Enhanced No Templates Message -->
+						<div 
+							x-show="(recommendedTemplates.length > 0 ? recommendedTemplates : templateItems).length === 0" 
+							x-transition:enter="transition ease-out duration-300"
+							x-transition:enter-start="opacity-0 scale-95"
+							x-transition:enter-end="opacity-100 scale-100"
+							class="text-center py-16"
+						>
+							<div class="max-w-md mx-auto">
+								<div class="w-24 h-24 bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded-full flex items-center justify-center mx-auto mb-6">
+									<svg class="w-12 h-12 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+									</svg>
+								</div>
+								<h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">No Templates Found</h3>
+								<p class="text-gray-600 dark:text-gray-400 mb-6">We couldn't find any templates matching your search criteria. Try selecting a different category or adjusting your search terms.</p>
+								<button 
+									@click="resetFilters()"
+									class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-indigo-500 to-blue-600 text-white font-medium rounded-xl hover:from-indigo-600 hover:to-blue-700 transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-105"
+								>
+									<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+									</svg>
+									Reset Filters
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
 					<!-- Selected Template Preview - Mobile Responsive -->
 					<template x-if="selectedTemplate">
 						<div class="mb-6 sm:mb-8 p-4 sm:p-6 bg-gray-50 dark:bg-gray-800 rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700">

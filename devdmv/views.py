@@ -799,16 +799,17 @@ def index(request):
             return redirect('devdmv:auth_signin')
     else:
         # Check if user is authenticated
-        if request.user.is_authenticated:
-            return redirect('devdmv:dashboard')  # Redirect logged-in users to dashboard
-        
-        # For development environment, allow access to landing page
-        if 'localhost' in request.get_host() or '127.0.0.1' in request.get_host():
-            form = HeaderSignInForm()
-            return render(request, 'home.html', {'header_sign_in_form': form})
-        else:
-            return render(request, 'pages/coming-soon.html')
+        #if request.user.is_authenticated:
+        #   return redirect('devdmv:dashboard')  # Redirect logged-in users to dashboard
 
+        # For development environment, allow access to landing page
+        #if 'localhost' in request.get_host() or '127.0.0.1' in request.get_host():
+        #    form = HeaderSignInForm()
+        #    return render(request, 'home.html', {'header_sign_in_form': form})
+        #else:
+        #    return render(request, 'pages/coming-soon.html')
+        form = HeaderSignInForm()
+        return render(request, 'home.html', {'header_sign_in_form': form})
 
 def dashboard(request):
     """Dashboard for authenticated users with comprehensive project and account overview"""
@@ -1454,28 +1455,12 @@ def _handle_step_3(request, project, submitted_step):
     try:
         data = json.loads(request.body)
         selected_features = data.get('features', {}).get('selected_features', [])
-        selected_pages = data.get('pages', {}).get('selected_pages', [])
         payment_data = data.get('payment', {})
         project_data = data.get('project', {})
         
         print(f"[views.py] Step 3 - Selected Features: {selected_features}")
-        print(f"[views.py] Step 3 - Selected Pages: {selected_pages}")
         print(f"[views.py] Step 3 - Payment Data: {payment_data}")
         print(f"[views.py] Step 3 - Project Data: {project_data}")
-        
-        # Save selected pages to project
-        if selected_pages:
-            # Extract page IDs and names for the JSONField
-            page_data = []
-            for page in selected_pages:
-                page_data.append({
-                    'id': page.get('id'),
-                    'name': page.get('name'),
-                    'category': page.get('category'),
-                    'is_required': page.get('is_required', False)
-                })
-            project.pages = page_data
-            print(f"[views.py] Step 3 - Saved pages to project: {page_data}")
         
         # Determine project type and payment type defaults if not set
         if not project.project_type:
@@ -1632,12 +1617,55 @@ def _handle_step_4(request, project, submitted_step):
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
 def _handle_step_5(request, project, submitted_step):
-    """Handle Step 5: Payment Details and Stripe Processing"""
+    try:
+        data = json.loads(request.body)
+        pages_data = data.get('pages', {})
+        
+        print(f"[views.py] Step 5 - Pages Data: {pages_data}")
+        
+        # Extract selected pages from the request
+        selected_pages = pages_data.get('selected_pages', [])
+        
+        if not selected_pages:
+            return JsonResponse({'success': False, 'error': 'At least one page must be selected.'}, status=400)
+        
+        # Use Step5Form to validate and save pages data
+        form_data = {
+            'selected_pages': selected_pages
+        }
+        form = Step5Form(form_data, instance=project, owner=request.user)
+        
+        if form.is_valid():
+            # Save pages using the form
+            form.save(project)
+            
+            # Update progress
+            update_project_progress(project, submitted_step)
+            
+            return JsonResponse({
+                'success': True,
+                'project_id': str(project.uuid),
+                'current_step': project.current_step,
+                'completed_steps': project.completed_steps,
+                'selected_pages': project.pages,
+                'total_pages': len(project.pages)
+            })
+        else:
+            print(f"[views.py] Step 5 Form Errors: {form.errors}")
+            return JsonResponse({'success': False, 'errors': form.errors.as_json()}, status=400)
+        
+    except Exception as e:
+        print(f"[views.py] Step 5 Exception: {e}")
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+        
+def _handle_step_6(request, project, submitted_step):
+    """Handle Step 6: Payment Confirmation"""
     try:
         data = json.loads(request.body)
         payment_data = data.get('payment', {})
         
-        print(f"[views.py] Step 5 - Payment Data: {payment_data}")
+        print(f"[views.py] Step 6 - Payment Data: {payment_data}")
         
         # Validate required payment data
         required_fields = ['plan', 'payment_type', 'stripe_token', 'total_one_time_cost', 'total_recurring_cost']

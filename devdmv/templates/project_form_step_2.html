@@ -8,169 +8,412 @@
 	x-transition:enter="transform transition ease-out duration-500 translate-x-full"
 	x-transition:enter-start="opacity-0 translate-x-full"
 	x-transition:enter-end="opacity-100 translate-x-0">
-	<!-- Modern Header -->
-	<div class="max-w-4xl mx-auto text-center mb-8">
-		<div class="mb-6">
-			<h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">
-				<span x-text="sectionTitle"></span>
-			</h1>
-			<p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto" x-text="sectionSubTitle"></p>
+	<!-- Enhanced Modern Header with Visual Progress -->
+	<div class="max-w-5xl mx-auto text-center mb-12">
+		<!-- Progress Indicator -->
+		<div class="mb-8">
+			<div class="flex items-center justify-center space-x-4 mb-6">
+				<div class="flex items-center">
+					<div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
+						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+						</svg>
+					</div>
+					<span class="ml-2 text-sm font-medium text-green-600 dark:text-green-400">Organization Type</span>
+				</div>
+				<div class="w-12 h-0.5 bg-indigo-500"></div>
+				<div class="flex items-center">
+					<div class="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold animate-pulse">
+						2
+					</div>
+					<span class="ml-2 text-sm font-medium text-indigo-600 dark:text-indigo-400">Project Details</span>
+				</div>
+				<div class="w-12 h-0.5 bg-gray-200 dark:bg-gray-700"></div>
+				<div class="flex items-center">
+					<div class="w-8 h-8 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center text-gray-500 text-sm font-bold">
+						3
+					</div>
+					<span class="ml-2 text-sm font-medium text-gray-500 dark:text-gray-400">Requirements</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Animated Header Content -->
+		<div class="mb-8">
+			<div class="relative">
+				<h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 leading-tight">
+					<span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
+						<span x-text="sectionTitle"></span>
+					</span>
+				</h1>
+				<div class="absolute -top-4 -right-4 w-8 h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full opacity-20 animate-bounce"></div>
+				<div class="absolute -bottom-2 -left-2 w-6 h-6 bg-gradient-to-br from-pink-400 to-red-500 rounded-full opacity-30 animate-pulse"></div>
+			</div>
+			<p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed" x-text="sectionSubTitle"></p>
+		</div>
+
+		<!-- Key Benefits Banner -->
+		<div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+			<div class="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-4 border border-blue-200 dark:border-blue-800">
+				<div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center mb-3 mx-auto">
+					<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+					</svg>
+				</div>
+				<h3 class="font-semibold text-blue-900 dark:text-blue-100 mb-1">Custom Solutions</h3>
+				<p class="text-sm text-blue-700 dark:text-blue-300">Tailored to your needs</p>
+			</div>
+			<div class="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl p-4 border border-purple-200 dark:border-purple-800">
+				<div class="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center mb-3 mx-auto">
+					<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+					</svg>
+				</div>
+				<h3 class="font-semibold text-purple-900 dark:text-purple-100 mb-1">Secure & Reliable</h3>
+				<p class="text-sm text-purple-700 dark:text-purple-300">Enterprise-grade security</p>
+			</div>
+			<div class="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-4 border border-green-200 dark:border-green-800">
+				<div class="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center mb-3 mx-auto">
+					<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+					</svg>
+				</div>
+				<h3 class="font-semibold text-green-900 dark:text-green-100 mb-1">Fast Delivery</h3>
+				<p class="text-sm text-green-700 dark:text-green-300">Rapid development cycles</p>
+			</div>
 		</div>
 	</div>
-<!-- Modern Form Container -->
+
+<!-- Enhanced Modern Form Container with Visual Appeal -->
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-		<div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl overflow-hidden border border-gray-300 dark:border-white/10">
-			<div class="grid lg:grid-cols-2 min-h-[700px]">
-				<!-- Left Panel - Organization Details -->
-				<div class="p-6 lg:p-8 border-r border-gray-300 dark:border-white/10">
-					<div class="mb-6">
-						<h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-							Organization Information
-						</h2>
-						<p class="text-sm text-gray-600 dark:text-gray-400">
-							Tell us about your organization and industry.
-						</p>
+		<div class="relative bg-white dark:bg-gray-900 rounded-3xl shadow-2xl overflow-hidden border border-gray-300 dark:border-white/10">
+			<!-- Decorative Background Elements -->
+			<div class="absolute inset-0 bg-gradient-to-br from-indigo-50/30 via-transparent to-purple-50/30 dark:from-indigo-900/10 dark:via-transparent dark:to-purple-900/10"></div>
+			<div class="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-blue-100/40 to-transparent dark:from-blue-900/20 rounded-full -translate-y-48 translate-x-48"></div>
+			<div class="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-purple-100/40 to-transparent dark:from-purple-900/20 rounded-full translate-y-48 -translate-x-48"></div>
+			
+			<div class="relative grid lg:grid-cols-2 min-h-[750px]">
+				<!-- Left Panel - Organization Details with Enhanced Design -->
+				<div class="p-8 lg:p-10 border-r border-gray-200 dark:border-gray-700 relative">
+					<!-- Panel Header with Icon -->
+					<div class="mb-8">
+						<div class="flex items-center space-x-4 mb-4">
+							<div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
+								<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+								</svg>
+							</div>
+							<div>
+								<h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+									Organization Information
+								</h2>
+								<p class="text-gray-600 dark:text-gray-400">
+									Tell us about your organization and industry.
+								</p>
+							</div>
+						</div>
+						<!-- Progress indicator for this section -->
+						<div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 mb-6">
+							<div class="bg-gradient-to-r from-blue-500 to-indigo-600 h-1.5 rounded-full transition-all duration-500 ease-out"
+								 :style="`width: ${(organizationName.length > 0 ? 33 : 0) + (organizationIndustrySlug ? 33 : 0) + (organizationURL.length > 0 ? 34 : 0)}%`">
+							</div>
+						</div>
 					</div>
 
-					<div class="space-y-6">
-						<!-- Organization Name -->
-						<div class="space-y-2">
-							<label class="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
+					<div class="space-y-8">
+						<!-- Organization Name with Enhanced Styling -->
+						<div class="group space-y-3">
+							<label class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
 								<span class="text-red-500 text-xs">*</span>
+								<svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+								</svg>
 								Organization Name
 							</label>
-							<input 
-								x-model="organizationName" 
-								@input="updateFormData(); $store.projectFormStore.clearFieldError($el)" 
-								name="organization_name" 
-								placeholder="Enter your organization name" 
-								type="text" 
-								class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
-								:class="{'border-green-500 dark:border-green-400': organizationName.length > 0}"
-							/>
-							<template x-if="organizationName.length > 0">
-								<p class="text-sm text-green-600 dark:text-green-400">✓ Looks good!</p>
-							</template>
-							<template x-if="organizationName.length === 0">
-								<p class="text-sm text-gray-500 dark:text-gray-400">Full legal or common name of your organization</p>
-							</template>
+							<div class="relative">
+								<input 
+									x-model="organizationName" 
+									@input="updateFormData(); $store.projectFormStore.clearFieldError($el)" 
+									name="organization_name" 
+									placeholder="Enter your organization name" 
+									type="text" 
+									class="w-full px-5 py-4 text-base border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-600 focus:border-gray-400 dark:focus:border-gray-500 transition-all duration-300 shadow-sm hover:shadow-md group-hover:border-gray-300 dark:group-hover:border-gray-500"
+									:class="{'border-green-500 dark:border-green-400 bg-green-50 dark:bg-green-900/10': organizationName.length > 0}"
+								/>
+								<div x-show="organizationName.length > 0" 
+									 x-transition:enter="transition ease-out duration-200"
+									 x-transition:enter-start="opacity-0 scale-90"
+									 x-transition:enter-end="opacity-100 scale-100"
+									 class="absolute right-4 top-1/2 transform -translate-y-1/2">
+									<div class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+										<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+										</svg>
+									</div>
+								</div>
+							</div>
+							<div x-show="organizationName.length > 0" 
+								 x-transition:enter="transition ease-out duration-300"
+								 x-transition:enter-start="opacity-0 translate-y-2"
+								 x-transition:enter-end="opacity-100 translate-y-0">
+								<div class="flex items-center space-x-2 text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-3 py-2 rounded-lg border border-green-200 dark:border-green-800">
+									<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+									</svg>
+									<span class="text-sm font-medium">Looks great!</span>
+								</div>
+							</div>
+							<div x-show="organizationName.length === 0" class="text-sm text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 px-3 py-2 rounded-lg">
+								💡 Full legal or common name of your organization
+							</div>
 						</div>
 
-						<!-- Organization Industry -->
-						<div class="space-y-2">
-							<label class="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
+						<!-- Organization Industry with Enhanced Styling -->
+						<div class="group space-y-3">
+							<label class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
 								<span class="text-red-500 text-xs">*</span>
+								<svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+								</svg>
 								Business Industry
 							</label>
-							<select                       
-								id="organization_industry_selectable" 
-								name="organization_industry"
-								x-model="organizationIndustrySlug"  
-								@change="selectOrganizationIndustry($event); $store.projectFormStore.clearFieldError($el)"
-								class="w-full text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
-							>
-								<option value="">Select your industry...</option>
-								<template x-for="[value, label, description] in organizationIndustryItems" :key="value">
-									<option :value="value" x-text="label"></option>
-								</template>
-							</select>
-							<template x-if="organizationIndustrySlug">
-								<p class="text-sm text-green-600 dark:text-green-400">✓ Great choice!</p>
-							</template>
-							<template x-if="!organizationIndustrySlug">
-								<p class="text-sm text-gray-500 dark:text-gray-400">Select your industry from the list</p>
-							</template>
+							<div class="relative">
+								<select                       
+									id="organization_industry_selectable" 
+									name="organization_industry"
+									x-model="organizationIndustrySlug"  
+									@change="selectOrganizationIndustry($event); $store.projectFormStore.clearFieldError($el)"
+									class="w-full px-5 py-4 text-base border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-600 focus:border-gray-400 dark:focus:border-gray-500 transition-all duration-300 shadow-sm hover:shadow-md group-hover:border-gray-300 dark:group-hover:border-gray-500"
+									:class="{'border-green-500 dark:border-green-400 bg-green-50 dark:bg-green-900/10': organizationIndustrySlug}"
+								>
+									<option value="">Select your industry...</option>
+									<template x-for="[value, label, description] in organizationIndustryItems" :key="value">
+										<option :value="value" x-text="label"></option>
+									</template>
+								</select>
+								<div class="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none">
+									<div x-show="!organizationIndustrySlug">
+										<svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+										</svg>
+									</div>
+									<div x-show="organizationIndustrySlug" 
+										 x-transition:enter="transition ease-out duration-200"
+										 x-transition:enter-start="opacity-0 scale-90"
+										 x-transition:enter-end="opacity-100 scale-100">
+										<div class="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
+											<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+											</svg>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div x-show="organizationIndustrySlug" 
+								 x-transition:enter="transition ease-out duration-300"
+								 x-transition:enter-start="opacity-0 translate-y-2"
+								 x-transition:enter-end="opacity-100 translate-y-0">
+								<div class="flex items-center space-x-2 text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-3 py-2 rounded-lg border border-green-200 dark:border-green-800">
+									<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+									</svg>
+									<span class="text-sm font-medium">Excellent choice!</span>
+								</div>
+							</div>
+							<div x-show="!organizationIndustrySlug" class="text-sm text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 px-3 py-2 rounded-lg">
+								🏢 Select your industry from the dropdown list
+							</div>
 						</div>
 
-						<!-- Website URL -->
-						<div class="space-y-2">
-							<label class="text-sm font-medium text-gray-900 dark:text-white">
-								Website URL <span class="text-gray-500">(Optional)</span>
+						<!-- Website URL with Enhanced Styling -->
+						<div class="group space-y-3">
+							<label class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
+								<svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-3a5 5 0 00-10 0v3m3-3V9a5 5 0 011-3m6 1l2.5 2.5L18 12"></path>
+								</svg>
+								Website URL 
+								<span class="text-sm text-gray-500 font-normal px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded-md">(Optional)</span>
 							</label>
-							<input 
-								x-model="organizationURL" 
-								@change="checkOrganizationURL(), updateFormData(); $store.projectFormStore.clearFieldError($el)" 
-								@input="$store.projectFormStore.clearFieldError($el)"
-								name="organization_url"
-								type="text" 
-								placeholder="https://yourorganization.com"
-								autocomplete="off"
-								class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
-								:class="{'border-green-500 dark:border-green-400': organizationURL.length > 0}"
-							/>
-							<template x-if="organizationURL.length > 0">
-								<p class="text-sm text-green-600 dark:text-green-400">✓ Thanks for providing your website!</p>
-							</template>
-							<template x-if="organizationURL.length === 0">
-								<p class="text-sm text-gray-500 dark:text-gray-400">Your organization's current public website, if applicable</p>
-							</template>
+							<div class="relative">
+								<input 
+									x-model="organizationURL" 
+									@change="checkOrganizationURL(), updateFormData(); $store.projectFormStore.clearFieldError($el)" 
+									@input="$store.projectFormStore.clearFieldError($el)"
+									name="organization_url"
+									type="text" 
+									placeholder="https://yourorganization.com"
+									autocomplete="off"
+									class="w-full px-5 py-4 text-base  border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-600 focus:border-gray-400 dark:focus:border-gray-500 transition-all duration-300 shadow-sm hover:shadow-md group-hover:border-gray-300 dark:group-hover:border-gray-500""
+									:class="{'border-green-500 dark:border-green-400 bg-green-50 dark:bg-green-900/10': organizationURL.length > 0}"
+								/>
+								<div x-show="organizationURL.length > 0" 
+									 x-transition:enter="transition ease-out duration-200"
+									 x-transition:enter-start="opacity-0 scale-90"
+									 x-transition:enter-end="opacity-100 scale-100"
+									 class="absolute right-4 top-1/2 transform -translate-y-1/2">
+									<div class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+										<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+										</svg>
+									</div>
+								</div>
+							</div>
+							<div x-show="organizationURL.length > 0" 
+								 x-transition:enter="transition ease-out duration-300"
+								 x-transition:enter-start="opacity-0 translate-y-2"
+								 x-transition:enter-end="opacity-100 translate-y-0">
+								<div class="flex items-center space-x-2 text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-3 py-2 rounded-lg border border-green-200 dark:border-green-800">
+									<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+									</svg>
+									<span class="text-sm font-medium">Thanks for providing your website!</span>
+								</div>
+							</div>
+							<div x-show="organizationURL.length === 0" class="text-sm text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 px-3 py-2 rounded-lg">
+								🌐 Your organization's current public website, if applicable
+							</div>
 						</div>
 					</div>
 				</div>
 
-				<!-- Right Panel - Project Details -->
-				<div class="p-6 lg:p-8">
-					<div class="mb-6">
-						<h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-							Project Information
-						</h2>
-						<p class="text-sm text-gray-600 dark:text-gray-400">
-							Provide details about the specific project you'd like to develop.
-						</p>
+				<!-- Right Panel - Project Details with Enhanced Design -->
+				<div class="p-8 lg:p-10 relative">
+					<!-- Panel Header with Icon -->
+					<div class="mb-8">
+						<div class="flex items-center space-x-4 mb-4">
+							<div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg">
+								<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+								</svg>
+							</div>
+							<div>
+								<h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+									Project Information
+								</h2>
+								<p class="text-gray-600 dark:text-gray-400">
+									Provide details about the specific project you'd like to develop.
+								</p>
+							</div>
+						</div>
+						<!-- Progress indicator for this section -->
+						<div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 mb-6">
+							<div class="bg-gradient-to-r from-purple-500 to-pink-600 h-1.5 rounded-full transition-all duration-500 ease-out"
+								 :style="`width: ${(projectName.length > 0 ? 40 : 0) + (projectBudget ? 30 : 0) + (searchedDomain.length > 0 ? 30 : 0)}%`">
+							</div>
+						</div>
 					</div>
 
-					<div class="space-y-6">
-						<!-- Project Name -->
-						<div class="space-y-2">
-							<label class="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
+					<div class="space-y-8">
+						<!-- Project Name with Enhanced Styling -->
+						<div class="group space-y-3">
+							<label class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
 								<span class="text-red-500 text-xs">*</span>
+								<svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+								</svg>
 								App Name
 							</label>
-							<input 
-								x-model="projectName" 
-								@input="updateFormData(); $store.projectFormStore.clearFieldError($el)" 
-								name="project_name" 
-								placeholder="Enter your project name" 
-								type="text" 
-								class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
-								:class="{'border-green-500 dark:border-green-400': projectName.length > 0}"
-							/>
-							<template x-if="projectName.length > 0">
-								<p class="text-sm text-green-600 dark:text-green-400">✓ Perfect!</p>
-							</template>
-							<template x-if="projectName.length === 0">
-								<p class="text-sm text-gray-500 dark:text-gray-400">A working title for your proposed application or system</p>
-							</template>
+							<div class="relative">
+								<input 
+									x-model="projectName" 
+									@input="updateFormData(); $store.projectFormStore.clearFieldError($el)" 
+									name="project_name" 
+									placeholder="Enter your project name" 
+									type="text" 
+									class="w-full px-5 py-4 text-base border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-600 focus:border-gray-400 dark:focus:border-gray-500 transition-all duration-300 shadow-sm hover:shadow-md group-hover:border-gray-300 dark:group-hover:border-gray-500"
+									:class="{'border-green-500 dark:border-green-400 bg-green-50 dark:bg-green-900/10': projectName.length > 0}"
+								/>
+								<div x-show="projectName.length > 0" 
+									 x-transition:enter="transition ease-out duration-200"
+									 x-transition:enter-start="opacity-0 scale-90"
+									 x-transition:enter-end="opacity-100 scale-100"
+									 class="absolute right-4 top-1/2 transform -translate-y-1/2">
+									<div class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+										<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+										</svg>
+									</div>
+								</div>
+							</div>
+							<div x-show="projectName.length > 0" 
+								 x-transition:enter="transition ease-out duration-300"
+								 x-transition:enter-start="opacity-0 translate-y-2"
+								 x-transition:enter-end="opacity-100 translate-y-0">
+								<div class="flex items-center space-x-2 text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-3 py-2 rounded-lg border border-green-200 dark:border-green-800">
+									<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+									</svg>
+									<span class="text-sm font-medium">Perfect project name!</span>
+								</div>
+							</div>
+							<div x-show="projectName.length === 0" class="text-sm text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 px-3 py-2 rounded-lg">
+								🚀 A working title for your proposed application or system
+							</div>
 						</div>
 
-						<!-- Project Budget -->
-						<div class="space-y-2">
-							<label class="text-sm font-medium text-gray-900 dark:text-white">
-								Estimated Project Budget <span class="text-gray-500">(Optional)</span>
+						<!-- Project Budget with Enhanced Styling -->
+						<div class="group space-y-3">
+							<label class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
+								<svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+								</svg>
+								Estimated Project Budget 
 							</label>
-							<select                       
-								id="project_budget_selectable" 
-								x-model="projectBudget"  
-								@change="updateFormData()"
-                                class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
-							>
-								<option value="">Select budget range...</option>
-								<template x-for="[value, label, description] in projectBudgetItems" :key="value">
-									<option :value="value" x-text="label"></option>
-								</template>
-							</select>
-							<template x-if="projectBudget">
-								<p class="text-sm text-green-600 dark:text-green-400">✓ Budget range selected!</p>
-							</template>
-							<template x-if="!projectBudget">
-								<p class="text-sm text-gray-500 dark:text-gray-400">This helps us tailor our initial discussion more effectively</p>
-							</template>
+							<div class="relative">
+								<select                       
+									id="project_budget_selectable" 
+									x-model="projectBudget"  
+									@change="updateFormData()"
+									class="w-full px-5 py-4 text-base border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-600 focus:border-gray-400 dark:focus:border-gray-500 transition-all duration-300 shadow-sm hover:shadow-md appearance-none cursor-pointer group-hover:border-gray-300 dark:group-hover:border-gray-500"
+									:class="{'border-green-500 dark:border-green-400 bg-green-50 dark:bg-green-900/10': projectBudget}"
+								>
+									<option value="">Select budget range...</option>
+									<template x-for="[value, label, description] in projectBudgetItems" :key="value">
+										<option :value="value" x-text="label"></option>
+									</template>
+								</select>
+								<div class="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none">
+									<div x-show="!projectBudget">
+										<svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+										</svg>
+									</div>
+									<div x-show="projectBudget" 
+										 x-transition:enter="transition ease-out duration-200"
+										 x-transition:enter-start="opacity-0 scale-90"
+										 x-transition:enter-end="opacity-100 scale-100">
+										<div class="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
+											<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+											</svg>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div x-show="projectBudget" 
+								 x-transition:enter="transition ease-out duration-300"
+								 x-transition:enter-start="opacity-0 translate-y-2"
+								 x-transition:enter-end="opacity-100 translate-y-0">
+								<div class="flex items-center space-x-2 text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-3 py-2 rounded-lg border border-green-200 dark:border-green-800">
+									<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+									</svg>
+									<span class="text-sm font-medium">Budget range selected!</span>
+								</div>
+							</div>
+							<div x-show="!projectBudget" class="text-sm text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 px-3 py-2 rounded-lg">
+								💰 This helps us tailor our initial discussion more effectively
+							</div>
 						</div>
 
-						<!-- Domain -->
-						<div class="space-y-2">
-							<label class="text-sm font-medium text-gray-900 dark:text-white">
-								Proposed Domain <span class="text-gray-500">(Optional)</span>
+						<!-- Domain with Enhanced Styling -->
+						<div class="group space-y-3">
+							<label class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
+								<svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-3a5 5 0 00-10 0v3m3-3V9a5 5 0 011-3m6 1l2.5 2.5L18 12"></path>
+								</svg>
+								Proposed Domain 
+								<span class="text-sm text-gray-500 font-normal px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded-md">(Optional)</span>
 							</label>
 							<div 
 								x-transition:leave="transform transition ease-in blur-md opacity-0"
@@ -180,21 +423,24 @@
 								x-transition:enter-start="opacity-0 translate-x-full"
 								x-transition:enter-end="opacity-100 translate-x-0"
 							>
-								<div class="flex">
+								<div class="flex shadow-sm hover:shadow-md transition-shadow duration-300">
 									<input 
 										type="text"
 										x-model="searchedDomain" 
 										placeholder="E.g., yourproject.gov"
 										autocomplete="off"
-										class="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-l-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+										class="flex-1 px-5 py-4 border-2 border-gray-200 dark:border-gray-600 rounded-l-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-600 focus:border-gray-400 dark:focus:border-gray-500 transition-all duration-300 group-hover:border-gray-300 dark:group-hover:border-gray-500"
 									/>
 									<button 
 										type="button"
 										@click="searchDomain"
-										class="px-4 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-r-lg border border-indigo-600 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all duration-200"
+										class="px-6 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-r-xl  border border-gray-300 dark:border-white/10 hover:border-purple-700 focus:ring-2 focus:ring-purple-500/20 focus:ring-offset-2 transition-all duration-300 font-medium shadow-lg hover:shadow-xl transform hover:scale-105"
 										:disabled="isLoading"
 									>
-										<span x-show="!isLoading">🔍</span>
+										<span x-show="!isLoading" class="flex items-center space-x-2">
+											<span>🔍</span>
+											<span class="hidden sm:inline">Search</span>
+										</span>
 										<svg x-show="isLoading" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="animate-spin">
 											<line x1="12" y1="2" x2="12" y2="6"></line>
 											<line x1="12" y1="18" x2="12" y2="22"></line>
@@ -207,7 +453,14 @@
 										</svg>
 									</button>
 								</div>
-								<p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Check domain availability for your project</p>
+								<div class="mt-3 text-sm text-gray-500 dark:text-gray-400 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 px-4 py-3 rounded-lg border border-blue-200 dark:border-blue-800">
+									<div class="flex items-center space-x-2">
+										<svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+										</svg>
+										<span>💡 Check domain availability for your project</span>
+									</div>
+								</div>
 							</div>
 						</div>
 					</div>

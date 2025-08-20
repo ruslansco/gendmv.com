@@ -1664,7 +1664,7 @@
                     return true; // Validation passed
                 }
 
-                if (this.projectFormData.project_form.current_step === 5) {
+                if (this.projectFormData.project_form.current_step === 6) {
                     if (!this.projectFormData.payment.plan) {
                         window.dispatchEvent(new CustomEvent('notify', {
                             detail: {         
@@ -1700,8 +1700,8 @@
                     return true;
                 }
                 
-                if (this.projectFormData.project_form.current_step === 6) {
-                    // Step 6: Website pages - optional, always valid
+                if (this.projectFormData.project_form.current_step === 5) {
+                    // Step 5: Website pages - optional, always valid
                     return true;
                 }
 
@@ -1785,6 +1785,10 @@
                 const endpoint = `/apps/${this.projectFormData.project_form.project_id}/create/`;
                 this.sendToBackend(endpoint, this.projectFormData);
             },
+            submitStepSix() {
+                const endpoint = `/apps/${this.projectFormData.project_form.project_id}/create/`;
+                this.sendToBackend(endpoint, this.projectFormData);
+            },
             sendToBackend(endpoint, payload) {
                 this.projectFormData.project_form.is_loading = true;
                 fetch(endpoint, {
@@ -1855,10 +1859,14 @@
                         message: 'Your chosen template has been saved successfully.'
                     },
                     5: {
+                        title: 'Pages Configuration Saved!',
+                        message: 'Your website pages have been configured successfully.'
+                    },
+                    6: {
                         title: 'Payment Successful!',
                         message: 'Your payment has been processed successfully.'
                     },
-                    6: {
+                    7: {
                         title: 'Pages Configuration Saved!',
                         message: 'Your website pages have been configured successfully.'
                     }

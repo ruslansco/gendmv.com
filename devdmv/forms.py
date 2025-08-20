@@ -597,9 +597,79 @@ class Step4Form(forms.ModelForm):
             project.save()
         return project
 
-
 class Step5Form(forms.Form):
-    """Form for Step 5: Payment Details and Plan Selection"""
+    """Form for Step 5: Select Web Pages"""
+    selected_pages = forms.JSONField(required=False)
+    
+    def __init__(self, data=None, instance=None, owner=None, *args, **kwargs):
+        super().__init__(data, *args, **kwargs)
+        self.instance = instance
+        self.owner = owner
+    
+    def clean_selected_pages(self):
+        """Validate selected pages data"""
+        selected_pages = self.cleaned_data.get('selected_pages', [])
+        
+        if not selected_pages:
+            raise ValidationError("At least one page must be selected.")
+        
+        if not isinstance(selected_pages, list):
+            raise ValidationError("Selected pages must be a list.")
+        
+        # Validate each page has required fields
+        required_fields = ['id', 'name', 'category']
+        valid_categories = ['Essential', 'Business', 'Content', 'Social Proof', 'Support', 'Legal']
+        
+        for i, page in enumerate(selected_pages):
+            if not isinstance(page, dict):
+                raise ValidationError(f"Page {i+1} must be a valid object.")
+            
+            for field in required_fields:
+                if field not in page or not page[field]:
+                    raise ValidationError(f"Page {i+1} is missing required field: {field}")
+            
+            # Validate category
+            if page['category'] not in valid_categories:
+                raise ValidationError(f"Page {i+1} has invalid category: {page['category']}")
+            
+            # Validate ID format (should be alphanumeric with dashes/underscores)
+            if not re.match(r'^[a-zA-Z0-9_-]+$', page['id']):
+                raise ValidationError(f"Page {i+1} has invalid ID format: {page['id']}")
+        
+        # Ensure at least one essential page is selected
+        essential_pages = [page for page in selected_pages if page.get('is_required', False)]
+        if not essential_pages:
+            # Check if any essential pages exist in the selection by category
+            essential_categories = ['Essential']
+            has_essential = any(page.get('category') in essential_categories for page in selected_pages)
+            if not has_essential:
+                raise ValidationError("At least one essential page (Home, About, or Contact) must be selected.")
+        
+        # Check for duplicate page IDs
+        page_ids = [page['id'] for page in selected_pages]
+        if len(page_ids) != len(set(page_ids)):
+            raise ValidationError("Duplicate pages are not allowed.")
+        
+        return selected_pages
+    
+    def save(self, project):
+        """Save selected pages to the project"""
+        if not self.is_valid():
+            raise ValidationError("Form is not valid")
+        
+        selected_pages = self.cleaned_data.get('selected_pages', [])
+        
+        # Save pages to project
+        project.pages = selected_pages
+        project.save()
+        
+        print(f"[forms.py] Step5Form - Saved {len(selected_pages)} pages to project {project.uuid}")
+        
+        return project
+
+
+class Step6Form(forms.Form):
+    """Form for Step 6: Payment Details and Plan Selection"""
     
     # Payment plan selection
     plan = forms.ChoiceField(
@@ -652,6 +722,10 @@ class Step5Form(forms.Form):
         self.user = kwargs.pop('user', None)
         self.project = kwargs.pop('project', None)
         super().__init__(*args, **kwargs)
+        
+        # Automatically set the published date and default status
+        self.initial['published_date'] = timezone.now()
+        self.initial['status'] = 'pending'
 
     def clean_plan(self):
         plan = self.cleaned_data.get('plan')
@@ -677,6 +751,13 @@ class Step5Form(forms.Form):
         if cost < 0:
             raise ValidationError('Recurring cost cannot be negative')
         return cost
+    
+    #
+    def clean_status(self):
+        status = self.cleaned_data.get('status')
+        if status not in ['pending']:
+            raise forms.ValidationError("Status must be 'pending'.")
+        return status
 
     def clean(self):
         cleaned_data = super().clean()

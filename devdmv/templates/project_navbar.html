@@ -161,7 +161,7 @@
                     <span class="font-semibold">Template</span>
                 </button>
 
-                <!-- Step 5: Payment Details -->
+                <!-- Step 5: Web Pages -->
                 <button
                     class="group relative flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500/50 min-w-[140px]"
                     :class="{
@@ -172,16 +172,17 @@
                     @click="$store.projectFormStore.switchStep(5)"
                     role="tab"
                     :aria-selected="$store.projectFormStore.projectFormData.project_form.current_step === 5"
-                    aria-label="Step 5: Payment Details"
+                    aria-label="Step 5: Web Pages"
                 >
                     <div class="relative flex items-center justify-center w-5 h-5">
-                        <!-- Payment/Dollar Icon -->
+                        <!-- Pages/Document Icon -->
                         <svg x-show="$store.projectFormStore.projectFormData.project_form.current_step !== 5 || $store.projectFormStore.projectFormData.project_form.current_step <= 5"
                              class="w-5 h-5 transition-colors duration-300"
                              :class="$store.projectFormStore.projectFormData.project_form.current_step === 5 ? 'text-white' : 'text-current'"
                              viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path opacity="0.5" fill-rule="evenodd" clip-rule="evenodd" d="M29.3332 15.9998C29.3332 23.3636 23.3636 29.3332 15.9998 29.3332C8.63604 29.3332 2.6665 23.3636 2.6665 15.9998C2.6665 8.63604 8.63604 2.6665 15.9998 2.6665C23.3636 2.6665 29.3332 8.63604 29.3332 15.9998Z" fill="currentColor"/>
-                            <path d="M17 8C17 7.44772 16.5523 7 16 7C15.4477 7 15 7.44772 15 8V8.42231C12.8261 8.81156 11 10.4448 11 12.6667C11 15.2229 13.417 17 16 17C17.8353 17 19 18.2076 19 19.3333C19 20.459 17.8353 21.6667 16 21.6667C14.1647 21.6667 13 20.459 13 19.3333C13 18.781 12.5523 18.3333 12 18.3333C11.4477 18.3333 11 18.781 11 19.3333C11 21.5552 12.8261 23.1884 15 23.5777V24C15 24.5523 15.4477 25 16 25C16.5523 25 17 24.5523 17 24V23.5777C19.1739 23.1884 21 21.5552 21 19.3333C21 16.7771 18.583 15 16 15C14.1647 15 13 13.7924 13 12.6667C13 11.541 14.1647 10.3333 16 10.3333C17.8353 10.3333 19 11.541 19 12.6667C19 13.219 19.4477 13.6667 20 13.6667C20.5523 13.6667 21 13.219 21 12.6667C21 10.4448 19.1739 8.81156 17 8.42231V8Z" fill="currentColor"/>
+                            <path opacity="0.5" d="M22.6665 29.3335H9.33317C5.65127 29.3335 2.6665 26.3487 2.6665 22.6668V9.33348C2.6665 5.65158 5.65127 2.66681 9.33317 2.66681H17.3332C17.7014 2.66681 18.0546 2.81529 18.3172 3.07784L26.9839 11.7445C27.2464 12.0071 27.3949 12.3603 27.3949 12.7285V22.6668C27.3949 26.3487 24.4101 29.3335 20.7282 29.3335H22.6665Z" fill="currentColor"/>
+                            <path d="M17.3332 2.66681V9.33348C17.3332 11.9137 19.4197 14.0002 21.9998 14.0002H28.6665" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M8 18.6665H16M8 22.6665H20M8 14.6665H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                         </svg>
                         <!-- Checkmark for completed steps -->
                         <svg x-show="$store.projectFormStore.projectFormData.project_form.current_step > 5" 
@@ -190,10 +191,10 @@
                             <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
                         </svg>
                     </div>
-                    <span class="font-semibold">Payment</span>
+                    <span class="font-semibold">Web Pages</span>
                 </button>
 
-                <!-- Step 6: Web Pages -->
+                <!-- Step 6: Payment Details -->
                 <button
                     class="group relative flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500/50 min-w-[140px]"
                     :class="{
@@ -204,17 +205,16 @@
                     @click="$store.projectFormStore.switchStep(6)"
                     role="tab"
                     :aria-selected="$store.projectFormStore.projectFormData.project_form.current_step === 6"
-                    aria-label="Step 6: Web Pages"
+                    aria-label="Step 6: Payment Details"
                 >
                     <div class="relative flex items-center justify-center w-5 h-5">
-                        <!-- Pages/Document Icon -->
+                        <!-- Payment/Dollar Icon -->
                         <svg x-show="$store.projectFormStore.projectFormData.project_form.current_step !== 6 || $store.projectFormStore.projectFormData.project_form.current_step <= 6"
                              class="w-5 h-5 transition-colors duration-300"
                              :class="$store.projectFormStore.projectFormData.project_form.current_step === 6 ? 'text-white' : 'text-current'"
                              viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path opacity="0.5" d="M22.6665 29.3335H9.33317C5.65127 29.3335 2.6665 26.3487 2.6665 22.6668V9.33348C2.6665 5.65158 5.65127 2.66681 9.33317 2.66681H17.3332C17.7014 2.66681 18.0546 2.81529 18.3172 3.07784L26.9839 11.7445C27.2464 12.0071 27.3949 12.3603 27.3949 12.7285V22.6668C27.3949 26.3487 24.4101 29.3335 20.7282 29.3335H22.6665Z" fill="currentColor"/>
-                            <path d="M17.3332 2.66681V9.33348C17.3332 11.9137 19.4197 14.0002 21.9998 14.0002H28.6665" stroke="currentColor" stroke-width="1.5"/>
-                            <path d="M8 18.6665H16M8 22.6665H20M8 14.6665H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path opacity="0.5" fill-rule="evenodd" clip-rule="evenodd" d="M29.3332 15.9998C29.3332 23.3636 23.3636 29.3332 15.9998 29.3332C8.63604 29.3332 2.6665 23.3636 2.6665 15.9998C2.6665 8.63604 8.63604 2.6665 15.9998 2.6665C23.3636 2.6665 29.3332 8.63604 29.3332 15.9998Z" fill="currentColor"/>
+                            <path d="M17 8C17 7.44772 16.5523 7 16 7C15.4477 7 15 7.44772 15 8V8.42231C12.8261 8.81156 11 10.4448 11 12.6667C11 15.2229 13.417 17 16 17C17.8353 17 19 18.2076 19 19.3333C19 20.459 17.8353 21.6667 16 21.6667C14.1647 21.6667 13 20.459 13 19.3333C13 18.781 12.5523 18.3333 12 18.3333C11.4477 18.3333 11 18.781 11 19.3333C11 21.5552 12.8261 23.1884 15 23.5777V24C15 24.5523 15.4477 25 16 25C16.5523 25 17 24.5523 17 24V23.5777C19.1739 23.1884 21 21.5552 21 19.3333C21 16.7771 18.583 15 16 15C14.1647 15 13 13.7924 13 12.6667C13 11.541 14.1647 10.3333 16 10.3333C17.8353 10.3333 19 11.541 19 12.6667C19 13.219 19.4477 13.6667 20 13.6667C20.5523 13.6667 21 13.219 21 12.6667C21 10.4448 19.1739 8.81156 17 8.42231V8Z" fill="currentColor"/>
                         </svg>
                         <!-- Checkmark for completed steps -->
                         <svg x-show="$store.projectFormStore.projectFormData.project_form.current_step > 6" 
@@ -223,7 +223,7 @@
                             <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
                         </svg>
                     </div>
-                    <span class="font-semibold">Web Pages</span>
+                    <span class="font-semibold">Payment</span>
                 </button>
 
                 <!-- Step 7: Confirmation -->
