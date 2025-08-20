@@ -531,7 +531,7 @@
 </div>
 <script>
     document.addEventListener("alpine:init", () => {
-        // Enhanced Form Management
+            // Enhanced Form Management
         Alpine.data('form', () => ({
             userFirstName: '',
             userLastName: '',
@@ -556,7 +556,16 @@
                 return !emailPattern.test(this.userEmail);
             },
 
-            // Validation Methods
+            // Get security validation status from captcha component
+            get isSecurityValid() {
+                // Find the captcha component on the page
+                const captchaElement = document.querySelector('[x-data*="captcha"]');
+                if (captchaElement && captchaElement._x_dataStack && captchaElement._x_dataStack[0]) {
+                    return captchaElement._x_dataStack[0].isSecurityValid;
+                }
+                // Fallback - if no captcha component found, assume valid
+                return true;
+            },            // Validation Methods
             isCustomText(value) {
                 if (value === 'user_email') {
                     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -631,11 +640,31 @@
                         throw new Error('Please complete the security verification.');
                     }
                     
-                    // Simulate API delay for UX demonstration
-                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    // Submit the actual form to Django backend
+                    const form = document.querySelector('form');
+                    const formData = new FormData(form);
                     
-                    // Submit the actual form
-                    document.querySelector('form').submit();
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        // If AJAX request succeeds, redirect or handle success
+                        const responseText = await response.text();
+                        if (response.redirected || responseText.includes('success')) {
+                            window.location.href = response.url || '/dashboard/';
+                        } else {
+                            // If no redirect, submit the form traditionally
+                            form.submit();
+                        }
+                    } else {
+                        // If AJAX fails, fall back to traditional form submission
+                        form.submit();
+                    }
                 } catch (error) {
                     console.error('Form submission error:', error);
                     this.isSubmitting = false;
@@ -645,6 +674,14 @@
                     
                     // Show error notification
                     alert(error.message || 'An error occurred during sign up. Please try again.');
+                }
+            },
+
+            // Track failed attempt by calling captcha component method
+            trackFailedAttempt() {
+                const captchaElement = document.querySelector('[x-data*="captcha"]');
+                if (captchaElement && captchaElement._x_dataStack && captchaElement._x_dataStack[0] && captchaElement._x_dataStack[0].trackFailedAttempt) {
+                    captchaElement._x_dataStack[0].trackFailedAttempt();
                 }
             },
 
