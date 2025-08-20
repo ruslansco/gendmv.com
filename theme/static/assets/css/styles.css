@@ -6741,6 +6741,10 @@ pre {
   margin-top: 0.375rem;
 }
 
+.me-2 {
+  margin-inline-end: 0.5rem;
+}
+
 .line-clamp-1 {
   overflow: hidden;
   display: -webkit-box;
@@ -6847,6 +6851,11 @@ pre {
 .size-8 {
   width: 2rem;
   height: 2rem;
+}
+
+.size-4 {
+  width: 1rem;
+  height: 1rem;
 }
 
 .h-0 {
@@ -7551,6 +7560,10 @@ pre {
 
 .max-w-xs {
   max-width: 20rem;
+}
+
+.max-w-\[calc\(100vw-1rem\)\] {
+  max-width: calc(100vw - 1rem);
 }
 
 .flex-1 {
@@ -8816,6 +8829,11 @@ pre {
 
 .border-gray-300\/50 {
   border-color: rgb(209 213 219 / 0.5);
+}
+
+.border-dark {
+  --tw-border-opacity: 1;
+  border-color: rgb(59 63 92 / var(--tw-border-opacity));
 }
 
 .\!border-l-transparent {
@@ -17704,6 +17722,10 @@ pre {
     top: 0.75rem;
   }
 
+  .sm\:bottom-6 {
+    bottom: 1.5rem;
+  }
+
   .sm\:col-span-2 {
     grid-column: span 2 / span 2;
   }
@@ -17739,6 +17761,11 @@ pre {
   .sm\:my-5 {
     margin-top: 1.25rem;
     margin-bottom: 1.25rem;
+  }
+
+  .sm\:my-6 {
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
   }
 
   .sm\:-ms-32 {
@@ -17895,6 +17922,16 @@ pre {
 
   .sm\:hidden {
     display: none;
+  }
+
+  .sm\:size-5 {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .sm\:size-12 {
+    width: 3rem;
+    height: 3rem;
   }
 
   .sm\:h-10 {
@@ -18288,6 +18325,10 @@ pre {
     gap: 0.25rem;
   }
 
+  .sm\:gap-2\.5 {
+    gap: 0.625rem;
+  }
+
   .sm\:gap-x-8 {
     -moz-column-gap: 2rem;
          column-gap: 2rem;
@@ -18451,6 +18492,10 @@ pre {
     padding: 1.25rem;
   }
 
+  .sm\:p-0\.5 {
+    padding: 0.125rem;
+  }
+
   .sm\:px-12 {
     padding-left: 3rem;
     padding-right: 3rem;
@@ -18559,6 +18604,11 @@ pre {
   .sm\:px-0 {
     padding-left: 0px;
     padding-right: 0px;
+  }
+
+  .sm\:py-5 {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
   }
 
   .sm\:pb-0 {
@@ -18708,6 +18758,10 @@ pre {
   .sm\:text-xl {
     font-size: 1.25rem;
     line-height: 1.75rem;
+  }
+
+  .sm\:font-bold {
+    font-weight: 700;
   }
 
   .sm\:before\:left-0::before {
@@ -20596,6 +20650,10 @@ pre {
     right: -0.5rem;
   }
 
+  .ltr\:sm\:right-6:where([dir="ltr"], [dir="ltr"] *) {
+    right: 1.5rem;
+  }
+
   .ltr\:sm\:ml-0:where([dir="ltr"], [dir="ltr"] *) {
     margin-left: 0px;
   }
@@ -20942,6 +21000,10 @@ pre {
 @media (min-width: 640px) {
   .sm\:rtl\:-left-2:where([dir="rtl"], [dir="rtl"] *) {
     left: -0.5rem;
+  }
+
+  .rtl\:sm\:left-6:where([dir="rtl"], [dir="rtl"] *) {
+    left: 1.5rem;
   }
 
   .rtl\:sm\:ml-8:where([dir="rtl"], [dir="rtl"] *) {

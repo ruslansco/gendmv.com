@@ -258,10 +258,10 @@
             {% include 'project_footer.html' %}
 
             <!-- Enhanced Top Step Indicator - Mobile Responsive -->
-            <div class="mx-auto w-full px-4 sm:px-6 lg:w-2/3 sticky top-4 z-20 relative my-4 sm:my-7 text-center md:mb-9">
+            <div class="mx-auto w-full px-4 sm:px-6 lg:w-2/3 sticky top-4 z-20 relative my-4 sm:my-7 text-center md:mb-9 ">
                 <!-- Step Counter Badge - Mobile Optimized -->
-                <div class="relative py-1 sm:py-2 mb-2 sm:mb-4">
-                    <div class="inline-flex items-center gap-1 sm:gap-2 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg">
+                <div class="relative py-1 sm:py-2 mb-2 sm:mb-4 ">
+                    <div class="inline-flex items-center gap-1 sm:gap-2 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border border-gray-300 dark:border-white/10 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg">
                         <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full animate-pulse"></div>
                         <span x-text="`Step ${$store.projectFormStore.projectFormData.project_form.current_step} of ${$store.projectFormStore.projectFormData.project_form.total_steps}`"
                                 class="text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300"></span>

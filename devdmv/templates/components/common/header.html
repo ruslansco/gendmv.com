@@ -422,7 +422,7 @@
                              x-transition:leave="transition ease-in duration-200"
                              x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                              x-transition:leave-end="opacity-0 scale-95 translate-y-[-10px]"
-                             class="absolute ltr:right-0 rtl:left-0 top-12 w-72 bg-white/95 backdrop-blur-md dark:bg-gray-900/95 rounded-2xl shadow-2xl border border-gray-200/50 dark:border-gray-700/50 overflow-hidden z-50">
+                             class="absolute ltr:right-0 rtl:left-0 top-12 w-72 bg-white/95 backdrop-blur-md dark:bg-gray-900/95 rounded-2xl shadow-2xl border border-gray-300 dark:border-white/10 overflow-hidden z-50">
                             
                             <!-- User Profile Header -->
                             <div class="relative bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 p-6 text-white">
@@ -627,7 +627,7 @@
                         </div>
                     
                         <!-- Enhanced Login Modal -->
-                        <div class="fixed inset-0 bg-black/60 z-[999] hidden overflow-y-auto" :class="open && '!block'">
+                        <div class="fixed inset-0 bg-black/60 z-[999] hidden overflow-y-auto border border-gray-300 dark:border-white/10 rounded-2xl" :class="open && '!block'">
                             <div class="flex items-center justify-center min-h-screen px-4" @click.self="open = false">
                                 <div x-show="open" x-transition x-transition.duration.300 class="panel backdrop-blur-md my-8 w-full max-w-md overflow-hidden rounded-xl border-0 bg-white/90 dark:bg-gray-900/90 shadow-2xl shadow-gray-600/20 dark:border-white/10 dark:shadow-none">
                                     
@@ -641,7 +641,7 @@
                                             </svg>
                                         </div>
                                         <h5 class="text-xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 dark:from-white dark:via-gray-100 dark:to-white bg-clip-text text-transparent">
-                                            Quick Sign In
+                                            Sign-In
                                         </h5>
                                         <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                                             Access your account instantly
@@ -689,9 +689,11 @@
                                             </div>
 
                                             <!-- Captcha -->
-                                            <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center">
-                                                <div class="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
-                                                    <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="markCaptchaVerified"></div>
+                                             <div x-data="captcha" class="mt-4">
+                                                <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center">
+                                                    <div class="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
+                                                        <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="markCaptchaVerified"></div>
+                                                    </div>
                                                 </div>
                                             </div>
 

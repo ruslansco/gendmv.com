@@ -99,206 +99,206 @@
                                     {% endfor %}
                                 {% endfor %}
                             {% endif %}
-                            
-                            <!-- Enhanced Input Fields -->
-                            <div class="space-y-4 sm:space-y-5">
-                                <!-- Email Field -->
-                                <div>
-                                    <label for="id_email" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                                        Email Address
-                                        <span class="text-red-500 ml-1" aria-label="required">*</span>
-                                    </label>
-                                    <div class="relative group">
-                                        <!-- Left Icon -->
-                                        <div class="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none z-10">
-                                            <svg class="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 group-focus-within:text-primary transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
-                                            </svg>
-                                        </div>
-                                        
-                                        <!-- Enhanced Email Input -->
-                                        <input 
-                                            type="email" 
-                                            id="id_email" 
-                                            name="email"
-                                            x-model="userEmail"
-                                            required
-                                            autocomplete="email"
-                                            placeholder="Enter your email address"
-                                            aria-describedby="email-error email-help"
-                                            class="block w-full pl-10 sm:pl-12 pr-10 sm:pr-12 py-3 sm:py-4 text-sm sm:text-base border border-gray-300 dark:border-gray-600 rounded-lg sm:rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 hover:border-gray-400 dark:hover:border-gray-500"
-                                            :class="{
-                                                'border-green-300 dark:border-green-600 focus:ring-green-500': isCustomText('user_email'),
-                                                'border-red-300 dark:border-red-600 focus:ring-red-500': emailError && userEmail.length > 0
-                                            }"
-                                        />
-                                        
-                                        <!-- Right Icon (Validation) -->
-                                        <div class="absolute inset-y-0 right-0 pr-3 sm:pr-4 flex items-center z-10">
-                                            <template x-if="isCustomText('user_email')">
-                                                <svg class="h-4 w-4 sm:h-5 sm:w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                </svg>
-                                            </template>
-                                            <template x-if="emailError && userEmail.length > 0">
-                                                <svg class="h-4 w-4 sm:h-5 sm:w-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
-                                                </svg>
-                                            </template>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- Email Validation Message -->
-                                    <div x-show="emailError && userEmail.length > 0" x-transition class="mt-1 text-xs sm:text-sm text-red-600 dark:text-red-400" id="email-error" role="alert">
-                                        Please enter a valid email address
-                                    </div>
-                                    <div class="mt-1 text-xs text-gray-500 dark:text-gray-400" id="email-help">
-                                        We'll never share your email with anyone else
-                                    </div>
-                                </div>
-
-                                <!-- Password Field -->
-                                <div x-data="{ showPassword: false }">
-                                    <label for="id_password" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                                        Password
-                                        <span class="text-red-500 ml-1" aria-label="required">*</span>
-                                    </label>
-                                    <div class="relative group">
-                                        <!-- Left Icon -->
-                                        <div class="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none z-10">
-                                            <svg class="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 group-focus-within:text-primary transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                            </svg>
-                                        </div>
-                                        
-                                        <!-- Enhanced Password Input -->
-                                        <input 
-                                            :type="showPassword ? 'text' : 'password'" 
-                                            id="id_password" 
-                                            name="password"
-                                            x-model="userPassword"
-                                            required
-                                            autocomplete="current-password"
-                                            placeholder="Enter your password"
-                                            aria-describedby="password-help password-strength"
-                                            class="block w-full pl-10 sm:pl-12 pr-12 sm:pr-14 py-3 sm:py-4 text-sm sm:text-base border border-gray-300 dark:border-gray-600 rounded-lg sm:rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 hover:border-gray-400 dark:hover:border-gray-500"
-                                            :class="{
-                                                'border-green-300 dark:border-green-600 focus:ring-green-500': isCustomText('user_password')
-                                            }"
-                                        />
-                                        
-                                        <!-- Password Toggle & Validation -->
-                                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 sm:pr-4 space-x-1 z-10">
-                                            <!-- Password Visibility Toggle -->
-                                            <button 
-                                                type="button" 
-                                                @click="showPassword = !showPassword"
-                                                class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none focus:text-gray-600 transition-colors duration-200"
-                                                :aria-label="showPassword ? 'Hide password' : 'Show password'"
-                                            >
-                                                <svg x-show="!showPassword" class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                </svg>
-                                                <svg x-show="showPassword" class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
-                                                </svg>
-                                            </button>
-                                            
-                                            <!-- Validation Check -->
-                                            <template x-if="isCustomText('user_password')">
-                                                <svg class="h-4 w-4 sm:h-5 sm:w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                </svg>
-                                            </template>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- Password Strength Indicator -->
-                                    <div class="mt-2" id="password-strength">
-                                        <div x-show="userPassword.length > 0" x-transition class="flex items-center space-x-2">
-                                            <div class="flex space-x-1 flex-1">
-                                                <div class="h-1 bg-gray-200 dark:bg-gray-700 rounded-full flex-1"
-                                                     :class="{
-                                                         'bg-red-400': passwordStrength === 'weak',
-                                                         'bg-yellow-400': passwordStrength === 'medium',
-                                                         'bg-green-400': passwordStrength === 'strong'
-                                                     }"></div>
-                                                <div class="h-1 bg-gray-200 dark:bg-gray-700 rounded-full flex-1"
-                                                     :class="{
-                                                         'bg-yellow-400': passwordStrength === 'medium' || passwordStrength === 'strong',
-                                                         'bg-green-400': passwordStrength === 'strong'
-                                                     }"></div>
-                                                <div class="h-1 bg-gray-200 dark:bg-gray-700 rounded-full flex-1"
-                                                     :class="{ 'bg-green-400': passwordStrength === 'strong' }"></div>
-                                            </div>
-                                            <span class="text-xs font-medium"
-                                                  :class="{
-                                                      'text-red-600 dark:text-red-400': passwordStrength === 'weak',
-                                                      'text-yellow-600 dark:text-yellow-400': passwordStrength === 'medium',
-                                                      'text-green-600 dark:text-green-400': passwordStrength === 'strong'
-                                                  }"
-                                                  x-text="passwordStrength.charAt(0).toUpperCase() + passwordStrength.slice(1)">
-                                            </span>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="mt-1 text-xs text-gray-500 dark:text-gray-400" id="password-help">
-                                        Minimum 8 characters with letters and numbers
-                                    </div>
-                                </div>
-                                
-                                <!-- Remember Me & Forgot Password -->
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center">
-                                        <input 
-                                            id="remember-me" 
-                                            name="remember-me" 
-                                            type="checkbox" 
-                                            class="h-4 w-4 text-primary focus:ring-primary border-gray-300 dark:border-gray-600 rounded transition-colors duration-200"
-                                        >
-                                        <label for="remember-me" class="ml-2 block text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
-                                            Remember me
+                            <div x-data="captcha">
+                                <!-- Enhanced Input Fields -->
+                                <div class="space-y-4 sm:space-y-5">
+                                    <!-- Email Field -->
+                                    <div>
+                                        <label for="id_email" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                            Email Address
+                                            <span class="text-red-500 ml-1" aria-label="required">*</span>
                                         </label>
+                                        <div class="relative group">
+                                            <!-- Left Icon -->
+                                            <div class="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none z-10">
+                                                <svg class="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 group-focus-within:text-primary transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                                                </svg>
+                                            </div>
+                                            
+                                            <!-- Enhanced Email Input -->
+                                            <input 
+                                                type="email" 
+                                                id="id_email" 
+                                                name="email"
+                                                x-model="userEmail"
+                                                required
+                                                autocomplete="email"
+                                                placeholder="Enter your email address"
+                                                aria-describedby="email-error email-help"
+                                                class="block w-full pl-10 sm:pl-12 pr-10 sm:pr-12 py-3 sm:py-4 text-sm sm:text-base border border-gray-300 dark:border-gray-600 rounded-lg sm:rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 hover:border-gray-400 dark:hover:border-gray-500"
+                                                :class="{
+                                                    'border-green-300 dark:border-green-600 focus:ring-green-500': isCustomText('user_email'),
+                                                    'border-red-300 dark:border-red-600 focus:ring-red-500': emailError && userEmail.length > 0
+                                                }"
+                                            />
+                                            
+                                            <!-- Right Icon (Validation) -->
+                                            <div class="absolute inset-y-0 right-0 pr-3 sm:pr-4 flex items-center z-10">
+                                                <template x-if="isCustomText('user_email')">
+                                                    <svg class="h-4 w-4 sm:h-5 sm:w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                    </svg>
+                                                </template>
+                                                <template x-if="emailError && userEmail.length > 0">
+                                                    <svg class="h-4 w-4 sm:h-5 sm:w-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                                                    </svg>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Email Validation Message -->
+                                        <div x-show="emailError && userEmail.length > 0" x-transition class="mt-1 text-xs sm:text-sm text-red-600 dark:text-red-400" id="email-error" role="alert">
+                                            Please enter a valid email address
+                                        </div>
+                                        <div class="mt-1 text-xs text-gray-500 dark:text-gray-400" id="email-help">
+                                            We'll never share your email with anyone else
+                                        </div>
                                     </div>
-                                    <div class="text-sm">
-                                        <a href="{% url 'devdmv:auth_recover_account' %}" 
-                                           class="font-medium text-primary hover:text-primary-dark transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded">
-                                            Forgot password?
-                                        </a>
+
+                                    <!-- Password Field -->
+                                    <div x-data="{ showPassword: false }">
+                                        <label for="id_password" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                            Password
+                                            <span class="text-red-500 ml-1" aria-label="required">*</span>
+                                        </label>
+                                        <div class="relative group">
+                                            <!-- Left Icon -->
+                                            <div class="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none z-10">
+                                                <svg class="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 group-focus-within:text-primary transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                                </svg>
+                                            </div>
+                                            
+                                            <!-- Enhanced Password Input -->
+                                            <input 
+                                                :type="showPassword ? 'text' : 'password'" 
+                                                id="id_password" 
+                                                name="password"
+                                                x-model="userPassword"
+                                                required
+                                                autocomplete="current-password"
+                                                placeholder="Enter your password"
+                                                aria-describedby="password-help password-strength"
+                                                class="block w-full pl-10 sm:pl-12 pr-12 sm:pr-14 py-3 sm:py-4 text-sm sm:text-base border border-gray-300 dark:border-gray-600 rounded-lg sm:rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 hover:border-gray-400 dark:hover:border-gray-500"
+                                                :class="{
+                                                    'border-green-300 dark:border-green-600 focus:ring-green-500': isCustomText('user_password')
+                                                }"
+                                            />
+                                            
+                                            <!-- Password Toggle & Validation -->
+                                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 sm:pr-4 space-x-1 z-10">
+                                                <!-- Password Visibility Toggle -->
+                                                <button 
+                                                    type="button" 
+                                                    @click="showPassword = !showPassword"
+                                                    class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none focus:text-gray-600 transition-colors duration-200"
+                                                    :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                                                >
+                                                    <svg x-show="!showPassword" class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                    </svg>
+                                                    <svg x-show="showPassword" class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+                                                    </svg>
+                                                </button>
+                                                
+                                                <!-- Validation Check -->
+                                                <template x-if="isCustomText('user_password')">
+                                                    <svg class="h-4 w-4 sm:h-5 sm:w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                    </svg>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Password Strength Indicator -->
+                                        <div class="mt-2" id="password-strength">
+                                            <div x-show="userPassword.length > 0" x-transition class="flex items-center space-x-2">
+                                                <div class="flex space-x-1 flex-1">
+                                                    <div class="h-1 bg-gray-200 dark:bg-gray-700 rounded-full flex-1"
+                                                        :class="{
+                                                            'bg-red-400': passwordStrength === 'weak',
+                                                            'bg-yellow-400': passwordStrength === 'medium',
+                                                            'bg-green-400': passwordStrength === 'strong'
+                                                        }"></div>
+                                                    <div class="h-1 bg-gray-200 dark:bg-gray-700 rounded-full flex-1"
+                                                        :class="{
+                                                            'bg-yellow-400': passwordStrength === 'medium' || passwordStrength === 'strong',
+                                                            'bg-green-400': passwordStrength === 'strong'
+                                                        }"></div>
+                                                    <div class="h-1 bg-gray-200 dark:bg-gray-700 rounded-full flex-1"
+                                                        :class="{ 'bg-green-400': passwordStrength === 'strong' }"></div>
+                                                </div>
+                                                <span class="text-xs font-medium"
+                                                    :class="{
+                                                        'text-red-600 dark:text-red-400': passwordStrength === 'weak',
+                                                        'text-yellow-600 dark:text-yellow-400': passwordStrength === 'medium',
+                                                        'text-green-600 dark:text-green-400': passwordStrength === 'strong'
+                                                    }"
+                                                    x-text="passwordStrength.charAt(0).toUpperCase() + passwordStrength.slice(1)">
+                                                </span>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mt-1 text-xs text-gray-500 dark:text-gray-400" id="password-help">
+                                            Minimum 8 characters with letters and numbers
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Remember Me & Forgot Password -->
+                                    <div class="flex items-center justify-between py-4 sm:py-5 border-t border-gray-200 dark:border-gray-700">
+                                        <div class="flex items-center">
+                                            <input 
+                                                id="remember-me" 
+                                                name="remember-me" 
+                                                type="checkbox" 
+                                                class="h-4 w-4 text-primary focus:ring-primary border-gray-300 dark:border-gray-600 rounded transition-colors duration-200"
+                                            >
+                                            <label for="remember-me" class="mb-0 ml-2 block text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+                                                Remember me
+                                            </label>
+                                        </div>
+                                        <div class="text-sm">
+                                            <a href="{% url 'devdmv:auth_recover_account' %}" 
+                                            class="font-medium text-primary hover:text-primary-dark transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded">
+                                                Forgot password?
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
+                                <!-- Enhanced Submit Button -->
+                                <button
+                                    id="signInButton"
+                                    type="submit"
+                                    :disabled="isSubmitting || !isFormValid"
+                                    class="group relative w-full flex justify-center items-center py-3 sm:py-4 px-4 sm:px-6 border border-transparent text-sm sm:text-base font-semibold rounded-lg sm:rounded-xl text-white bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                                    :class="{
+                                        'bg-gray-400 from-gray-400 to-gray-500': isSubmitting,
+                                        'animate-pulse': isSubmitting
+                                    }"
+                                    aria-label="Sign in to your account"
+                                >
+                                    <!-- Loading Spinner -->
+                                    <template x-if="isSubmitting">
+                                        <svg class="animate-spin -ml-1 mr-2 sm:mr-3 h-4 w-4 sm:h-5 sm:w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                        </svg>
+                                    </template>
+                                    
+                                    <!-- Lock Icon (Default) -->
+                                    <template x-if="!isSubmitting">
+                                        <svg class="-ml-1 mr-2 sm:mr-3 h-4 w-4 sm:h-5 sm:w-5 text-white group-hover:text-gray-100 transition-colors duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                        </svg>
+                                    </template>
+                                    
+                                    <span x-text="isSubmitting ? 'Signing in...' : 'Sign In'">Sign In</span>
+                                </button>
                             </div>
-                    
-                            <!-- Enhanced Submit Button -->
-                            <button
-                                id="signInButton"
-                                type="submit"
-                                :disabled="isSubmitting || !isFormValid"
-                                class="group relative w-full flex justify-center items-center py-3 sm:py-4 px-4 sm:px-6 border border-transparent text-sm sm:text-base font-semibold rounded-lg sm:rounded-xl text-white bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                                :class="{
-                                    'bg-gray-400 from-gray-400 to-gray-500': isSubmitting,
-                                    'animate-pulse': isSubmitting
-                                }"
-                                aria-label="Sign in to your account"
-                            >
-                                <!-- Loading Spinner -->
-                                <template x-if="isSubmitting">
-                                    <svg class="animate-spin -ml-1 mr-2 sm:mr-3 h-4 w-4 sm:h-5 sm:w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                    </svg>
-                                </template>
-                                
-                                <!-- Lock Icon (Default) -->
-                                <template x-if="!isSubmitting">
-                                    <svg class="-ml-1 mr-2 sm:mr-3 h-4 w-4 sm:h-5 sm:w-5 text-white group-hover:text-gray-100 transition-colors duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                    </svg>
-                                </template>
-                                
-                                <span x-text="isSubmitting ? 'Signing in...' : 'Sign In'">Sign In</span>
-                            </button>
                         </form>
                     </div>
 
@@ -485,8 +485,10 @@
 
         // Enhanced Captcha Management
         Alpine.data('captcha', () => ({
+            isLocalHost: '{{ is_localhost }}',
+            isProduction: '{{ is_production }}',
             showCaptcha: false,
-            captchaVerified: false,
+            captchaVerified: this.isProduction == 'True' ? false : true,
             
             init() {
                 // Show captcha after first failed attempt or suspicious activity

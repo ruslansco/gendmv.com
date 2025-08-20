@@ -12,70 +12,61 @@
         />
     </div>
     <div
-        class="relative flex min-h-screen items-center justify-center bg-[url(../images/auth/map.png)] bg-cover bg-center bg-no-repeat px-6 py-10 dark:bg-[#060818] sm:px-16"
+        class="relative flex min-h-screen items-center justify-center bg-[url(../images/auth/map.png)] bg-cover bg-center bg-no-repeat px-4 sm:px-6 lg:px-8 py-6 sm:py-10 dark:bg-[#060818]"
     >
         <img
             src="{% static 'assets/images/auth/coming-soon-object1.png' %}"
-            alt="image"
-            class="absolute left-0 top-1/2 h-full max-h-[893px] -translate-y-1/2"
+            alt=""
+            class="absolute left-0 top-1/2 h-full max-h-[893px] -translate-y-1/2 hidden lg:block"
+            aria-hidden="true"
         />
         <img
             src="{% static 'assets/images/auth/coming-soon-object2.png' %}"
-            alt="image"
-            class="absolute left-24 top-0 h-40 md:left-[30%]"
+            alt=""
+            class="absolute left-24 top-0 h-40 md:left-[30%] hidden md:block"
+            aria-hidden="true"
         />
         <img
             src="{% static 'assets/images/auth/coming-soon-object3.png' %}"
-            alt="image"
-            class="absolute right-0 top-0 h-[300px]"
+            alt=""
+            class="absolute right-0 top-0 h-[300px] hidden lg:block"
+            aria-hidden="true"
         />
         <img
             src="{% static 'assets/images/auth/polygon-object.svg' %}"
-            alt="image"
-            class="absolute bottom-0 end-[28%]"
+            alt=""
+            class="absolute bottom-0 end-[28%] hidden lg:block"
+            aria-hidden="true"
         />
         <div
-            class="relative flex w-full max-w-[1502px] flex-col justify-between overflow-hidden rounded-md bg-white/60 backdrop-blur-lg dark:bg-black/50 lg:min-h-[758px] lg:flex-row lg:gap-10 xl:gap-0"
+            class="relative w-full max-w-md sm:max-w-lg lg:max-w-[870px] rounded-lg sm:rounded-xl lg:rounded-2xl bg-[linear-gradient(45deg,#fff9f9_0%,rgba(255,255,255,0)_25%,rgba(255,255,255,0)_75%,_#fff9f9_100%)] p-1.5 sm:p-2 dark:bg-[linear-gradient(52.22deg,#0E1726_0%,rgba(14,23,38,0)_18.66%,rgba(14,23,38,0)_51.04%,rgba(14,23,38,0)_80.07%,#0E1726_100%)]"
         >
             <div
-                class="relative hidden w-full items-center justify-center bg-[linear-gradient(225deg,rgba(239,18,98,1)_0%,rgba(67,97,238,1)_100%)] p-5 lg:inline-flex lg:max-w-[835px] xl:-ms-28 ltr:xl:skew-x-[14deg] rtl:xl:skew-x-[-14deg]"
+                class="relative flex flex-col justify-center rounded-lg sm:rounded-xl bg-white/80 dark:bg-black/60 backdrop-blur-lg px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-20 min-h-[600px] sm:min-h-[650px] lg:min-h-[758px]"
             >
-                <div
-                    class="absolute inset-y-0 w-8 from-primary/10 via-transparent to-transparent ltr:-right-10 ltr:bg-gradient-to-r rtl:-left-10 rtl:bg-gradient-to-l xl:w-16 ltr:xl:-right-20 rtl:xl:-left-20"
-                ></div>
-                <div class="ltr:xl:-skew-x-[14deg] rtl:xl:skew-x-[14deg]">
-
-                    <div
-                        class="mt-24 hidden w-full max-w-[430px] lg:block"
-                    >
-                        <img
-                            src="{% static 'assets/images/auth/register.svg' %}"
-                            alt="Cover Image"
-                            class="w-full"
-                        />
-                    </div>
-                </div>
-            </div>
-            <div
-                class="relative flex w-full flex-col items-center justify-center gap-4 sm:gap-6 px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 pt-6 sm:pt-8 lg:max-w-[667px]">
-                <div class="w-full max-w-md sm:max-w-lg lg:max-w-[550px] lg:mt-12 xl:mt-16">
+                <div class="mx-auto w-full max-w-sm sm:max-w-md">
                     <!-- Enhanced Header Section -->
-                    <div class="mb-6 sm:mb-8 text-center">
-                        <div class="mb-3 sm:mb-4 inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-primary to-primary/80 rounded-xl sm:rounded-2xl shadow-lg backdrop-blur-sm">
-                            <svg class="w-6 h-6 sm:w-8 sm:h-8 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <path d="M12 2C13.1 2 14 2.9 14 4V6C14 7.1 13.1 8 12 8C10.9 8 10 7.1 10 6V4C10 2.9 10.9 2 12 2Z" fill="currentColor"/>
-                                <path d="M21 9V7L20 6L18 8L16.5 6.5L18 5L16.5 3.5L18 2L20 4L21 3V5L22.5 6.5L21 8L22.5 9.5L21 11L20 10L18 12L20 14L21 13V15L22.5 16.5L21 18L22.5 19.5L21 21L20 20L18 22L16.5 20.5L18 19L16.5 17.5L18 16L20 18L21 17V19L20 20L18 18L16.5 19.5L18 21L16.5 22.5L15 21L14 22L13 21V19C13 17.9 13.9 17 15 17H17V15H15C13.9 15 13 15.9 13 17V19L12 20L11 19V17C11 15.9 10.1 15 9 15H7V17H9C10.1 17 11 17.9 11 19V21L10 22L9 21L7.5 22.5L6 21L7.5 19.5L6 18L7.5 16.5L6 15L7 14L9 16L11 14L10 13V11L11 10L10 9L11 8L10 7V5L11 4L10 3L9 4L7 2L8.5 3.5L7 5L8.5 6.5L7 8L9 10L8 11L9 12L7 14L8.5 15.5L7 17L8.5 18.5L7 20L9 22L10 21L11 22L12 21L13 22L14 21L15 22.5L16.5 21L15 19.5L16.5 18L15 16.5L16.5 15L15 13.5L16.5 12L15 10.5L16.5 9L15 7.5L16.5 6L15 4.5L16.5 3L15 1.5L13.5 3L12 1.5L10.5 3L9 1.5L7.5 3L6 1.5L4.5 3L3 1.5L1.5 3L3 4.5L1.5 6L3 7.5L1.5 9L3 10.5L1.5 12L3 13.5L1.5 15L3 16.5L1.5 18L3 19.5L1.5 21L3 22.5L4.5 21L6 22.5L7.5 21L9 22.5L10.5 21L12 22.5L13.5 21L15 22.5Z" fill="currentColor" opacity="0.3"/>
-                                <path d="M16 12C16 14.21 14.21 16 12 16C9.79 16 8 14.21 8 12C8 9.79 9.79 8 12 8C14.21 8 16 9.79 16 12Z" fill="currentColor"/>
+                    <div class="mb-8 sm:mb-10 text-center">
+                        <!-- Logo/Brand -->
+                        <div class="mb-4 sm:mb-6 inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-primary to-primary/80 rounded-xl sm:rounded-2xl shadow-lg shadow-primary/25">
+                            <svg class="w-7 h-7 sm:w-8 sm:h-8 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M12 1L3 5V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V5L12 1Z" fill="currentColor" opacity="0.3"/>
+                                <path d="M12 7C13.1 7 14 7.9 14 9C14 10.1 13.1 11 12 11C10.9 11 10 10.1 10 9C10 7.9 10.9 7 12 7Z" fill="currentColor"/>
+                                <path d="M12 13C9.79 13 8 14.79 8 17H16C16 14.79 14.21 13 12 13Z" fill="currentColor"/>
                             </svg>
                         </div>
-                        <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 dark:from-white dark:via-gray-100 dark:to-white bg-clip-text text-transparent mb-2 leading-tight">
+                        
+                        <!-- Welcome Text -->
+                        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 dark:from-white dark:via-gray-100 dark:to-white bg-clip-text text-transparent mb-2">
                             Create your account
                         </h1>
-                        <p class="text-base sm:text-lg text-gray-600 dark:text-gray-300 font-medium px-2">
+                        <p class="text-base sm:text-lg text-gray-600 dark:text-gray-300 font-medium">
                             Join thousands of developers building amazing projects
                         </p>
-                        <div class="mt-2 sm:mt-3 flex items-center justify-center space-x-2">
-                            <div class="h-0.5 sm:h-1 w-6 sm:w-8 bg-gradient-to-r from-primary to-primary/50 rounded-full"></div>
+                        
+                        <!-- Decorative Element -->
+                        <div class="mt-3 sm:mt-4 flex items-center justify-center space-x-2">
+                            <div class="h-1 w-6 sm:w-8 bg-gradient-to-r from-primary to-primary/50 rounded-full"></div>
                         </div>
                     </div>
                     <!-- Enhanced Form Section -->
@@ -109,8 +100,8 @@
                             {% endif %}
 
                             <div x-data="captcha">
-                                <!-- Enhanced Input Grid -->
-                                <div class="space-y-4 sm:space-y-5 mb-5 sm:mb-6">
+                                <!-- Enhanced Input Fields -->
+                                <div class="space-y-4 sm:space-y-5">
                                     <!-- Email Field -->
                                     <div>
                                         <label for="id_email" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
@@ -118,12 +109,14 @@
                                             <span class="text-red-500 ml-1" aria-label="required">*</span>
                                         </label>
                                         <div class="relative group">
+                                            <!-- Left Icon -->
                                             <div class="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none z-10">
                                                 <svg class="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 group-focus-within:text-primary transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
                                                 </svg>
                                             </div>
                                             
+                                            <!-- Enhanced Email Input -->
                                             <input 
                                                 type="email" 
                                                 id="id_email" 
@@ -140,6 +133,7 @@
                                                 }"
                                             />
                                             
+                                            <!-- Right Icon (Validation) -->
                                             <div class="absolute inset-y-0 right-0 pr-3 sm:pr-4 flex items-center z-10">
                                                 <template x-if="isCustomText('user_email')">
                                                     <svg class="h-4 w-4 sm:h-5 sm:w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -154,6 +148,7 @@
                                             </div>
                                         </div>
                                         
+                                        <!-- Email Validation Message -->
                                         <div x-show="emailError && userEmail.length > 0" x-transition class="mt-1 text-xs sm:text-sm text-red-600 dark:text-red-400" id="email-error" role="alert">
                                             Please enter a valid email address
                                         </div>
@@ -169,12 +164,14 @@
                                             <span class="text-red-500 ml-1" aria-label="required">*</span>
                                         </label>
                                         <div class="relative group">
+                                            <!-- Left Icon -->
                                             <div class="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none z-10">
                                                 <svg class="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 group-focus-within:text-primary transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                                                 </svg>
                                             </div>
                                             
+                                            <!-- Enhanced Password Input -->
                                             <input 
                                                 :type="showPassword ? 'text' : 'password'" 
                                                 id="id_password" 
@@ -190,7 +187,9 @@
                                                 }"
                                             />
                                             
+                                            <!-- Password Toggle & Validation -->
                                             <div class="absolute inset-y-0 right-0 flex items-center pr-3 sm:pr-4 space-x-1 z-10">
+                                                <!-- Password Visibility Toggle -->
                                                 <button 
                                                     type="button" 
                                                     @click="showPassword = !showPassword"
@@ -206,6 +205,7 @@
                                                     </svg>
                                                 </button>
                                                 
+                                                <!-- Validation Check -->
                                                 <template x-if="isCustomText('user_password')">
                                                     <svg class="h-4 w-4 sm:h-5 sm:w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -247,117 +247,119 @@
                                             Minimum 8 characters with letters, numbers, and symbols
                                         </div>
                                     </div>
-                                </div>
 
-                                <!-- Name Fields -->
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 mb-5 sm:mb-6">
-                                    <!-- First Name -->
-                                    <div>
-                                        <label for="id_first_name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                                            First Name
-                                            <span class="text-red-500 ml-1" aria-label="required">*</span>
-                                        </label>
-                                        <div class="relative group">
-                                            <div class="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none z-10">
-                                                <svg class="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 group-focus-within:text-primary transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                                </svg>
-                                            </div>
-                                            
-                                            <input 
-                                                type="text" 
-                                                id="id_first_name" 
-                                                name="first_name"
-                                                x-model="userFirstName"
-                                                required
-                                                autocomplete="given-name"
-                                                placeholder="Enter your first name"
-                                                aria-describedby="first-name-help"
-                                                class="block w-full pl-10 sm:pl-12 pr-10 sm:pr-12 py-3 sm:py-4 text-sm sm:text-base border border-gray-300 dark:border-gray-600 rounded-lg sm:rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 hover:border-gray-400 dark:hover:border-gray-500"
-                                                :class="{
-                                                    'border-green-300 dark:border-green-600 focus:ring-green-500': isCustomText('user_firstName')
-                                                }"
-                                            />
-                                            
-                                            <div class="absolute inset-y-0 right-0 pr-3 sm:pr-4 flex items-center z-10">
-                                                <template x-if="isCustomText('user_firstName')">
-                                                    <svg class="h-4 w-4 sm:h-5 sm:w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                    </svg>
-                                                </template>
-                                            </div>
-                                        </div>
-                                        <div class="mt-1 text-xs text-gray-500 dark:text-gray-400" id="first-name-help">
-                                            Your first name as it appears on official documents
-                                        </div>
-                                    </div>
-
-                                    <!-- Last Name -->
-                                    <div>
-                                        <label for="id_last_name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                                            Last Name
-                                            <span class="text-red-500 ml-1" aria-label="required">*</span>
-                                        </label>
-                                        <div class="relative group">
-                                            <div class="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none z-10">
-                                                <svg class="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 group-focus-within:text-primary transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                                </svg>
-                                            </div>
-                                            
-                                            <input 
-                                                type="text" 
-                                                id="id_last_name" 
-                                                name="last_name"
-                                                x-model="userLastName"
-                                                required
-                                                autocomplete="family-name"
-                                                placeholder="Enter your last name"
-                                                aria-describedby="last-name-help"
-                                                class="block w-full pl-10 sm:pl-12 pr-10 sm:pr-12 py-3 sm:py-4 text-sm sm:text-base border border-gray-300 dark:border-gray-600 rounded-lg sm:rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 hover:border-gray-400 dark:hover:border-gray-500"
-                                                :class="{
-                                                    'border-green-300 dark:border-green-600 focus:ring-green-500': isCustomText('user_lastName')
-                                                }"
-                                            />
-                                            
-                                            <div class="absolute inset-y-0 right-0 pr-3 sm:pr-4 flex items-center z-10">
-                                                <template x-if="isCustomText('user_lastName')">
-                                                    <svg class="h-4 w-4 sm:h-5 sm:w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                    </svg>
-                                                </template>
-                                            </div>
-                                        </div>
-                                        <div class="mt-1 text-xs text-gray-500 dark:text-gray-400" id="last-name-help">
-                                            Your last name or family name
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <!-- Terms & Conditions Checkbox -->
-                                <div class="mb-5 sm:mb-6">
-                                    <div class="flex items-start">
-                                        <div class="flex items-center h-5">
-                                            <input 
-                                                id="agree-terms" 
-                                                name="agree-terms" 
-                                                type="checkbox" 
-                                                x-model="agreeToTerms"
-                                                required
-                                                class="h-4 w-4 text-primary focus:ring-primary border-gray-300 dark:border-gray-600 rounded transition-colors duration-200"
-                                            >
-                                        </div>
-                                        <div class="ml-3 text-sm">
-                                            <label for="agree-terms" class="text-gray-700 dark:text-gray-300 cursor-pointer">
-                                                I agree to the 
-                                                <a href="#" class="font-medium text-primary hover:text-primary-dark transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded">
-                                                    Terms of Service
-                                                </a>
-                                                and 
-                                                <a href="#" class="font-medium text-primary hover:text-primary-dark transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded">
-                                                    Privacy Policy
-                                                </a>
+                                    <!-- Name Fields Grid -->
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                                        <!-- First Name -->
+                                        <div>
+                                            <label for="id_first_name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                                First Name
+                                                <span class="text-red-500 ml-1" aria-label="required">*</span>
                                             </label>
+                                            <div class="relative group">
+                                                <!-- Left Icon -->
+                                                <div class="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none z-10">
+                                                    <svg class="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 group-focus-within:text-primary transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                                    </svg>
+                                                </div>
+                                                
+                                                <input 
+                                                    type="text" 
+                                                    id="id_first_name" 
+                                                    name="first_name"
+                                                    x-model="userFirstName"
+                                                    required
+                                                    autocomplete="given-name"
+                                                    placeholder="Enter your first name"
+                                                    aria-describedby="first-name-help"
+                                                    class="block w-full pl-10 sm:pl-12 pr-10 sm:pr-12 py-3 sm:py-4 text-sm sm:text-base border border-gray-300 dark:border-gray-600 rounded-lg sm:rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 hover:border-gray-400 dark:hover:border-gray-500"
+                                                    :class="{
+                                                        'border-green-300 dark:border-green-600 focus:ring-green-500': isCustomText('user_firstName')
+                                                    }"
+                                                />
+                                                
+                                                <div class="absolute inset-y-0 right-0 pr-3 sm:pr-4 flex items-center z-10">
+                                                    <template x-if="isCustomText('user_firstName')">
+                                                        <svg class="h-4 w-4 sm:h-5 sm:w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                        </svg>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                            <div class="mt-1 text-xs text-gray-500 dark:text-gray-400" id="first-name-help">
+                                                Your first name as it appears on official documents
+                                            </div>
+                                        </div>
+
+                                        <!-- Last Name -->
+                                        <div>
+                                            <label for="id_last_name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                                Last Name
+                                                <span class="text-red-500 ml-1" aria-label="required">*</span>
+                                            </label>
+                                            <div class="relative group">
+                                                <!-- Left Icon -->
+                                                <div class="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none z-10">
+                                                    <svg class="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 group-focus-within:text-primary transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                                    </svg>
+                                                </div>
+                                                
+                                                <input 
+                                                    type="text" 
+                                                    id="id_last_name" 
+                                                    name="last_name"
+                                                    x-model="userLastName"
+                                                    required
+                                                    autocomplete="family-name"
+                                                    placeholder="Enter your last name"
+                                                    aria-describedby="last-name-help"
+                                                    class="block w-full pl-10 sm:pl-12 pr-10 sm:pr-12 py-3 sm:py-4 text-sm sm:text-base border border-gray-300 dark:border-gray-600 rounded-lg sm:rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 hover:border-gray-400 dark:hover:border-gray-500"
+                                                    :class="{
+                                                        'border-green-300 dark:border-green-600 focus:ring-green-500': isCustomText('user_lastName')
+                                                    }"
+                                                />
+                                                
+                                                <div class="absolute inset-y-0 right-0 pr-3 sm:pr-4 flex items-center z-10">
+                                                    <template x-if="isCustomText('user_lastName')">
+                                                        <svg class="h-4 w-4 sm:h-5 sm:w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                        </svg>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                            <div class="mt-1 text-xs text-gray-500 dark:text-gray-400" id="last-name-help">
+                                                Your last name or family name
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Terms & Conditions Checkbox -->
+                                    <div class="mb-5 sm:mb-6">
+                                        <div class="flex items-start">
+                                            <div class="flex items-center h-5">
+                                                <input 
+                                                    id="agree-terms" 
+                                                    name="agree-terms" 
+                                                    type="checkbox" 
+                                                    x-model="agreeToTerms"
+                                                    required
+                                                    class="h-4 w-4 text-primary focus:ring-primary border-gray-300 dark:border-gray-600 rounded transition-colors duration-200"
+                                                >
+                                            </div>
+                                            <div class="ml-3 text-sm">
+                                                <label for="agree-terms" class="text-gray-700 dark:text-gray-300 cursor-pointer">
+                                                    I agree to the 
+                                                    <a href="#" class="font-medium text-primary hover:text-primary-dark transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded">
+                                                        Terms of Service
+                                                    </a>
+                                                    and 
+                                                    <a href="#" class="font-medium text-primary hover:text-primary-dark transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded">
+                                                        Privacy Policy
+                                                    </a>
+                                                </label>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -403,39 +405,39 @@
                     </div>
                     
                     <!-- Enhanced Divider -->
-                    <div class="relative my-6 sm:my-8">
-                        <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                    <div class="relative my-8">
+                        <div class="absolute inset-0 flex items-center">
                             <div class="w-full border-t border-gray-200 dark:border-gray-700"></div>
                         </div>
-                        <div class="relative flex justify-center text-xs sm:text-sm">
-                            <span class="px-3 sm:px-4 bg-white dark:bg-dark text-gray-500 dark:text-gray-400 font-medium">
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-4 bg-white dark:bg-dark text-gray-500 dark:text-gray-400 font-medium">
                                 Or continue with
                             </span>
                         </div>
                     </div>
 
                     <!-- Enhanced Social Login -->
-                    <div class="space-y-3 sm:space-y-4 mb-8 sm:mb-10">
+                    <div class="space-y-4 mb-10">
                         <a href="{% url 'devdmv:redirect-raw' %}" 
-                           class="group relative w-full flex justify-center items-center px-4 sm:px-6 py-2.5 sm:py-3 border border-gray-300 dark:border-gray-600 rounded-lg sm:rounded-xl text-sm sm:text-base font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 shadow-sm hover:shadow-md"
+                           class="group relative w-full flex justify-center items-center px-6 py-3 border border-gray-300 dark:border-gray-600 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 shadow-sm hover:shadow-md"
                            aria-label="Continue with Google">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3 text-gray-500 group-hover:text-gray-600" viewBox="0 0 24 24" aria-hidden="true">
+                            <svg class="w-5 h-5 mr-3 text-gray-500 group-hover:text-gray-600" viewBox="0 0 24 24" aria-hidden="true">
                                 <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                                 <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
                                 <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
                                 <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                             </svg>
                             <span>Continue with Google</span>
-                            <svg class="w-3 h-3 sm:w-4 sm:h-4 ml-auto text-gray-400 group-hover:text-gray-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <svg class="w-4 h-4 ml-auto text-gray-400 group-hover:text-gray-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                             </svg>
                         </a>
                     </div>
 
                     <!-- Enhanced Footer Section -->
-                    <div class="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-gray-200 dark:border-gray-700">
-                        <!-- Sign In Link -->
-                        <div class="text-center mb-4 sm:mb-6">
+                    <div class="pt-6 border-t border-gray-200 dark:border-gray-700">
+                        <!-- Authentication Links -->
+                        <div class="text-center mb-6">
                             <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
                                 Already have an account?
                                 <a href="{% url 'devdmv:auth_signin' %}" 
@@ -447,13 +449,13 @@
                                 Forgot your password?
                                 <a href="{% url 'devdmv:auth_recover_account' %}" 
                                    class="ml-1 font-semibold text-primary hover:text-primary-dark transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded">
-                                    Recover Account
+                                    Reset Password
                                 </a>
                             </p>
                         </div>
 
                         <!-- Terms and Privacy Links -->
-                        <div class="flex flex-wrap justify-center items-center gap-3 sm:gap-4 text-xs text-gray-500 dark:text-gray-400 mb-4 sm:mb-6">
+                        <div class="flex flex-wrap justify-center items-center gap-4 text-xs text-gray-500 dark:text-gray-400 mb-6">
                             <a href="#" class="hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded">
                                 Terms of Service
                             </a>
@@ -471,10 +473,10 @@
                         <div class="text-center">
                             <p class="text-xs text-gray-500 dark:text-gray-400">
                                 © <span id="footer-year">2025</span>
-                                <span class="font-semibold bg-gradient-to-r from-primary to-primary-dark bg-clip-text text-transparent">
-                                    DevDMV
+                                <span class="font-semibold text-gray-800 dark:text-gray-200">
+                                    DevDMV.
                                 </span>
-                                . All rights reserved.
+                                All rights reserved.
                             </p>
                         </div>
                     </div>
@@ -604,10 +606,16 @@
 
         // Enhanced Captcha Management
         Alpine.data('captcha', () => ({
+            isLocalHost: '{{ is_localhost }}',
+            isProduction: '{{ is_production }}',
             showCaptcha: false,
-            captchaVerified: false,
+            captchaVerified: this.isProduction == 'True' ? false : true,
             
             init() {
+                console.log('Captcha Component Initialized');
+                console.log('isLocalHost:', this.isLocalHost);
+                console.log('isProduction:', this.isProduction);
+                
                 // Show captcha for new registrations or suspicious activity
                 const signupAttempts = localStorage.getItem('signup_attempts') || 0;
                 if (signupAttempts > 1) {
@@ -718,21 +726,6 @@
         
         .password-strength-indicator {
             transition: all 0.3s ease;
-        }
-        
-        /* Enhanced focus styles for better accessibility */
-        input:focus,
-        button:focus,
-        a:focus {
-            outline: 2px solid rgba(59, 130, 246, 0.5);
-            outline-offset: 2px;
-        }
-        
-        /* Smooth transitions for all interactive elements */
-        input,
-        button,
-        a {
-            transition: all 0.2s ease-in-out;
         }
     `;
     document.head.appendChild(style);
