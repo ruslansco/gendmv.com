@@ -99,7 +99,7 @@
                                 {% endfor %}
                             {% endif %}
 
-                            <div x-data="captcha">
+                            <div>
                                 <!-- Enhanced Input Fields -->
                                 <div class="space-y-4 sm:space-y-5">
                                     <!-- Email Field -->
@@ -522,10 +522,10 @@
     document.addEventListener("alpine:init", () => {
             // Enhanced Form Management
         Alpine.data('form', () => ({
-            userFirstName: '',
-            userLastName: '',
-            userEmail: '',
-            userPassword: '',
+            userFirstName: '{{ sign_up_form.first_name.value|default:"" }}',
+            userLastName: '{{ sign_up_form.last_name.value|default:"" }}',
+            userEmail: '{{ sign_up_form.email.value|default:"" }}',
+            userPassword: '',  // Don't preserve password for security
             agreeToTerms: false,
             isSubmitting: false,
             passwordStrength: 'weak',
@@ -637,22 +637,43 @@
                         method: 'POST',
                         body: formData,
                         headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRFToken': formData.get('csrfmiddlewaretoken')
                         }
                     });
                     
-                    if (response.ok) {
-                        // If AJAX request succeeds, redirect or handle success
-                        const responseText = await response.text();
-                        if (response.redirected || responseText.includes('success')) {
-                            window.location.href = response.url || '/dashboard/';
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Success - redirect to the URL provided by backend
+                        if (data.redirect_url) {
+                            window.location.href = data.redirect_url;
                         } else {
-                            // If no redirect, submit the form traditionally
-                            form.submit();
+                            window.location.href = '/dashboard/';
                         }
                     } else {
-                        // If AJAX fails, fall back to traditional form submission
-                        form.submit();
+                        // Handle validation errors
+                        let errorMessage = data.message || 'Please correct the errors and try again.';
+                        
+                        // Display specific field errors if available
+                        if (data.errors) {
+                            const errorMessages = [];
+                            for (const [field, errors] of Object.entries(data.errors)) {
+                                if (Array.isArray(errors)) {
+                                    errorMessages.push(...errors);
+                                } else {
+                                    errorMessages.push(errors);
+                                }
+                            }
+                            if (errorMessages.length > 0) {
+                                errorMessage = errorMessages.join(' ');
+                            }
+                        }
+                        
+                        // Show error and reset captcha if needed
+                        alert(errorMessage);
+                        this.trackFailedAttempt();
+                        this.isSubmitting = false;
                     }
                 } catch (error) {
                     console.error('Form submission error:', error);
@@ -661,8 +682,15 @@
                     // Track failed attempt for security
                     this.trackFailedAttempt();
                     
-                    // Show error notification
-                    alert(error.message || 'An error occurred during sign up. Please try again.');
+                    // For network errors or client-side validation, fall back to traditional form submission
+                    if (error.message.includes('fetch') || error.message.includes('network')) {
+                        console.log('Network error - falling back to traditional form submission');
+                        const form = document.querySelector('form');
+                        form.submit();
+                    } else {
+                        // Show client-side validation error
+                        alert(error.message || 'An error occurred during sign up. Please try again.');
+                    }
                 }
             },
 

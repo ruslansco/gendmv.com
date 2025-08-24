@@ -70,8 +70,11 @@ def google_analytics_context_processor(request):
             ip_attempts = cache.get(f'failed_signin_{client_ip}', 0)
             captcha_required = session_attempts >= 2 or ip_attempts >= 3
         elif 'signup' in current_path:
-            session_attempts = request.session.get('signup_attempts', 0)
-            ip_attempts = cache.get(f'failed_signup_{client_ip}', 0)
+            # Always show captcha for signup in production since form validation requires it
+            captcha_required = True
+        elif 'recover' in current_path:
+            session_attempts = request.session.get('recover_attempts', 0)
+            ip_attempts = cache.get(f'failed_recover_{client_ip}', 0)
             captcha_required = session_attempts >= 1 or ip_attempts >= 2
     
     return {

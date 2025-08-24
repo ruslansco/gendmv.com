@@ -216,93 +216,28 @@
 					class="h-8 w-8 rounded-full object-cover" />
 			</div>
 
+            <div class="text-center mb-12">
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white leading-tight">
+                    <span class="relative tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
+                        					Ready to Build Your Next Strategic System?
+                    </span>      
+                </h2>
+                <p class="mt-4 text-lg sm:text-xl md:text-xl font-normal text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+                    Partner with DevDMV Strategic Systems to transform your vision into secure, scalable web applications. We offer a structured development process that ensures precision and efficiency, bringing your mission to life with unparalleled control and impact.
+                </p>
+            </div>
+                    
 			<div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center">
-				<h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight text-gray-900 dark:text-white mb-6">
-					<span class="relative tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
-						Ready to Build Your Next Strategic System?
-					</span>
-				</h2>
-
-				<p class="text-lg sm:text-xl md:text-xl font-normal text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
-					Partner with DevDMV Strategic Systems to transform your vision into secure, scalable web applications. We offer a structured development process that ensures precision and efficiency, bringing your mission to life with unparalleled control and impact.
-				</p>
-
-                <div class="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-8 relative z-10">
-                    <div
-                        class="relative w-full overflow-hidden rounded-3xl "
-                        x-data="carousel({
-                            intervalTime: 6000,
-                            slides: [
-                                {
-                                    imgSrc: '{% static 'assets/images/main-logo.png' %}',
-                                    imgAlt: 'DevDMV building secure, scalable web applications for government.',
-                                    title: 'Empowering Government Agencies',
-                                    description: 'Tailored digital solutions for enhanced efficiency and security.',
-                                },
-                                {
-                                    imgSrc: '{% static 'assets/images/main-logo2.png' %}',
-                                    imgAlt: 'DevDMV streamlining federal contractor compliance.',
-                                    title: 'Streamlining Federal Contractor Compliance',
-                                    description: 'Expertise in navigating complex regulatory landscapes.',
-                                },
-                                {
-                                    imgSrc: '{% static 'assets/images/main-logo2.png' %}',
-                                    imgAlt: 'DevDMV creating custom applications for non-profits and associations.',
-                                    title: 'Custom Apps for Non-Profits & Associations',
-                                    description: 'Bringing your vision to life, from concept to deployment.',
-                                },
-                            ]
-                        })"
-                        x-init="autoplay">
-
-                        <div class="relative min-h-[50svh] w-full flex items-center justify-center">
-                            <template x-for="(slide, index) in slides" :key="index">
-                                <div
-                                    x-cloak
-                                    x-show="currentSlideIndex == index + 1"
-                                    class="absolute inset-0 flex items-center justify-center p-4 sm:p-6 md:p-8"
-                                    x-transition.opacity.duration.1000ms>
-                                    <figure class="relative w-full h-full rounded-2xl overflow-hidden flex flex-col justify-end text-center">
-                                        <img
-                                            class="absolute inset-0 w-full h-full object-cover object-center"
-                                            x-bind:src="slide.imgSrc"
-                                            x-bind:alt="slide.imgAlt" />
-
-                                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
-
-                                        <figcaption class="relative z-10 p-6 sm:p-8 md:p-10 text-white flex flex-col items-center justify-center">
-                                            <h2
-                                                x-text="slide.title"
-                                                x-bind:aria-describedby="'slide' + (index + 1) + 'Description'"
-                                                class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-3">
-                                            </h2>
-                                            <p
-                                                x-text="slide.description"
-                                                x-bind:id="'slide' + (index + 1) + 'Description'"
-                                                class="text-lg sm:text-xl md:text-2xl font-medium max-w-2xl opacity-90">
-                                            </p>
-                                            <div class="flex flex-col sm:flex-row justify-center gap-4 mt-6">
-                                                <a
-                                                    href="/apps/create"
-                                                    class="inline-flex items-center justify-center px-8 py-4 border border-transparent text-base font-semibold rounded-full shadow-lg
-                                                        bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500
-                                                        transition-all duration-300 ease-in-out transform hover:-translate-y-0.5 hover:scale-105">
-                                                    Start Your Project Discovery
-                                                </a>
-                                                <a
-                                                    href="#about"
-                                                    class="inline-flex items-center justify-center px-8 py-4 border border-gray-300 text-base font-semibold rounded-full
-                                                        text-gray-700 bg-white hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700
-                                                        focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500
-                                                        transition-all duration-300 ease-in-out transform hover:-translate-y-0.5 hover:scale-105">
-                                                    Discover Our Process
-                                                </a>
-                                            </div>
-                                        </figcaption>
-                                    </figure>
-                                </div>
-                            </template>
-                        </div>
+                <div class="relative w-full rounded-3xl overflow-hidden shadow-2xl bg-black"
+                    x-data="{ videoId: 'LOJs1s4WIiw' }"> <div class="aspect-w-16 aspect-h-9">
+                        <iframe
+                            :src="`https://www.youtube.com/embed/${videoId}?autoplay=0&rel=0&modestbranding=1`"
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen
+                            class="absolute top-0 left-0 w-full h-full"
+                            title="Our Company Overview Video">
+                        </iframe>
                     </div>
                 </div>
 			</div>
@@ -310,38 +245,6 @@
 	</div>
 </section>
 
-<section class="relative py-16 sm:py-20 md:py-24 overflow-hidden">
-    <div aria-hidden="true" class="absolute inset-0 top-60 grid grid-cols-2 -space-x-52 opacity-50 dark:opacity-30">
-        <div class="h-60 bg-gradient-to-br from-blue-400 to-purple-400 blur-[106px] dark:from-blue-700"></div>
-        <div class="h-40 bg-gradient-to-r from-cyan-400 to-sky-300 blur-[106px] dark:to-indigo-600"></div>
-    </div>
-
-    <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 relative z-10">
-        <div class="text-center mb-12">
-            <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white leading-tight">
-                <span class="relative tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
-Watch Our Story
-                </span>      
-            </h2>
-            <p class="mt-4 text-lg sm:text-xl md:text-xl font-normal text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
-                Discover how we empower government agencies, federal contractors, and non-profits with cutting-edge digital solutions.
-            </p>
-        </div>
-
-
-        <div class="relative w-full rounded-3xl overflow-hidden shadow-2xl bg-black"
-             x-data="{ videoId: 'LOJs1s4WIiw' }"> <div class="aspect-w-16 aspect-h-9">
-                <iframe
-                    :src="`https://www.youtube.com/embed/${videoId}?autoplay=0&rel=0&modestbranding=1`"
-                    frameborder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowfullscreen
-                    class="absolute top-0 left-0 w-full h-full"
-                    title="Our Company Overview Video">
-                </iframe>
-            </div>
-        </div>
-</section>
 
 <section class="relative py-16 sm:py-20 md:py-24 overflow-hidden">
 	<div aria-hidden="true" class="absolute inset-0 h-max w-full m-auto grid grid-cols-2 -space-x-52 opacity-40 dark:opacity-20">

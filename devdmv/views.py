@@ -427,29 +427,31 @@ def auth_signup(request):
                 cache.delete(f'failed_signup_{client_ip}')
                 
                 login(request, user)
-                messages.success(request, 'Your account has been successfully created.')
+                success_message = 'Your account has been successfully created.'
+                messages.success(request, success_message)
                 
                 # Handle AJAX requests
                 if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
                     return JsonResponse({
                         'success': True,
-                        'message': 'Your account has been successfully created.',
+                        'message': success_message,
                         'redirect_url': reverse('devdmv:index')
                     })
                 
                 return redirect('devdmv:index')
             else:
-                messages.error(request, 'User creation failed. Please try again.')
+                error_message = 'User creation failed. Please try again.'
+                messages.error(request, error_message)
                 
                 # Handle AJAX requests
                 if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
                     return JsonResponse({
                         'success': False,
-                        'message': 'User creation failed. Please try again.',
-                        'errors': {'__all__': ['User creation failed. Please try again.']}
-                    })
+                        'message': error_message,
+                        'errors': {'__all__': [error_message]}
+                    }, status=400)
                 
-                return redirect('devdmv:auth_signup')
+                return render(request, 'auth/signup.html', {'sign_up_form': form})
         else:
             # Track failed attempts
             client_ip = utils.get_client_ip(request)
@@ -464,10 +466,18 @@ def auth_signup(request):
                     'success': False,
                     'message': 'Please correct the errors below.',
                     'errors': form.errors
-                })
+                }, status=400)
             
-            for error in form.errors.values():
-                messages.error(request, error)
+            # For non-AJAX requests, preserve form data and show errors
+            for field, errors in form.errors.items():
+                for error in errors:
+                    if field == '__all__':
+                        messages.error(request, error)
+                    else:
+                        messages.error(request, f"{field.title()}: {error}")
+            
+            # Return form with data preserved
+            return render(request, 'auth/signup.html', {'sign_up_form': form})
     else:
         form = SignUpForm()
     
