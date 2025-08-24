@@ -98,6 +98,27 @@
                                     {% endfor %}
                                 {% endfor %}
                             {% endif %}
+                            
+                            <!-- Dynamic Error Display (for AJAX responses) -->
+                            <template x-for="error in dynamicErrors" :key="error">
+                                <div class="relative p-3 sm:p-4 rounded-lg sm:rounded-xl border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800/50 backdrop-blur-sm animate-shake" role="alert" aria-live="polite">
+                                    <div class="flex items-start">
+                                        <div class="flex-shrink-0">
+                                            <svg class="h-4 w-4 sm:h-5 sm:w-5 text-red-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                                            </svg>
+                                        </div>
+                                        <div class="ml-2 sm:ml-3 flex-1">
+                                            <p class="text-xs sm:text-sm font-medium text-red-800 dark:text-red-200" x-text="error"></p>
+                                        </div>
+                                        <button type="button" @click="removeDynamicError(error)" class="ml-auto -mx-1.5 -my-1.5 bg-red-50 text-red-500 rounded-lg focus:ring-2 focus:ring-red-400 p-1.5 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/30 h-6 w-6 sm:h-8 sm:w-8 transition-colors" aria-label="Dismiss error">
+                                            <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
                             <div x-data="captcha">
                                 <!-- Enhanced Input Fields -->
                                 <div class="space-y-4 sm:space-y-5">
@@ -527,6 +548,7 @@
             agreeToTerms: false,
             isSubmitting: false,
             passwordStrength: 'weak',
+            dynamicErrors: [], // For displaying dynamic errors from AJAX responses
 
             // Computed Properties
             get isFormValid() {
@@ -596,6 +618,24 @@
                 return false;
             },
             
+            // Dynamic error management
+            addDynamicError(message) {
+                if (!this.dynamicErrors.includes(message)) {
+                    this.dynamicErrors.push(message);
+                }
+            },
+            
+            removeDynamicError(message) {
+                const index = this.dynamicErrors.indexOf(message);
+                if (index > -1) {
+                    this.dynamicErrors.splice(index, 1);
+                }
+            },
+            
+            clearDynamicErrors() {
+                this.dynamicErrors = [];
+            },
+            
             // Password Strength Calculator
             calculatePasswordStrength() {
                 const password = this.userPassword;
@@ -635,6 +675,8 @@
             async submitForm() {
                 if (this.isSubmitting) return;
                 
+                // Clear previous dynamic errors
+                this.clearDynamicErrors();
                 this.isSubmitting = true;
                 
                 try {
@@ -693,18 +735,24 @@
                                 }
                             }
                             if (errorMessages.length > 0) {
-                                errorMessage = errorMessages.join(' ');
+                                errorMessages.forEach(msg => this.addDynamicError(msg));
+                            } else {
+                                this.addDynamicError(errorMessage);
                             }
+                        } else {
+                            this.addDynamicError(errorMessage);
                         }
                         
-                        // Show error and reset captcha if needed
-                        alert(errorMessage);
+                        // Track failed attempt and reset form state
                         this.trackFailedAttempt();
-                        this.isSubmitting = false;
+                        this.isSubmitting = false; // Re-enable the button
+                        
+                        // Scroll to top to show errors
+                        document.querySelector('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }
                 } catch (error) {
                     console.error('Form submission error:', error);
-                    this.isSubmitting = false;
+                    this.isSubmitting = false; // Ensure button is re-enabled
                     
                     // Track failed attempt for security
                     this.trackFailedAttempt();
@@ -715,8 +763,11 @@
                         const form = document.querySelector('form');
                         form.submit();
                     } else {
-                        // Show client-side validation error
-                        alert(error.message || 'An error occurred during sign up. Please try again.');
+                        // Show client-side validation error in dynamic error display
+                        this.addDynamicError(error.message || 'An error occurred during sign up. Please try again.');
+                        
+                        // Scroll to top to show errors
+                        document.querySelector('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }
                 }
             },
@@ -746,6 +797,31 @@
             init() {
                 this.$watch('userPassword', () => {
                     this.calculatePasswordStrength();
+                });
+                
+                // Clear dynamic errors when user starts typing to fix issues
+                this.$watch('userEmail', () => {
+                    if (this.dynamicErrors.length > 0) {
+                        this.clearDynamicErrors();
+                    }
+                });
+                
+                this.$watch('userFirstName', () => {
+                    if (this.dynamicErrors.length > 0) {
+                        this.clearDynamicErrors();
+                    }
+                });
+                
+                this.$watch('userLastName', () => {
+                    if (this.dynamicErrors.length > 0) {
+                        this.clearDynamicErrors();
+                    }
+                });
+                
+                this.$watch('agreeToTerms', () => {
+                    if (this.dynamicErrors.length > 0) {
+                        this.clearDynamicErrors();
+                    }
                 });
                 
                 // Debug captcha visibility on form initialization
