@@ -71,7 +71,9 @@
                     </div>
                     <!-- Enhanced Form Section -->
                     <div x-data="form" class="space-y-5 sm:space-y-6">
-                        <form class="space-y-5 sm:space-y-6" method="POST" action="{% url 'devdmv:auth_signup' %}" @submit.prevent="submitForm()" novalidate="novalidate" role="form" aria-label="Sign up form">
+                        <!-- Captcha Wrapper -->
+                        <div x-data="captcha">
+                            <form class="space-y-5 sm:space-y-6" method="POST" action="{% url 'devdmv:auth_signup' %}" @submit.prevent="submitForm()" novalidate="novalidate" role="form" aria-label="Sign up form">
                             {% csrf_token %}
                             
                             <!-- Enhanced Error Display -->
@@ -99,9 +101,8 @@
                                 {% endfor %}
                             {% endif %}
 
-                            <div>
-                                <!-- Enhanced Input Fields -->
-                                <div class="space-y-4 sm:space-y-5">
+                            <!-- Enhanced Input Fields -->
+                            <div class="space-y-4 sm:space-y-5">
                                     <!-- Email Field -->
                                     <div>
                                         <label for="id_email" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
@@ -405,6 +406,10 @@
                                 </div> 
                             </div>
                             
+                                                                </div>
+                                </div> 
+                            </div>
+                            
                             <!-- Enhanced Submit Button -->
                             <button
                                 id="signUpButton"
@@ -435,6 +440,7 @@
                                 <span x-text="isSubmitting ? 'Creating Account...' : 'Create Account'">Create Account</span>
                             </button>
                         </form>
+                        </div> <!-- Close captcha wrapper -->
                     </div>
                     
                     <!-- Enhanced Divider -->
@@ -547,13 +553,39 @@
 
             // Get security validation status from captcha component
             get isSecurityValid() {
-                // Find the captcha component on the page
-                const captchaElement = document.querySelector('[x-data*="captcha"]');
-                if (captchaElement && captchaElement._x_dataStack && captchaElement._x_dataStack[0]) {
-                    return captchaElement._x_dataStack[0].isSecurityValid;
+                // Since we're inside the captcha wrapper, try to access captcha data directly
+                try {
+                    // Check if we're in localhost first
+                    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+                        return true;
+                    }
+                    
+                    // Access captcha component through Alpine's component access
+                    const formElement = this.$el ? this.$el.closest('[x-data*="captcha"]') : null;
+                    if (formElement && formElement._x_dataStack) {
+                        for (const data of formElement._x_dataStack) {
+                            if (data.hasOwnProperty('captchaVerified')) {
+                                return data.captchaVerified;
+                            }
+                        }
+                    }
+                    
+                    // Fallback check for global captcha
+                    const captchaElement = document.querySelector('[x-data*="captcha"]');
+                    if (captchaElement && captchaElement._x_dataStack) {
+                        for (const data of captchaElement._x_dataStack) {
+                            if (data.hasOwnProperty('captchaVerified')) {
+                                return data.captchaVerified;
+                            }
+                        }
+                    }
+                    
+                    // Default to false in production if captcha not accessible
+                    return false;
+                } catch (error) {
+                    console.warn('Could not access captcha component:', error);
+                    return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
                 }
-                // Fallback - if no captcha component found, assume valid
-                return true;
             },            // Validation Methods
             isCustomText(value) {
                 if (value === 'user_email') {
@@ -626,8 +658,11 @@
                     
                     // Check captcha if required
                     if (!this.isSecurityValid) {
+                        console.log('Captcha validation failed - isSecurityValid:', this.isSecurityValid);
                         throw new Error('Please complete the security verification.');
                     }
+                    
+                    console.log('Form validation passed, submitting...');
                     
                     // Submit the actual form to Django backend
                     const form = document.querySelector('form');
@@ -696,9 +731,22 @@
 
             // Track failed attempt by calling captcha component method
             trackFailedAttempt() {
-                const captchaElement = document.querySelector('[x-data*="captcha"]');
-                if (captchaElement && captchaElement._x_dataStack && captchaElement._x_dataStack[0] && captchaElement._x_dataStack[0].trackFailedAttempt) {
-                    captchaElement._x_dataStack[0].trackFailedAttempt();
+                try {
+                    // Try to access captcha component and call its trackFailedAttempt method
+                    const captchaElement = document.querySelector('[x-data*="captcha"]');
+                    if (captchaElement && captchaElement._x_dataStack) {
+                        for (const data of captchaElement._x_dataStack) {
+                            if (data.trackFailedAttempt && typeof data.trackFailedAttempt === 'function') {
+                                data.trackFailedAttempt();
+                                return;
+                            }
+                        }
+                    }
+                    
+                    // If captcha component not found, just log the attempt
+                    console.log('Failed signup attempt tracked');
+                } catch (error) {
+                    console.warn('Could not track failed attempt:', error);
                 }
             },
 
@@ -706,6 +754,14 @@
             init() {
                 this.$watch('userPassword', () => {
                     this.calculatePasswordStrength();
+                });
+                
+                // Debug captcha visibility on form initialization
+                this.$nextTick(() => {
+                    console.log('Form initialized');
+                    console.log('Is localhost:', window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+                    console.log('Captcha visible:', document.querySelector('.g-recaptcha') ? 'Found' : 'Not found');
+                    console.log('Security valid:', this.isSecurityValid);
                 });
             }
         }));
