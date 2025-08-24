@@ -249,7 +249,7 @@
                                     </div>
                                     
                                     <!-- Enhanced Captcha Section -->
-                                    <div x-show="showCaptcha" x-transition class="space-y-3">
+                                    <div x-show="showCaptcha" x-transition class="space-y-3 sm:space-y-4">
                                         <div class="flex justify-center items-center">
                                             <div class="p-3 sm:p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 backdrop-blur-sm shadow-sm">
                                                 <!-- Captcha Container (Always Visible) -->
@@ -271,17 +271,17 @@
                                         </div>
                                         
                                         <!-- Security Notice -->
-                                        <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-lg p-3">
+                                        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 rounded-lg p-3">
                                             <div class="flex items-start space-x-2">
-                                                <svg class="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                                                <svg class="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                                                 </svg>
                                                 <div>
-                                                    <p class="text-xs font-medium text-amber-800 dark:text-amber-200">
-                                                        Security verification required
+                                                    <p class="text-xs font-medium text-blue-800 dark:text-blue-200">
+                                                        Account security verification
                                                     </p>
-                                                    <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">
-                                                        This helps us protect your account from unauthorized access.
+                                                    <p class="text-xs text-blue-700 dark:text-blue-300 mt-1">
+                                                        This verification helps us ensure the safety and security of our platform for all users.
                                                     </p>
                                                 </div>
                                             </div>
@@ -444,13 +444,39 @@
 
             // Get security validation status from captcha component
             get isSecurityValid() {
-                // Find the captcha component on the page
-                const captchaElement = document.querySelector('[x-data*="captcha"]');
-                if (captchaElement && captchaElement._x_dataStack && captchaElement._x_dataStack[0]) {
-                    return captchaElement._x_dataStack[0].isSecurityValid;
+                // Since we're inside the captcha wrapper, try to access captcha data directly
+                try {
+                    // Check if we're in localhost first
+                    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+                        return true;
+                    }
+                    
+                    // Access captcha component through Alpine's component access
+                    const formElement = this.$el ? this.$el.closest('[x-data*="captcha"]') : null;
+                    if (formElement && formElement._x_dataStack) {
+                        for (const data of formElement._x_dataStack) {
+                            if (data.hasOwnProperty('captchaVerified')) {
+                                return data.captchaVerified;
+                            }
+                        }
+                    }
+                    
+                    // Fallback check for global captcha
+                    const captchaElement = document.querySelector('[x-data*="captcha"]');
+                    if (captchaElement && captchaElement._x_dataStack) {
+                        for (const data of captchaElement._x_dataStack) {
+                            if (data.hasOwnProperty('captchaVerified')) {
+                                return data.captchaVerified;
+                            }
+                        }
+                    }
+                    
+                    // Default to false in production if captcha not accessible
+                    return false;
+                } catch (error) {
+                    console.warn('Could not access captcha component:', error);
+                    return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
                 }
-                // Fallback - if no captcha component found, assume valid
-                return true;
             },
 
             // Validation Methods
