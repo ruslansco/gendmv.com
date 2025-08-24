@@ -799,10 +799,14 @@
                     this.calculatePasswordStrength();
                 });
                 
-                // Clear dynamic errors when user starts typing to fix issues
+                // Clear dynamic errors when user starts typing to fix issues and ensure button re-enables
                 this.$watch('userEmail', () => {
                     if (this.dynamicErrors.length > 0) {
                         this.clearDynamicErrors();
+                    }
+                    // Always reset submitting state when user is actively fixing the form
+                    if (this.isSubmitting && this.userEmail.length > 0) {
+                        this.isSubmitting = false;
                     }
                 });
                 
@@ -810,17 +814,46 @@
                     if (this.dynamicErrors.length > 0) {
                         this.clearDynamicErrors();
                     }
+                    if (this.isSubmitting && this.userFirstName.length > 0) {
+                        this.isSubmitting = false;
+                    }
                 });
                 
                 this.$watch('userLastName', () => {
                     if (this.dynamicErrors.length > 0) {
                         this.clearDynamicErrors();
                     }
+                    if (this.isSubmitting && this.userLastName.length > 0) {
+                        this.isSubmitting = false;
+                    }
                 });
                 
+                this.$watch('userPassword', () => {
+                    if (this.dynamicErrors.length > 0) {
+                        this.clearDynamicErrors();
+                    }
+                    if (this.isSubmitting && this.userPassword.length > 0) {
+                        this.isSubmitting = false;
+                    }
+                });
+                
+                // Most important: When user checks agree to terms, ensure button is enabled
                 this.$watch('agreeToTerms', () => {
                     if (this.dynamicErrors.length > 0) {
                         this.clearDynamicErrors();
+                    }
+                    // Force re-enable button when user agrees to terms after an error
+                    if (this.agreeToTerms && this.isSubmitting) {
+                        this.isSubmitting = false;
+                        console.log('Terms agreed - button re-enabled');
+                    }
+                });
+                
+                // Watch for when errors are cleared to ensure button state is correct
+                this.$watch('dynamicErrors', () => {
+                    if (this.dynamicErrors.length === 0 && this.isSubmitting) {
+                        this.isSubmitting = false;
+                        console.log('Errors cleared - button re-enabled');
                     }
                 });
                 
