@@ -8961,11 +8961,6 @@ pre {
   background-color: rgb(254 243 199 / 0.9);
 }
 
-.bg-amber-50 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(255 251 235 / var(--tw-bg-opacity));
-}
-
 .bg-amber-500 {
   --tw-bg-opacity: 1;
   background-color: rgb(245 158 11 / var(--tw-bg-opacity));
@@ -15908,10 +15903,6 @@ pre {
   border-color: rgb(146 64 14 / var(--tw-border-opacity));
 }
 
-:is(.dark .dark\:border-amber-800\/50) {
-  border-color: rgb(146 64 14 / 0.5);
-}
-
 :is(.dark .dark\:border-black) {
   --tw-border-opacity: 1;
   border-color: rgb(14 23 38 / var(--tw-border-opacity));
@@ -16183,10 +16174,6 @@ pre {
 
 :is(.dark .dark\:bg-\[--card-dark-bg\]) {
   background-color: var(--card-dark-bg);
-}
-
-:is(.dark .dark\:bg-amber-900\/20) {
-  background-color: rgb(120 53 15 / 0.2);
 }
 
 :is(.dark .dark\:bg-amber-900\/30) {

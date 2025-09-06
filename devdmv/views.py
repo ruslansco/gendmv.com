@@ -904,7 +904,7 @@ def index(request):
         #else:
         #    return render(request, 'pages/coming-soon.html')
         form = HeaderSignInForm()
-        return render(request, 'home.html', {'header_sign_in_form': form})
+        return render(request, 'home.html', {'header_sign_in_form': form, 'hide_sidebar': True})
 
 def dashboard(request):
     """Dashboard for authenticated users with comprehensive project and account overview"""
