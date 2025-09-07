@@ -33,5 +33,5 @@ python manage.py run_command create_groups create_features create_project_types 
 # Restart the uWSGI server (modify the command as needed)
 sudo systemctl restart uwsgi
 sudo systemctl restart nginx
-sudo systemctl restart gendmv_com
+sudo systemctl restart gendmv.com.service
 sudo systemctl restart celery-beat
