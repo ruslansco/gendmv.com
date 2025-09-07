@@ -11,6 +11,8 @@ git reset --hard HEAD
 # Pull changes from Git repository (assuming origin is set to your remote)
 git pull origin main
 chmod +x deploy.sh
+# Create the logs directory before trying to change its ownership
+mkdir -p /home/gendmv/htdocs/gendmv.com/logs
 sudo chown -R gendmv /home/gendmv/htdocs/gendmv.com/logs
 sudo chown -R gendmv /home/gendmv/htdocs/gendmv.com
 
@@ -32,4 +34,4 @@ python manage.py run_command create_groups create_features create_project_types 
 sudo systemctl restart uwsgi
 sudo systemctl restart nginx
 sudo systemctl restart gendmv_com
-sudo systemctl restart gendmv_com-beat
+sudo systemctl restart celery-beat
