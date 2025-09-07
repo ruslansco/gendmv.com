@@ -89,7 +89,7 @@ class Command(BaseCommand):
             else:
                 featured_image = template_data["featured_image"]
 
-            template_file_path = f"/home/gendmv-templates/htdocs/templates.gendmv.com/{html_file}"
+            template_file_path = f"/home/devdmv-templates/htdocs/templates.devdmv.com/{html_file}"
             #demo_url = f"/preview/template/{uuid.uuid4().hex[:8]}/{template_data['name'].lower()}"
 
             try:
@@ -112,7 +112,7 @@ class Command(BaseCommand):
                     }
                 )
                 # Set demo_url after creation
-                template.demo_url = f"https://templates.gendmv.com/{html_file}/"
+                template.demo_url = f"https://templates.devdmv.com/{html_file}/"
                 template.save()
                 action = "Created" if created else "Updated"
                 self.stdout.write(self.style.SUCCESS(f"{action} template: {template.name} at {template_file_path}"))

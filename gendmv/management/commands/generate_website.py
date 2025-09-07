@@ -3,7 +3,7 @@ from django.template.loader import render_to_string
 from django.conf import settings
 import os
 import shutil
-from models import Project, Template
+from ...models import Project, Template
 
 class Command(BaseCommand):
     help = 'Generates a static website for a given project UUID'

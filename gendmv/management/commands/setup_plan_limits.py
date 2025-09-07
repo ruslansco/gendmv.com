@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 from django.conf import settings
-from gendmv.models import ProjectFeature, PlanLimit
+from ...models import ProjectFeature, PlanLimit
 
 
 class Command(BaseCommand):
