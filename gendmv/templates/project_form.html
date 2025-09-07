@@ -1,0 +1,2063 @@
+{% extends 'components/layouts/default.html' %}
+
+{% load static %}
+<link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/simple-datatables.css' %}" />
+
+{% block content_padding %}{% endblock %}
+
+{% block content %}
+<link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/swiper-bundle.min.css' %}" />
+<link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/nice-select2.css' %}" />
+
+<style>
+/* Override NiceSelect font size to match form inputs */
+.nice-select {
+    font-size: 16px !important;
+    min-height: auto !important;
+}
+
+.nice-select .current {
+    font-size: 16px !important;
+}
+
+.nice-select .list {
+    font-size: 16px !important;
+}
+
+.nice-select .option {
+    font-size: 16px !important;
+    padding: 8px 16px !important;
+}
+
+/* Enhanced Navigation Buttons */
+.nav-button-glow {
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-button-glow::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.nav-button-glow:hover::before {
+    left: 100%;
+}
+
+/* Smooth step transitions */
+.step-content {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Progress bar animations */
+@keyframes progressPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.progress-pulse {
+    animation: progressPulse 2s infinite;
+}
+
+/* Button loading states */
+.btn-loading {
+    position: relative;
+    color: transparent;
+}
+
+.btn-loading::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 50%;
+    left: 50%;
+    margin-left: -8px;
+    margin-top: -8px;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: button-loading-spinner 1s ease infinite;
+}
+
+@keyframes button-loading-spinner {
+    from { transform: rotate(0turn); }
+    to { transform: rotate(1turn); }
+}
+
+/* Enhanced focus states for accessibility */
+.nav-focus:focus {
+    outline: 2px solid #3B82F6;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+}
+
+/* Enhanced Mobile Responsive Styles */
+@media (max-width: 640px) {
+    .nav-button-text {
+        font-size: 0.875rem;
+    }
+    
+    /* Mobile-optimized navigation */
+    .nav-button-glow {
+        min-width: 80px !important;
+    }
+    
+    /* Compact cart button */
+    .cart-button-mobile {
+        padding: 0.5rem !important;
+    }
+    
+    /* Mobile form containers */
+    .mobile-form-container {
+        padding: 1rem !important;
+        margin: 0.5rem !important;
+    }
+    
+    /* Mobile section headers */
+    .mobile-section-header {
+        padding: 1rem !important;
+        text-align: center;
+    }
+    
+    /* Mobile grid adjustments */
+    .mobile-single-column {
+        grid-template-columns: 1fr !important;
+    }
+    
+    /* Mobile sticky navigation positioning */
+    .mobile-nav-sticky {
+        bottom: 0.5rem !important;
+        left: 0.5rem !important;
+        right: 0.5rem !important;
+        padding: 0.75rem !important;
+    }
+    
+
+    /* Mobile keyboard shortcuts - hide on very small screens */
+    .mobile-hide-shortcuts {
+        display: none !important;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Extra small screens */
+    .nav-button-text {
+        font-size: 0.75rem;
+    }
+    
+    .mobile-form-container {
+        padding: 0.75rem !important;
+        margin: 0.25rem !important;
+    }
+    
+    /* Very compact navigation */
+    .mobile-nav-extra-compact {
+        padding: 0.5rem !important;
+    }
+    
+    /* Step dots - smaller on very small screens */
+    .mobile-step-dots-compact {
+        gap: 0.125rem !important;
+    }
+    
+    .mobile-step-dots-compact button {
+        width: 0.5rem !important;
+        height: 0.5rem !important;
+    }
+}
+</style>
+
+
+<div class="relative" x-data="{ 
+    direction: 'right',
+    itemCount: 0,
+    
+    init() {
+        this.updateItemCount();
+        this.$watch('$store.projectFormStore.projectFormData', () => {
+            this.updateItemCount();
+        });
+    },
+    
+    updateItemCount() {
+        const data = this.$store.projectFormStore.projectFormData;
+        let count = 0;
+        
+        // Count project information fields
+        if (data.organization.type) count++;
+        if (data.organization.name) count++;
+        if (data.organization.industry) count++;
+        if (data.organization.existing_website_url) count++;
+        if (data.project.project_name) count++;
+        if (data.project.estimated_budget) count++;
+        if (data.project.domain) count++;
+        if (data.project.goal) count++;
+        
+        // Count template selection
+        if (data.template.name) count++;
+        
+        // Count selected features
+        if (data.features.selected_features && data.features.selected_features.length > 0) {
+            count += data.features.selected_features.length;
+        }
+        
+        // Count selected pages
+        if (data.pages && data.pages.selected_pages && data.pages.selected_pages.length > 0) {
+            count += data.pages.selected_pages.length;
+        }
+        
+        // Count payment plan
+        if (data.payment.plan) count++;
+        
+        this.itemCount = count;
+    }
+}">
+        {% include 'project_navbar.html' %}
+   
+    {% include 'project_errors.html' %}
+    <div class="absolute relative transition duration-500 dark:border-white/10 dark:shadow-none">
+        <!-- Loading Overlay -->
+        <div 
+            x-show="$store.projectFormStore.projectFormData.project_form.is_loading"
+            class="absolute inset-0 z-50 flex items-center justify-center bg-white bg-opacity-60 dark:bg-gray-900 dark:bg-opacity-60"
+            style="display: none;"
+        >
+            <div role="status" class="absolute -translate-x-1/2 -translate-y-1/2 top-2/4 left-1/2">
+                <svg aria-hidden="true" class="w-12 h-12 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="currentColor"/>
+                    <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill="currentFill"/>
+                </svg>
+                <span class="sr-only">Loading...</span>
+            </div>
+        </div>
+        
+        <!-- Project Cart Component -->
+        {% include 'project_cart.html' %}
+        
+        <!-- Form Content (dimmed when loading) -->
+        <form 
+            @submit.prevent="$store.projectFormStore.submitStep()"
+            :class="{ 'opacity-20 pointer-events-none': $store.projectFormStore.projectFormData.project_form.is_loading }"
+        >
+            <!-- Steps -->
+            {% include 'project_form_step_1.html' %}
+            {% include 'project_form_step_2.html' %}
+            {% include 'project_form_step_3.html' %}
+            {% include 'project_form_step_4.html' %}
+            {% include 'project_form_step_5.html' %}
+            {% include 'project_form_step_6.html' %}
+            {% include 'project_form_step_7.html' %}
+
+            {% include 'project_footer.html' %}
+
+            <!-- Enhanced Top Step Indicator - Mobile Responsive -->
+            <div class="mx-auto w-full px-4 sm:px-6 lg:w-2/3 sticky top-4 z-20 relative my-4 sm:my-7 text-center md:mb-9 ">
+                <!-- Step Counter Badge - Mobile Optimized -->
+                <div class="relative py-1 sm:py-2 mb-2 sm:mb-4 ">
+                    <div class="inline-flex items-center gap-1 sm:gap-2 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border border-gray-300 dark:border-white/10 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg">
+                        <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full animate-pulse"></div>
+                        <span x-text="`Step ${$store.projectFormStore.projectFormData.project_form.current_step} of ${$store.projectFormStore.projectFormData.project_form.total_steps}`"
+                                class="text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300"></span>
+                    </div>
+                </div>
+            </div>
+            <!-- Progress Bar Background - Mobile Responsive -->
+            <div class="relative bg-gray-200 dark:bg-gray-700 h-0.5 sm:h-1 rounded-full mx-2 sm:mx-4">
+                <!-- Progress Bar Fill -->
+                <div class="absolute top-0 left-0 h-full bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full transition-all duration-500 ease-out"
+                        :style="`width: ${($store.projectFormStore.projectFormData.project_form.current_step / $store.projectFormStore.projectFormData.project_form.total_steps) * 100}%`">
+                </div>
+            </div>
+
+                   
+            <!-- Section Title - Mobile Responsive -->
+            <div class="mx-auto text-center max-w-3xl my-3 sm:my-5 p-2 sm:p-4 mobile-section-header">
+                 <p class="text-center text-sm sm:text-base bg-gradient-to-r from-indigo-700 to-cyan-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-300 leading-relaxed px-2"> This brief inquiry helps us understand your unique digital challenges and strategic vision, so we can prepare a personalized consultation tailored to your needs. </p>
+            </div>
+
+        </form>
+    </div>
+</div>
+<br>
+
+<script src="{% static 'assets/js/simple-datatables.js' %}"></script>
+<script defer src="{% static 'assets/js/swiper-bundle.min.js' %}"></script>
+<script defer src="{% static 'assets/js/nice-select2.js' %}"></script>
+<!-- Load Stripe.js -->
+<script src="https://js.stripe.com/v3/"></script>
+
+{% if google_maps_site_key %}
+<script src="https://maps.googleapis.com/maps/api/js?key={{google_maps_site_key}}&loading=async&libraries=places">
+</script>
+{% endif %}
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Enhanced keyboard navigation for form steps
+        document.addEventListener('keydown', function(e) {
+            // Only activate on main form areas, not in input fields
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
+                return;
+            }
+            
+            const projectFormStore = Alpine.store('projectFormStore');
+            const currentStep = projectFormStore.projectFormData.project_form.current_step;
+            const totalSteps = projectFormStore.projectFormData.project_form.total_steps;
+            
+            // Disable navigation on final step (confirmation)
+            if (currentStep === totalSteps) {
+                return;
+            }
+            
+            // Arrow key navigation
+            if (e.key === 'ArrowLeft' && currentStep > 1) {
+                e.preventDefault();
+                projectFormStore.switchStep(currentStep - 1);
+            } else if (e.key === 'ArrowRight' && currentStep < totalSteps) {
+                e.preventDefault();
+                projectFormStore.switchStep(currentStep + 1);
+            }
+            
+            // Number key navigation (1-6 for direct step access)
+            const stepNumber = parseInt(e.key);
+            if (stepNumber >= 1 && stepNumber <= totalSteps && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault();
+                projectFormStore.switchStep(stepNumber);
+            }
+        });
+        
+        // Add smooth animations for step transitions
+        const style = document.createElement('style');
+        style.textContent = `
+            .step-transition-enter {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            .step-transition-enter-active {
+                transition: opacity 0.3s ease, transform 0.3s ease;
+            }
+            .step-transition-enter-to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        `;
+        document.head.appendChild(style);
+    });
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('generalInformationSection', () => ({
+            sectionTitle: "⚡ Let's Build Your Web App",
+            sectionSubTitle: "Help us understand the core challenge you're looking to solve",
+            sectionHelperText1: "Unlock Your",
+            sectionHelperText2: "Digital Potential",
+
+            organizationTypeName: '',
+            organizationType: Alpine.store('projectFormStore').projectFormData.organization.type || '',
+            organizationTypeItems: Alpine.store('projectFormStore').projectFormData.project_form.organization_types,
+
+            selectedOrganizationTypeDetails: {},
+
+            projectGoal: Alpine.store('projectFormStore').projectFormData.project.goal || '',
+            projectGoalSlug: Alpine.store('projectFormStore').projectFormData.project.goal_slug || '',
+            projectGoalItems: Alpine.store('projectFormStore').projectFormData.project_form.project_goals || {},
+
+            projectName: Alpine.store('projectFormStore').projectFormData.project.project_name || '',
+            projectTagline: Alpine.store('projectFormStore').projectFormData.project.tagline || '',
+            projectDescription: Alpine.store('projectFormStore').projectFormData.project.description || '',
+            projectIndustry: Alpine.store('projectFormStore').projectFormData.project.industry || '',
+            
+            projectPlatform: Alpine.store('projectFormStore').projectFormData.project.platform || '',
+            projectPlatformSlug: Alpine.store('projectFormStore').projectFormData.project.platform_slug || '',
+            projectPlatformItems: Alpine.store('projectFormStore').projectFormData.project_form.project_platforms || {},
+
+
+            selectOrganizationType(organizationType) {
+                this.selectedOrganizationTypeDetails = {}; // Clear the selected feature details
+                
+                this.organizationType = organizationType.org_type;
+                this.organizationTypeName = organizationType.name;
+
+                Alpine.store('projectFormStore').projectFormData.organization.type = this.organizationType;
+
+                this.selectedOrganizationTypeDetails = {
+                    title: organizationType.name,
+                    description: organizationType.description,
+                    ...organizationType,
+                };
+                
+                //this.$nextTick(() => {
+                //    const select = document.getElementById("project_goal_selectable");
+                //    if (select) {
+                //        NiceSelect.bind(select, { searchable: false, placeholder: 'Select an option' });
+                //    }
+                //});
+            },
+
+            clearSelectedOrganizationTypeDetails() {
+                this.selectedOrganizationTypeDetails = {};
+                return
+            },
+
+             init() {
+                // if organizationType is True and not null or empty 
+                if (this.organizationType && this.organizationType !== '') {
+                    // Find the organization type item that matches the selected organization type
+                    const matchedOrganizationType = this.organizationTypeItems.find(item => item.org_type === this.organizationType);
+                    if (matchedOrganizationType) {
+                        this.organizationTypeName = matchedOrganizationType.name;
+                        this.selectedOrganizationTypeDetails = {
+                            title: matchedOrganizationType.name,
+                            description: matchedOrganizationType.description,
+                            ...matchedOrganizationType,
+                        };
+                    }
+                } 
+                // Find the project goal item that matches the selected project goal
+                const matchedProjectGoal = this.projectGoalItems.find(item => item.challenge_type === this.projectGoalSlug);
+                if (matchedProjectGoal) {
+                    this.projectGoalSlug = matchedProjectGoal.challenge_type; // Access property from object
+                    this.projectGoal = matchedProjectGoal.name; // Access property from object
+
+                    // Sync Alpine.store if not already synced
+                    Alpine.store('projectFormStore').projectFormData.project.goal = this.projectGoal;
+                    Alpine.store('projectFormStore').projectFormData.project.goal_slug = this.projectGoalSlug;
+                    //this.$nextTick(() => {
+                    //    const select = document.getElementById("project_goal_selectable");
+                    //    if (select) {
+                    //        select.value = this.projectGoalSlug;
+                    //        NiceSelect.bind(select, { searchable: false });
+                    //    }
+                    //});
+                }
+             },
+
+            selectProjectGoal(event) {
+                const selectedValue = event.target.value;
+                // Correctly find the object where item.challenge_type matches selectedValue
+                const matchedGoal = this.projectGoalItems.find(item => item.challenge_type === selectedValue);
+
+                if (!matchedGoal) { // Use matchedGoal here
+                    this.$dispatch('notify', {
+                        variant: 'error',
+                        title: `Project Goal Error`, // More specific title
+                        message: `Invalid project goal selected.`
+                    });
+                    return;
+                }
+
+                this.projectGoalSlug = matchedGoal.challenge_type; // Access property from object
+                this.projectGoal = matchedGoal.name; // Access property from object
+
+                Alpine.store('projectFormStore').projectFormData.project.goal = this.projectGoal;
+                Alpine.store('projectFormStore').projectFormData.project.goal_slug = this.projectGoalSlug;
+            },
+            
+            isFieldEmpty(fieldName) {
+                if (fieldName === 'project_goal') {
+                    return this.projectGoalSlug && this.projectGoalSlug !== '';
+                }
+                // Add checks for other fields as needed, e.g., projectName
+                if (fieldName === 'organization_type') {
+                    return this.organizationType.length > 2; // Assuming project name needs min length
+                }
+                if (fieldName === 'project_description') {
+                    return this.projectDescription && this.projectDescription !== '';
+                }
+                // ... other fields
+                return false; // Default if fieldName not handled
+            },
+
+            isFieldValid(fieldName) {
+                // For a select field, "valid" usually means "not empty"
+                return this.isFieldEmpty(fieldName);
+            },
+
+            updateFormData() {
+                Alpine.store('projectFormStore').projectFormData.project.description = this.projectDescription;
+                Alpine.store('projectFormStore').projectFormData.project.goal_slug = this.projectGoalSlug;
+            },
+        }));
+
+        Alpine.data('projectDetailsSection', () => ({
+            sectionTitle: "🎨 Organization & Project Vision",
+            sectionSubTitle: "Provide us with essential context about your organization",
+            sectionHelperText1: "About Your",
+            sectionHelperText2: "",
+
+            organizationName: Alpine.store('projectFormStore').projectFormData.organization.name || '',
+            organizationIndustryName: '',
+            organizationIndustrySlug: Alpine.store('projectFormStore').projectFormData.organization.industry|| '',
+            organizationIndustryItems: Alpine.store('projectFormStore').projectFormData.project_form.organization_industries || [],
+
+            organizationURL: Alpine.store('projectFormStore').projectFormData.organization.existing_website_url || '',
+            projectName: Alpine.store('projectFormStore').projectFormData.project.project_name || '',
+            projectBudget: Alpine.store('projectFormStore').projectFormData.project.estimated_budget || '',
+            projectBudgetItems: Alpine.store('projectFormStore').projectFormData.project_form.project_budgets || [],
+
+            projectDomain: Alpine.store('projectFormStore').projectFormData.project.domain || '',
+            searchedDomain: '',
+            
+            previousSearchDomainQuery: '', // Store the search results
+            searchedDomainList: [], // Store the list of domains
+            tldOffset: 0, // Offset for the TLD
+            isLoading: false, // Loading state for the search button
+            openDomainDropdown: false,
+
+            init() {
+                // Handle organization industry initialization
+                if (this.organizationIndustrySlug && this.organizationIndustrySlug !== '') {
+                    const matchedOrganizationIndustry = this.organizationIndustryItems.find(([slug, label]) => slug === this.organizationIndustrySlug);
+                    if (matchedOrganizationIndustry) {
+                        this.organizationIndustrySlug = matchedOrganizationIndustry[0];
+                        console.log('Matched Organization Industry:', this.organizationIndustrySlug);
+                    }
+                }
+                
+                // Handle project budget initialization
+                if (this.projectBudget && this.projectBudget !== '') {
+                    const matchedProjectBudget = this.projectBudgetItems.find(item => item.value === this.projectBudget);
+                    if (matchedProjectBudget) {
+                        this.projectBudget = matchedProjectBudget.value; // Access property from object
+                    }
+                }
+                
+                // Initialize both selects regardless of their current values
+               //this.$nextTick(() => {
+                //    // Initialize organization industry select
+                //    const select = document.getElementById("organization_industry_selectable");
+                //    if (select) {
+                //        if (this.organizationIndustrySlug) {
+                //            select.value = this.organizationIndustrySlug;
+                //       } else {
+                //            select.value = ''; // Reset if no match found
+                //        }
+                //        NiceSelect.bind(select, { searchable: true, placeholder: 'Choose an industry' });
+                //   }
+                    
+                    // Initialize project budget select
+                    //const select2 = document.getElementById("project_budget_selectable");
+                    //if (select2) {
+                    //    if (this.projectBudget) {
+                    //        select2.value = this.projectBudget;
+                    //    } else {
+                    //        select2.value = '';
+                    //    }
+                    //   NiceSelect.bind(select2, { searchable: false, placeholder: 'Select a budget' });
+                    //}
+                //});
+             },
+
+             selectOrganizationIndustry(event) {
+                this.organizationIndustrySlug = event.target.value;
+                console.log('Selected Organization Industry:', this.organizationIndustrySlug);
+                Alpine.store('projectFormStore').projectFormData.organization.industry = this.organizationIndustrySlug;
+                console.log('Updated Alpine Store:', Alpine.store('projectFormStore').projectFormData.organization.industry);
+            },
+
+            isFieldEmpty(fieldName) {
+                if (fieldName === 'organization_name') {
+                    return this.organizationName && this.organizationName !== '';
+                }
+                if (fieldName === 'organization_industry') {
+                    return this.organizationIndustry && this.organizationIndustry !== '';
+                }
+                if (fieldName === 'organization_url') {
+                    return this.organizationURL && this.organizationURL !== '';
+                }
+                if (fieldName === 'project_name') {
+                    return this.projectName && this.projectName !== '';
+                }
+                if (fieldName === 'project_domain') {
+                    return this.projectDomain && this.projectDomain !== '';
+                }
+                if (fieldName === 'project_budget') {
+                    return this.projectBudget && this.projectBudget !== '';
+                }
+
+                return false; // Default if fieldName not handled
+            },
+
+            updateFormData() {
+                Alpine.store('projectFormStore').projectFormData.organization.name = this.organizationName;
+                Alpine.store('projectFormStore').projectFormData.organization.existing_website_url = this.organizationURL;
+                Alpine.store('projectFormStore').projectFormData.project.project_name = this.projectName;
+                //Alpine.store('projectFormStore').projectFormData.project.domain = this.projectDomain;
+                Alpine.store('projectFormStore').projectFormData.project.estimated_budget = this.projectBudget;
+            },
+            checkOrganizationURL() {
+                if (this.organizationURL && typeof this.organizationURL === 'string') {
+                    let url = this.organizationURL.trim();
+                    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                        url = `https://${url.replace(/\s+/g, '_').toLowerCase()}`;
+                    }
+                    this.organizationURL = url;
+                    Alpine.store('projectFormStore').projectFormData.organization.existing_website_url = url;
+                    return true;
+                }
+                return false;
+            },
+            handleInputChange() {
+                if (this.searchedDomain != this.previousSearchDomainQuery) {
+                    this.searchedDomainList = []; // Clear previous results
+                }
+            },
+
+            async searchDomain() {
+                this.isLoading = true;  // Show loading button and hide search button
+                //this.handleInputChange(); // Reset the search results
+
+                // If valid, strip the TLD and store the result
+                this.strippedDomain = this.stripTLD(this.searchedDomain.trim());
+
+                // First, validate the domain input
+                const validation = this.validateDomain(this.strippedDomain.trim());
+                if (!validation) {
+                    window.dispatchEvent(new CustomEvent('notify', {
+                        detail: {         
+                            variant: 'danger',
+                            title: `Failed to search for a domain!`,
+                            message: `Please type in more than two characters or remove any special characters and try again.`
+                        }
+                    }));
+                    this.isLoading = false;
+                    return;
+                }
+                try {
+                    this.projectDomain = this.strippedDomain; // Update the project domain with the stripped domain
+                    this.previousSearchDomainQuery = this.projectDomain; // Store the previous search query
+                    const response = await fetch("{% url 'gendmv:search_domain' %}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': '{{ csrf_token }}',
+                        },
+                        body: JSON.stringify({
+                            keyword_domain_value: this.strippedDomain,
+                            tld_offset: this.tldOffset,
+                        })
+                    });
+                    if (response.ok) {
+                        const results = await response.json();
+                        if (results.domain_results) {
+                            this.searchedDomainList = [...this.searchedDomainList, ...results.domain_results]; // Store domain list from the response
+                            this.tldOffset += 5;
+                        }
+                        this.searchedDomainList = results.domain_results;  // Correct assignment
+                    } else {
+                        const errorData = await response.json();
+                        this.$dispatch('notify', {
+                            variant: 'error',
+                            title: `Something went wrong!`,
+                            message: `Please try again later.`
+                        });
+                        //this.errorMessage = errorData.error || 'Something went wrong'; // Display error message
+                    }
+                } catch (error) {
+                    this.$dispatch('notify', {
+                        variant: 'error',
+                        title: `Something went wrong!`,
+                        message: `Please type in more than two characters or remove any special characters and try again.`
+                    });
+                    //this.errorMessage = 'Network error or server is down'; // Catch and display network errors
+                } finally {
+                    console.log('Domain search completed:', this.searchedDomainList);
+                    this.isLoading = false;  // Hide loading button and show search button
+                    this.openDomainDropdown = true; // Open domain results div
+                }
+            },
+            // Method to validate the domain
+            validateDomain(domain) {
+                const domainRegex = /^[a-zA-Z0-9-]+$/;
+                // Check if the domain is empty or contains illegal characters
+                if (domain) {
+                    if (domain.length === 0) {
+                        return false;
+                    }
+                    if (!domainRegex.test(domain)) {
+                        return false;
+                    }
+                    if (domain.startsWith('-') || domain.endsWith('-')) {
+                        return false;
+                    }
+                    if (domain.length > 63) {
+                        return false;
+                    }
+                    return true;
+                    }
+                    return false;
+            },
+
+            // Method to strip the TLD from the domain
+            stripTLD(domain) {
+                const tldRegex = /\.[a-z]{2,}$/i;
+                return domain.replace(tldRegex, '');
+            },
+
+            async loadMoreDomains() {
+                //this.tldOffset = 0; // Reset TLD offset for new search
+                await this.searchDomain(); // Load initial domains
+                this.$dispatch('notify', {
+                    variant: 'info',
+                    title: `More Domains`,
+                    message: `Loading more domains. Please hang tight..`
+                });
+            },
+
+            selectDomain(domain) {
+                if (domain.status != 'available') {
+                    this.$dispatch('notify', {
+                        variant: 'error',
+                        title: `Selected domain is not available!`,
+                        message: `Please select a domain and try again.`
+                    });
+                    return;
+                } else {
+                    this.openDomainDropdown = false; // Open domain results div
+                    this.projectDomain = domain.domain_name;
+                    this.searchedDomain = domain.domain_name;
+                    Alpine.store('projectFormStore').projectFormData.project.domain = this.projectDomain; // Update the form store with the selected domain
+                    //this.$dispatch('notify', {
+                    //    variant: 'success',
+                    //    title: `Domain Selected`,
+                    //    message: `You've selected ${domain.domain_name}.`
+                    //});
+                }
+            },
+        }));
+
+        Alpine.data('featuresSection', () => ({
+            sectionTitle: "🎨 Features & Add-ons",
+            sectionSubTitle: "Let’s define your app’s identity with a professional domain and unique branding!",
+            sectionHelperText1: "Shape your",
+            sectionHelperText2: "vision!",
+
+            expandedFeaturesList: [],
+            selectedFeatureCategory: {},
+            selectedFeatureDetails: {}, // Add missing property for feature preview
+            // Enhanced feature selection with business logic
+            selectedFeatures: [],
+            searchedFeature: '',
+            featureAnalysisResults: {}, // Store analysis for each feature
+            showPricingGuidance: false,
+            currentFeatureAnalysis: null,
+
+            // Mapping feature items into a simpler format
+            featureItems:  Alpine.store('projectFormStore').projectFormData.project_form.project_features.map(feature => ({
+                feature_category: feature.feature_category,
+                feature_name: feature.name,
+                feature_description: feature.description,
+                feature_price: feature.price,
+                feature_order: feature.order,
+                uuid: feature.uuid,
+                slug: feature.slug,
+                pricing_type: feature.pricing_type,
+            })),
+
+            // Mapping feature categories based on `project_features_categories`
+            featureCategoryItems: Alpine.store('projectFormStore').projectFormData.project_form.project_features_categories,
+            animationItem: null, // Track the feature being animated
+            activeRow: null,
+            sortColumn: null, // Column to sort by
+            sortDirection: null, // 'asc', 'desc', or null (neutral)
+
+            init() {
+                console.log('Feature Items:', this.featureItems);
+                console.log('Feature Categories:', this.featureCategoryItems);
+                console.log('Selected Features:', Alpine.store('projectFormStore').projectFormData.project_form.project_features);
+                
+                // Initialize with included features (price = 0)
+                this.selectedFeatures = Alpine.store('projectFormStore').projectFormData.project_form.project_features
+                    .filter(f => f.price === 0)
+                    .map(f => ({ 
+                        uuid: f.uuid, 
+                        name: f.name, 
+                        price: f.price, 
+                        pricing_type: f.pricing_type,
+                        slug: f.slug
+                    }));
+                Alpine.store('projectFormStore').projectFormData.features.selected_features = this.selectedFeatures;
+                
+                // Calculate initial costs
+                this.updateGlobalCosts();
+            },
+
+            selectFeatureCategory(category) {
+                this.selectedFeatureDetails = {}; // Clear the selected feature details
+
+                if (!category || !category.features) {
+                    this.$dispatch('notify', {
+                            variant: 'error',
+                            title: `Something went wrong!`,
+                            message: `Invalid category or no features available.`
+                        });
+                    return;
+                }
+                this.selectedFeatureCategory = category;
+                this.selectedFeatureDetails = { title: category.category, ...category };
+                this.expandedFeaturesList = category.features;
+            },
+
+            clearExpandedFeaturesList() {
+                this.selectedFeatureDetails = {}; // Clear the selected feature details
+                return this.expandedFeaturesList = [];
+            },
+
+            backToCategories() {
+                this.expandedFeaturesList = [];
+                this.selectedFeatureCategory = {};
+                this.selectedFeatureDetails = {};
+            },
+            // Search functionality
+            searchFeatures() {
+                if (this.searchedFeature.trim() === '') {
+                    this.expandedFeaturesList = [];
+                } else {
+                    const searchQuery = this.searchedFeature.toLowerCase();
+                    this.expandedFeaturesList = this.featureItems.filter(feature =>
+                        feature.name.toLowerCase().includes(searchQuery)
+                    );
+                }
+            },
+
+            // Enhanced toggle feature with business logic analysis
+            async toggleFeature(selectedFeature) {
+                this.selectedFeatureDetails = {};
+                this.animationItem = selectedFeature.uuid;
+
+                // Get business logic analysis for this feature
+                await this.analyzeFeatureRequest(selectedFeature);
+
+                const index = this.selectedFeatures.findIndex(f => f.uuid === selectedFeature.uuid);
+                if (index > -1) {
+                    this.selectedFeatures.splice(index, 1);
+                    this.$dispatch('notify', {
+                        variant: 'info',
+                        title: `Feature Removed`,
+                        message: `${selectedFeature.name} has been removed from the cart.`
+                    });
+                } else {
+                    // Check if this feature has business logic warnings
+                    const analysis = this.featureAnalysisResults[selectedFeature.slug];
+                    
+                    if (analysis && analysis.business_logic && !analysis.business_logic.compatible_with_plan) {
+                        // Show pricing guidance for incompatible features
+                        this.currentFeatureAnalysis = analysis;
+                        this.showPricingGuidance = true;
+                        
+                        // Still add the feature but show the guidance
+                        this.selectedFeatures.push({
+                            uuid: selectedFeature.uuid,
+                            name: selectedFeature.name,
+                            price: selectedFeature.price,
+                            pricing_type: selectedFeature.pricing_type,
+                            slug: selectedFeature.slug
+                        });
+                        
+                        this.$dispatch('notify', {
+                            variant: 'warning',
+                            title: `Feature Added with Recommendations`,
+                            message: `${selectedFeature.name} added. Check our recommendations for the best experience.`
+                        });
+                    } else {
+                        // Normal feature addition
+                        this.selectedFeatures.push({
+                            uuid: selectedFeature.uuid,
+                            name: selectedFeature.name,
+                            price: selectedFeature.price,
+                            pricing_type: selectedFeature.pricing_type,
+                            slug: selectedFeature.slug
+                        });
+                        console.log('Selected Features:', this.selectedFeatures);
+                        this.$dispatch('notify', {
+                            variant: 'success',
+                            title: `Feature Added`,
+                            message: `${selectedFeature.name} has been successfully added to cart.`
+                        });
+                    }
+                }
+
+                Alpine.store('projectFormStore').projectFormData.features.selected_features = this.selectedFeatures;
+                Alpine.store('projectFormStore').projectFormData.payment.recurring_upgrades = this.selectedFeatures.filter(f => f.pricing_type === 'recurring').map(f => ({
+                    uuid: f.uuid,
+                    name: f.name,
+                    price: f.price
+                }));
+                
+                this.updateGlobalCosts();
+                
+                this.selectedFeatureDetails = {
+                    title: selectedFeature.feature_name,
+                    description: selectedFeature.feature_description,
+                    price: selectedFeature.feature_price,
+                    analysis: this.featureAnalysisResults[selectedFeature.slug],
+                    ...selectedFeature,
+                };
+            },
+
+            // New method to analyze feature requests with business logic
+            async analyzeFeatureRequest(feature) {
+                try {
+                    const response = await fetch("{% url 'gendmv:analyze_feature_request' %}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': '{{ csrf_token }}',
+                        },
+                        body: JSON.stringify({
+                            feature_slug: feature.slug,
+                            current_plan: Alpine.store('projectFormStore').projectFormData.payment.plan || 'Starter'
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        const analysis = await response.json();
+                        this.featureAnalysisResults[feature.slug] = analysis;
+                        console.log('Feature analysis:', analysis);
+                    }
+                } catch (error) {
+                    console.error('Error analyzing feature:', error);
+                    // Fallback - no analysis data
+                    this.featureAnalysisResults[feature.slug] = null;
+                }
+            },
+
+            // Method to close pricing guidance modal
+            closePricingGuidance() {
+                this.showPricingGuidance = false;
+                this.currentFeatureAnalysis = null;
+            },
+
+            // Method to upgrade plan based on recommendation
+            upgradePlan(recommendedPlan) {
+                Alpine.store('projectFormStore').projectFormData.payment.plan = recommendedPlan;
+                this.updateGlobalCosts();
+                this.closePricingGuidance();
+                
+                this.$dispatch('notify', {
+                    variant: 'success',
+                    title: `Plan Updated`,
+                    message: `Upgraded to ${recommendedPlan} plan for better compatibility.`
+                });
+            },
+
+            // Centralized cost calculation that considers both plan and features
+            updateGlobalCosts() {
+                const plan = Alpine.store('projectFormStore').projectFormData.payment.plan;
+                const paymentType = Alpine.store('projectFormStore').projectFormData.payment.payment_type || 'recurring';
+                const features = this.selectedFeatures || [];
+
+                // Base package costs
+                const baseCosts = {
+                    'Starter': { oneTime: 99.00, recurring: 9.00 },
+                    'Pro': { oneTime: 249.00, recurring: 19.00 },
+                    'E-Commerce': { oneTime: 499.00, recurring: 49.00 },
+                };
+
+                // Calculate costs
+                let oneTimeCost = 0;
+                let recurringCost = 0;
+
+                // Add base plan cost
+                if (plan && baseCosts[plan]) {
+                    if (paymentType === 'one-time') {
+                        oneTimeCost += baseCosts[plan].oneTime;
+                    } else {
+                        recurringCost += baseCosts[plan].recurring;
+                    }
+                }
+
+                // Add feature costs
+                features.forEach(feature => {
+                    if (feature.pricing_type === 'one-time') {
+                        oneTimeCost += parseFloat(feature.price || 0);
+                    } else if (feature.pricing_type === 'recurring') {
+                        recurringCost += parseFloat(feature.price || 0);
+                    }
+                });
+
+                // Update store with calculated totals
+                Alpine.store('projectFormStore').projectFormData.payment.total_one_time_cost = oneTimeCost;
+                Alpine.store('projectFormStore').projectFormData.payment.total_recurring_cost = recurringCost;
+                
+                // Calculate total due today (includes first month for recurring plans)
+                let totalDueToday = oneTimeCost;
+                if (paymentType === 'recurring') {
+                    totalDueToday += recurringCost;
+                }
+                Alpine.store('projectFormStore').projectFormData.payment.total_cost = totalDueToday;
+            },
+            // Computed property for filtering and sorting features
+            get searchResults() {
+                const search = this.searchedFeature.toLowerCase();
+
+                let results = this.featureItems.filter(item =>
+                    item.feature_name.toLowerCase().includes(search)
+                );
+
+                // Add default option if no results are found
+                if (results.length === 0 && this.searchedFeature.trim().length > 0) {
+                    return [{ feature_name: 'OTHER FEATURE', feature_category: 'custom' }];
+                }
+
+                // Sort selected items to the top
+                results = results.sort((a, b) => {
+                    const isASelected = this.selectedFeatures.includes(a);
+                    const isBSelected = this.selectedFeatures.includes(b);
+
+                    if (isASelected && !isBSelected) return -1;
+                    if (!isASelected && isBSelected) return 1;
+                    return 0;
+                });
+
+                // Apply column sorting if applicable
+                if (this.sortColumn && this.sortDirection) {
+                    results = results.sort((a, b) => {
+                        const valueA = a[this.sortColumn];
+                        const valueB = b[this.sortColumn];
+
+                        if (valueA < valueB) return this.sortDirection === 'asc' ? -1 : 1;
+                        if (valueA > valueB) return this.sortDirection === 'asc' ? 1 : -1;
+                        return 0;
+                    });
+                }
+
+                return results;
+            },    
+        }));
+
+       Alpine.data('chooseTemplate', () => ({
+            sectionTitle: "🎭 Pick a Stunning Design",
+            sectionSubTitle: "Choose from our professionally crafted templates.",
+            sectionHelperText1: "Find Your",
+            sectionHelperText2: "Style!",
+
+            openSearchDropdown: false,
+            searchedCategory: '',
+            previousSearchedQuery: '', // Store the search results
+            isShowCategoryMenu: false,
+
+            selectedCategory: '',
+            selectedCategoryDetails: {}, // Initialize as an empty object
+            recommendedTemplates: [],
+            selectedCategories: [],
+
+            // Sorting properties
+            sortBy: 'default',
+            sortLabel: 'Sort by',
+
+            templateCategoryChoicesItems:  Alpine.store('projectFormStore').projectFormData.project_form.project_template_categories.map(category => ({
+                slug: category.slug,
+                name: category.name,
+                featured_image: category.featured_image,
+                use_case: category.use_case,
+                description: category.description,
+                recommended_templates: category.recommended_templates,
+            })),
+
+            searchedTemplate: '',
+            selectedTemplate: '',
+            selectedTemplateFeaturedImage: '',
+            selectedTemplateImages: [],
+            selectedTemplateDetails: {}, // Initialize as an empty object
+
+            templateItems: Alpine.store('projectFormStore').projectFormData.project_form.project_templates.map(template => ({
+                uuid: template.uuid,
+                name: template.name,
+                description: template.description,
+                featured_image: template.featured_image,
+                additional_images: template.additional_images,
+                demo_url: template.demo_url,
+                category: template.category,
+                category_slug: template.category_slug,
+                is_premium: template.is_premium,
+                tags: template.tags,
+                created_at: template.created_at,
+            })),
+
+            init() {
+                console.log(this.templateItems);
+            },
+
+            // Sorting methods
+            sortTemplates(sortType) {
+                this.sortBy = sortType;
+                
+                let sortedTemplates = [...this.templateItems];
+                
+                switch(sortType) {
+                    case 'name':
+                        sortedTemplates.sort((a, b) => a.name.localeCompare(b.name));
+                        this.sortLabel = 'Name (A-Z)';
+                        break;
+                    case 'name_desc':
+                        sortedTemplates.sort((a, b) => b.name.localeCompare(a.name));
+                        this.sortLabel = 'Name (Z-A)';
+                        break;
+                    case 'premium':
+                        sortedTemplates.sort((a, b) => {
+                            if (a.is_premium && !b.is_premium) return -1;
+                            if (!a.is_premium && b.is_premium) return 1;
+                            return a.name.localeCompare(b.name);
+                        });
+                        this.sortLabel = 'Premium First';
+                        break;
+                    case 'free':
+                        sortedTemplates.sort((a, b) => {
+                            if (!a.is_premium && b.is_premium) return -1;
+                            if (a.is_premium && !b.is_premium) return 1;
+                            return a.name.localeCompare(b.name);
+                        });
+                        this.sortLabel = 'Free First';
+                        break;
+                    case 'newest':
+                        sortedTemplates.sort((a, b) => {
+                            const dateA = new Date(a.created_at || '2020-01-01');
+                            const dateB = new Date(b.created_at || '2020-01-01');
+                            return dateB - dateA;
+                        });
+                        this.sortLabel = 'Newest First';
+                        break;
+                    default:
+                        this.sortLabel = 'Sort by';
+                        break;
+                }
+                
+                this.templateItems = sortedTemplates;
+                
+                // Also sort recommended templates if they exist
+                if (this.recommendedTemplates.length > 0) {
+                    let sortedRecommended = [...this.recommendedTemplates];
+                    
+                    switch(sortType) {
+                        case 'name':
+                            sortedRecommended.sort((a, b) => a.name.localeCompare(b.name));
+                            break;
+                        case 'name_desc':
+                            sortedRecommended.sort((a, b) => b.name.localeCompare(a.name));
+                            break;
+                        case 'premium':
+                            sortedRecommended.sort((a, b) => {
+                                if (a.is_premium && !b.is_premium) return -1;
+                                if (!a.is_premium && b.is_premium) return 1;
+                                return a.name.localeCompare(b.name);
+                            });
+                            break;
+                        case 'free':
+                            sortedRecommended.sort((a, b) => {
+                                if (!a.is_premium && b.is_premium) return -1;
+                                if (a.is_premium && !b.is_premium) return 1;
+                                return a.name.localeCompare(b.name);
+                            });
+                            break;
+                        case 'newest':
+                            sortedRecommended.sort((a, b) => {
+                                const dateA = new Date(a.created_at || '2020-01-01');
+                                const dateB = new Date(b.created_at || '2020-01-01');
+                                return dateB - dateA;
+                            });
+                            break;
+                    }
+                    
+                    this.recommendedTemplates = sortedRecommended;
+                }
+            },
+
+            onSearchInputChange() {
+                if (this.searchedCategory != this.previousSearchedQuery) {
+                    this.selectedCategory = ''; // Clear previous results
+                    this.selectedCategoryDetails = {}; // Clear previous results
+                }
+                // Store the previous search query
+                this.previousSearchedQuery = this.searchedCategory;
+            },
+
+            get searchCategoryResults() {
+                this.openSearchDropdown = true; // Open the dropdown
+                const search = this.searchedCategory.toLowerCase();
+                const results = this.templateCategoryChoicesItems.filter(item => item.slug.toLowerCase().includes(search));
+
+                // Add default option if no results are found
+                if (results.length === 0 && this.searchedCategory.length > 0) {
+                    return [{ slug: 'other', name: 'OTHER CATEGORY' }];
+                }
+                return results;
+            },
+            clickAllCategories() {
+                this.openSearchDropdown = false; // Open the dropdown
+                this.selectedCategory = ''; // Clear the selected category
+                this.selectedCategoryDetails = {}; // Clear the selected category details
+
+            },
+
+            clickSelectCategory(selected_category) {
+                this.openSearchDropdown = false; // Open the dropdown
+                this.selectedCategoryDetails = {}; // Clear the selected category details
+                this.recommendedTemplates = []; // Clear the selected template images
+                this.selectedTemplate = ''; // Clear the selected template
+
+                this.selectedCategory = selected_category.slug;
+                this.selectedCategoryDetails = Alpine.store('projectFormStore').projectFormData.project_form.project_template_categories.find(category => category.slug === selected_category.slug) || {};
+                this.recommendedTemplates = this.selectedCategoryDetails.recommended_templates;
+            },
+            clickRemoveCategory(){
+                this.selectedCategory = ''; // Clear the selected category
+                this.selectedCategoryDetails = {}; // Clear the selected category details
+                this.recommendedTemplates = []; // Clear the selected template images
+                this.selectedTemplate = ''; // Clear the selected template
+            },
+
+            selectTemplate(template) {
+                console.log(template);
+                this.selectedTemplate = template;
+                this.selectedTemplateFeaturedImage = template.featured_image ? template.featured_image : '/media/default_images/default-category-image.png'
+                this.selectedTemplateImages = template.additional_images;
+
+                // add featured_image to the list selected images
+                //this.selectedTemplateImages.unshift(template.featured_image);
+                 Alpine.store('projectFormStore').projectFormData.template.uuid = template.uuid;
+                Alpine.store('projectFormStore').projectFormData.template.name = template.name;
+            },
+        }));
+        Alpine.data('paymentDetails', () => ({
+            sectionTitle: "💳 Payment & Plan Selection",
+            sectionSubTitle: "You’re almost there! Choose a plan that fits your needs.",
+            sectionHelperText1: "Let’s finalize",
+            sectionHelperText2: " your order!",
+
+            stripe: null,
+            elements: null,
+            card: null,
+            cardError: '',
+            paymentType: 'recurring', // Default to recurring
+            isSubmitting: false,
+
+            init() {
+                console.log('PaymentDetails component initialized');
+                
+                // Initialize payment data structure if it doesn't exist
+                if (!this.$store.projectFormStore.projectFormData.payment) {
+                    this.$store.projectFormStore.projectFormData.payment = {
+                        plan: '',
+                        payment_type: 'recurring',
+                        total_one_time_cost: 0,
+                        total_recurring_cost: 0,
+                        stripe_token: ''
+                    };
+                }
+                
+                // Set initial payment type from store or default
+                this.paymentType = this.$store.projectFormStore.projectFormData.payment.payment_type || 'recurring';
+                
+                // Initialize Stripe
+                console.log('Initializing Stripe with publishable key:', Alpine.store('projectFormStore').projectFormData.project_form.stripe_publishable_key);
+                this.stripe = Stripe(Alpine.store('projectFormStore').projectFormData.project_form.stripe_publishable_key);
+                console.log('Stripe initialized:', this.stripe);
+                this.elements = this.stripe.elements();
+                
+                // Create Stripe card element with custom styling
+                this.card = this.elements.create('card', {
+                    style: {
+                        base: {
+                            fontSize: '16px',
+                            color: '#374151',
+                            fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+                            '::placeholder': {
+                                color: '#9CA3AF',
+                            },
+                        },
+                        focus: {
+                            color: '#1F2937',
+                        },
+                        invalid: {
+                            color: '#EF4444',
+                            iconColor: '#EF4444',
+                        },
+                    },
+                    hidePostalCode: false,
+                });
+                
+                // Mount card element
+                this.card.mount('#card-element');
+
+                // Handle real-time validation errors
+                this.card.on('change', (event) => {
+                    this.cardError = event.error ? event.error.message : '';
+                });
+
+                // Calculate initial costs
+                this.updateCosts();
+                
+                // Listen for complete-payment event from navigation button
+                window.addEventListener('complete-payment', (event) => {
+                    console.log('Complete payment event received:', event);
+                    this.submitPayment();
+                });
+                
+                console.log('PaymentDetails component fully initialized');
+            },
+            updateCosts() {
+                const plan = this.$store.projectFormStore.projectFormData.payment.plan;
+                const features = this.$store.projectFormStore.projectFormData.features?.selected_features || [];
+
+                // Base package costs
+                const baseCosts = {
+                    'Starter': { oneTime: 99.00, recurring: 9.00 },
+                    'Pro': { oneTime: 249.00, recurring: 19.00 },
+                    'E-Commerce': { oneTime: 499.00, recurring: 49.00 },
+                };
+
+                // Calculate costs
+                let oneTimeCost = 0;
+                let recurringCost = 0;
+
+                // Add base plan cost
+                if (plan && baseCosts[plan]) {
+                    if (this.paymentType === 'one-time') {
+                        oneTimeCost += baseCosts[plan].oneTime;
+                    } else {
+                        recurringCost += baseCosts[plan].recurring;
+                    }
+                }
+
+                // Add feature costs
+                features.forEach(feature => {
+                    if (feature.pricing_type === 'one-time') {
+                        oneTimeCost += parseFloat(feature.price || 0);
+                    } else if (feature.pricing_type === 'recurring') {
+                        recurringCost += parseFloat(feature.price || 0);
+                    }
+                });
+
+                // Update store
+                this.$store.projectFormStore.projectFormData.payment.total_one_time_cost = oneTimeCost;
+                this.$store.projectFormStore.projectFormData.payment.total_recurring_cost = recurringCost;
+                this.$store.projectFormStore.projectFormData.payment.payment_type = this.paymentType;
+                
+                // Calculate total due today (includes first month for recurring plans)
+                let totalDueToday = oneTimeCost;
+                if (this.paymentType === 'recurring') {
+                    totalDueToday += recurringCost;
+                }
+                this.$store.projectFormStore.projectFormData.payment.total_cost = totalDueToday;
+                
+                console.log('Updated costs:', { oneTimeCost, recurringCost, totalDueToday, paymentType: this.paymentType, plan: plan });
+            },
+            async submitPayment() {
+                this.isSubmitting = true;
+                this.cardError = '';
+                
+                // Set global loading state
+                this.$store.projectFormStore.projectFormData.project_form.is_loading = true;
+
+                try {
+                    // Validate required fields
+                    if (!this.$store.projectFormStore.projectFormData.payment.plan) {
+                        this.cardError = 'Please select a plan';
+                        this.isSubmitting = false;
+                        this.$store.projectFormStore.projectFormData.project_form.is_loading = false;
+                        return;
+                    }
+
+                    // Create Stripe token
+                    const { token, error } = await this.stripe.createToken(this.card);
+                    if (error) {
+                        this.cardError = error.message;
+                        this.isSubmitting = false;
+                        this.$store.projectFormStore.projectFormData.project_form.is_loading = false;
+                        return;
+                    }
+
+                    // Update projectFormData with Stripe token
+                    this.$store.projectFormStore.projectFormData.payment.stripe_token = token.id;
+
+                    // Now that we have the Stripe token, proceed with the regular step submission
+                    // This will call validateStep() and submitStepFive() which sends to backend
+                    const isValid = this.$store.projectFormStore.validateStep();
+                    if (isValid) {
+                        // Submit step 5 (payment processing)
+                        this.$store.projectFormStore.submitStepFive();
+                    }
+                    
+                } catch (err) {
+                    this.cardError = 'An error occurred. Please try again.';
+                    console.error('Payment error:', err);
+                } finally {
+                    this.isSubmitting = false;
+                    // Note: Don't set loading to false here - let the backend response handle it
+                }
+            },
+        }));
+
+        Alpine.data('pagesSection', () => ({
+            // Page management functionality
+            selectedPages: Alpine.store('projectFormStore').projectFormData.pages?.selected_pages || [],
+            availablePages: [
+                { id: 'home', name: 'Home Page', description: 'Main landing page for your website', category: 'Essential', is_required: true },
+                { id: 'about', name: 'About Us', description: 'Tell your story and company background', category: 'Essential', is_required: true },
+                { id: 'contact', name: 'Contact', description: 'Contact form and information', category: 'Essential', is_required: true },
+                { id: 'services', name: 'Services', description: 'Showcase your services or products', category: 'Business', is_required: false },
+                { id: 'portfolio', name: 'Portfolio', description: 'Display your work and projects', category: 'Business', is_required: false },
+                { id: 'blog', name: 'Blog', description: 'Share articles and updates', category: 'Content', is_required: false },
+                { id: 'testimonials', name: 'Testimonials', description: 'Customer reviews and feedback', category: 'Social Proof', is_required: false },
+                { id: 'team', name: 'Team', description: 'Meet the team page', category: 'Business', is_required: false },
+                { id: 'faq', name: 'FAQ', description: 'Frequently asked questions', category: 'Support', is_required: false },
+                { id: 'privacy', name: 'Privacy Policy', description: 'Privacy and data protection policy', category: 'Legal', is_required: false },
+                { id: 'terms', name: 'Terms of Service', description: 'Terms and conditions', category: 'Legal', is_required: false },
+                { id: 'gallery', name: 'Gallery', description: 'Photo and media gallery', category: 'Content', is_required: false },
+            ],
+
+            init() {
+                console.log('Pages Section initialized');
+                // Initialize pages - select essential pages by default
+                if (this.selectedPages.length === 0) {
+                    this.selectedPages = this.availablePages.filter(page => page.is_required);
+                    this.updatePagesStore();
+                }
+            },
+
+            // Page management methods
+            togglePage(page) {
+                const index = this.selectedPages.findIndex(p => p.id === page.id);
+                if (index > -1) {
+                    this.selectedPages.splice(index, 1);
+                    this.$dispatch('notify', {
+                        variant: 'info',
+                        title: `Page Removed`,
+                        message: `${page.name} has been removed from your website.`
+                    });
+                } else {
+                    this.selectedPages.push(page);
+                    this.$dispatch('notify', {
+                        variant: 'success',
+                        title: `Page Added`,
+                        message: `${page.name} has been added to your website.`
+                    });
+                }
+                this.updatePagesStore();
+            },
+
+            updatePagesStore() {
+                // Initialize pages object if it doesn't exist
+                if (!Alpine.store('projectFormStore').projectFormData.pages) {
+                    Alpine.store('projectFormStore').projectFormData.pages = {};
+                }
+                Alpine.store('projectFormStore').projectFormData.pages.selected_pages = this.selectedPages;
+            },
+
+            // Helper methods for categorization
+            getPageCategories() {
+                const categories = [...new Set(this.selectedPages.map(page => page.category))];
+                return categories.sort();
+            },
+
+            getPageCountByCategory(category) {
+                return this.selectedPages.filter(page => page.category === category).length;
+            }
+        }));
+
+        Alpine.data('confirmationOrder', () => ({
+            sectionTitle: "🎉 Order Complete!",
+            sectionSubTitle: "You’re all set! Your app is now in progress, and our team will reach out shortly with the next steps.",
+            sectionHelperText1: "📩 Check your email for updates.",
+            sectionHelperText2: "💬 Need help? Our support team is here for you anytime.",
+
+            init() {
+                console.log('Confirmation component initialized');
+            }
+
+        }));
+
+        /*         
+            * Project Form Store
+            * This store holds the state and data for the project form, including organization types, industries, web platforms, templates, features, and user information.
+        */
+        Alpine.store('projectFormStore', {
+            orgType: JSON.parse('{{ project_form.selectable_org_type_choices|escapejs }}'),
+            industry: JSON.parse('{{ project_form.selectable_industry_choices|escapejs }}'),
+            webPlatform: JSON.parse('{{ project_form.selectable_webplatform_choices|escapejs }}'),
+            templateCategories: JSON.parse('{{ project_form.selectable_template_category_choices|escapejs }}'),
+            templates: JSON.parse('{{ project_form.selectable_template_choices|escapejs }}'),
+
+            projectFormData: {
+                project_form: {
+                    project_id: '{{ project_form.project_id|default:"null"|escapejs }}', // Optional, maps to Project.id
+                    current_step: parseInt('{{ project_form.current_step|escapejs }}'),
+                    total_steps: 7, // Total number of steps in the form
+                    completed_steps: JSON.parse('{{ project_form.completed_steps|escapejs }}'),
+                    is_loading: false, // Optional, to manage loading state
+                    project_types: JSON.parse('{{ project_form.selectable_project_type_choices|escapejs }}'),
+                    project_platforms: JSON.parse('{{ project_form.selectable_webplatform_choices|escapejs }}'), // Optional, maps to Project.platform
+                    project_features: JSON.parse('{{ project_form.selectable_feature_choices|escapejs }}'), // Optional, maps to ProjectFeatureSelection
+                    project_features_categories: JSON.parse('{{ project_form.selectable_feature_categories_choices|escapejs }}'), // Optional, maps to ProjectFeatureCategory
+                    organization_types: JSON.parse('{{ project_form.selectable_org_type_choices|escapejs }}'),
+                    project_goals: JSON.parse('{{ project_form.selectable_project_goal_choices|escapejs }}'),
+                    organization_industries: JSON.parse('{{ project_form.selectable_industry_choices|escapejs }}'), // Optional, maps to Project.organization_industry
+                    project_budgets: JSON.parse('{{ project_form.selectable_project_budget_choices|escapejs }}'), // Optional, maps to Project.budget
+                    project_templates: JSON.parse('{{ project_form.selectable_template_choices|escapejs }}'), // Optional, maps to Template
+                    project_template_categories: JSON.parse('{{ project_form.selectable_template_category_choices|escapejs }}'), // Optional, maps to TemplateCategory
+                    project_template_category_choices: JSON.parse('{{ project_form.selectable_template_category_choices|escapejs }}'), // Optional, maps to TemplateCategory
+                    stripe_publishable_key: JSON.parse('{{ project_form.STRIPE_PUBLISHABLE_KEY|escapejs }}'), // Stripe payment token for one-time or subscription setup
+                },
+                project: {
+                    project_type_name: '{{ project_form.project_type_name|default:"" }}', // Optional, maps to Project.project_type_name (e.g., 'Web App', 'Mobile App')
+                    project_type_slug: '{{ project_form.project_type_slug|default:"" }}', // Required, maps to Project.project_type (e.g., 'Web App', 'Mobile App')
+                    project_name: '{{ project_form.project_name|default:"" }}', // Required, maps to Project.name
+                    description: '{{ project_form.project_description|default:"" }}', // Optional, maps to Project.description
+                    platform: '', // Maps to Project.platform (e.g., 'Django', 'WordPress')
+                    platform_slug: '{{ project_form.project_platform_slug|default:"" }}', // Optional, maps to Project.platform_slug (e.g., 'django', 'wordpress')
+                    domain: '{{ project_form.domain|default:"" }}', // Optional, maps to Project.domain
+                    subdomain: '', // Optional, maps to Project.subdomain (if applicable)
+                    custom_domain_enabled: false, // Boolean to indicate if custom domain is used
+                    goal: '{{ project_form.project_goal|default:"" }}',
+                    goal_slug: '{{ project_form.project_goal_slug|default:"" }}',
+                    //budget: '{{ project_form.project_budget|default:"" }}', // Optional, maps to Project.budget
+                    estimated_budget: '{{ project_form.estimated_budget|default:"" }}', // Optional,
+                },
+                // Step 3: Features (Mapped to ProjectFeatureSelection)
+                features: {
+                    default_plan: '', // e.g., 'Starter', 'Pro', 'E-Commerce' (redundant with project_type but explicit)
+                    selected_features: [ // Array of selected features (base + upgrades)
+                        {
+                            uuid: '', // ProjectFeature.uuid
+                            name: '', // ProjectFeature.name (for display, optional)
+                            pricing_type: '', // 'included', 'one-time', 'recurring'
+                            price: 0.00, // Decimal, price at selection time
+                        },
+                        // Example: { uuid: '123e4567-e89b-12d3-a456-426614174000', name: 'Daily Backups', pricing_type: 'recurring', price: 5.00 }
+                    ],
+                },
+
+                // Step 4: Choose Template (Mapped to Template)
+                template: {
+                    uuid: '', // Required, maps to Template.uuid
+                    name: '', // Optional, for confirmation display
+                },
+
+                // Step 5: Organization (Mapped to Project.organization_*)
+                organization: {
+                    type: '{{ project_form.organization_type|default:""|escapejs }}', // Optional, maps to Project.organization_type (e.g., 'Business', 'Nonprofit')
+                    name: '{{ project_form.organization_name|default:"" }}', // Optional, maps to Project.organization_name
+                    industry: '{{ project_form.organization_industry|default:"" }}', // Maps to Project.organization_industry
+                    description: '{{ project_form.organization_description|default:"" }}', // Optional, could be merged into Project.description if not distinct
+                    address: '{{ project_form.organization_address|default:"" }}', // Maps to Project.organization_address
+                    email: '{{ project_form.contact_email|default:"" }}', // Maps to Project.contact_email (redundant with user.email, choose one)
+                    phone: '{{ project_form.contact_phone|default:"" }}', // Maps to Project.contact_phone (redundant with user.phone, choose one)
+                    existing_website_url: '{{ project_form.existing_website_url|default:"" }}', // Optional, maps to Project.existing_website_url
+                },
+                // Step 6: Payment Details (Mapped to UserSubscription and Project)
+                payment: {
+                    plan: '', // 'Starter', 'Pro', 'E-Commerce' (base package subscription)
+                    recurring_upgrades: [], // Array of recurring feature UUIDs from selected_features
+                    total_one_time_cost: 0.00, // Calculated sum of one-time features + base package (if one-time)
+                    total_recurring_cost: 0.00, // Calculated sum of recurring features + base package (if monthly)
+                },
+
+                // Step 7: Confirmation (Metadata for Backend)
+                metadata: {
+                    server_config: { // Optional, maps to ServerConfig
+                        location: '',
+                        ram: '',
+                        cpu: '',
+                        ssd: '',
+                        bandwidth: '',
+                        os: '',
+                    },
+                    timestamp: '', // ISO timestamp of submission (e.g., '2025-03-04T12:00:00Z')
+                },
+                user: {
+                    is_authenticated: '{{ user.is_authenticated|escapejs }}' ? '{{ user.is_authenticated|escapejs }}' : false, 
+                    username: '', // Optional, maps to User.username
+                    first_name: '', // Optional, maps to User.first_name
+                    last_name: '', // Optional, maps to User.last_name
+                    full_name: '', // Required, maps to User.full_name
+                    email: '', // Required, maps to Project.contact_email and User.email
+                    phone: '', // Optional, maps to Project.contact_phone
+                    current_website_url: '', // Optional, maps to Project.organization_url if applicable
+                },
+            },
+            switchStep(newStep) {
+                console.log(`Switching to step ${newStep}`);
+                console.log(`Current step: ${this.projectFormData.project_form.current_step}`);
+                
+                if (newStep > this.projectFormData.project_form.current_step) {
+                    // Moving forward - validate current step first
+                    const isStepValid = this.validateStep();
+                    if (isStepValid) {
+                        // Only proceed if validation passes
+                        this.submitStep();
+                        this.goToTop();
+                        this.scrollToActiveStep();
+                    }
+                    // If validation fails, stay on current step (no movement)
+                }
+                else if (newStep < this.projectFormData.project_form.current_step) {
+                    // Moving backward - always allowed
+                    if (this.projectFormData.project_form.current_step > 1) {
+                        this.projectFormData.project_form.current_step = newStep;
+                        console.log(`Moved back to step ${this.projectFormData.project_form.current_step}`);
+                        this.goToTop();
+                        this.scrollToActiveStep();
+                    }
+                }
+            },
+            validateStep() {
+                if (this.projectFormData.project_form.current_step === 1) {
+                    // Check for required fields in step 1
+                    const missingFields = [];
+                    
+                    if (!this.projectFormData.organization.type) {
+                        missingFields.push('Organization Type');
+                    }
+                    if (!this.projectFormData.project.goal_slug) {
+                        missingFields.push('Project Goal');
+                    }
+                    if (!this.projectFormData.project.description || this.projectFormData.project.description.trim() === '') {
+                        missingFields.push('Project Description');
+                    }
+                    
+                    if (missingFields.length > 0) {
+                        window.dispatchEvent(new CustomEvent('notify', {
+                            detail: {         
+                               variant: 'danger',
+                                title: `Please Complete Required Fields`,
+                                message: `Missing: ${missingFields.join(', ')}`,
+                            }
+                        }));
+                        return false; // Stop here if validation fails
+                    }
+                    return true; // Validation passed, but don't show success yet
+                }
+
+                if (this.projectFormData.project_form.current_step === 2) {
+                    // Check for required fields in step 2
+                    const missingFields = [];
+                    
+                    if (!this.projectFormData.organization.name || this.projectFormData.organization.name.trim() === '') {
+                        missingFields.push('Organization Name');
+                    }
+                    if (!this.projectFormData.organization.industry) {
+                        missingFields.push('Industry');
+                    }
+                    if (!this.projectFormData.project.project_name || this.projectFormData.project.project_name.trim() === '') {
+                        missingFields.push('Project Name');
+                    }
+                    if (!this.projectFormData.project.estimated_budget) {
+                        missingFields.push('Budget');
+                    }
+                    
+                    if (missingFields.length > 0) {
+                        window.dispatchEvent(new CustomEvent('notify', {
+                            detail: {         
+                               variant: 'danger',
+                                title: `Please Complete Required Fields`,
+                                message: `Missing: ${missingFields.join(', ')}`,
+                            }
+                        }));
+                        return false; // Stop here if validation fails
+                    }
+                    return true; // Validation passed
+                }
+
+                if (this.projectFormData.project_form.current_step === 6) {
+                    if (!this.projectFormData.payment.plan) {
+                        window.dispatchEvent(new CustomEvent('notify', {
+                            detail: {         
+                               variant: 'danger',
+                                title: `Payment Plan Required`,
+                                message: `Please select a payment plan to continue.`,
+                            }
+                        }));
+                        return false; // Stop here if validation fails
+                    }
+                    return true; // Let backend handle payment processing
+                }
+
+                
+                // Add validation for other steps as needed
+                if (this.projectFormData.project_form.current_step === 3) {
+                    // Step 3: Features selection - always valid (optional features)
+                    return true;
+                }
+                
+                if (this.projectFormData.project_form.current_step === 4) {
+                    // Step 4: Template selection
+                    if (!this.projectFormData.template.uuid) {
+                        window.dispatchEvent(new CustomEvent('notify', {
+                            detail: {         
+                               variant: 'danger',
+                                title: `Template Required`,
+                                message: `Please select a template for your project.`,
+                            }
+                        }));
+                        return false;
+                    }
+                    return true;
+                }
+                
+                if (this.projectFormData.project_form.current_step === 5) {
+                    // Step 5: Website pages - optional, always valid
+                    return true;
+                }
+
+                                                /*
+                if (this.step === 4) {
+                    /*
+                    if (!this.projectFormData.selectedFeatures) { //|| !this.projectFormData.organization_address) {// {
+                        promptAlert('error', `Oops something went wrong!`, 'Please fill out all required fields and try again.');
+                        return; // Stop here if validation fails
+                    }        
+                    else {
+                        //this.buttonClickers.push({button_text: 'Organization details', step: 2});
+                        showMixin('success', 'Great choice!', 'Your organization details have been submitted.');
+                    }         
+      
+                }
+                if (this.step === 5) {
+                    if (!this.projectFormData.project_category || !this.projectFormData.project_template)  {
+                        promptAlert('error', 'Oops, something went wrong!', `A template for your app is required.`);
+                        return; // Stop here if validation fails
+                    }
+                    else {
+                        //this.buttonClickers.push({button_text: 'Template', step: 3});
+                        showMixin('success', 'Great choice!', 'Your app template has been selected.');
+                    }
+                }
+   
+                                  */
+                return true;
+            },
+            init() {
+
+            },
+            goToTop() {
+                document.body.scrollTop = 0;
+                document.documentElement.scrollTop = 0;
+            },
+            scrollToActiveStep() {
+                setTimeout(() => {
+                    let activeStep = document.querySelector('.bg-primary\\/10');
+                    if (activeStep) {
+                        activeStep.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    }
+                }, 10); // Small delay to ensure the DOM updates before scrolling
+            },
+            submitStep() {
+                    const step = this.projectFormData.project_form.current_step;
+                    const handler = this.stepHandlers[step] || this.defaultStepSubmit;
+                    console.log(`Submitting step ${step}`);
+                    console.log(`Handler for step ${step}:`, handler);
+                    handler.call(this);
+                },
+
+                stepHandlers: {
+                    1: function () { this.submitStepOne(); },
+                    2: function () { this.submitStepTwo(); },
+                    3: function () { this.submitStepThree(); },
+                    4: function () { this.submitStepFour(); },
+                    5: function () { this.submitStepFive(); },
+                    // ...
+                },
+            submitStepOne() {
+                const endpoint = `/apps/${this.projectFormData.project_form.project_id}/create/`;
+                this.sendToBackend(endpoint, this.projectFormData);
+            },
+
+            submitStepTwo() {
+                const endpoint = `/apps/${this.projectFormData.project_form.project_id}/create/`;
+                this.sendToBackend(endpoint, this.projectFormData);
+                console.log(`Submitting step 2 with data:`, this.projectFormData);
+            },
+            submitStepThree() {
+                const endpoint = `/apps/${this.projectFormData.project_form.project_id}/create/`;
+                this.sendToBackend(endpoint, this.projectFormData);
+            },
+            submitStepFour() {
+                const endpoint = `/apps/${this.projectFormData.project_form.project_id}/create/`;
+                this.sendToBackend(endpoint, this.projectFormData);
+            },
+            submitStepFive() {
+                const endpoint = `/apps/${this.projectFormData.project_form.project_id}/create/`;
+                this.sendToBackend(endpoint, this.projectFormData);
+            },
+            submitStepSix() {
+                const endpoint = `/apps/${this.projectFormData.project_form.project_id}/create/`;
+                this.sendToBackend(endpoint, this.projectFormData);
+            },
+            sendToBackend(endpoint, payload) {
+                this.projectFormData.project_form.is_loading = true;
+                fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}',
+                    },
+                    body: JSON.stringify(payload),
+                })
+                .then(res => res.json())
+                .then(data => {
+                    this.projectFormData.project_form.is_loading = false;
+                    if (data.success) {
+                        this.clearFormErrors(); // Clear any previous errors
+                        
+                        // Show step-specific success messages
+                        this.showStepSuccessMessage(this.projectFormData.project_form.current_step);
+                        
+                        // Move to next step
+                        this.projectFormData.project_form.current_step = data.current_step || this.projectFormData.project_form.current_step + 1;
+                    } else {
+                        console.error('Form submission error:', data.errors);
+                        
+                        // Handle payment-specific errors
+                        if (this.projectFormData.project_form.current_step === 5 && data.payment_error) {
+                            window.dispatchEvent(new CustomEvent('notify', {
+                                detail: {
+                                    variant: 'danger',
+                                    title: 'Payment Failed',
+                                    message: data.payment_error
+                                }
+                            }));
+                        } else {
+                            this.handleFormErrors(data);
+                        }
+                    }
+                })
+                .catch(err => {
+                    this.projectFormData.project_form.is_loading = false;
+                    console.error('Network error:', err);
+                    window.dispatchEvent(new CustomEvent('notify', {
+                            detail: {         
+                               variant: 'danger',
+                                title: `Something went wrong!`,
+                                message: `There was a problem connecting to the server. Please try again later.`,
+                            }
+                        }));
+                });
+            },
+
+            showStepSuccessMessage(step) {
+                const stepMessages = {
+                    1: {
+                        title: 'Step 1 Complete!',
+                        message: 'Your project information has been saved successfully.'
+                    },
+                    2: {
+                        title: 'Organization Details Saved!',
+                        message: 'Your organization information has been saved successfully.'
+                    },
+                    3: {
+                        title: 'Features Selected!',
+                        message: 'Your feature selection has been saved successfully.'
+                    },
+                    4: {
+                        title: 'Template Selected!',
+                        message: 'Your chosen template has been saved successfully.'
+                    },
+                    5: {
+                        title: 'Pages Configuration Saved!',
+                        message: 'Your website pages have been configured successfully.'
+                    },
+                    6: {
+                        title: 'Payment Successful!',
+                        message: 'Your payment has been processed successfully.'
+                    },
+                    7: {
+                        title: 'Pages Configuration Saved!',
+                        message: 'Your website pages have been configured successfully.'
+                    }
+                };
+
+                const message = stepMessages[step] || {
+                    title: 'Step Complete!',
+                    message: 'Your information has been saved successfully.'
+                };
+
+                window.dispatchEvent(new CustomEvent('notify', {
+                    detail: {
+                        variant: 'success',
+                        title: message.title,
+                        message: message.message
+                    }
+                }));
+            },
+
+            handleFormErrors(data) {
+                // Clear any existing errors first
+                this.clearFormErrors();
+
+                if (data.errors) {
+                    let errors = data.errors;
+                    
+                    // If errors is a JSON string (from form.errors.as_json()), parse it
+                    if (typeof errors === 'string') {
+                        try {
+                            errors = JSON.parse(errors);
+                        } catch (e) {
+                            console.error('Error parsing form errors:', e);
+                            this.showGenericError(data.error || 'An error occurred while processing your request.');
+                            return;
+                        }
+                    }
+
+                    // Display field-specific errors and collect all error messages
+                    const allErrorMessages = [];
+                    
+                    for (const [fieldName, errorList] of Object.entries(errors)) {
+                        let messages = [];
+                        
+                        if (Array.isArray(errorList)) {
+                            // Handle array of error objects or strings
+                            messages = errorList.map(err => {
+                                if (typeof err === 'object' && err.message) {
+                                    return err.message; // Django's form.errors.as_json() format
+                                }
+                                return err.toString();
+                            });
+                        } else {
+                            messages = [errorList.toString()];
+                        }
+                        
+                        // Add field-specific error styling
+                        this.displayFieldError(fieldName, messages);
+                        
+                        // Collect all messages for general error display
+                        messages.forEach(msg => {
+                            allErrorMessages.push(`${this.getFieldLabel(fieldName)}: ${msg}`);
+                        });
+                    }
+
+                    // Show general error notification with all field errors
+                    if (allErrorMessages.length > 0) {
+                        this.showFormErrorsNotification(allErrorMessages);
+                    }
+                } else if (data.error) {
+                    this.showGenericError(data.error);
+                } else {
+                    this.showGenericError('An error occurred while processing your request.');
+                }
+            },
+
+            displayFieldError(fieldName, messages) {
+                // Handle non-field errors
+                if (fieldName === '__all__') {
+                    return; // These will be shown in the general notification
+                }
+
+                // Find the field element
+                const fieldSelectors = [
+                    `[name="${fieldName}"]`,
+                    `#${fieldName}`,
+                    `[x-model*="${fieldName}"]`,
+                    `[data-field="${fieldName}"]`
+                ];
+
+                let field = null;
+                for (const selector of fieldSelectors) {
+                    field = document.querySelector(selector);
+                    if (field) break;
+                }
+
+                if (field) {
+                    // Add error styling
+                    field.classList.add('border-red-500', 'focus:border-red-500');
+                    field.classList.remove('border-green-500', 'focus:border-green-500');
+
+                    // Create or update error message
+                    this.createFieldErrorMessage(field, messages);
+                }
+            },
+
+            createFieldErrorMessage(field, messages) {
+                // Remove existing error message for this field
+                const existingError = field.parentNode.querySelector('.field-error');
+                if (existingError) {
+                    existingError.remove();
+                }
+
+                // Create new error message element
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'field-error text-red-500 text-sm mt-1 flex items-start space-x-1';
+                
+                errorDiv.innerHTML = `
+                    <svg class="flex-shrink-0 w-4 h-4 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>${messages.join(', ')}</span>
+                `;
+
+                // Insert error message after the field
+                field.parentNode.insertBefore(errorDiv, field.nextSibling);
+            },
+
+            showFormErrorsNotification(errorMessages) {
+                window.dispatchEvent(new CustomEvent('notify', {
+                    detail: {         
+                       variant: 'danger',
+                        title: `Please correct the following errors:`,
+                        message: errorMessages.join('<br>'),
+                    }
+                }));
+            },
+
+            showGenericError(message) {
+                window.dispatchEvent(new CustomEvent('notify', {
+                    detail: {         
+                       variant: 'danger',
+                        title: `Something went wrong!`,
+                        message: message,
+                    }
+                }));
+            },
+
+            clearFormErrors() {
+                // Remove error styling from all fields
+                const errorFields = document.querySelectorAll('.border-red-500');
+                errorFields.forEach(field => {
+                    field.classList.remove('border-red-500', 'focus:border-red-500');
+                });
+
+                // Remove all field error messages
+                const errorMessages = document.querySelectorAll('.field-error');
+                errorMessages.forEach(el => el.remove());
+            },
+
+            getFieldLabel(fieldName) {
+                // Map field names to user-friendly labels
+                const fieldLabels = {
+                    'project_name': 'Project Name',
+                    'description': 'Project Description',
+                    'organization_type': 'Organization Type',
+                    'organization_name': 'Organization Name',
+                    'organization_industry': 'Industry',
+                    'goal': 'Project Goal',
+                    'platform': 'Platform',
+                    'domain': 'Domain',
+                    'estimated_budget': 'Budget',
+                    'contact_email': 'Email',
+                    'contact_phone': 'Phone'
+                };
+                
+                return fieldLabels[fieldName] || fieldName.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            },
+            
+            // Method to clear field error when user starts typing
+            clearFieldError(fieldElement) {
+                // Remove error styling
+                fieldElement.classList.remove('border-red-500', 'focus:border-red-500');
+                fieldElement.classList.add('border-green-500', 'focus:border-green-500');
+                
+                // Remove error message
+                const errorMessage = fieldElement.parentNode.querySelector('.field-error');
+                if (errorMessage) {
+                    errorMessage.remove();
+                }
+            }
+        });                                                   
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'emails/base.html' %}
+{% load static %}
+
+{% block title %}Welcome to GenDMV - Your Professional Development Journey Begins{% endblock %}
+
+{% block content %}
+<h1>Welcome to GenDMV, {{ user.first_name }}! 🎉</h1>
+
+<p>We're thrilled to have you join our community of professionals dedicated to growth and excellence. Your account has been successfully created, and you're now part of something amazing.</p>
+
+<div class="alert alert-success">
+    <strong>Account Created Successfully!</strong><br>
+    Email: {{ user.email }}<br>
+    Member since: {{ user.date_joined|date:"F j, Y" }}
+</div>
+
+<h2>What's Next?</h2>
+
+<p>Here are some things you can do to get started:</p>
+
+<ul style="color: #475569; margin: 20px 0; padding-left: 20px;">
+    <li><strong>Complete your profile</strong> - Add your professional information and preferences</li>
+    <li><strong>Explore our services</strong> - Discover web development, consulting, and training options</li>
+    <li><strong>Browse projects</strong> - See examples of our work and portfolio</li>
+    <li><strong>Schedule a consultation</strong> - Book a free initial consultation with our team</li>
+</ul>
+
+<div class="text-center" style="margin: 30px 0;">
+    <a href="{% url 'gendmv:index' %}" class="button">
+        Get Started Now
+    </a>
+</div>
+
+<div class="alert alert-info">
+    <strong>💡 Pro Tip:</strong> Complete your profile within the next 7 days to unlock exclusive member benefits and priority support.
+</div>
+
+<h2>Why GenDMV?</h2>
+
+<p>At GenDMV, we specialize in:</p>
+
+<table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+    <tr>
+        <td style="padding: 15px; background-color: #f8fafc; border-radius: 8px; width: 33.33%;">
+            <div style="text-align: center;">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; width: 60px; height: 60px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; font-size: 24px;">🚀</div>
+                <h3 style="margin: 10px 0; font-size: 16px; color: #1e293b;">Web Development</h3>
+                <p style="margin: 0; font-size: 14px; color: #64748b;">Modern, responsive websites and applications</p>
+            </div>
+        </td>
+        <td style="padding: 15px; background-color: #f8fafc; border-radius: 8px; width: 33.33%;">
+            <div style="text-align: center;">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; width: 60px; height: 60px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; font-size: 24px;">💼</div>
+                <h3 style="margin: 10px 0; font-size: 16px; color: #1e293b;">Consulting</h3>
+                <p style="margin: 0; font-size: 14px; color: #64748b;">Strategic technology guidance and solutions</p>
+            </div>
+        </td>
+        <td style="padding: 15px; background-color: #f8fafc; border-radius: 8px; width: 33.33%;">
+            <div style="text-align: center;">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; width: 60px; height: 60px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; font-size: 24px;">📚</div>
+                <h3 style="margin: 10px 0; font-size: 16px; color: #1e293b;">Training</h3>
+                <p style="margin: 0; font-size: 14px; color: #64748b;">Professional development and skill building</p>
+            </div>
+        </td>
+    </tr>
+</table>
+
+<div class="divider"></div>
+
+<h2>Need Help Getting Started?</h2>
+
+<p>Our team is here to support you every step of the way. If you have any questions or need assistance, don't hesitate to reach out:</p>
+
+<div class="text-center" style="margin: 30px 0;">
+    <a href="mailto:support@gendmv.com" class="button button-secondary">
+        Contact Support
+    </a>
+    <a href="{% url 'gendmv:index' %}" class="button">
+        Browse Services
+    </a>
+</div>
+
+<p>Welcome aboard, and let's build something amazing together!</p>
+
+<p style="margin-top: 30px;">
+    Best regards,<br>
+    <strong>The GenDMV Team</strong><br>
+    <em>Your partners in professional growth</em>
+</p>
+{% endblock %}
+
+{% block unsubscribe_url %}{% url 'gendmv:unsubscribe' %}?email={{ user.email }}{% endblock %}

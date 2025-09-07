@@ -1,0 +1,1540 @@
+{% extends 'components/layouts/default.html' %}
+{% load static %}
+{% load breadcrumb_tags %}
+
+{% block breadcrumbs %}
+    {% breadcrumb "Home" "gendmv:index" %}
+    {% breadcrumb "Projects" "gendmv:view_projects" %}
+    {% breadcrumb "Project Details" %}
+    {% render_breadcrumbs %}
+{% endblock %}
+
+{% block extra_head %}
+<meta name="csrf-token" content="{{ csrf_token }}">
+{% endblock %}
+
+{% block content %} 
+<!-- Project Page Container -->
+<div class="min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid xl:grid-cols-3 gap-8">
+            <!-- Main Content Area -->
+            <div class="xl:col-span-2 space-y-8">
+                
+                <!-- Project Header Card -->
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+                    <!-- Project Image -->
+                    <div class="relative h-96 bg-gradient-to-br from-blue-500 to-indigo-600 overflow-hidden">
+                        {% if project.featured_image %}
+                        <a data-fancybox="gallery" href="{{project.featured_image.url}}" class="block h-full">
+                            <img src="{{project.featured_image.url}}" alt="{{project.project_name}}" 
+                                 class="w-full h-full object-cover transition-transform duration-500 hover:scale-105">
+                        </a>
+                        {% else %}
+                        <div class="h-full flex items-center justify-center">
+                            <div class="text-center text-white">
+                                <svg class="w-24 h-24 mx-auto mb-4 opacity-50" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                                </svg>
+                                <p class="text-xl font-semibold">Project Image</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Project Status Badge -->
+                        <div class="absolute top-6 right-6">
+                            {% if project.status == 'completed' %}
+                                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-green-100 text-green-800 border border-green-200 shadow-sm">
+                                    <span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
+                                    Completed
+                                </span>
+                            {% elif project.status == 'in_progress' %}
+                                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-blue-100 text-blue-800 border border-blue-200 shadow-sm">
+                                    <span class="w-2 h-2 bg-blue-500 rounded-full mr-2 animate-pulse"></span>
+                                    In Progress
+                                </span>
+                            {% elif project.status == 'draft' %}
+                                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-gray-100 text-gray-800 border border-gray-200 shadow-sm">
+                                    <span class="w-2 h-2 bg-gray-500 rounded-full mr-2"></span>
+                                    Draft
+                                </span>
+                            {% elif project.status == 'cancelled' %}
+                                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-red-100 text-red-800 border border-red-200 shadow-sm">
+                                    <span class="w-2 h-2 bg-red-500 rounded-full mr-2"></span>
+                                    Cancelled
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-yellow-100 text-yellow-800 border border-yellow-200 shadow-sm">
+                                    <span class="w-2 h-2 bg-yellow-500 rounded-full mr-2 animate-pulse"></span>
+                                    {{ project.get_status_display|default:"Active" }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Project Information -->
+                    <div class="p-8">
+                        <!-- Categories and Project Type -->
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            {% if project.project_type %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200 border border-purple-200 dark:border-purple-700">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                    </svg>
+                                    {{ project.project_type.name }}
+                                </span>
+                            {% endif %}
+                            {% for category in project.categories.all %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 border border-blue-200 dark:border-blue-700">
+                                    {{ category.name }}
+                                </span>
+                            {% endfor %}
+                            {% if project.platform and project.platform != 'static' %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                    </svg>
+                                    {{ project.get_platform_display }}
+                                </span>
+                            {% endif %}
+                            {% if not project.categories.all and not project.project_type %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+                                    General
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Project Title -->
+                        <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
+                            {{project.project_name}}
+                        </h1>
+                        
+                        <!-- Project Meta Information -->
+                        <div class="flex flex-wrap items-center gap-6 text-sm text-gray-600 dark:text-gray-400 mb-8">
+                            <div class="flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"></path>
+                                </svg>
+                                <time datetime="{{project.published_date|date:'Y-m-d'}}">
+                                    {% if project.published_date %}
+                                        Published {{project.published_date|date:'F j, Y'}}
+                                    {% else %}
+                                        Created {{project.created_date|date:'F j, Y'}}
+                                    {% endif %}
+                                </time>
+                            </div>
+                            <div class="flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
+                                </svg>
+                                <a href="{% url 'gendmv:view_profile' project.owner.uuid %}" 
+                                   class="font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition-colors">
+                                    {{project.owner}}
+                                </a>
+                            </div>
+                            {% if project.estimated_timeline %}
+                                <div class="flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <span>{{ project.get_estimated_timeline_display }}</span>
+                                </div>
+                            {% endif %}
+                            {% if project.organization_type %}
+                                <div class="flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <span>{{ project.get_organization_type_display }}</span>
+                                </div>
+                            {% else %}
+                                <div class="flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <span>Professional Project</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Quick Actions -->
+                        <div class="flex flex-wrap gap-4">
+                            <button aria-label="Like Project" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-xl text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg btn-enhanced">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                </svg>
+                                <span>Like Project</span>
+                            </button>
+                            <button aria-label="Share Project" class="inline-flex items-center px-6 py-3 border-2 border-gray-300 dark:border-gray-600 text-base font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg btn-enhanced">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"></path>
+                                </svg>
+                                <span>Share</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Progress Section -->
+                {% if project.status == 'in_progress' or project.completion_progress > 0 %}
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-8">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-6 h-6 mr-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        Project Progress
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <!-- Progress Bar -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Completion Progress</span>
+                                <span class="text-sm font-medium text-blue-600 dark:text-blue-400">{{ project.completion_progress|floatformat:0 }}%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3 dark:bg-gray-700">
+                                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 h-3 rounded-full transition-all duration-500 ease-out progress-bar" 
+                                     data-progress="{{ project.completion_progress }}"></div>
+                            </div>
+                        </div>
+
+                        <!-- Generation Status -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4">
+                                <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">Generation Status</h4>
+                                {% if project.generation_status == 'completed' %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                        <span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span>
+                                        Completed
+                                    </span>
+                                {% elif project.generation_status == 'building' %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                        <span class="w-1.5 h-1.5 bg-blue-500 rounded-full mr-1.5 animate-pulse"></span>
+                                        Building
+                                    </span>
+                                {% elif project.generation_status == 'failed' %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+                                        <span class="w-1.5 h-1.5 bg-red-500 rounded-full mr-1.5"></span>
+                                        Failed
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+                                        <span class="w-1.5 h-1.5 bg-yellow-500 rounded-full mr-1.5"></span>
+                                        Pending
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            {% if project.current_step and project.total_steps %}
+                            <div class="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4">
+                                <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">Project Steps</h4>
+                                <div class="flex items-center">
+                                    <span class="text-lg font-bold text-blue-600 dark:text-blue-400">{{ project.current_step }}</span>
+                                    <span class="text-sm text-gray-500 dark:text-gray-400 mx-1">/</span>
+                                    <span class="text-sm text-gray-500 dark:text-gray-400">{{ project.total_steps }}</span>
+                                    <span class="ml-2 text-xs text-gray-500 dark:text-gray-400">steps</span>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Quick Actions for In-Progress Projects -->
+                        {% if project.preview_url or project.staging_url %}
+                        <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
+                            <div class="flex flex-wrap gap-3">
+                                {% if project.preview_url %}
+                                <a href="{{ project.preview_url }}" target="_blank" 
+                                   class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 transition-all duration-300">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                    Preview Live
+                                </a>
+                                {% endif %}
+                                {% if project.staging_url %}
+                                <a href="{{ project.staging_url }}" target="_blank" 
+                                   class="inline-flex items-center px-4 py-2 border-2 border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 transition-all duration-300">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                                    </svg>
+                                    Staging
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Project Content -->
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-8">
+                    <div class="prose prose-lg max-w-none 
+                               prose-headings:text-gray-900 dark:prose-headings:text-gray-100
+                               prose-p:text-gray-700 dark:prose-p:text-gray-300
+                               prose-strong:text-gray-900 dark:prose-strong:text-gray-100
+                               prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline
+                               prose-blockquote:border-blue-500 prose-blockquote:bg-blue-50 dark:prose-blockquote:bg-blue-900/20
+                               prose-code:text-blue-600 dark:prose-code:text-blue-400 prose-code:bg-blue-50 dark:prose-code:bg-blue-900/20
+                               prose-pre:bg-gray-800 prose-pre:text-gray-100">
+                        {% if project.content %}
+                            {{project.content|safe}}
+                        {% else %}
+                            <div class="text-center py-16">
+                                <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">No Content Available</h3>
+                                <p class="text-gray-600 dark:text-gray-400">Project content will be displayed here once available.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Project Gallery -->
+                {% if project.project_images.all %}
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-8">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-6 h-6 mr-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        Project Gallery
+                    </h3>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        {% for image in project.project_images.all %}
+                        <a data-fancybox="gallery" href="{{image.image_path.url}}" class="group block">
+                            <div class="aspect-square rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800">
+                                <img src="{{image.image_path.url}}" alt="{{ image.caption|default:'Project image' }}" 
+                                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                            </div>
+                            {% if image.caption %}
+                            <p class="text-xs text-gray-600 dark:text-gray-400 mt-2 text-center">{{ image.caption }}</p>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Project Features Section -->
+                {% if project.features.all %}
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-8">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-6 h-6 mr-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Project Features
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {% for feature in project.features.all %}
+                        <div class="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 border border-gray-100 dark:border-gray-600 hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-300">
+                            <div class="flex items-start space-x-3">
+                                <div class="flex-shrink-0">
+                                    {% if feature.icon %}
+                                        <div class="w-8 h-8 text-blue-600 dark:text-blue-400">{{ feature.icon|safe }}</div>
+                                    {% else %}
+                                        <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                                            <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                            </svg>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="text-sm font-semibold text-gray-900 dark:text-white">{{ feature.name }}</h4>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">{{ feature.description|truncatewords:15 }}</p>
+                                    {% if feature.pricing_type != 'included' %}
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 mt-2">
+                                            {{ feature.get_pricing_type_display }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    {% if project.custom_features %}
+                    <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                        <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Custom Features</h4>
+                        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-200 dark:border-blue-700">
+                            <p class="text-sm text-gray-700 dark:text-gray-300">{{ project.custom_features }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Comments Section -->
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-8">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-6 h-6 mr-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        Comments & Feedback
+                    </h3>
+                    
+                    <!-- Comment Form -->
+                    <form class="mb-8">
+                        <div class="mb-4">
+                            <label for="comment" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Leave your feedback
+                            </label>
+                            <textarea 
+                                id="comment" 
+                                name="comment" 
+                                rows="4" 
+                                class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white resize-none transition-all duration-200"
+                                placeholder="Share your thoughts about this project..."></textarea>
+                        </div>
+                        <button type="submit" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-xl text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                            </svg>
+                            Post Comment
+                        </button>
+                    </form>
+
+                    <!-- Comments List -->
+                    <div class="space-y-6">
+                        <!-- Sample Comment -->
+                        <div class="border-l-4 border-blue-500 pl-6 py-4 bg-gray-50 dark:bg-gray-700/50 rounded-r-xl">
+                            <div class="flex items-start space-x-4">
+                                <div class="flex-shrink-0">
+                                    <img class="h-10 w-10 rounded-full" src="{% static 'assets/images/avatar.webp' %}" alt="User avatar">
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <h4 class="text-sm font-bold text-gray-900 dark:text-white">John Doe</h4>
+                                        <span class="text-sm text-gray-500 dark:text-gray-400">2 hours ago</span>
+                                    </div>
+                                    <p class="text-gray-700 dark:text-gray-300">
+                                        This is an excellent project! The implementation is clean and the design is very intuitive. 
+                                        Looking forward to seeing more updates.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- More comments would be dynamically loaded here -->
+                        <div class="text-center py-8">
+                            <p class="text-gray-500 dark:text-gray-400 mb-4">Be the first to comment on this project!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="xl:col-span-1 space-y-6">
+                
+                <!-- Project Details Card -->
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Project Details
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Status</span>
+                            {% if project.status == 'completed' %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                    <span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span>
+                                    {{ project.get_status_display }}
+                                </span>
+                            {% elif project.status == 'in_progress' %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                    <span class="w-1.5 h-1.5 bg-blue-500 rounded-full mr-1.5 animate-pulse"></span>
+                                    {{ project.get_status_display }}
+                                </span>
+                            {% elif project.status == 'draft' %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200">
+                                    <span class="w-1.5 h-1.5 bg-gray-500 rounded-full mr-1.5"></span>
+                                    {{ project.get_status_display }}
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+                                    <span class="w-1.5 h-1.5 bg-yellow-500 rounded-full mr-1.5"></span>
+                                    {{ project.get_status_display|default:"Active" }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        {% if project.project_type %}
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Project Type</span>
+                            <span class="text-sm text-gray-900 dark:text-white font-medium">{{ project.project_type.name }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if project.estimated_timeline %}
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Timeline</span>
+                            <span class="text-sm text-gray-900 dark:text-white font-medium">{{ project.get_estimated_timeline_display }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if project.estimated_budget %}
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Budget Range</span>
+                            <span class="text-sm text-gray-900 dark:text-white font-medium">{{ project.get_estimated_budget_display }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if project.pricing_summary %}
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Project Cost</span>
+                            <div class="text-right">
+                                {% if project.pricing_summary.one_time and project.pricing_summary.one_time > 0 %}
+                                    <div class="text-sm text-gray-900 dark:text-white font-medium">${{ project.pricing_summary.one_time|floatformat:0 }} one-time</div>
+                                {% endif %}
+                                {% if project.pricing_summary.recurring and project.pricing_summary.recurring > 0 %}
+                                    <div class="text-xs text-gray-600 dark:text-gray-400">${{ project.pricing_summary.recurring|floatformat:0 }}/month</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if project.organization_industry %}
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Industry</span>
+                            <span class="text-sm text-gray-900 dark:text-white font-medium">{{ project.get_organization_industry_display }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if project.target_launch_date %}
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Target Launch</span>
+                            <span class="text-sm text-gray-900 dark:text-white font-medium">{{ project.target_launch_date|date:"M j, Y" }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if project.project_type.complexity %}
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Complexity</span>
+                            <div class="flex items-center">
+                                <div class="flex space-x-1">
+                                    {% if project.project_type.complexity == 'Beginner' %}
+                                        <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                                        <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                                        <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                                    {% elif project.project_type.complexity == 'Intermediate' %}
+                                        <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                                        <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                                        <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                                    {% elif project.project_type.complexity == 'Advanced' %}
+                                        <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+                                        <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+                                        <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+                                    {% else %}
+                                        <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                                        <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                                        <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                                    {% endif %}
+                                </div>
+                                <span class="ml-2 text-sm text-gray-900 dark:text-white font-medium">{{ project.project_type.complexity|default:"Medium" }}</span>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Complexity</span>
+                            <div class="flex items-center">
+                                <div class="flex space-x-1">
+                                    <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                                    <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                                    <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                                    <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                                    <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-900 dark:text-white font-medium">Medium</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Technologies Used -->
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                        </svg>
+                        Technologies
+                    </h3>
+                    
+                    <div class="flex flex-wrap gap-2">
+                        {% if project.platform and project.platform != 'static' %}
+                            <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                {{ project.get_platform_display }}
+                            </span>
+                        {% endif %}
+                        
+                        <!-- Default technology stack -->
+                        <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                            HTML5
+                        </span>
+                        <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                            CSS3
+                        </span>
+                        <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+                            JavaScript
+                        </span>
+                        <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200">
+                            Tailwind CSS
+                        </span>
+                        
+                        {% if project.platform == 'django' %}
+                            <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                Django
+                            </span>
+                            <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                Python
+                            </span>
+                            <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                                PostgreSQL
+                            </span>
+                        {% elif project.platform == 'wordpress' %}
+                            <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                WordPress
+                            </span>
+                            <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                                PHP
+                            </span>
+                            <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">
+                                MySQL
+                            </span>
+                        {% elif project.platform == 'react' %}
+                            <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200">
+                                React
+                            </span>
+                            <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                Node.js
+                            </span>
+                        {% elif project.platform == 'nextjs' %}
+                            <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200">
+                                Next.js
+                            </span>
+                            <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200">
+                                React
+                            </span>
+                            <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                Node.js
+                            </span>
+                        {% endif %}
+                        
+                        <!-- Cloud & Deployment -->
+                        <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">
+                            AWS
+                        </span>
+                        <span class="tech-badge inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                            Docker
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Template Showcase -->
+                {% if project.template %}
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path>
+                        </svg>
+                        Template Used
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-4">
+                            <div class="flex-shrink-0">
+                                {% if project.template.featured_image %}
+                                    <img class="h-16 w-16 rounded-xl object-cover border-2 border-gray-200 dark:border-gray-600" 
+                                         src="{{ project.template.featured_image.url }}" alt="{{ project.template.name }}">
+                                {% else %}
+                                    <div class="h-16 w-16 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+                                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path>
+                                        </svg>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="text-lg font-semibold text-gray-900 dark:text-white">{{ project.template.name }}</h4>
+                                {% if project.template.description %}
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">{{ project.template.description|truncatewords:20 }}</p>
+                                {% endif %}
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    {% if project.template.category %}
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                            {{ project.template.category.name }}
+                                        </span>
+                                    {% endif %}
+                                    {% if project.template.is_premium %}
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+                                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                                            </svg>
+                                            Premium
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Template Details -->
+                        {% if project.template.target_audience or project.template.complexity or project.template.estimated_setup_time %}
+                        <div class="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4">
+                            <h5 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Template Details</h5>
+                            <div class="grid grid-cols-1 gap-2 text-xs">
+                                {% if project.template.complexity %}
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600 dark:text-gray-400">Complexity:</span>
+                                    <span class="font-medium text-gray-900 dark:text-white">{{ project.template.complexity }}</span>
+                                </div>
+                                {% endif %}
+                                {% if project.template.estimated_setup_time %}
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600 dark:text-gray-400">Setup Time:</span>
+                                    <span class="font-medium text-gray-900 dark:text-white">{{ project.template.estimated_setup_time }} hours</span>
+                                </div>
+                                {% endif %}
+                                {% if project.template.target_audience %}
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600 dark:text-gray-400">Target:</span>
+                                    <span class="font-medium text-gray-900 dark:text-white">{{ project.template.target_audience|join:", " }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Organization Information -->
+                {% if project.organization_name or project.organization_type or project.organization_industry %}
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-2m-2 0H5m14 0v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5m14 0h2m-2 0h-2"></path>
+                        </svg>
+                        Organization Details
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        {% if project.organization_name %}
+                        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-200 dark:border-blue-700">
+                            <div class="flex items-center">
+                                <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-2m-2 0H5m14 0v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5m14 0h2m-2 0h-2"></path>
+                                </svg>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-blue-900 dark:text-blue-100">Organization Name</h4>
+                                    <p class="text-sm text-blue-700 dark:text-blue-300">{{ project.organization_name }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="grid grid-cols-1 gap-3">
+                            {% if project.organization_type %}
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Type</span>
+                                <span class="text-sm text-gray-900 dark:text-white font-medium">{{ project.get_organization_type_display }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if project.organization_industry %}
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Industry</span>
+                                <span class="text-sm text-gray-900 dark:text-white font-medium">{{ project.get_organization_industry_display }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if project.organization_address %}
+                            <div class="flex justify-between items-start py-2 border-b border-gray-200 dark:border-gray-700">
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Address</span>
+                                <span class="text-sm text-gray-900 dark:text-white font-medium text-right max-w-xs">{{ project.organization_address }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if project.organization_url %}
+                            <div class="flex justify-between items-center py-2">
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Website</span>
+                                <a href="{{ project.organization_url }}" target="_blank" 
+                                   class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium transition-colors">
+                                    {{ project.organization_url|slice:":30" }}{% if project.organization_url|length > 30 %}...{% endif %}
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Project Contact Information -->
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                        Contact Information
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Email</span>
+                            <a href="mailto:{{ project.contact_email }}" 
+                               class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium transition-colors">
+                                {{ project.contact_email }}
+                            </a>
+                        </div>
+                        
+                        {% if project.contact_phone %}
+                        <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Phone</span>
+                            <a href="tel:{{ project.contact_phone }}" 
+                               class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium transition-colors">
+                                {{ project.contact_phone }}
+                            </a>
+                        </div>
+                        {% endif %}
+                        
+                        {% if project.how_heard_about_us %}
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Referral Source</span>
+                            <span class="text-sm text-gray-900 dark:text-white font-medium">{{ project.get_how_heard_about_us_display }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Payment & Billing Information -->
+                {% if project.payment_transaction_id or project.payment_type or project.pricing_summary %}
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                        </svg>
+                        Payment Information
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        {% if project.pricing_summary %}
+                        <div class="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 border border-green-200 dark:border-green-700">
+                            <h4 class="text-sm font-semibold text-green-900 dark:text-green-100 mb-3">Project Pricing</h4>
+                            <div class="grid grid-cols-1 gap-2">
+                                {% if project.pricing_summary.one_time and project.pricing_summary.one_time > 0 %}
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-green-700 dark:text-green-300">One-time Cost:</span>
+                                    <span class="text-lg font-bold text-green-900 dark:text-green-100">${{ project.pricing_summary.one_time|floatformat:0 }}</span>
+                                </div>
+                                {% endif %}
+                                {% if project.pricing_summary.recurring and project.pricing_summary.recurring > 0 %}
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-green-700 dark:text-green-300">Monthly Cost:</span>
+                                    <span class="text-lg font-bold text-green-900 dark:text-green-100">${{ project.pricing_summary.recurring|floatformat:0 }}/mo</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="grid grid-cols-1 gap-3">
+                            {% if project.payment_type %}
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Payment Type</span>
+                                <span class="text-sm text-gray-900 dark:text-white font-medium">{{ project.get_payment_type_display }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if project.payment_transaction_id %}
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Transaction ID</span>
+                                <span class="text-sm text-gray-900 dark:text-white font-medium font-mono">{{ project.payment_transaction_id|slice:":12" }}...</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if project.subscription_plan %}
+                            <div class="flex justify-between items-center py-2">
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Subscription Plan</span>
+                                <span class="text-sm text-gray-900 dark:text-white font-medium">{{ project.subscription_plan.plan_name|default:"Basic" }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Project Timeline & Management -->
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        Project Timeline
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        {% if project.target_launch_date %}
+                        <div class="bg-purple-50 dark:bg-purple-900/20 rounded-xl p-4 border border-purple-200 dark:border-purple-700">
+                            <div class="flex items-center">
+                                <svg class="w-5 h-5 text-purple-600 dark:text-purple-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-purple-900 dark:text-purple-100">Target Launch Date</h4>
+                                    <p class="text-sm text-purple-700 dark:text-purple-300">{{ project.target_launch_date|date:"F j, Y" }}</p>
+                                    {% with days_until=project.target_launch_date|timeuntil %}
+                                        {% if days_until %}
+                                            <p class="text-xs text-purple-600 dark:text-purple-400 mt-1">{{ days_until }} remaining</p>
+                                        {% endif %}
+                                    {% endwith %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="grid grid-cols-1 gap-3">
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Created</span>
+                                <span class="text-sm text-gray-900 dark:text-white font-medium">{{ project.created_date|date:"M j, Y" }}</span>
+                            </div>
+                            
+                            {% if project.published_date %}
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Published</span>
+                                <span class="text-sm text-gray-900 dark:text-white font-medium">{{ project.published_date|date:"M j, Y" }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if project.project_manager %}
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Project Manager</span>
+                                <span class="text-sm text-gray-900 dark:text-white font-medium">{{ project.project_manager.get_full_name|default:project.project_manager.username }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if project.lead_status %}
+                            <div class="flex justify-between items-center py-2">
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Lead Status</span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                    {% if project.lead_status == 'closed_won' %}bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200
+                                    {% elif project.lead_status == 'in_progress' %}bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200
+                                    {% elif project.lead_status == 'new_inquiry' %}bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200
+                                    {% else %}bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200{% endif %}">
+                                    {{ project.get_lead_status_display }}
+                                </span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Owner -->
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        Project Owner
+                    </h3>
+                    
+                    <div class="flex items-center space-x-4">
+                        <div class="flex-shrink-0">
+                            <img class="h-12 w-12 rounded-full border-2 border-blue-500" 
+                                 src="{% static 'assets/images/avatar.webp' %}" alt="{{project.owner}}">
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="text-lg font-semibold text-gray-900 dark:text-white">
+                                {{project.owner}}
+                            </h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Project Manager</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <a href="{% url 'gendmv:view_profile' project.owner.uuid %}" 
+                           class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-xl text-blue-600 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50 transition-colors">
+                            View Profile
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        Quick Actions
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        {% if project.preview_url %}
+                        <a href="{{ project.preview_url }}" target="_blank" class="quick-action-btn w-full inline-flex items-center justify-center px-4 py-3 border border-transparent text-sm font-medium rounded-xl text-white bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg btn-enhanced">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                            Preview Live
+                        </a>
+                        {% endif %}
+                        
+                        {% if project.output %}
+                        <button class="quick-action-btn w-full inline-flex items-center justify-center px-4 py-3 border border-transparent text-sm font-medium rounded-xl text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg btn-enhanced">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Download Project
+                        </button>
+                        {% endif %}
+                        
+                        {% if project.staging_url %}
+                        <a href="{{ project.staging_url }}" target="_blank" class="quick-action-btn w-full inline-flex items-center justify-center px-4 py-3 border-2 border-gray-300 dark:border-gray-600 text-sm font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 transition-all duration-300 btn-enhanced">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                            </svg>
+                            View Staging
+                        </a>
+                        {% endif %}
+                        
+                        {% if not project.preview_url and not project.output %}
+                        <button class="quick-action-btn w-full inline-flex items-center justify-center px-4 py-3 border-2 border-gray-300 dark:border-gray-600 text-sm font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 transition-all duration-300 btn-enhanced">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            Fork Project
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Domain Information -->
+                {% if project.domain or project.subdomain %}
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-9m0-9v9m0 9c-5.02 0-9-4.03-9-9s4.02-9 9-9"></path>
+                        </svg>
+                        Domain Information
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        {% if project.domain %}
+                        <div class="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 border border-green-200 dark:border-green-700">
+                            <div class="flex items-center">
+                                <svg class="w-5 h-5 text-green-600 dark:text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-green-900 dark:text-green-100">Custom Domain</h4>
+                                    <p class="text-sm text-green-700 dark:text-green-300">{{ project.domain }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if project.subdomain %}
+                        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-200 dark:border-blue-700">
+                            <div class="flex items-center">
+                                <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                                </svg>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-blue-900 dark:text-blue-100">Subdomain</h4>
+                                    <p class="text-sm text-blue-700 dark:text-blue-300">{{ project.subdomain }}.gendmv.com</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Project Stats -->
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        Project Stats
+                    </h3>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="stat-card text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+                            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">247</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Views</div>
+                        </div>
+                        <div class="stat-card text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-xl">
+                            <div class="text-2xl font-bold text-green-600 dark:text-green-400">32</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Likes</div>
+                        </div>
+                        <div class="stat-card text-center p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl">
+                            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">8</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Comments</div>
+                        </div>
+                        <div class="stat-card text-center p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl">
+                            <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">5</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Forks</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Pages & Navigation -->
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Project Pages & Features
+                    </h3>
+
+                    {% if project.pages %}
+                    <div class="space-y-4">
+                        {% for page in project.pages %}
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-xl p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <h4 class="font-semibold text-gray-900 dark:text-white flex items-center">
+                                        <svg class="w-4 h-4 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                        </svg>
+                                        {{ page.name }}
+                                    </h4>
+                                    <div class="flex items-center gap-2 mt-2">
+                                        {% if page.category %}
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                            {{ page.category }}
+                                        </span>
+                                        {% endif %}
+                                        {% if page.is_required %}
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">
+                                            Essential
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2 ml-4">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
+                                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        Selected
+                                    </span>
+                                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-8">
+                        <svg class="w-12 h-12 mx-auto text-gray-400 dark:text-gray-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Pages Selected Yet</h4>
+                        <p class="text-gray-600 dark:text-gray-400 mb-4">Pages will appear here once they're selected during project setup.</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Project Features & Components -->
+                <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                        Features & Components
+                    </h3>
+
+                    {% if project.features.all %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {% for feature in project.features.all %}
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-xl p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                            <div class="flex items-start space-x-3">
+                                {% if feature.icon %}
+                                <img src="{{ feature.icon.url }}" alt="{{ feature.name }}" class="w-8 h-8 rounded-lg">
+                                {% else %}
+                                <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                                    </svg>
+                                </div>
+                                {% endif %}
+                                <div class="flex-1">
+                                    <h4 class="font-semibold text-gray-900 dark:text-white">{{ feature.name }}</h4>
+                                    {% if feature.description %}
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">{{ feature.description|truncatewords:10 }}</p>
+                                    {% endif %}
+                                    <div class="flex items-center space-x-2 mt-2">
+                                        {% if feature.is_premium %}
+                                        <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gradient-to-r from-purple-100 to-pink-100 text-purple-800 dark:from-purple-900/20 dark:to-pink-900/20 dark:text-purple-400">
+                                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                                            </svg>
+                                            Premium
+                                        </span>
+                                        {% endif %}
+                                        {% if feature.category %}
+                                        <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                                            {{ feature.category }}
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-8">
+                        <svg class="w-12 h-12 mx-auto text-gray-400 dark:text-gray-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                        <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Features Selected</h4>
+                        <p class="text-gray-600 dark:text-gray-400">Features and components will be displayed here when added to the project.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Scripts -->
+<link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/fancybox.css' %}">
+<script src="{% static 'assets/js/fancybox.umd.js' %}"></script>
+<link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/swiper-bundle.min.css' %}">
+<script src="{% static 'assets/js/swiper-bundle.min.js' %}"></script>
+
+<script>
+// Initialize Fancybox for gallery
+Fancybox.bind("[data-fancybox='gallery']", {
+    Thumbs: {
+        autoStart: false,
+    },
+    Toolbar: {
+        display: {
+            left: ["infobar"],
+            middle: ["zoomIn", "zoomOut", "toggle1to1", "rotateCCW", "rotateCW", "flipX", "flipY"],
+            right: ["slideshow", "thumbs", "close"]
+        }
+    },
+    Images: {
+        zoom: true,
+    },
+    Carousel: {
+        infinite: false
+    }
+});
+
+// Initialize progress bars
+document.addEventListener('DOMContentLoaded', function() {
+    const progressBars = document.querySelectorAll('.progress-bar');
+    progressBars.forEach(bar => {
+        const progress = bar.getAttribute('data-progress') || 0;
+        setTimeout(() => {
+            bar.style.width = progress + '%';
+        }, 300);
+    });
+});
+
+// Like button functionality with view tracking
+document.addEventListener('DOMContentLoaded', function() {
+    const likeButton = document.querySelector('button[aria-label="Like Project"]');
+    let isLiked = false;
+    
+    // Track page view
+    fetch('/api/track-view/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value || ''
+        },
+        body: JSON.stringify({
+            project_uuid: '{{ project.uuid }}'
+        })
+    }).catch(err => console.log('View tracking failed:', err));
+    
+    if (likeButton) {
+        likeButton.addEventListener('click', function() {
+            isLiked = !isLiked;
+            const icon = this.querySelector('svg');
+            const text = this.querySelector('span:last-child');
+            
+            if (isLiked) {
+                this.classList.add('bg-red-600', 'hover:bg-red-700');
+                this.classList.remove('bg-gradient-to-r', 'from-blue-600', 'to-indigo-600', 'hover:from-blue-700', 'hover:to-indigo-700');
+                icon.classList.add('fill-current');
+                text.textContent = 'Liked';
+                
+                // Track like
+                fetch('/api/track-like/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value || ''
+                    },
+                    body: JSON.stringify({
+                        project_uuid: '{{ project.uuid }}'
+                    })
+                }).catch(err => console.log('Like tracking failed:', err));
+            } else {
+                this.classList.remove('bg-red-600', 'hover:bg-red-700');
+                this.classList.add('bg-gradient-to-r', 'from-blue-600', 'to-indigo-600', 'hover:from-blue-700', 'hover:to-indigo-700');
+                icon.classList.remove('fill-current');
+                text.textContent = 'Like Project';
+            }
+        });
+    }
+    
+    // Share button functionality with tracking
+    const shareButton = document.querySelector('button[aria-label="Share Project"]');
+    if (shareButton) {
+        shareButton.addEventListener('click', function() {
+            const projectUrl = window.location.href;
+            const projectTitle = '{{project.project_name|escapejs}}';
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: projectTitle,
+                    text: 'Check out this amazing project!',
+                    url: projectUrl
+                }).then(() => {
+                    // Track share
+                    fetch('/api/track-share/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value || ''
+                        },
+                        body: JSON.stringify({
+                            project_uuid: '{{ project.uuid }}'
+                        })
+                    }).catch(err => console.log('Share tracking failed:', err));
+                });
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(projectUrl).then(function() {
+                    // Show a temporary success message
+                    const originalText = shareButton.querySelector('span:last-child').textContent;
+                    shareButton.querySelector('span:last-child').textContent = 'Copied!';
+                    setTimeout(() => {
+                        shareButton.querySelector('span:last-child').textContent = originalText;
+                    }, 2000);
+                    
+                    // Track share
+                    fetch('/api/track-share/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value || ''
+                        },
+                        body: JSON.stringify({
+                            project_uuid: '{{ project.uuid }}'
+                        })
+                    }).catch(err => console.log('Share tracking failed:', err));
+                });
+            }
+        });
+    }
+    
+    // Smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+    
+    // Enhanced image hover effects
+    document.querySelectorAll('.group img').forEach(img => {
+        img.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.05)';
+        });
+        
+        img.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1)';
+        });
+    });
+    
+    // Lazy loading for project images
+    if ('IntersectionObserver' in window) {
+        const imageObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const img = entry.target;
+                    img.src = img.dataset.src;
+                    img.classList.remove('lazy');
+                    imageObserver.unobserve(img);
+                }
+            });
+        });
+        
+        document.querySelectorAll('img[data-src]').forEach(img => imageObserver.observe(img));
+    }
+});
+
+// Add loading animation for project actions
+function showLoadingState(button) {
+    const originalText = button.innerHTML;
+    button.innerHTML = `
+        <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        Loading...
+    `;
+    button.disabled = true;
+    
+    // Simulate loading
+    setTimeout(() => {
+        button.innerHTML = originalText;
+        button.disabled = false;
+    }, 2000);
+}
+
+// Add click handlers for action buttons
+document.addEventListener('DOMContentLoaded', function() {
+    const actionButtons = document.querySelectorAll('.quick-action-btn:not([href])');
+    actionButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            showLoadingState(this);
+        });
+    });
+    
+    // Auto-refresh progress for in-progress projects
+    const projectStatus = '{{ project.status }}';
+    const generationStatus = '{{ project.generation_status }}';
+    
+    if (projectStatus === 'in_progress' && generationStatus === 'building') {
+        setInterval(() => {
+            fetch('/api/project-status/{{ project.uuid }}/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.completion_progress !== undefined) {
+                        const progressBar = document.querySelector('.progress-bar');
+                        const progressText = document.querySelector('.progress-text');
+                        if (progressBar) {
+                            progressBar.style.width = data.completion_progress + '%';
+                        }
+                        if (progressText) {
+                            progressText.textContent = Math.round(data.completion_progress) + '%';
+                        }
+                        
+                        // If completed, reload page to show new status
+                        if (data.generation_status === 'completed') {
+                            window.location.reload();
+                        }
+                    }
+                })
+                .catch(err => console.log('Status update failed:', err));
+        }, 30000); // Check every 30 seconds
+    }
+});
+</script>
+
+<!-- Add custom styles for enhanced animations -->
+<style>
+.project-card-hover {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.project-card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.stat-card {
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: scale(1.05);
+}
+
+.tech-badge {
+    transition: all 0.2s ease;
+}
+
+.tech-badge:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.fade-in {
+    animation: fadeIn 0.8s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-in-left {
+    animation: slideInLeft 0.6s ease-out;
+}
+
+@keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.slide-in-right {
+    animation: slideInRight 0.6s ease-out;
+}
+
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* Custom scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Enhanced button hover effects */
+.btn-enhanced {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-enhanced::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-enhanced:hover::before {
+    left: 100%;
+}
+</style>
+{% endblock %}
