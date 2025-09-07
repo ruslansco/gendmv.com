@@ -1,0 +1,193 @@
+<section x-show="$store.projectFormStore.step === 66" 
+    x-transition:enter="animate__animated animate__bounceInRight"
+    x-data="platformDetails">
+    
+    <div class="relative transition duration-500 dark:border-white/10 dark:shadow-none bg-[url('../images/knowledge/pattern.png')] bg-contain bg-left-top bg-no-repeat pt-10 md:pt-20">
+        <div class="relative">
+            <div class="flex flex-col items-center justify-center sm:ms-32 sm:flex-row xl:ms-60 mb-6">
+                <div class="mb-4 flex gap-2 text-end text-lg leading-6 sm:flex-col xl:text-2xl">
+                    <span>Let's tune</span>
+                    <span>your application!</span>
+                </div>
+                <div class="me-4 ms-2 hidden sm:block text-[#0E1726] dark:text-white rtl:rotate-y-180">
+                    <svg width="111" height="22" viewBox="0 0 116 22" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-16 xl:w-28">
+                        <path d="M0.645796 11.44C0.215273 11.6829 0.0631375 12.2287 0.305991 12.6593C0.548845 13.0898 1.09472 13.2419 1.52525 12.9991L0.645796 11.44ZM49.0622 20.4639L48.9765 19.5731L48.9765 19.5731L49.0622 20.4639ZM115.315 2.33429L105.013 3.14964L110.87 11.6641L115.315 2.33429ZM1.52525 12.9991C10.3971 7.99452 17.8696 10.3011 25.3913 13.8345C29.1125 15.5825 32.9505 17.6894 36.8117 19.2153C40.7121 20.7566 44.7862 21.7747 49.148 21.3548L48.9765 19.5731C45.0058 19.9553 41.2324 19.0375 37.4695 17.5505C33.6675 16.0481 30.0265 14.0342 26.1524 12.2143C18.4834 8.61181 10.3 5.99417 0.645796 11.44L1.52525 12.9991ZM49.148 21.3548C52.4593 21.0362 54.7308 19.6545 56.4362 17.7498C58.1039 15.8872 59.2195 13.5306 60.2695 11.3266C61.3434 9.07217 62.3508 6.97234 63.8065 5.35233C65.2231 3.77575 67.0736 2.6484 69.8869 2.40495L69.7326 0.62162C66.4361 0.906877 64.1742 2.26491 62.475 4.15595C60.8148 6.00356 59.703 8.35359 58.6534 10.5568C57.5799 12.8105 56.5678 14.9194 55.1027 16.5557C53.6753 18.1499 51.809 19.3005 48.9765 19.5731L49.148 21.3548ZM69.8869 2.40495C72.2392 2.2014 75.0889 2.61953 78.2858 3.35001C81.4816 4.08027 84.9116 5.09374 88.4614 6.04603C91.9873 6.99189 95.6026 7.86868 99.0694 8.28693C102.533 8.70483 105.908 8.67299 108.936 7.75734L108.418 6.04396C105.72 6.85988 102.621 6.91239 99.2838 6.50981C95.9496 6.10757 92.4363 5.25904 88.9252 4.31715C85.4382 3.38169 81.9229 2.34497 78.6845 1.60499C75.4471 0.865243 72.3735 0.393097 69.7326 0.62162L69.8869 2.40495Z" fill="currentColor"></path>
+                    </svg>
+                </div>
+                <div class="text-center text-4xl font-bold dark:text-white md:text-6xl">
+                    Let’s bring your app to life
+                </div>
+            </div>
+            <div class="mx-auto text-center max-w-3xl">
+                <p class="text-lg text-gray-600 dark:text-gray-400">Provide some basic information and tell us about the app you'd like us to create.</p>
+            </div>
+        </div>
+        <div class="mx-auto mt-10 md:mt-12 relative grid rounded-3xl lg:grid-cols-2 transition duration-500 max-w-screen-xl">
+            <div class="relative flex h-full flex-col items-center justify-center py-10 lg:py-12">
+                <img src="/static/assets/images/author.png" alt="features_image" width="512" height="512" loading="lazy">
+            </div>
+            <div 
+                x-show="!$store.projectFormStore.projectFormData.organization_type" 
+                class="relative flex h-full flex-col items-center gap-8 py-10 rounded-[1.25rem]"
+                x-transition:enter="animate__animated animate__bounceInRight">
+                <div class="mx-auto text-center w-full">
+                    <h2 class="text-2xl font-semibold text-gray-900 dark:text-white">Select the organization type for your application</h2>
+                </div>
+                <hr class="w-1/2 border-gray-300 dark:border-gray-700">
+                <div class="relative grid overflow-hidden sm:grid-cols-2">
+                    
+                </div>
+            </div>
+            <div 
+            class="relative items-center rounded-[1.25rem]"
+            x-transition:enter="animate__animated animate__bounceInRight">
+                <div class="mx-auto text-center w-full">
+                    <h2 class="text-2xl font-semibold text-gray-900 dark:text-white">How do you want us to handle your website settings?</h2>
+                </div>
+                <div class="flex flex-col gap-6 rounded-2xl p-8 transition duration-300 hover:bg-white hover:shadow-2xl hover:shadow-gray-600/10 dark:hover:bg-gray-700/60 dark:hover:shadow-none">
+                            
+                    <div class="flex items-center justify-center text-center gap-4">
+                        <!-- Icon -->
+                        <div class="flex">
+                            <div class="w-12 h-6 relative mx-auto">
+                                <input type="checkbox" x-model="isAutoSettingsChecked" class="custom_switch absolute w-full h-full opacity-0 z-10 cursor-pointer peer" id="platform_settings">
+                                <span for="platform_settings" class="outline_checkbox bg-icon border-2 border-[#ebedf2] dark:border-white-dark block h-full rounded-full before:absolute before:left-1 before:bg-[#ebedf2] dark:before:bg-white-dark before:bottom-1 before:w-4 before:h-4 before:rounded-full before:bg-[url('../images/close.svg')] before:bg-no-repeat before:bg-center peer-checked:before:left-7 peer-checked:before:bg-[url('../images/checked.svg')] peer-checked:border-primary peer-checked:before:bg-primary before:transition-all before:duration-300"></span>
+                            </div>
+                        </div>
+                        <div>
+                            <p 
+                            x-text="isAutoSettingsChecked ? 'Let us choose the best settings and domain for your project' : 'I want to manually specify the platform, settings and domain'" 
+                            :class="{'text-primary': isAutoSettingsChecked, 'text-gray-500': !isAutoSettingsChecked}"
+                            class="text-base text-gray-600 dark:text-gray-400"></p>
+                        </div>
+                    </div>
+                </div>         
+                <hr class="w-1/2 border-gray-300 dark:border-gray-700 my-5 justify-between mx-auto">  
+                <div class="grid grid-cols-1 gap-4 mb-5">
+                    <div>
+                        <label class="text-center" for="project_name"><h5 class="text-lg font-semibold dark:text-white-light">App Name</h5></label>
+                        <div class="flex">
+                            <input x-model="projectName" @input="updateFormData" id="project_name" type="text" placeholder="Ex: GenDMV - Web Design & Development Agency" class="form-input ltr:rounded-r-none rtl:rounded-l-none" />
+                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                <!-- Dynamically show different SVG based on input -->
+                                <template x-if="isFieldEmpty('project_name')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-green-500">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />                               
+                                    </svg>
+                                </template>
+                                
+                                <template x-if="!isFieldEmpty('project_name')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 animate-spin text-white-dark">
+                                        <!-- Default spinner SVG -->
+                                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                                    </svg>
+                                </template>
+                            </div>
+                        </div>
+                        <template x-if="isFieldEmpty('project_name')">
+                            <p class="text-center text-success mt-1">Looks Good!</p>
+                        </template>
+                        <template x-if="!isFieldEmpty('project_name')">
+                            <p class="text-center text-primary mt-1">Name your web-application</p>
+                        </template>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-4 mb-5">
+                    <div>
+                        <label class="text-center" for="project_industry"><h5 class="text-lg font-semibold dark:text-white-light">Platform</h5></label>       
+                        <select class="selectize" id="project_plaftorm" x-model="projectPlatform">
+                            <option selected value="static">Static HTML</option>
+                            <option value="wordpress">WordPress</option>
+                            <option value="shopify">Shopify</option>
+                            <option value="wix">Wix</option>
+                            <option value="squarespace">Squarespace</option>
+                            <option value="react">React/Next.js</option>
+                            <option value="joomla">Joomla</option>
+                            <option value="drupal">Drupal</option>
+                            <option value="other">Other Platform</option>
+                        </select>
+                    </div>
+                </div>
+                <br>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+                    <div>
+                        <label class="text-center" for="project_industry"><h5 class="text-lg font-semibold dark:text-white-light">RAM</h5></label>       
+                        <select class="selectize" id="project_plaftorm" x-model="projectPlatform">
+                            <option selected value="static">16GB RAM (Most Popular)</option>
+                            <option value="wordpress">4GB RAM</option>
+                            <option value="shopify">8GB RAM</option>
+                            <option value="wix">16GB RAM</option>
+                            <option value="squarespace">32GB RAM</option>
+                            <option value="react">64GB RAM</option>
+                            <option value="joomla">128GB RAM</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-center" for="project_industry"><h5 class="text-lg font-semibold dark:text-white-light">CPU</h5></label>       
+                        <select class="selectize" id="project_plaftorm" x-model="projectPlatform">
+                            <option selected value="static">4 vCPUs (Most Popular)</option>
+                            <option value="shopify">4 vCPUs</option>
+                            <option value="wix">8 vCPUs</option>
+                            <option value="squarespace">8 Dedicated vCPUs</option>
+                            <option value="react">8 Dedicated vCPUs</option>
+                            <option value="react">12 Dedicated vCPUs</option>
+                            <option value="react">24 Dedicated vCPUs</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-center" for="project_industry"><h5 class="text-lg font-semibold dark:text-white-light">SSD Disk</h5></label>       
+                        <select class="selectize" id="project_plaftorm" x-model="projectPlatform">
+                            <option selected value="static">Static HTML</option>
+                            <option value="wordpress">30GB SSD Disk</option>
+                            <option value="shopify">60GB SSD Disk</option>
+                            <option value="wix">100GB SSD Disk</option>
+                            <option value="squarespace">200GB SSD Disk</option>
+                            <option value="react">400GB SSD Disk</option>
+                            <option value="joomla">500GB SSD Disk</option>
+                            <option value="drupal">1TB SSD Disk</option>
+                            <option value="other">2TB SSD Disk</option>
+                        </select>
+                    </div>
+                </div>
+                <br>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">                            
+                    <div>
+                        <label class="text-center" for="project_industry"><h5 class="text-lg font-semibold dark:text-white-light">Network</h5></label>       
+                        <select class="selectize" id="project_plaftorm" x-model="projectPlatform">
+                            <option selected value="static">Static HTML</option>
+                            <option value="wordpress">WordPress</option>
+                            <option value="shopify">Shopify</option>
+                            <option value="wix">Wix</option>
+                            <option value="squarespace">Squarespace</option>
+                            <option value="react">React/Next.js</option>
+                            <option value="joomla">Joomla</option>
+                            <option value="drupal">Drupal</option>
+                            <option value="other">Other Platform</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-center" for="project_industry"><h5 class="text-lg font-semibold dark:text-white-light">Server Location</h5></label>       
+                        <select class="selectize" id="project_plaftorm" x-model="projectPlatform">
+                            <option selected value="static">Static HTML</option>
+                            <option value="wordpress">WordPress</option>
+                            <option value="shopify">Shopify</option>
+                            <option value="wix">Wix</option>
+                            <option value="squarespace">Squarespace</option>
+                            <option value="react">React/Next.js</option>
+                            <option value="joomla">Joomla</option>
+                            <option value="drupal">Drupal</option>
+                            <option value="other">Other Platform</option>
+                        </select>
+                    </div>
+                </div>
+            </div>  
+        </div> 
+    </div>
+</section>  

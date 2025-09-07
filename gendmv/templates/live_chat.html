@@ -1,0 +1,1098 @@
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+
+{% if request.user.is_authenticated %}
+<div x-data="chat">
+    <div class="flex gap-5 relative sm:h-[calc(100vh_-_150px)] h-full sm:min-h-0" :class="{'min-h-[999px]' : isShowChatMenu}">
+        <div class="panel p-4 flex-none overflow-hidden max-w-xs w-full absolute xl:relative z-10 space-y-4 xl:h-full hidden xl:block" :class="isShowChatMenu && '!block'">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <div class="flex-none">
+                        {% if request.user.profile_picture.url %}
+                            {% if 'googleusercontent.com' in request.user.profile_picture.url|lower %}
+                                <img src="{{request.user.profile_picture.url}}" class="rounded-full h-12 w-12 object-cover" alt="chat_profile_image" referrerPolicy="no-referrer" />
+                            {% else %}
+                                <img src="{{request.user.profile_picture.url}}" class="rounded-full h-12 w-12 object-cover" alt="chat_profile_image"/>
+                            {% endif %}
+                        {% else %}
+                        <img src="{% static 'assets/images/user-profile.jpeg' %}" class="rounded-full h-12 w-12 object-cover" alt="chat_profile_image"/>
+                        {% endif %}                   
+                    </div>
+                    <div class="mx-3">
+                        <p class="mb-1 font-semibold">{{request.user.full_name}}</p>
+                        <p class="text-xs text-white-dark">{{request.user.email}}</p>
+                    </div>
+                </div>
+                <div x-data="dropdown" @click.outside="open = false" class="dropdown">
+                    <button type="button" class="bg-[#f4f4f4] dark:bg-[#1b2e4b] hover:bg-primary-light w-8 h-8 rounded-full flex justify-center items-center" @click="toggle">
+
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 opacity-70">
+                            <circle cx="5" cy="12" r="2" stroke="currentColor" stroke-width="1.5" />
+                            <circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.5" />
+                            <circle cx="19" cy="12" r="2" stroke="currentColor" stroke-width="1.5" />
+                        </svg>
+                    </button>
+
+                    <ul x-cloak x-show="open" x-transition x-transition.duration.300ms class="ltr:right-0 rtl:left-0 whitespace-nowrap">
+                        <li>
+                            <button type="button" class="hover:text-primary group" @click="createNewChat">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 ltr:mr-2 rtl:ml-1 shrink-0" @click="createNewChat">
+                                    <path opacity="0.5" d="M13.0867 21.3877L13.7321 21.7697L13.0867 21.3877ZM13.6288 20.4718L12.9833 20.0898L13.6288 20.4718ZM10.3712 20.4718L9.72579 20.8539H9.72579L10.3712 20.4718ZM10.9133 21.3877L11.5587 21.0057L10.9133 21.3877ZM13.5 2.75C13.9142 2.75 14.25 2.41421 14.25 2C14.25 1.58579 13.9142 1.25 13.5 1.25V2.75ZM22.75 10.5C22.75 10.0858 22.4142 9.75 22 9.75C21.5858 9.75 21.25 10.0858 21.25 10.5H22.75ZM2.3806 15.9134L3.07351 15.6264V15.6264L2.3806 15.9134ZM7.78958 18.9915L7.77666 19.7413L7.78958 18.9915ZM5.08658 18.6194L4.79957 19.3123H4.79957L5.08658 18.6194ZM21.6194 15.9134L22.3123 16.2004V16.2004L21.6194 15.9134ZM16.2104 18.9915L16.1975 18.2416L16.2104 18.9915ZM18.9134 18.6194L19.2004 19.3123H19.2004L18.9134 18.6194ZM4.38751 2.7368L3.99563 2.09732V2.09732L4.38751 2.7368ZM2.7368 4.38751L2.09732 3.99563H2.09732L2.7368 4.38751ZM9.40279 19.2098L9.77986 18.5615L9.77986 18.5615L9.40279 19.2098ZM13.7321 21.7697L14.2742 20.8539L12.9833 20.0898L12.4412 21.0057L13.7321 21.7697ZM9.72579 20.8539L10.2679 21.7697L11.5587 21.0057L11.0166 20.0898L9.72579 20.8539ZM12.4412 21.0057C12.2485 21.3313 11.7515 21.3313 11.5587 21.0057L10.2679 21.7697C11.0415 23.0767 12.9585 23.0767 13.7321 21.7697L12.4412 21.0057ZM10.5 2.75H13.5V1.25H10.5V2.75ZM21.25 10.5V11.5H22.75V10.5H21.25ZM2.75 11.5V10.5H1.25V11.5H2.75ZM1.25 11.5C1.25 12.6546 1.24959 13.5581 1.29931 14.2868C1.3495 15.0223 1.45323 15.6344 1.68769 16.2004L3.07351 15.6264C2.92737 15.2736 2.84081 14.8438 2.79584 14.1847C2.75041 13.5189 2.75 12.6751 2.75 11.5H1.25ZM7.8025 18.2416C6.54706 18.2199 5.88923 18.1401 5.37359 17.9265L4.79957 19.3123C5.60454 19.6457 6.52138 19.7197 7.77666 19.7413L7.8025 18.2416ZM1.68769 16.2004C2.27128 17.6093 3.39066 18.7287 4.79957 19.3123L5.3736 17.9265C4.33223 17.4951 3.50486 16.6678 3.07351 15.6264L1.68769 16.2004ZM21.25 11.5C21.25 12.6751 21.2496 13.5189 21.2042 14.1847C21.1592 14.8438 21.0726 15.2736 20.9265 15.6264L22.3123 16.2004C22.5468 15.6344 22.6505 15.0223 22.7007 14.2868C22.7504 13.5581 22.75 12.6546 22.75 11.5H21.25ZM16.2233 19.7413C17.4786 19.7197 18.3955 19.6457 19.2004 19.3123L18.6264 17.9265C18.1108 18.1401 17.4529 18.2199 16.1975 18.2416L16.2233 19.7413ZM20.9265 15.6264C20.4951 16.6678 19.6678 17.4951 18.6264 17.9265L19.2004 19.3123C20.6093 18.7287 21.7287 17.6093 22.3123 16.2004L20.9265 15.6264ZM10.5 1.25C8.87781 1.25 7.6085 1.24921 6.59611 1.34547C5.57256 1.44279 4.73445 1.64457 3.99563 2.09732L4.77938 3.37628C5.24291 3.09223 5.82434 2.92561 6.73809 2.83873C7.663 2.75079 8.84876 2.75 10.5 2.75V1.25ZM2.75 10.5C2.75 8.84876 2.75079 7.663 2.83873 6.73809C2.92561 5.82434 3.09223 5.24291 3.37628 4.77938L2.09732 3.99563C1.64457 4.73445 1.44279 5.57256 1.34547 6.59611C1.24921 7.6085 1.25 8.87781 1.25 10.5H2.75ZM3.99563 2.09732C3.22194 2.57144 2.57144 3.22194 2.09732 3.99563L3.37628 4.77938C3.72672 4.20752 4.20752 3.72672 4.77938 3.37628L3.99563 2.09732ZM11.0166 20.0898C10.8136 19.7468 10.6354 19.4441 10.4621 19.2063C10.2795 18.9559 10.0702 18.7304 9.77986 18.5615L9.02572 19.8582C9.07313 19.8857 9.13772 19.936 9.24985 20.0898C9.37122 20.2564 9.50835 20.4865 9.72579 20.8539L11.0166 20.0898ZM7.77666 19.7413C8.21575 19.7489 8.49387 19.7545 8.70588 19.7779C8.90399 19.7999 8.98078 19.832 9.02572 19.8582L9.77986 18.5615C9.4871 18.3912 9.18246 18.3215 8.87097 18.287C8.57339 18.2541 8.21375 18.2487 7.8025 18.2416L7.77666 19.7413ZM14.2742 20.8539C14.4916 20.4865 14.6287 20.2564 14.7501 20.0898C14.8622 19.936 14.9268 19.8857 14.9742 19.8582L14.2201 18.5615C13.9298 18.7304 13.7204 18.9559 13.5379 19.2063C13.3646 19.4441 13.1864 19.7468 12.9833 20.0898L14.2742 20.8539ZM16.1975 18.2416C15.7862 18.2487 15.4266 18.2541 15.129 18.287C14.8175 18.3215 14.5129 18.3912 14.2201 18.5615L14.9742 19.8582C15.0192 19.832 15.096 19.7999 15.2941 19.7779C15.5061 19.7545 15.7842 19.7489 16.2233 19.7413L16.1975 18.2416Z" fill="currentColor" />
+                                    <circle cx="19" cy="5" r="3" stroke="currentColor" stroke-width="1.5" />
+                                </svg>
+                                New Chat 
+                            </button>
+                        </li>
+                    </ul>
+
+                </div>
+            </div>
+            <div class="relative">
+                <div class="relative bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 focus-within:border-blue-500 dark:focus-within:border-blue-400 transition-colors duration-200">
+                    <input 
+                        type="text" 
+                        class="w-full px-4 py-3 pl-11 bg-transparent border-none outline-none text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 text-sm rounded-xl" 
+                        placeholder="Search conversations..." 
+                        x-model="searchTerm" />
+                    <div class="absolute left-3 top-1/2 -translate-y-1/2">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                    </div>
+                    <!-- Clear Search Button -->
+                    <button x-show="searchTerm" @click="searchTerm = ''" class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-gray-300 dark:bg-gray-600 flex items-center justify-center hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors">
+                        <svg class="w-3 h-3 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="h-px w-full border-b border-[#e0e6ed] dark:border-[#1b2e4b]"></div>
+            <div class="!mt-0">
+                <div class="chat-users perfect-scrollbar relative h-full min-h-[100px] sm:h-[calc(100vh_-_357px)] space-y-1 pr-2 -mr-2">
+                    <!-- No conversations message -->
+                    <div x-show="filteredConversations.length === 0 && !searchTerm" class="text-center py-8 px-4">
+                        <!-- Animated Chat Icon -->
+                        <div class="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900/30 dark:to-purple-900/30 rounded-full flex items-center justify-center animate-pulse">
+                            <svg class="w-10 h-10 text-blue-500 dark:text-blue-400 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                            </svg>
+                        </div>
+                        
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">Start a Conversation</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm mb-6 leading-relaxed">Get instant support from our team or AI assistant.<br>We're here to help with any questions!</p>
+                        
+                        <!-- Action Buttons -->
+                        <div class="space-y-3">
+                            <button @click="createNewChat" class="w-full px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white text-sm font-medium rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                                <svg class="w-4 h-4 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                                </svg>
+                                Start New Chat
+                            </button>
+                        </div>
+                        
+                        <!-- Quick Start Options -->
+                        <div class="mt-6 space-y-2">
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mb-3">Quick start topics:</p>
+                            <div class="grid grid-cols-1 gap-2 text-xs">
+                                <button @click="createNewChat(); textMessage = 'I need help with my project'" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                                    💼 Project Support
+                                </button>
+                                <button @click="createNewChat(); textMessage = 'I have a billing question'" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                                    💳 Billing Help
+                                </button>
+                                <button @click="createNewChat(); textMessage = 'I need technical assistance'" class="px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                                    🔧 Technical Support
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- No search results -->
+                    <div x-show="filteredConversations.length === 0 && searchTerm" class="text-center py-8">
+                        <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center">
+                            <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                        </div>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">No conversations found</p>
+                        <p class="text-gray-400 dark:text-gray-500 text-xs mt-1">Try a different search term</p>
+                    </div>
+
+                    <!-- Conversation List -->
+                    <template x-for="conversation in filteredConversations" :key="conversation.userUUID">
+                        <button 
+                            type="button" 
+                            class="w-full p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-all duration-200 group relative no-focus-styles conversation-item"
+                            :class="{'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800': selectedConversation && selectedConversation.userUUID === conversation.userUUID}" 
+                            @click="selectConversation(conversation)">
+                            
+                            <div class="flex items-center space-x-3">
+                                <!-- Avatar with status -->
+                                <div class="relative flex-shrink-0">
+                                    <img :src="`${conversation.path}`" class="w-12 h-12 rounded-full object-cover ring-2 ring-white dark:ring-gray-700" />
+                                    <template x-if="conversation.active">
+                                        <div class="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 border-2 border-white dark:border-gray-900 rounded-full"></div>
+                                    </template>
+                                    <template x-if="!conversation.active">
+                                        <div class="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-gray-400 border-2 border-white dark:border-gray-900 rounded-full"></div>
+                                    </template>
+                                </div>
+
+                                <!-- User Info -->
+                                <div class="flex-1 min-w-0 text-left">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <h3 class="font-semibold text-gray-900 dark:text-gray-100 truncate text-sm" x-text="conversation.name"></h3>
+                                        <span class="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0" x-text="conversation.time"></span>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 truncate group-hover:text-gray-700 dark:group-hover:text-gray-300 transition-colors" x-text="conversation.preview"></p>
+                                </div>
+
+                                <!-- Unread indicator -->
+                                <template x-if="conversation.unread_count && conversation.unread_count > 0">
+                                    <div class="flex-shrink-0 w-5 h-5 bg-blue-500 text-white text-xs rounded-full flex items-center justify-center font-medium" x-text="conversation.unread_count"></div>
+                                </template>
+
+                                <!-- AI Mode Indicator -->
+                                <template x-if="conversation.is_ai_mode_active">
+                                    <div class="flex-shrink-0 w-6 h-6 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center" title="AI Mode Active">
+                                        <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                        </svg>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <!-- Selection Indicator -->
+                            <div x-show="selectedConversation && selectedConversation.userUUID === conversation.userUUID" class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-blue-500 rounded-r-full"></div>
+                        </button>
+                    </template>
+                </div>
+            </div>
+        </div>
+        <div class="bg-black/60 z-[5] w-full h-full absolute rounded-md hidden" :class="isShowChatMenu && '!block xl:!hidden'" @click="isShowChatMenu = !isShowChatMenu"></div>
+        <div class="panel p-0 flex-1">
+            <template x-if="!isShowUserChat">
+                <div class="flex items-center justify-center h-full relative p-4">
+                    <button type="button" class="xl:hidden absolute top-4 ltr:left-4 rtl:right-4 hover:text-primary transition-colors duration-200" @click="isShowChatMenu = !isShowChatMenu">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6">
+                            <path d="M20 7L4 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                            <path opacity="0.5" d="M20 12L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                            <path d="M20 17L4 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        </svg>
+                    </button>
+
+                    <div class="text-center space-y-8 max-w-md mx-auto">
+                        <!-- Modern Chat Illustration -->
+                        <div class="relative">
+                            <div class="w-24 h-24 mx-auto bg-gradient-to-br from-blue-500 to-purple-600 rounded-3xl flex items-center justify-center shadow-lg transform rotate-3">
+                                <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                                </svg>
+                            </div>
+                            <div class="absolute -top-2 -right-2 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center animate-pulse">
+                                <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                            <div class="absolute -bottom-2 -left-2 w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center animate-bounce">
+                                <span class="text-sm">💬</span>
+                            </div>
+                        </div>
+
+                        <!-- Welcome Content -->
+                        <div class="space-y-4">
+                            <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+                                Welcome to Support Chat
+                            </h2>
+                            <p class="text-gray-600 dark:text-gray-400 leading-relaxed">
+                                Start a conversation with our AI-powered support team or connect with a live agent. We're here to help you with any questions or issues.
+                            </p>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="space-y-3">
+                            <button @click="createNewChat" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-blue-600 hover:to-purple-700 transform hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center space-x-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                                </svg>
+                                <span>Start New Chat</span>
+                            </button>
+                            
+                            <div class="text-center">
+                                <p class="text-sm text-gray-500 dark:text-gray-400">
+                                    Or select an existing conversation from the sidebar
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Feature Highlights -->
+                        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                            <div class="text-center">
+                                <div class="w-8 h-8 mx-auto mb-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                    </svg>
+                                </div>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Instant Response</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-8 h-8 mx-auto mb-2 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                                    </svg>
+                                </div>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">AI Powered</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-8 h-8 mx-auto mb-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </div>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">24/7 Available</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+            <template x-if="isShowUserChat && selectedConversation">
+                <div class="relative h-full">
+                    <!-- Chat Header -->
+                    <div class="bg-white dark:bg-[#0e1726] border-b border-gray-200 dark:border-gray-700 p-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <!-- Mobile Menu Button -->
+                                <button type="button" class="xl:hidden p-2 -ml-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200" @click="isShowChatMenu = !isShowChatMenu">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
+                                        <path d="M20 7L4 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                        <path opacity="0.5" d="M20 12L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                        <path d="M20 17L4 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                    </svg>
+                                </button>
+
+                                <!-- User Avatar and Info -->
+                                <div class="flex items-center space-x-3">
+                                    <div class="relative">
+                                        <img :src="`${selectedConversation.path}`" class="w-12 h-12 rounded-full object-cover ring-2 ring-white dark:ring-gray-700 shadow-sm" />
+                                        <div class="absolute -bottom-0.5 -right-0.5">
+                                            <div class="w-4 h-4 rounded-full border-2 border-white dark:border-gray-700" 
+                                                 :class="selectedConversation.active ? 'bg-green-500' : 'bg-gray-400'"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold text-gray-900 dark:text-gray-100" x-text="selectedConversation.name"></h3>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400" 
+                                           x-text="selectedConversation.active ? 'Active now' : 'Last seen at ' + selectedConversation.time"></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Header Actions -->
+                            <div class="flex items-center space-x-2">
+                                <!-- Call Button -->
+                                <button type="button" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200" title="Audio call">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
+                                        <path d="M13.5 2C13.5 2 15.8335 2.21213 18.8033 5.18198C21.7731 8.15183 21.9853 10.4853 21.9853 10.4853" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                        <path d="M14.207 5.53564C14.207 5.53564 15.197 5.81849 16.6819 7.30341C18.1668 8.78834 18.4497 9.77829 18.4497 9.77829" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                        <path opacity="0.5" d="M15.1007 15.0272L14.5569 14.5107L15.1007 15.0272ZM15.5562 14.5477L16.1 15.0642H16.1L15.5562 14.5477ZM17.9728 14.2123L17.5987 14.8623H17.5987L17.9728 14.2123ZM19.8833 15.312L19.5092 15.962L19.8833 15.312ZM20.4217 18.7584L20.9655 19.2749L20.4217 18.7584ZM19.0011 20.254L18.4573 19.7375L19.0011 20.254ZM17.6763 20.9631L17.7499 21.7095L17.6763 20.9631ZM7.81536 16.4752L8.35915 15.9587L7.81536 16.4752ZM3.00289 6.96594L2.25397 7.00613L2.25397 7.00613L3.00289 6.96594ZM9.47752 8.50311L10.0213 9.01963H10.0213L9.47752 8.50311ZM9.63424 5.6931L10.2466 5.26012L9.63424 5.6931ZM8.37326 3.90961L7.76086 4.3426V4.3426L8.37326 3.90961ZM5.26145 3.60864L5.80524 4.12516L5.26145 3.60864ZM3.69185 5.26114L3.14806 4.74462L3.14806 4.74462L3.69185 5.26114ZM11.0631 13.0559L11.6069 12.5394L11.0631 13.0559Z" fill="currentColor" />
+                                    </svg>
+                                </button>
+
+                                <!-- Video Call Button -->
+                                <button type="button" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200" title="Video call">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
+                                        <path d="M2 11.5C2 8.21252 2 6.56878 2.90796 5.46243C3.07418 5.25989 3.25989 5.07418 3.46243 4.90796C4.56878 4 6.21252 4 9.5 4C12.7875 4 14.4312 4 15.5376 4.90796C15.7401 5.07418 15.9258 5.25989 16.092 5.46243C17 6.56878 17 8.21252 17 11.5V12.5C17 15.7875 17 17.4312 16.092 18.5376C15.9258 18.7401 15.7401 18.9258 15.5376 19.092C14.4312 20 12.7875 20 9.5 20C6.21252 20 4.56878 20 3.46243 19.092C3.25989 18.9258 3.07418 18.7401 2.90796 18.5376C2 17.4312 2 15.7875 2 12.5V11.5Z" stroke="currentColor" stroke-width="1.5" />
+                                        <path opacity="0.5" d="M17 9.50019L17.6584 9.17101C19.6042 8.19807 20.5772 7.7116 21.2886 8.15127C22 8.59094 22 9.67872 22 11.8543V12.1461C22 14.3217 22 15.4094 21.2886 15.8491C20.5772 16.2888 19.6042 15.8023 17.6584 14.8294L17 14.5002V9.50019Z" stroke="currentColor" stroke-width="1.5" />
+                                    </svg>
+                                </button>
+
+                                <!-- Admin Menu -->
+                                {% if request.user|has_group:'admin' %}
+                                <div x-data="dropdown" @click.outside="open = false" class="dropdown">
+                                    <button type="button" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200" @click="toggle" title="More options">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-gray-600 dark:text-gray-400">
+                                            <circle cx="5" cy="12" r="2" stroke="currentColor" stroke-width="1.5" />
+                                            <circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.5" />
+                                            <circle cx="19" cy="12" r="2" stroke="currentColor" stroke-width="1.5" />
+                                        </svg>
+                                    </button>
+                                    <ul x-cloak x-show="open" x-transition x-transition.duration.300ms class="ltr:right-0 rtl:left-0 whitespace-nowrap">
+                                        <li>
+                                            <button @click="switchChatMode(); toggle()" class="w-full text-left flex items-center px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-800">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 ltr:mr-2 rtl:ml-2 shrink-0">
+                                                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5" />
+                                                    <path opacity="0.5" d="M13.7654 2.15224C13.3978 2 12.9319 2 12 2C11.0681 2 10.6022 2 10.2346 2.15224C9.74457 2.35523 9.35522 2.74458 9.15223 3.23463C9.05957 3.45834 9.0233 3.7185 9.00911 4.09799C8.98826 4.65568 8.70226 5.17189 8.21894 5.45093C7.73564 5.72996 7.14559 5.71954 6.65219 5.45876C6.31645 5.2813 6.07301 5.18262 5.83294 5.15102C5.30704 5.08178 4.77518 5.22429 4.35436 5.5472C4.03874 5.78938 3.80577 6.1929 3.33983 6.99993C2.87389 7.80697 2.64092 8.21048 2.58899 8.60491C2.51976 9.1308 2.66227 9.66266 2.98518 10.0835C3.13256 10.2756 3.3397 10.437 3.66119 10.639C4.1338 10.936 4.43789 11.4419 4.43786 12C4.43783 12.5581 4.13375 13.0639 3.66118 13.3608C3.33965 13.5629 3.13248 13.7244 2.98508 13.9165C2.66217 14.3373 2.51966 14.8691 2.5889 15.395C2.64082 15.7894 2.87379 16.193 3.33973 17C3.80568 17.807 4.03865 18.2106 4.35426 18.4527C4.77508 18.7756 5.30694 18.9181 5.83284 18.8489C6.07289 18.8173 6.31632 18.7186 6.65204 18.5412C7.14547 18.2804 7.73556 18.27 8.2189 18.549C8.70224 18.8281 8.98826 19.3443 9.00911 19.9021C9.02331 20.2815 9.05957 20.5417 9.15223 20.7654C9.35522 21.2554 9.74457 21.6448 10.2346 21.8478C10.6022 22 11.0681 22 12 22C12.9319 22 13.3978 22 13.7654 21.8478C14.2554 21.6448 14.6448 21.2554 14.8477 20.7654C14.9404 20.5417 14.9767 20.2815 14.9909 19.902C15.0117 19.3443 15.2977 18.8281 15.781 18.549C16.2643 18.2699 16.8544 18.2804 17.3479 18.5412C17.6836 18.7186 17.927 18.8172 18.167 18.8488C18.6929 18.9181 19.2248 18.7756 19.6456 18.4527C19.9612 18.2105 20.1942 17.807 20.6601 16.9999C21.1261 16.1929 21.3591 15.7894 21.411 15.395C21.4802 14.8691 21.3377 14.3372 21.0148 13.9164C20.8674 13.7243 20.6602 13.5628 20.3387 13.3608C19.8662 13.0639 19.5621 12.558 19.5621 11.9999C19.5621 11.4418 19.8662 10.9361 20.3387 10.6392C20.6603 10.4371 20.8675 10.2757 21.0149 10.0835C21.3378 9.66273 21.4803 9.13087 21.4111 8.60497C21.3592 8.21055 21.1262 7.80703 20.6602 7C20.1943 6.19297 19.9613 5.78945 19.6457 5.54727C19.2249 5.22436 18.693 5.08185 18.1671 5.15109C17.9271 5.18269 17.6837 5.28136 17.3479 5.4588C16.8545 5.71959 16.2644 5.73002 15.7811 5.45096C15.2977 5.17191 15.0117 4.65566 14.9909 4.09794C14.9767 3.71848 14.9404 3.45833 14.8477 3.23463C14.6448 2.74458 14.2554 2.35523 13.7654 2.15224Z" stroke="currentColor" stroke-width="1.5" />
+                                                </svg>
+                                                <span x-text="selectedConversation.is_ai_mode_active ? 'Disable AI' : 'Enable AI'"></span>
+                                            </button>
+                                        </li>
+                                    </ul>
+                                </div>
+                                {% endif %}
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="h-px w-full border-b border-[#e0e6ed] dark:border-[#1b2e4b]"></div>
+                    <div class="relative h-full sm:h-[calc(100vh_-_300px)] overflow-y-auto overscroll-contain"
+                         @wheel.stop
+                         @touchmove.stop="$event.preventDefault(); if ($event.target.scrollHeight > $event.target.clientHeight) { $event.target.scrollTop += ($event.touches[0].clientY - ($event.target._lastTouchY || $event.touches[0].clientY)) * -1; $event.target._lastTouchY = $event.touches[0].clientY; }"
+                         @touchstart="$event.target._lastTouchY = $event.touches[0].clientY"
+                         style="scroll-behavior: smooth; -webkit-overflow-scrolling: touch;">
+                        <div class="space-y-4 p-4 chat-conversation-box pb-[120px] sm:pb-[80px] sm:min-h-[300px] min-h-[400px]">
+                            <!-- Date Header -->
+                            <div class="flex justify-center my-6">
+                                <span class="bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs px-4 py-2 rounded-full shadow-sm" x-text="'Today, ' + selectedConversation.time"></span>
+                            </div>
+
+                            <!-- Messages -->
+                            <template x-for="(message, index) in selectedConversation.messages" :key="index">
+                                <div class="flex mb-6 group transition-all duration-300 ease-in-out" 
+                                     :class="{'justify-end' : selectedConversation.userUUID === message.fromUserUUID}"
+                                     x-intersect="$el.style.opacity = '1'; $el.style.transform = 'translateY(0)'"
+                                     style="opacity: 0; transform: translateY(20px);">
+                                    
+                                    <!-- Avatar -->
+                                    <div class="flex-shrink-0 mx-3" :class="{'order-2' : selectedConversation.userUUID === message.fromUserUUID}">
+                                        <template x-if="selectedConversation.userUUID === message.fromUserUUID">
+                                            <img :src="`${loggedInUser.path}`" class="w-10 h-10 rounded-full object-cover ring-2 ring-blue-200 dark:ring-blue-800/50 shadow-lg transition-transform duration-200 group-hover:scale-105" />
+                                        </template>
+                                        <template x-if="selectedConversation.userUUID !== message.fromUserUUID">
+                                            <img :src="`${selectedConversation.path}`" class="w-10 h-10 rounded-full object-cover ring-2 ring-gray-200 dark:ring-gray-700 shadow-lg transition-transform duration-200 group-hover:scale-105" />
+                                        </template>
+                                    </div>
+
+                                    <!-- Message Content -->
+                                    <div class="flex flex-col max-w-[75%] space-y-2">
+                                        <!-- Message Bubble -->
+                                        <div class="relative group/message">
+                                            <div class="px-4 py-3 rounded-2xl shadow-sm transition-all duration-300 ease-in-out group-hover:shadow-lg transform group-hover:scale-[1.02] relative backdrop-blur-sm"
+                                                 :class="message.fromUserUUID == selectedConversation.userUUID ? 
+                                                     'bg-gradient-to-br from-blue-500 via-blue-600 to-purple-600 text-white ml-4 rounded-br-md shadow-blue-200 dark:shadow-blue-900/30' : 
+                                                     'bg-gradient-to-br from-gray-50 to-white dark:from-gray-800 dark:to-gray-750 text-gray-900 dark:text-gray-100 mr-4 rounded-bl-md border border-gray-200/50 dark:border-gray-700/50 shadow-gray-100 dark:shadow-gray-900/30'">
+                                                
+                                                <!-- Message Text -->
+                                                <p class="text-sm leading-relaxed whitespace-pre-wrap font-medium" 
+                                                   :class="message.fromUserUUID == selectedConversation.userUUID ? 'text-white' : 'text-gray-800 dark:text-gray-200'"
+                                                   x-text="message.text"></p>
+                                                
+                                                <!-- Message Tail -->
+                                                <div class="absolute top-4 w-3 h-3 transform rotate-45 transition-all duration-300" 
+                                                     :class="message.fromUserUUID == selectedConversation.userUUID ? 
+                                                         'bg-gradient-to-br from-blue-500 to-purple-600 -right-1.5 shadow-sm' : 
+                                                         'bg-gradient-to-br from-gray-50 to-white dark:from-gray-800 dark:to-gray-750 border-r border-b border-gray-200/50 dark:border-gray-700/50 -left-1.5'">
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Message Actions (hidden by default, shown on hover) -->
+                                            <div class="absolute top-1/2 -translate-y-1/2 opacity-0 group-hover/message:opacity-100 transition-opacity duration-200"
+                                                 :class="message.fromUserUUID == selectedConversation.userUUID ? '-left-10' : '-right-10'">
+                                                <div class="flex space-x-1">
+                                                    <button class="w-8 h-8 rounded-full bg-white dark:bg-gray-700 shadow-lg flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+                                                            title="React">
+                                                        <svg class="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                                        </svg>
+                                                    </button>
+                                                    <button class="w-8 h-8 rounded-full bg-white dark:bg-gray-700 shadow-lg flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+                                                            title="Reply">
+                                                        <svg class="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Message Timestamp & Status -->
+                                        <div class="px-3" :class="{'text-right' : selectedConversation.userUUID === message.fromUserUUID}">
+                                            <div class="flex items-center space-x-2" :class="{'justify-end' : selectedConversation.userUUID === message.fromUserUUID}">
+                                                <span class="text-xs text-gray-500 dark:text-gray-400" x-text="message.time ? message.time : '5h ago'"></span>
+                                                
+                                                <!-- Message Status Indicators (only for sent messages) -->
+                                                <template x-if="selectedConversation.userUUID === message.fromUserUUID">
+                                                    <div class="flex items-center">
+                                                        <!-- Sent Status -->
+                                                        <template x-if="!message.status || message.status === 'sent'">
+                                                            <svg class="w-3 h-3 text-gray-400" fill="currentColor" viewBox="0 0 20 20" title="Sent">
+                                                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                                            </svg>
+                                                        </template>
+                                                        
+                                                        <!-- Delivered Status -->
+                                                        <template x-if="message.status === 'delivered'">
+                                                            <div class="flex">
+                                                                <svg class="w-3 h-3 text-gray-400 -mr-1" fill="currentColor" viewBox="0 0 20 20" title="Delivered">
+                                                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                                                </svg>
+                                                                <svg class="w-3 h-3 text-gray-400" fill="currentColor" viewBox="0 0 20 20" title="Delivered">
+                                                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                                                </svg>
+                                                            </div>
+                                                        </template>
+                                                        
+                                                        <!-- Read Status -->
+                                                        <template x-if="message.status === 'read'">
+                                                            <div class="flex">
+                                                                <svg class="w-3 h-3 text-blue-500 -mr-1" fill="currentColor" viewBox="0 0 20 20" title="Read">
+                                                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                                                </svg>
+                                                                <svg class="w-3 h-3 text-blue-500" fill="currentColor" viewBox="0 0 20 20" title="Read">
+                                                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                                                </svg>
+                                                            </div>
+                                                        </template>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Typing Indicator -->
+                            <div x-show="isTyping" class="flex mb-4 items-end space-x-3" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100">
+                                <img :src="`${selectedConversation.path}`" class="w-8 h-8 rounded-full object-cover" />
+                                <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl rounded-bl-md p-3 shadow-sm">
+                                    <div class="flex space-x-1">
+                                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Loading Indicator -->
+                            <div x-show="isLoading" class="flex justify-center py-4" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+                                <div class="flex space-x-2">
+                                    <div class="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></div>
+                                    <div class="w-3 h-3 bg-purple-500 rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+                                    <div class="w-3 h-3 bg-pink-500 rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 bg-white dark:bg-[#0e1726] border-t border-gray-200 dark:border-gray-700 p-4">
+                        <div class="flex items-end space-x-3">
+                            <!-- Attachment Button -->
+                            <button type="button" class="flex-shrink-0 w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 flex items-center justify-center transition-colors duration-200" title="Attach file">
+                                <svg class="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+                                </svg>
+                            </button>
+
+                            <!-- Message Input Container -->
+                            <div class="flex-1 relative">
+                                <div class="relative bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 focus-within:border-blue-500 dark:focus-within:border-blue-400 transition-colors duration-200">
+                                    <!-- Textarea -->
+                                    <textarea 
+                                        x-ref="messageInput"
+                                        x-model="textMessage" 
+                                        @keydown.enter.prevent="handleEnterKey($event)"
+                                        @input="autoResize()"
+                                        @focus="inputFocused = true"
+                                        @blur="inputFocused = false"
+                                        placeholder="Type your message..." 
+                                        rows="1"
+                                        class="w-full px-4 py-3 pr-24 bg-transparent border-none outline-none resize-none text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 text-sm leading-relaxed no-focus-styles"
+                                        style="max-height: 120px; min-height: 44px;">
+                                    </textarea>
+
+                                    <!-- Input Actions -->
+                                    <div class="absolute right-2 bottom-2 flex items-center space-x-1">
+                                        <!-- Emoji Button -->
+                                        <div x-data="{ showEmojiPicker: false }" class="relative">
+                                            <button type="button" @click="showEmojiPicker = !showEmojiPicker" class="w-8 h-8 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 flex items-center justify-center transition-colors duration-200 no-focus-styles" title="Add emoji">
+                                                <svg class="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                                </svg>
+                                            </button>
+                                            
+                                            <!-- Emoji Picker Dropdown -->
+                                            <div x-show="showEmojiPicker" 
+                                                 x-transition:enter="transition ease-out duration-200" 
+                                                 x-transition:enter-start="opacity-0 scale-95 translate-y-2" 
+                                                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                                 x-transition:leave="transition ease-in duration-150"
+                                                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                                 x-transition:leave-end="opacity-0 scale-95 translate-y-2"
+                                                 @click.away="showEmojiPicker = false"
+                                                 class="absolute bottom-full right-0 mb-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg p-3 w-64 z-50">
+                                                
+                                                <div class="grid grid-cols-8 gap-1 max-h-32 overflow-y-auto">
+                                                    <!-- Frequently Used Emojis -->
+                                                    <template x-for="emoji in ['😀', '😂', '❤️', '👍', '👎', '😢', '😮', '😡', '🎉', '🔥', '💯', '👏', '🙏', '💪', '✨', '⭐', '🚀', '💡', '🎯', '✅', '❌', '⚡', '🌟', '💝', '🎈', '🏆', '📝', '📱', '💻', '🔧', '🛠️', '🎨']">
+                                                        <button @click="addEmoji(emoji); showEmojiPicker = false" 
+                                                                class="w-6 h-6 text-lg hover:bg-gray-100 dark:hover:bg-gray-700 rounded flex items-center justify-center transition-colors no-focus-styles"
+                                                                x-text="emoji">
+                                                        </button>
+                                                    </template>
+                                                </div>
+                                                
+                                                <!-- Or use browser emoji picker -->
+                                                <div class="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700">
+                                                    <button @click="openBrowserEmojiPicker(); showEmojiPicker = false" 
+                                                            class="w-full text-xs text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 py-1 no-focus-styles">
+                                                        More emojis...
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Send Button -->
+                                        <button 
+                                            type="button" 
+                                            @click="sendMessage()"
+                                            :disabled="!textMessage.trim()"
+                                            :class="textMessage.trim() ? 
+                                                'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg hover:shadow-xl transform hover:scale-105' : 
+                                                'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed'"
+                                            class="w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Character Count (optional) -->
+                                <div x-show="textMessage.length > 200" class="absolute -top-6 right-2 text-xs text-gray-500">
+                                    <span x-text="textMessage.length"></span>/500
+                                </div>
+                            </div>
+
+                            <!-- Voice Message Button -->
+                            <button type="button" class="flex-shrink-0 w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 flex items-center justify-center transition-colors duration-200" title="Voice message">
+                                <svg class="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Quick Actions (when no text) -->
+                        <div x-show="!textMessage.trim()" x-transition class="flex items-center justify-center space-x-2 mt-3">
+                            <button class="px-3 py-1 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors" @click="textMessage = 'Hello! I need help with '">
+                                👋 Say Hi
+                            </button>
+                            <button class="px-3 py-1 text-xs bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-full hover:bg-purple-200 dark:hover:bg-purple-900/50 transition-colors" @click="textMessage = 'I have a question about '">
+                                ❓ Ask Question
+                            </button>
+                            <button class="px-3 py-1 text-xs bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors" @click="textMessage = 'I need technical support for '">
+                                🔧 Get Support
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+</div>
+<script>
+   document.addEventListener("alpine:init", () => {
+        Alpine.data("chat", () => ({
+            // UI State
+            isShowUserChat: false,
+            isShowChatMenu: false,
+            isLoading: false,
+            isTyping: false,
+            inputFocused: false,
+            isSupportWindowOpen: true,
+            
+            // User Data
+            loggedInUser: {
+                id: `{{request.user.uuid}}`,
+                name: `{{request.user.full_name}}`,
+                path: `{{request.user.profile_picture.url}}`,
+            },
+            
+            // Chat Data
+            conversationsList: [],
+            searchTerm: '',
+            textMessage: '',
+            selectedConversation: null,
+
+            init() {
+                console.log('Chat component initializing...');
+                this.loadConversations();
+                
+                // Auto-resize textarea on init
+                this.$nextTick(() => {
+                    if (this.$refs.messageInput) {
+                        this.autoResize();
+                    }
+                });
+                
+                console.log('Initial conversationsList:', this.conversationsList);
+                console.log('Initial searchTerm:', this.searchTerm);
+                
+                // Debug function to check state after a short delay
+                setTimeout(() => {
+                    console.log('=== DEBUG: Post-load state ===');
+                    console.log('conversationsList:', this.conversationsList);
+                    console.log('filteredConversations:', this.filteredConversations);
+                    console.log('searchTerm:', this.searchTerm);
+                    console.log('isLoading:', this.isLoading);
+                }, 2000);
+            },
+
+            autoResize() {
+                const textarea = this.$refs.messageInput;
+                if (textarea) {
+                    textarea.style.height = 'auto';
+                    textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+                }
+            },
+
+            handleEnterKey(event) {
+                if (!event.shiftKey) {
+                    this.sendMessage();
+                } else {
+                    // Allow line break with Shift+Enter
+                    return true;
+                }
+            },
+
+            showTypingIndicator() {
+                this.isTyping = true;
+                setTimeout(() => {
+                    this.isTyping = false;
+                }, 2000);
+            },
+
+            async loadConversations() {
+                if (!this.isSupportWindowOpen) {
+                    return;
+                }
+
+                this.isLoading = true;
+                console.log('Loading conversations...');
+                
+                try {
+                    let response = await fetch("{% url 'gendmv:get_messages' %}");
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    let data = await response.json();
+                    console.log('API Response:', data);
+                    
+                    if (data.user_updated_chat_history) {
+                        // Parse the JSON string to get actual array
+                        const parsedHistory = JSON.parse(data.user_updated_chat_history);
+                        console.log('Parsed chat history:', parsedHistory);
+                        
+                        this.conversationsList = parsedHistory;
+                        console.log('Updated conversationsList:', this.conversationsList);
+
+                        // Auto-select the most recent conversation if available
+                        if (this.conversationsList.length > 0) {
+                            const mostRecentConversation = this.conversationsList[0]; // Already sorted by updated_date
+                            this.selectConversation(mostRecentConversation);
+                        }
+                    } else {
+                        console.log("No user_updated_chat_history in response");
+                        this.conversationsList = [];
+                    }
+                } catch (error) {
+                    console.error("Failed to load conversations:", error);
+                    
+                    // Add test data for debugging
+                    console.log("Adding test conversation for debugging...");
+                    this.conversationsList = [
+                        {
+                            userUUID: 'test-support-1',
+                            chatUUID: 'test-chat-1',
+                            name: 'Support Agent',
+                            path: '{% static "assets/images/user-profile.jpeg" %}',
+                            active: true,
+                            time: '2m ago',
+                            preview: 'Hello! How can I help you today?',
+                            is_ai_mode_active: true,
+                            messages: [
+                                {
+                                    fromUserUUID: 'test-support-1',
+                                    toUserUUID: '{{request.user.uuid}}',
+                                    text: 'Hello! How can I help you today?',
+                                    time: '2m ago'
+                                }
+                            ]
+                        }
+                    ];
+                    
+                    window.dispatchEvent(new CustomEvent('show-notification', {
+                        detail: { type: 'error', message: 'Failed to load conversations. Using test data.' }
+                    }));
+                } finally {
+                    this.isLoading = false;
+                }
+            },
+
+            get filteredConversations() {
+                setTimeout(() => {
+                    const element = document.querySelector('.chat-users');
+                    if (element) {
+                        element.scrollTop = 0;
+                        element.behavior = "smooth";
+                    }
+                });
+                // If no search term, return all conversations
+                if (!this.searchTerm || this.searchTerm.trim() === '') {
+                    console.log('Returning all conversations:', this.conversationsList);
+                    return this.conversationsList;
+                }
+                // Filter by search term
+                const filtered = this.conversationsList.filter((conversation) => {
+                    return conversation.name.toLowerCase().includes(this.searchTerm.toLowerCase())
+                });
+                console.log('Filtered conversations:', filtered);
+                return filtered;
+            },
+
+            selectConversation(conversation) {
+                this.selectedConversation = conversation;
+                this.isShowUserChat = true;
+                this.scrollToBottom;
+                this.isShowChatMenu = false;
+                console.log('Selected conversation:', conversation);
+            },
+
+            sendMessage() {
+                if (this.textMessage.trim()) {
+                    // Show typing indicator briefly
+                    this.showTypingIndicator();
+                    
+                    const raw_post_data = {
+                        sender_input_text: this.textMessage,
+                    };
+
+                    const conversation = this.conversationsList.find((d) => d.userUUID === this.selectedConversation.userUUID);
+                    conversation.messages.push({
+                        fromUserUUID: this.selectedConversation.userUUID,
+                        toUserUUID: this.loggedInUser.id,
+                        text: this.textMessage,
+                        time: 'Just now',
+                    });
+                    
+                    const messageToSend = this.textMessage;
+                    this.textMessage = '';
+                    this.autoResize();
+                    this.scrollToBottom;
+
+                    fetch(`/chats/${this.selectedConversation.chatUUID}/send/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': "{{ csrf_token }}",
+                        },
+                        body: JSON.stringify(raw_post_data),
+                    })
+                    .then(response => {
+                        if (response.status === 200) {
+                            return response.json();
+                        } else if (response.status === 402) {
+                            return response.json().then(data => {
+                                // Show error notification
+                                window.dispatchEvent(new CustomEvent('show-notification', {
+                                    detail: { type: 'error', message: data.error.message }
+                                }));
+                                throw new Error(data.error);
+                            });
+                        } else {
+                            window.dispatchEvent(new CustomEvent('show-notification', {
+                                detail: { type: 'error', message: 'An error occurred while sending message' }
+                            }));
+                            throw new Error('An error occurred');
+                        }
+                    })
+                    .then(data => {
+                        const updatedConversationsList = JSON.parse(data.user_updated_chat_history);
+                        this.conversationsList = updatedConversationsList;
+
+                        const latestConversation = updatedConversationsList.reduce((prevConversation, currentConversation) => {
+                            const prevTimestamp = new Date(prevConversation.time);
+                            const currentTimestamp = new Date(currentConversation.time);
+                            return currentTimestamp > prevTimestamp ? currentConversation : prevConversation;
+                        });
+                        this.selectConversation(latestConversation);
+                        
+                        // Show success notification
+                        window.dispatchEvent(new CustomEvent('show-notification', {
+                            detail: { type: 'success', message: 'Message sent successfully' }
+                        }));
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        // Restore message on error
+                        this.textMessage = messageToSend;
+                    });
+                }
+            },
+
+            get scrollToBottom() {
+                if (this.isShowUserChat) {
+                    this.$nextTick(() => {
+                        const element = document.querySelector('.chat-conversation-box');
+                        if (element) {
+                            element.scrollTo({
+                                top: element.scrollHeight,
+                                behavior: "smooth"
+                            });
+                        }
+                    });
+                }
+            },
+
+            createNewChat() {
+                // Show loading state
+                this.isLoading = true;
+                
+                fetch("{% url 'gendmv:create_chat' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': "{{ csrf_token }}",
+                    },
+                    body: JSON.stringify(),
+                })
+                .then(response => {
+                    if (response.status === 200) {
+                        return response.json();
+                    } else if (response.status === 402) {
+                        return response.json().then(data => {
+                            throw new Error(data.error);
+                        });
+                    } else {
+                        throw new Error('Failed to create new chat');
+                    }
+                })
+                .then(data => {
+                    const updatedConversationsList = JSON.parse(data.user_updated_chat_history);
+                    this.conversationsList = updatedConversationsList;
+
+                    const latestConversation = updatedConversationsList.reduce((prevConversation, currentConversation) => {
+                        const prevTimestamp = new Date(prevConversation.time);
+                        const currentTimestamp = new Date(currentConversation.time);
+                        return currentTimestamp > prevTimestamp ? currentConversation : prevConversation;
+                    });
+                    this.selectConversation(latestConversation);
+                    
+                    // Show success notification
+                    window.dispatchEvent(new CustomEvent('show-notification', {
+                        detail: { type: 'success', message: 'New chat created successfully!' }
+                    }));
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    window.dispatchEvent(new CustomEvent('show-notification', {
+                        detail: { type: 'error', message: error.message || 'Failed to create new chat' }
+                    }));
+                })
+                .finally(() => {
+                    this.isLoading = false;
+                });
+            },
+
+            switchChatMode(action) {
+                fetch(`/chats/${this.selectedConversation.chatUUID}/switch-mode/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': "{{ csrf_token }}",
+                    },
+                    body: JSON.stringify({ support_user: this.selectedConversation}),
+                })
+                .then(response => {
+                    if (response.status === 200) {
+                        return response.json();
+                    } else if (response.status === 402) {
+                        return response.json().then(data => {
+                            throw new Error(data.error);
+                        });
+                    } else {
+                        throw new Error('Failed to switch chat mode');
+                    }
+                })
+                .then(data => {
+                    const updatedConversationsList = JSON.parse(data.user_updated_chat_history);
+                    this.conversationsList = updatedConversationsList;
+
+                    const latestConversation = updatedConversationsList.reduce((prevConversation, currentConversation) => {
+                        const prevTimestamp = new Date(prevConversation.time);
+                        const currentTimestamp = new Date(currentConversation.time);
+                        return currentTimestamp > prevTimestamp ? currentConversation : prevConversation;
+                    });
+                    this.selectConversation(latestConversation);
+                    
+                    // Show success notification
+                    const mode = this.selectedConversation.is_ai_mode_active ? 'AI mode enabled' : 'AI mode disabled';
+                    window.dispatchEvent(new CustomEvent('show-notification', {
+                        detail: { type: 'success', message: mode }
+                    }));
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    window.dispatchEvent(new CustomEvent('show-notification', {
+                        detail: { type: 'error', message: error.message || 'Failed to switch chat mode' }
+                    }));
+                });
+            },
+
+            // Helper functions
+            copyMessage(text) {
+                navigator.clipboard.writeText(text).then(() => {
+                    window.dispatchEvent(new CustomEvent('show-notification', {
+                        detail: { type: 'success', message: 'Message copied to clipboard' }
+                    }));
+                }).catch(() => {
+                    window.dispatchEvent(new CustomEvent('show-notification', {
+                        detail: { type: 'error', message: 'Failed to copy message' }
+                    }));
+                });
+            },
+
+            replyToMessage(message) {
+                this.textMessage = `@${message.fromUserUUID === this.selectedConversation.userUUID ? 'me' : this.selectedConversation.name}: "${message.text}"\n\n`;
+                this.$nextTick(() => {
+                    if (this.$refs.messageInput) {
+                        this.$refs.messageInput.focus();
+                        this.autoResize();
+                    }
+                });
+            },
+
+            // Emoji functions
+            addEmoji(emoji) {
+                const cursorPosition = this.$refs.messageInput.selectionStart || this.textMessage.length;
+                const beforeCursor = this.textMessage.substring(0, cursorPosition);
+                const afterCursor = this.textMessage.substring(cursorPosition);
+                
+                this.textMessage = beforeCursor + emoji + afterCursor;
+                
+                // Set cursor position after emoji
+                this.$nextTick(() => {
+                    if (this.$refs.messageInput) {
+                        this.$refs.messageInput.focus();
+                        this.$refs.messageInput.setSelectionRange(cursorPosition + emoji.length, cursorPosition + emoji.length);
+                        this.autoResize();
+                    }
+                });
+            },
+
+            openBrowserEmojiPicker() {
+                // Try to trigger browser's native emoji picker if available
+                if (this.$refs.messageInput) {
+                    this.$refs.messageInput.focus();
+                    
+                    // For Windows: Windows key + . or ;
+                    // For macOS: Control + Command + Space
+                    // Show hint to user
+                    window.dispatchEvent(new CustomEvent('show-notification', {
+                        detail: { 
+                            type: 'info', 
+                            message: 'Use keyboard shortcut: Win+. (Windows) or Ctrl+Cmd+Space (Mac) for emoji picker' 
+                        }
+                    }));
+                }
+            },
+
+            formatTime(timestamp) {
+                if (!timestamp) return '5h ago';
+                const date = new Date(timestamp);
+                const now = new Date();
+                const diff = now - date;
+                
+                if (diff < 60000) return 'Just now';
+                if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+                if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+                return date.toLocaleDateString();
+            },
+        }));
+    });
+</script>
+{% else %}
+<div class="px-6 py-8 text-center font-semibold before:container before:absolute before:left-1/2 before:-translate-x-1/2 before:rounded-full before:bg-[linear-gradient(180deg,#4361EE_0%,rgba(67,97,238,0)_50.73%)] before:aspect-square before:opacity-10 md:py-10">
+
+        <img :src="$store.app.theme === 'dark' || $store.app.isDarkMode ? `{% static 'assets/images/error/maintenence-dark.svg' %}` : `{% static 'assets/images/error/maintenence-light.svg' %}`" alt="maintenence" class="mx-auto -mt-10 w-full max-w-xs object-cover md:-mt-20 md:max-w-lg" />
+        <div class="-mt-8 font-semibold dark:text-white">
+            <h2 class="mb-5 text-3xl font-bold text-primary md:text-5xl">Login Required</h2>
+            <p class="text-base">              
+                Please log in to your account to access live support and start a direct chat with your virtual assistants.
+            </p>
+        </div>
+        <a href="{% url 'gendmv:auth_signin' %}" class="btn btn-gradient mx-auto !mt-7 w-max border-0 uppercase shadow-none">Sign In</a>
+
+</div>
+{% endif%}
+
+<style>
+.no-focus-styles:focus {
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    --tw-ring-shadow: none !important;
+    --tw-ring-offset-shadow: none !important;
+}
+
+/* Enhanced message animations */
+@keyframes messageSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.chat-conversation-box .group {
+    animation: messageSlideIn 0.3s ease-out;
+}
+
+/* Improved scrollbar for chat */
+.perfect-scrollbar::-webkit-scrollbar {
+    width: 4px;
+}
+
+.perfect-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.perfect-scrollbar::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, #cbd5e1, #94a3b8);
+    border-radius: 2px;
+}
+
+.perfect-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(to bottom, #94a3b8, #64748b);
+}
+
+/* Gradient background for dark mode */
+.dark .bg-gradient-to-br.from-gray-50.to-white {
+    background: linear-gradient(to bottom right, #374151, #1f2937) !important;
+}
+
+/* Improved status indicator positioning */
+.message-status {
+    transition: all 0.2s ease-in-out;
+}
+
+/* Hover effects for conversation items */
+.conversation-item:hover {
+    transform: translateX(2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.dark .conversation-item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+</style>
+
+{% endblock %}

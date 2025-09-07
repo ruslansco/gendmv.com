@@ -1,0 +1,147 @@
+{% extends 'emails/base.html' %}
+{% load static %}
+
+{% block title %}Project Update - {{ project.title }} - GenDMV{% endblock %}
+
+{% block content %}
+<h1>Project Update: {{ project.title }}</h1>
+
+<p>Hi {{ user.first_name }},</p>
+
+<p>We have an important update regarding your project with GenDMV. Here are the latest details:</p>
+
+<div style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); padding: 25px; border-radius: 12px; margin: 25px 0; border-left: 5px solid #667eea;">
+    <h2 style="margin: 0 0 15px 0; color: #1e293b;">{{ project.title }}</h2>
+    <table style="width: 100%; border-collapse: collapse;">
+        <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 600; width: 140px;">Project ID:</td>
+            <td style="padding: 8px 0; color: #334155;">#{{ project.id }}</td>
+        </tr>
+        <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 600;">Status:</td>
+            <td style="padding: 8px 0;">
+                <span style="background-color: {% if project.status == 'completed' %}#10b981{% elif project.status == 'in_progress' %}#f59e0b{% elif project.status == 'pending' %}#6b7280{% else %}#3b82f6{% endif %}; color: white; padding: 4px 12px; border-radius: 20px; font-size: 14px; font-weight: 600;">
+                    {{ project.get_status_display|title }}
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 600;">Category:</td>
+            <td style="padding: 8px 0; color: #334155;">{{ project.category.title|default:"General" }}</td>
+        </tr>
+        <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 600;">Last Updated:</td>
+            <td style="padding: 8px 0; color: #334155;">{{ project.updated_at|date:"F j, Y g:i A" }}</td>
+        </tr>
+        {% if project.deadline %}
+        <tr>
+            <td style="padding: 8px 0; color: #64748b; font-weight: 600;">Deadline:</td>
+            <td style="padding: 8px 0; color: #334155;">{{ project.deadline|date:"F j, Y" }}</td>
+        </tr>
+        {% endif %}
+    </table>
+</div>
+
+{% if notification_type == 'status_change' %}
+<div class="alert alert-info">
+    <strong>Status Update:</strong> Your project status has been updated to <strong>{{ project.get_status_display }}</strong>.
+    {% if status_message %}
+    <br><br>{{ status_message }}
+    {% endif %}
+</div>
+{% elif notification_type == 'milestone_reached' %}
+<div class="alert alert-success">
+    <strong>🎉 Milestone Reached:</strong> {{ milestone_title|default:"Important milestone achieved" }}!
+    {% if milestone_description %}
+    <br><br>{{ milestone_description }}
+    {% endif %}
+</div>
+{% elif notification_type == 'deadline_reminder' %}
+<div class="alert alert-warning">
+    <strong>⏰ Deadline Reminder:</strong> Your project deadline is approaching on {{ project.deadline|date:"F j, Y" }}.
+    {% if reminder_message %}
+    <br><br>{{ reminder_message }}
+    {% endif %}
+</div>
+{% elif notification_type == 'completion' %}
+<div class="alert alert-success">
+    <strong>🎊 Project Completed:</strong> Congratulations! Your project has been successfully completed.
+    {% if completion_message %}
+    <br><br>{{ completion_message }}
+    {% endif %}
+</div>
+{% endif %}
+
+{% if project.description %}
+<h2>Project Description</h2>
+<div style="background-color: #f8fafc; padding: 20px; border-radius: 8px; border-left: 4px solid #667eea; margin: 20px 0;">
+    <p style="margin: 0; color: #475569; line-height: 1.6;">{{ project.description|truncatewords:50 }}</p>
+</div>
+{% endif %}
+
+{% if next_steps %}
+<h2>Next Steps</h2>
+<ul style="color: #475569; margin: 20px 0; padding-left: 20px;">
+    {% for step in next_steps %}
+    <li style="margin: 8px 0;">{{ step }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+{% if deliverables %}
+<h2>Recent Deliverables</h2>
+<div style="background-color: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0;">
+    {% for deliverable in deliverables %}
+    <div style="margin: 15px 0; padding: 15px; background-color: white; border-radius: 6px; border-left: 3px solid #667eea;">
+        <h3 style="margin: 0 0 8px 0; color: #1e293b; font-size: 16px;">{{ deliverable.title }}</h3>
+        <p style="margin: 0; color: #64748b; font-size: 14px;">{{ deliverable.description }}</p>
+        {% if deliverable.file_url %}
+        <a href="{{ deliverable.file_url }}" style="color: #667eea; text-decoration: none; font-weight: 600; font-size: 14px;">📎 Download File</a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="text-center" style="margin: 40px 0;">
+    <a href="{% url 'gendmv:project_detail' project.id %}" class="button">
+        View Full Project Details
+    </a>
+    {% if project.status != 'completed' %}
+    <a href="mailto:support@gendmv.com?subject=Project {{ project.id }} - {{ project.title }}" class="button button-secondary">
+        Contact Project Manager
+    </a>
+    {% endif %}
+</div>
+
+{% if project.status == 'completed' %}
+<div class="divider"></div>
+
+<h2>Thank You!</h2>
+
+<p>We hope you're satisfied with the results of your project. Your feedback is valuable to us and helps us improve our services.</p>
+
+<div class="text-center" style="margin: 30px 0;">
+    <a href="{% url 'gendmv:project_feedback' project.id %}" class="button">
+        📝 Leave Feedback
+    </a>
+    <a href="{% url 'gendmv:services' %}" class="button button-secondary">
+        Explore More Services
+    </a>
+</div>
+
+<div class="alert alert-info">
+    <strong>💡 Did you know?</strong> Satisfied clients receive exclusive discounts on future projects and priority booking for our services.
+</div>
+{% endif %}
+
+<p>If you have any questions or concerns about your project, please don't hesitate to reach out to our team.</p>
+
+<p style="margin-top: 30px;">
+    Best regards,<br>
+    <strong>{{ project_manager_name|default:"The GenDMV Team" }}</strong><br>
+    <em>Your project management team</em>
+</p>
+{% endblock %}
+
+{% block unsubscribe_url %}{% url 'gendmv:unsubscribe' %}?email={{ user.email }}{% endblock %}
