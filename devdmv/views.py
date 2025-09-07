@@ -782,6 +782,8 @@ def send_message(request, chat_uuid):
         sender=request.user,
         content=str(sender_input_text)  # Ensure sender_input_text is converted to string
     )
+    
+    support_user = None
     if chat.is_ai_mode_active:
         #generated_response = utils.generate_ai_response(request.user, chat, sender_input_text, token_limit)
         generated_response = "AI RESPONDED"
@@ -803,7 +805,7 @@ def send_message(request, chat_uuid):
 
      # Trigger caching task for the user and support user
     cache_chat_messages.delay(request.user.id)
-    if chat.is_ai_mode_active and support_user:
+    if support_user:
         cache_chat_messages.delay(support_user.id)
         
     # Retrieve updated current user's chats
@@ -972,6 +974,20 @@ def dashboard(request):
         
 def view_chats(request):
     return render(request, 'pages/chat.html')
+
+def view_all_chats(request):
+    """View for displaying all chats in a table format"""
+    if not request.user.is_authenticated:
+        return redirect('devdmv:auth_signin')
+    
+    # Get user's chat history using the existing utility function
+    from . import utils
+    chat_history = utils.get_user_chat_history(request.user)
+    
+    context = {
+        'user_all_chat_history': json.dumps(chat_history, cls=DjangoJSONEncoder),
+    }
+    return render(request, 'pages/all_chats.html', context)
 
 def display_chat(request):
     return render(request, 'pages/chat.html')

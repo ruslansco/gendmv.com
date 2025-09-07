@@ -47,6 +47,7 @@ urlpatterns = [
     
     # Chats
     path('chats/', login_required(views.view_chats), name='view_chats'),
+    path('chats/all/', login_required(views.view_all_chats), name='view_all_chats'),
     path('chats/<uuid:chat_uuid>/', login_required(views.display_chat), name='display_chat'),
     path('chats/<uuid:chat_uuid>/send/', login_required(views.send_message), name='send_message'),
     path('chats/<uuid:chat_uuid>/switch-mode/', login_required(views.switch_mode), name='switch_mode'),

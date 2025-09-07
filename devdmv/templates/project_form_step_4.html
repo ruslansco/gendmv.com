@@ -43,7 +43,7 @@
 	x-transition:enter-end="opacity-100 translate-y-0 scale-100">
 	
 	<!-- Enhanced Modern Header with Visual Progress -->
-	<div class="max-w-5xl mx-auto text-center mb-12">\
+	<div class="max-w-5xl mx-auto text-center mb-12">
 		<!-- Animated Header Content -->
 		<div class="mb-8">
 			<div class="relative">
@@ -135,12 +135,12 @@
 					</div>
 
 					<!-- Enhanced Mobile Categories List -->
-					<div class="p-3">
+					<div class="p-4">
 						<template x-for="category in searchCategoryResults" :key="category.slug">
 							<button
 								@click="clickSelectCategory(category); mobileMenuOpen = false"
 								type="button"
-								class="w-full text-left p-4 rounded-xl transition-all duration-200 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-700 hover:scale-[1.02] transform"
+								class="w-full text-left p-4 rounded-xl transition-all duration-200 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-700 hover:scale-[1.02] transform mb-3 last:mb-0"
 								:class="selectedCategory === category.slug 
 									? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 border border-indigo-300 dark:border-indigo-700' 
 									: 'text-gray-700 dark:text-gray-300'"
@@ -158,7 +158,6 @@
 			</div>
 
 			<div class="relative grid lg:grid-cols-4 min-h-[500px] sm:min-h-[700px]">
-				
 				<!-- Enhanced Left Sidebar - Categories (Desktop Only) -->
 				<div class="hidden lg:block lg:col-span-1 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 p-8 border-r border-gray-200 dark:border-gray-700 relative">
 					<!-- Panel Header with Icon -->
@@ -198,7 +197,7 @@
 					</div>
 
 					<!-- Enhanced Desktop Categories List -->
-					<div class="space-y-3 max-h-[500px] overflow-y-auto">
+					<div class="space-y-3 overflow-auto max-h-[600px] sm:max-h-[700px] px-2">
 						<template x-for="category in searchCategoryResults" :key="category.slug">
 							<button
 								@click="clickSelectCategory(category)"
@@ -393,8 +392,9 @@
 						</div>
 
 						<!-- Enhanced Templates Grid -->
-						<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
-							<template x-for="template in (recommendedTemplates.length > 0 ? recommendedTemplates : templateItems)" :key="template.uuid">
+						<div class="overflow-auto max-h-[600px] sm:max-h-[700px] border border-gray-200 dark:border-gray-700 rounded-xl p-4">
+							<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
+								<template x-for="template in (recommendedTemplates.length > 0 ? recommendedTemplates : templateItems)" :key="template.uuid">
 								<div class="group relative">
 									<!-- Enhanced Template Card -->
 									<div 
@@ -492,6 +492,7 @@
 									</div>
 								</div>
 							</template>
+							</div>
 						</div>
 
 						<!-- Enhanced No Templates Message -->

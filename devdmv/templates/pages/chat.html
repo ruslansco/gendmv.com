@@ -342,8 +342,12 @@
                     </div>
 
                     <div class="h-px w-full border-b border-[#e0e6ed] dark:border-[#1b2e4b]"></div>
-                    <div class="perfect-scrollbar relative h-full overflow-auto sm:h-[calc(100vh_-_300px)]">
-                        <div class="space-y-4 p-4 chat-conversation-box sm:pb-0 pb-[68px] sm:min-h-[300px] min-h-[400px]">
+                    <div id="chat-messages-container" class="relative h-full sm:h-[calc(100vh_-_300px)] overflow-y-auto overscroll-contain"
+                         @wheel.stop
+                         @touchmove.stop="$event.preventDefault(); if ($event.target.scrollHeight > $event.target.clientHeight) { $event.target.scrollTop += ($event.touches[0].clientY - ($event.target._lastTouchY || $event.touches[0].clientY)) * -1; $event.target._lastTouchY = $event.touches[0].clientY; }"
+                         @touchstart="$event.target._lastTouchY = $event.touches[0].clientY"
+                         style="scroll-behavior: smooth; -webkit-overflow-scrolling: touch;">
+                        <div class="space-y-4 p-4 chat-conversation-box pb-[120px] sm:pb-[80px] sm:min-h-[300px] min-h-[400px]">
                             <!-- Date Header -->
                             <div class="flex justify-center my-6">
                                 <span class="bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs px-4 py-2 rounded-full shadow-sm" x-text="'Today, ' + selectedConversation.time"></span>
@@ -614,6 +618,7 @@
             searchTerm: '',
             textMessage: '',
             selectedConversation: null,
+            messageObserver: null,
 
             init() {
                 console.log('Chat component initializing...');
@@ -639,6 +644,42 @@
                 }, 2000);
             },
 
+            // Enhanced scroll method that ensures scrolling happens
+            forceScrollToBottom() {
+                if (!this.isShowUserChat) return;
+                
+                // Multiple attempts with increasing delays to ensure scroll happens
+                const scrollAttempts = [50, 150, 300];
+                
+                scrollAttempts.forEach((delay, index) => {
+                    setTimeout(() => {
+                        const element = document.getElementById('chat-messages-container');
+                        if (element) {
+                            element.scrollTo({
+                                top: element.scrollHeight + 200,
+                                behavior: index === 0 ? "smooth" : "auto" // First smooth, then instant
+                            });
+                        }
+                    }, delay);
+                });
+            },
+
+            // Setup DOM observer to detect when messages are rendered
+            setupMessageObserver() {
+                const chatContainer = document.querySelector('.chat-conversation-box');
+                if (chatContainer && !this.messageObserver) {
+                    this.messageObserver = new MutationObserver(() => {
+                        // When new elements are added to the chat, scroll to bottom
+                        this.forceScrollToBottom();
+                    });
+                    
+                    this.messageObserver.observe(chatContainer, {
+                        childList: true,
+                        subtree: true
+                    });
+                }
+            },
+
             autoResize() {
                 const textarea = this.$refs.messageInput;
                 if (textarea) {
@@ -658,8 +699,14 @@
 
             showTypingIndicator() {
                 this.isTyping = true;
+                
+                // Scroll to bottom when typing indicator appears
+                this.forceScrollToBottom();
+                
                 setTimeout(() => {
                     this.isTyping = false;
+                    // Scroll again when typing indicator disappears (in case new content appeared)
+                    this.forceScrollToBottom();
                 }, 2000);
             },
 
@@ -755,7 +802,14 @@
             selectConversation(conversation) {
                 this.selectedConversation = conversation;
                 this.isShowUserChat = true;
-                this.scrollToBottom;
+                
+                // Setup message observer after conversation is selected
+                this.$nextTick(() => {
+                    this.setupMessageObserver();
+                });
+                
+                // Force scroll to bottom after selecting conversation
+                this.forceScrollToBottom();
                 this.isShowChatMenu = false;
                 console.log('Selected conversation:', conversation);
             },
@@ -780,7 +834,9 @@
                     const messageToSend = this.textMessage;
                     this.textMessage = '';
                     this.autoResize();
-                    this.scrollToBottom;
+                    
+                    // Force scroll to bottom after adding message
+                    this.forceScrollToBottom();
 
                     fetch(`/chats/${this.selectedConversation.chatUUID}/send/`, {
                         method: 'POST',
@@ -832,16 +888,27 @@
                 }
             },
 
-            get scrollToBottom() {
+            scrollToBottom() {
                 if (this.isShowUserChat) {
+                    // Use multiple $nextTick calls to ensure DOM is fully updated
                     this.$nextTick(() => {
-                        const element = document.querySelector('.chat-conversation-box');
-                        if (element) {
-                            element.scrollTo({
-                                top: element.scrollHeight,
-                                behavior: "smooth"
-                            });
-                        }
+                        this.$nextTick(() => {
+                            // Target the scrollable container by ID
+                            const element = document.getElementById('chat-messages-container');
+                            if (element) {
+                                // Add a longer delay to ensure all content is rendered
+                                setTimeout(() => {
+                                    // Force a reflow to ensure all content is rendered
+                                    element.offsetHeight;
+                                    
+                                    // Scroll to the very bottom plus a buffer
+                                    element.scrollTo({
+                                        top: element.scrollHeight + 200,
+                                        behavior: "smooth"
+                                    });
+                                }, 100);
+                            }
+                        });
                     });
                 }
             },

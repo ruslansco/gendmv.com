@@ -341,8 +341,12 @@
                     </div>
 
                     <div class="h-px w-full border-b border-[#e0e6ed] dark:border-[#1b2e4b]"></div>
-                    <div class="perfect-scrollbar relative h-full overflow-auto sm:h-[calc(100vh_-_300px)]">
-                        <div class="space-y-4 p-4 chat-conversation-box sm:pb-0 pb-[68px] sm:min-h-[300px] min-h-[400px]">
+                    <div class="relative h-full sm:h-[calc(100vh_-_300px)] overflow-y-auto overscroll-contain"
+                         @wheel.stop
+                         @touchmove.stop="$event.preventDefault(); if ($event.target.scrollHeight > $event.target.clientHeight) { $event.target.scrollTop += ($event.touches[0].clientY - ($event.target._lastTouchY || $event.touches[0].clientY)) * -1; $event.target._lastTouchY = $event.touches[0].clientY; }"
+                         @touchstart="$event.target._lastTouchY = $event.touches[0].clientY"
+                         style="scroll-behavior: smooth; -webkit-overflow-scrolling: touch;">
+                        <div class="space-y-4 p-4 chat-conversation-box pb-[120px] sm:pb-[80px] sm:min-h-[300px] min-h-[400px]">
                             <!-- Date Header -->
                             <div class="flex justify-center my-6">
                                 <span class="bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs px-4 py-2 rounded-full shadow-sm" x-text="'Today, ' + selectedConversation.time"></span>

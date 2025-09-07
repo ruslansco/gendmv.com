@@ -238,8 +238,17 @@ def cache_chat_messages(user_id):
     """
     Fetches the user's chat history and stores it in the cache.
     """
-    # Fetch the user's updated chat history
-    chat_history = list(json.dumps(get_user_chat_history(user_id)))
-    # Cache the chat messages for 50 seconds
-    cache_key = f"chat_history_{user_id}"
-    cache.set(cache_key, chat_history, timeout=50)
+    from devdmv.models import User
+    
+    try:
+        # Get the user object from the user_id
+        user = User.objects.get(id=user_id)
+        # Fetch the user's updated chat history
+        chat_history = list(json.dumps(get_user_chat_history(user)))
+        # Cache the chat messages for 50 seconds
+        cache_key = f"chat_history_{user_id}"
+        cache.set(cache_key, chat_history, timeout=50)
+    except User.DoesNotExist:
+        # Handle case where user doesn't exist
+        print(f"User with id {user_id} does not exist")
+        return
