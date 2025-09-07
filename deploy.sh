@@ -2,7 +2,7 @@
 
 # Script to pull changes from Git and redeploy Django application
 # Move to the project directory
-cd /home/devdmv-dev/htdocs/devdmv.com
+cd /home/gendmv/htdocs/gendmv.com
 #Since the --global flag only applies to the current user, I would suggest trying to use the --system flag with the '*' wildcard that will disable ownership verification for all the users and all the repositories : 
 git config --system --add safe.directory '*' 
 # Clear all changes
@@ -11,11 +11,11 @@ git reset --hard HEAD
 # Pull changes from Git repository (assuming origin is set to your remote)
 git pull origin main
 chmod +x deploy.sh
-sudo chown -R devdmv-dev /home/devdmv-dev/htdocs/devdmv.com/logs
-sudo chown -R devdmv-dev /home/devdmv-dev/htdocs/devdmv.com
+sudo chown -R gendmv /home/gendmv/htdocs/gendmv.com/logs
+sudo chown -R gendmv /home/gendmv/htdocs/gendmv.com
 
 # Activate your virtual environment (modify the path as needed)
-source /home/devdmv-dev/htdocs/devdmv.com/devdmv_env/bin/activate
+source /home/gendmv/htdocs/gendmv.com/gendmv_env/bin/activate
 
 # Install/update dependencies (if needed)
 pip3 install -r requirements.txt
@@ -31,5 +31,5 @@ python manage.py run_command create_groups create_features create_project_types 
 # Restart the uWSGI server (modify the command as needed)
 sudo systemctl restart uwsgi
 sudo systemctl restart nginx
-sudo systemctl restart celery
-sudo systemctl restart celery-beat
+sudo systemctl restart gendmv_com
+sudo systemctl restart gendmv_com-beat

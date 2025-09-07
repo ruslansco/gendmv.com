@@ -44,7 +44,7 @@ INSTALLED_APPS = [
     'tailwind',
     'theme',
     'django_browser_reload',
-    'devdmv',
+    'gendmv',
     #'anymail'
 ]
 
@@ -57,9 +57,9 @@ MIDDLEWARE = [
     'django_browser_reload.middleware.BrowserReloadMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'devdmv.middleware.ImpersonateMiddleware',
-    'devdmv.middleware.UpdateLastActivityMiddleware',
-    'devdmv.middleware.UserActivityLogMiddleware',
+    'gendmv.middleware.ImpersonateMiddleware',
+    'gendmv.middleware.UpdateLastActivityMiddleware',
+    'gendmv.middleware.UserActivityLogMiddleware',
 ]
 
 ROOT_URLCONF = 'conf.urls'
@@ -77,12 +77,12 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 #Custom Context Processor
-                'devdmv.context_processors.notifications_context_processor',
-                'devdmv.context_processors.google_analytics_context_processor',
-                'devdmv.context_processors.breadcrumb_context',
-                'devdmv.context_processors.page_meta_context',
-                #'devdmv.context_processors.chat_context_processor',
-                #'devdmv.context_processors.chat_support_context_processor',
+                'gendmv.context_processors.notifications_context_processor',
+                'gendmv.context_processors.google_analytics_context_processor',
+                'gendmv.context_processors.breadcrumb_context',
+                'gendmv.context_processors.page_meta_context',
+                #'gendmv.context_processors.chat_context_processor',
+                #'gendmv.context_processors.chat_support_context_processor',
             ],
         },
     },
@@ -211,7 +211,7 @@ if not DEBUG:
                 'level': 'DEBUG',
                 'propagate': True,
             },
-            'devdmv': {  # Replace 'devdmv' with your app name
+            'gendmv': {  # Replace 'gendmv' with your app name
                 'handlers': ['file', 'console'],
                 'level': 'DEBUG',
                 'propagate': True,
@@ -222,7 +222,7 @@ else:
     LOGGING = None  # Disable logging configuration
     
 TIME_ZONE = 'America/New_York'
-AUTH_USER_MODEL = "devdmv.User"
+AUTH_USER_MODEL = "gendmv.User"
 LOGIN_URL = "/auth/signin/"
 LOGIN_REDIRECT_URL = "/xxx/"
 
@@ -345,7 +345,7 @@ EMAIL_USE_TLS = True
 #}
 
 # Default 'from' email for your application
-DEFAULT_FROM_EMAIL = "DevDMV <no-reply@devdmv.com>"
+DEFAULT_FROM_EMAIL = "GenDMV <no-reply@gendmv.com>"
 
 # Celery Configuration
 CELERY_BROKER_URL = 'redis://localhost:6379/0' if DEBUG else config('REDIS_URL')

@@ -1,0 +1,14 @@
+{% extends 'components/layouts/default.html' %}
+{% load static %}
+{% load breadcrumb_tags %}
+
+{% block breadcrumbs %}
+    {% breadcrumb "Home" "gendmv:index" %}
+    {% breadcrumb "Contact" %}
+    {% render_breadcrumbs %}
+{% endblock %}
+
+{% block content %}
+
+
+{% endblock %}
