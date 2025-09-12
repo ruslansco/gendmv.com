@@ -71,4 +71,4 @@
 </p>
 {% endblock %}
 
-{% block unsubscribe_url %}{% url 'gendmv:unsubscribe' %}?email={{ user.email }}{% endblock %}
+{% block unsubscribe_url %}{% url 'gendmv:unsubscribe' %}?email={{ user.email }}&type=marketing{% endblock %}

@@ -1,0 +1,287 @@
+<!-- templates/components/common/notifications.html -->
+
+<div x-data="notifications" x-cloak
+     x-on:notify.window="addNotification({
+        variant: $event.detail.variant,
+        sender: $event.detail.sender,
+        title: $event.detail.title,
+        message: $event.detail.message
+     })"
+     class="fixed bottom-4 sm:bottom-6 ltr:right-2 ltr:sm:right-6 rtl:left-2 rtl:sm:left-6 z-50 flex flex-col space-y-2 mb-4 sm:mb-8 max-w-[calc(100vw-1rem)] sm:max-w-md md:max-w-lg">
+    <template x-for="(notification, index) in notifications" :key="'notification.id' + index">
+        <div>
+            <!-- Info Notification -->
+            <template x-if="notification.variant === 'info'">
+                <div x-data="{ isVisible: false, timeout: null }" 
+                     x-cloak 
+                     x-show="isVisible"
+                     class="pointer-events-auto relative rounded-lg sm:rounded-2xl border border-gray-300 dark:border-white/10 bg-slate-900 animate__animated w-full"
+                     x-bind:class="isVisible ? 'animate__fadeInUp' : 'animate__fadeOutDown'"
+                     x-on:pause-auto-dismiss.window="clearTimeout(timeout)"
+                     x-on:resume-auto-dismiss.window="timeout = setTimeout(() => { isVisible = false; removeNotification(notification.id) }, displayDuration)"
+                     x-init="$nextTick(() => { isVisible = true; timeout = setTimeout(() => { isVisible = false; removeNotification(notification.id) }, displayDuration) })">
+                    <div class="flex w-full items-start sm:items-center gap-2 sm:gap-2.5 rounded-sm p-3 sm:p-4">
+                        <!-- Radial gradient -->
+                        <div class="absolute bottom-0 translate-y-1/2 left-1/2 -translate-x-1/2 pointer-events-none -z-10 w-1/2 aspect-square" aria-hidden="true">
+                            <div class="absolute inset-0 translate-z-0 bg-slate-800 rounded-full blur-[80px]"></div>
+                        </div>
+                        <div class="rounded-full bg-sky-500/15 p-1 sm:p-0.5 text-sky-500 flex-shrink-0 mt-1 sm:mt-0" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4 sm:size-5">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div class="flex flex-col gap-1 sm:gap-2 flex-1 min-w-0">
+                            <h2 x-show="notification.title" class="text-sky-500 text-base sm:text-lg font-bold capitalize break-words" x-text="notification.title"></h2>
+                            <p x-show="notification.message" class="text-sm sm:text-lg md:text-xl font-semibold sm:font-bold tracking-tight leading-tight text-white drop-shadow-md break-words" x-text="notification.message"></p>
+                        </div>
+                        <button type="button" class="flex-shrink-0 p-1 sm:p-0" @click="isVisible = false; removeNotification(notification.id)">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" class="size-4 sm:size-5 shrink-0 text-gray-300" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Success Notification -->
+            <template x-if="notification.variant === 'success'">
+                <div x-data="{ isVisible: false, timeout: null }" 
+                     x-cloak 
+                     x-show="isVisible"
+                     class="pointer-events-auto relative rounded-lg sm:rounded-2xl border border-gray-300 dark:border-white/10 bg-slate-900 animate__animated w-full"
+                     x-bind:class="isVisible ? 'animate__fadeInUp' : 'animate__fadeOutDown'"
+                     x-on:pause-auto-dismiss.window="clearTimeout(timeout)"
+                     x-on:resume-auto-dismiss.window="timeout = setTimeout(() => { isVisible = false; removeNotification(notification.id) }, displayDuration)"
+                     x-init="$nextTick(() => { isVisible = true; timeout = setTimeout(() => { isVisible = false; removeNotification(notification.id) }, displayDuration) })">
+                    <div class="flex w-full items-start sm:items-center gap-2 sm:gap-2.5 rounded-sm p-3 sm:p-4">
+                        <!-- Radial gradient -->
+                        <div class="absolute bottom-0 translate-y-1/2 left-1/2 -translate-x-1/2 pointer-events-none -z-10 w-1/2 aspect-square" aria-hidden="true">
+                            <div class="absolute inset-0 translate-z-0 bg-slate-800 rounded-full blur-[80px]"></div>
+                        </div>
+                        <div class="rounded-full bg-green-500/15 p-1 sm:p-0.5 text-green-500 flex-shrink-0 mt-1 sm:mt-0" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4 sm:size-5">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div class="flex flex-col gap-1 sm:gap-2 flex-1 min-w-0">
+                            <h2 x-show="notification.title" class="text-green-500 text-base sm:text-xl font-bold capitalize break-words" x-text="notification.title"></h2>
+                            <p x-show="notification.message" class="text-sm sm:text-lg md:text-xl font-semibold sm:font-bold tracking-tight leading-tight text-white drop-shadow-md break-words" x-text="notification.message"></p>
+                        </div>
+                        <button type="button" class="flex-shrink-0 p-1 sm:p-0" @click="isVisible = false; removeNotification(notification.id)">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" class="size-4 sm:size-5 shrink-0 text-gray-300" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Warning Notification -->
+            <template x-if="notification.variant === 'warning'">
+                <div x-data="{ isVisible: false, timeout: null }" 
+                     x-cloak 
+                     x-show="isVisible"
+                     class="pointer-events-auto relative rounded-lg sm:rounded-2xl border border-gray-300 dark:border-white/10 bg-slate-900 animate__animated w-full"
+                     x-bind:class="isVisible ? 'animate__fadeInUp' : 'animate__fadeOutDown'"
+                     x-on:pause-auto-dismiss.window="clearTimeout(timeout)"
+                     x-on:resume-auto-dismiss.window="timeout = setTimeout(() => { isVisible = false; removeNotification(notification.id) }, displayDuration)"
+                     x-init="$nextTick(() => { isVisible = true; timeout = setTimeout(() => { isVisible = false; removeNotification(notification.id) }, displayDuration) })">
+                    <div class="flex w-full items-start sm:items-center gap-2 sm:gap-2.5 rounded-sm p-3 sm:p-4">
+                        <!-- Radial gradient -->
+                        <div class="absolute bottom-0 translate-y-1/2 left-1/2 -translate-x-1/2 pointer-events-none -z-10 w-1/2 aspect-square" aria-hidden="true">
+                            <div class="absolute inset-0 translate-z-0 bg-slate-800 rounded-full blur-[80px]"></div>
+                        </div>
+                        <div class="rounded-full bg-amber-500/15 p-1 sm:p-0.5 text-amber-500 flex-shrink-0 mt-1 sm:mt-0" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4 sm:size-5">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div class="flex flex-col gap-1 sm:gap-2 flex-1 min-w-0">
+                            <h2 x-show="notification.title" class="text-amber-500 text-base sm:text-xl font-bold capitalize break-words" x-text="notification.title"></h2>
+                            <p x-show="notification.message" class="text-sm sm:text-lg md:text-xl font-semibold sm:font-bold tracking-tight leading-tight text-white drop-shadow-md break-words" x-text="notification.message"></p>
+                        </div>
+                        <button type="button" class="flex-shrink-0 p-1 sm:p-0" @click="isVisible = false; removeNotification(notification.id)">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" class="size-4 sm:size-5 shrink-0 text-gray-300" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Danger Notification -->
+            <template x-if="notification.variant === 'danger'">
+                                <div x-data="{ isVisible: false, timeout: null }" 
+                    x-cloak 
+                    x-show="isVisible"
+                    class="pointer-events-auto relative rounded-lg sm:rounded-2xl border border-gray-300 dark:border-white/10 bg-slate-900 animate__animated w-full"
+                    x-bind:class="isVisible ? 'animate__fadeInUp' : 'animate__fadeOutDown'"
+                    x-on:pause-auto-dismiss.window="clearTimeout(timeout)"
+                    x-on:resume-auto-dismiss.window="timeout = setTimeout(() => { isVisible = false; removeNotification(notification.id) }, displayDuration)"
+                    x-init="$nextTick(() => { isVisible = true; timeout = setTimeout(() => { isVisible = false; removeNotification(notification.id) }, displayDuration) })">
+                    <div class="flex w-full items-start sm:items-center gap-2 sm:gap-2.5 rounded-sm p-3 sm:p-4">
+                        <!-- Radial gradient -->
+                        <div class="absolute bottom-0 translate-y-1/2 left-1/2 -translate-x-1/2 pointer-events-none -z-10 w-1/2 aspect-square" aria-hidden="true">
+                            <div class="absolute inset-0 translate-z-0 bg-slate-800 rounded-full blur-[80px]"></div>
+                        </div>
+                        <div class="rounded-full bg-red-500/15 p-1 sm:p-0.5 text-red-500 flex-shrink-0 mt-1 sm:mt-0" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4 sm:size-5">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div class="flex flex-col gap-1 sm:gap-2 flex-1 min-w-0">
+                            <h2 x-show="notification.title" class="text-red-500 text-base sm:text-xl font-bold capitalize break-words" x-text="notification.title"></h2>
+                            <p x-show="notification.message" class="text-sm sm:text-lg md:text-xl font-semibold sm:font-bold tracking-tight leading-tight text-white drop-shadow-md break-words" x-text="notification.message"></p>
+                        </div>
+                        <button type="button" class="flex-shrink-0 p-1 sm:p-0" @click="isVisible = false; removeNotification(notification.id)">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" class="size-4 sm:size-5 shrink-0 text-gray-300" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Message Notification -->
+            <template x-if="notification.variant === 'message'">
+                <div x-data="{ isVisible: false, timeout: null }" 
+                     x-cloak 
+                     x-show="isVisible"
+                     class="pointer-events-auto relative rounded-lg sm:rounded-2xl border border-gray-800 dark:border-gray-800 bg-slate-900 animate__animated w-full"
+                     x-bind:class="isVisible ? 'animate__fadeInUp' : 'animate__fadeOutDown'"
+                     x-on:pause-auto-dismiss.window="clearTimeout(timeout)"
+                     x-on:resume-auto-dismiss.window="timeout = setTimeout(() => { isVisible = false; removeNotification(notification.id) }, displayDuration)"
+                     x-init="$nextTick(() => { isVisible = true; timeout = setTimeout(() => { isVisible = false; removeNotification(notification.id) }, displayDuration) })">
+                     <div class="flex w-full items-start rounded-lg sm:rounded-2xl gap-2 sm:gap-2.5 bg-slate-900 p-3 sm:p-4">
+                        <!-- Radial gradient -->
+                        <div class="absolute bottom-0 translate-y-1/2 left-1/2 -translate-x-1/2 pointer-events-none -z-10 w-1/2 aspect-square" aria-hidden="true">
+                            <div class="absolute inset-0 translate-z-0 bg-slate-800 rounded-full blur-[80px]"></div>
+                        </div>
+                        <div class="flex w-full items-start gap-2 sm:gap-2.5">
+                            <img x-show="notification.sender && notification.sender.avatar" 
+                                 class="flex-shrink-0 size-8 sm:size-12 rounded-full mt-1 sm:mt-0" 
+                                 alt="avatar" 
+                                 :src="notification.sender?.avatar|| ''" 
+                                 aria-hidden="true"/>
+                                <div class="flex flex-col items-start gap-1 sm:gap-2 flex-1 min-w-0">
+                                    <h3 x-show="notification.sender && notification.sender.name" 
+                                        class="text-red-500 text-sm sm:text-xl font-bold break-words"  
+                                        x-text="notification.sender?.name || 'Unknown Sender'"></h3>
+                                    <p x-show="notification.message" 
+                                    class="text-sm sm:text-lg md:text-xl font-semibold sm:font-bold tracking-tight leading-tight text-white drop-shadow-md break-words"
+                                    x-text="notification.message"></p>
+                                    <div class="flex items-center gap-2 sm:gap-4 mt-1 sm:mt-0">
+                                        <button type="button" 
+                                                class="whitespace-nowrap bg-transparent text-center text-xs sm:text-sm font-bold tracking-wide text-neutral-300 hover:opacity-75 p-1">
+                                            Reply
+                                        </button>
+                                        <button type="button" 
+                                                class="whitespace-nowrap bg-transparent text-center text-xs sm:text-sm font-bold tracking-wide text-gray-500 hover:opacity-75 p-1" 
+                                                @click="isVisible = false; removeNotification(notification.id)">
+                                            Dismiss
+                                        </button>
+                                    </div>
+                                </div>
+                        </div>
+                        <button type="button" class="flex-shrink-0 p-1 sm:p-0" @click="isVisible = false; removeNotification(notification.id)">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" class="size-4 sm:size-5 shrink-0 text-gray-300" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </template>
+</div>
+
+<script>
+document.addEventListener("alpine:init", () => {
+    Alpine.data('notifications', () => ({
+        notifications: [],
+        displayDuration: 8000,
+        soundEffect: true,
+
+        init() {
+            // Handle Django messages
+            this.dispatchDjangoMessages();
+            
+            // Global function for JS triggers
+            window.addNotification = this.addNotification.bind(this);
+            
+            // Pause/resume on hover
+            this.$el.addEventListener('mouseenter', () => {
+                this.$dispatch('pause-auto-dismiss');
+            });
+            this.$el.addEventListener('mouseleave', () => {
+                this.$dispatch('resume-auto-dismiss');
+            });
+        },
+
+        addNotification({ variant = 'info', sender = null, title = null, message = null }) {
+            const id = Date.now();
+            const notification = { id, variant, sender, title, message };
+            console.log(notification);
+            // Keep only the most recent 20 notifications
+            if (this.notifications.length >= 20) {
+                this.notifications.splice(0, this.notifications.length - 19);
+            }
+
+            this.notifications.push(notification);
+
+            if (this.soundEffect) {
+                const notificationSound = new Audio('https://res.cloudinary.com/ds8pgw1pf/video/upload/v1728571480/penguinui/component-assets/sounds/ding.mp3');
+                notificationSound.play().catch((error) => {
+                    console.error('Error playing sound:', error);
+                    this.soundEffect = false;
+                });
+            }
+        },
+
+        removeNotification(id) {
+            setTimeout(() => {
+                this.notifications = this.notifications.filter(
+                    (notification) => notification.id !== id
+                );
+            }, 400); // Match transition duration
+        },
+
+        dispatchDjangoMessages() {
+            const messages = document.querySelectorAll('.messages li');
+    
+            messages.forEach((messageEl) => {
+                const classValue = messageEl.classList.item(0);
+                const message = messageEl.innerHTML;
+                console.log(message);
+                let variant = 'info';
+                let title = null;
+
+                switch(classValue) {
+                    case 'success':
+                        variant = 'success';
+                        title = 'Success!';
+                        break;
+                    case 'danger':
+                        variant = 'danger';
+                        title = 'Oops!';
+                        break;
+                    case 'warning':
+                        variant = 'warning';
+                        title = 'Action Needed';
+                        break;
+                    case 'info':
+                        variant = 'info';
+                        title = 'Info';
+                        break;
+                    case 'message':
+                        variant = 'message';
+                        title = 'New Message';
+                        break;
+                }
+
+                this.addNotification({ variant, title, message });
+            });
+        }
+    }));
+});
+</script>

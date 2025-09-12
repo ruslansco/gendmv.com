@@ -1053,12 +1053,13 @@ class Email(TimestampAbstract):
     def get_tracking_pixel_url(self):
         """Generate tracking pixel URL for open tracking"""
         from django.urls import reverse
-        return reverse('email_tracking:pixel', kwargs={'email_uuid': self.uuid})
+        # For now, return a placeholder until we implement email tracking
+        return f"/email/track/pixel/{self.uuid}/"
     
     def get_unsubscribe_url(self):
         """Generate unsubscribe URL"""
         from django.urls import reverse
-        return reverse('email_tracking:unsubscribe', kwargs={'email_uuid': self.uuid})
+        return reverse('gendmv:unsubscribe_via_link', kwargs={'email_uuid': self.uuid})
     
     class Meta:
         db_table = 'email'

@@ -31,6 +31,7 @@ from decimal import Decimal
 import json
 import requests
 import stripe
+import logging
 
 from . import utils
 from . import validator
@@ -38,6 +39,9 @@ from . import selectors
 from .services import GoogleRawLoginCredentials, GoogleRawLoginFlowService
 from .decorators import group_required
 from .tasks import send_verification_email, send_password_reset_email, send_telegram_message, cache_chat_messages, check_domain_availability
+
+# Set up logging
+logger = logging.getLogger(__name__)
 
 ######################## Admin Views ###########################
 @group_required('admin')
@@ -1295,6 +1299,7 @@ def api_refresh_mailbox(request):
                 'subject': email.subject,
                 'from_name': email.from_name,
                 'from_email': email.from_email,
+                'to_email': email.to_email,
                 'status': email.status,
                 'priority': email.priority,
                 'html_content': email.html_content,
@@ -1321,8 +1326,8 @@ def api_refresh_mailbox(request):
                 'priority': ticket.priority,
                 'status': ticket.status,
                 'created_date': ticket.created_date.isoformat(),
-                'is_read': ticket.status in ['resolved', 'closed'],
-                'is_starred': False,  # TODO: Add field
+                'resolved_at': ticket.resolved_at.isoformat() if ticket.resolved_at else None,
+                'last_response': ticket.last_response_at.isoformat() if ticket.last_response_at else None,
                 'related_project': {
                     'name': ticket.related_project.project_name,
                     'uuid': str(ticket.related_project.uuid)
@@ -1338,7 +1343,97 @@ def api_refresh_mailbox(request):
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
-#################### End Page Views #############################
+#################### Email Management Views ########################
+def email_unsubscribe(request):
+    """Handle general email unsubscribe page"""
+    if request.method == 'POST':
+        email_address = request.POST.get('email')
+        unsubscribe_type = request.POST.get('type', 'all')
+        reason = request.POST.get('reason', '')
+        
+        if not email_address:
+            messages.error(request, 'Email address is required.')
+            return render(request, 'emails/unsubscribe.html')
+        
+        try:
+            user = User.objects.get(email=email_address)
+            
+            # Use the email service to handle unsubscribe
+            from .email_service import email_service
+            success = email_service.unsubscribe_user(
+                email_uuid=None,  # No specific email UUID for general unsubscribe
+                email_type=unsubscribe_type if unsubscribe_type != 'all' else None,
+                reason=reason,
+                request=request
+            )
+            
+            if success:
+                messages.success(request, 'You have been successfully unsubscribed.')
+                return render(request, 'emails/unsubscribe_success.html', {
+                    'email': email_address,
+                    'type': unsubscribe_type
+                })
+            else:
+                messages.error(request, 'Unable to process your unsubscribe request. Please try again.')
+                
+        except User.DoesNotExist:
+            # Even if user doesn't exist, show success to prevent email enumeration
+            messages.success(request, 'You have been successfully unsubscribed.')
+            return render(request, 'emails/unsubscribe_success.html', {
+                'email': email_address,
+                'type': unsubscribe_type
+            })
+        except Exception as e:
+            logger.error(f"Error processing unsubscribe for {email_address}: {str(e)}")
+            messages.error(request, 'An error occurred while processing your request.')
+    
+    return render(request, 'emails/unsubscribe.html')
+
+
+def email_unsubscribe_via_link(request, email_uuid):
+    """Handle unsubscribe via email link with UUID"""
+    try:
+        from .models import Email
+        from .email_service import email_service
+        
+        # Get the email record
+        email = Email.objects.get(uuid=email_uuid)
+        
+        if request.method == 'POST':
+            unsubscribe_type = request.POST.get('type', email.email_type)
+            reason = request.POST.get('reason', '')
+            
+            success = email_service.unsubscribe_user(
+                email_uuid=str(email_uuid),
+                email_type=unsubscribe_type,
+                reason=reason,
+                request=request
+            )
+            
+            if success:
+                return render(request, 'emails/unsubscribe_success.html', {
+                    'email': email.to_email,
+                    'type': unsubscribe_type,
+                    'user': email.recipient
+                })
+            else:
+                messages.error(request, 'Unable to process your unsubscribe request.')
+        
+        # Show unsubscribe confirmation page
+        return render(request, 'emails/unsubscribe_confirm.html', {
+            'email': email,
+            'user': email.recipient
+        })
+        
+    except Email.DoesNotExist:
+        messages.error(request, 'Invalid unsubscribe link.')
+        return redirect('gendmv:unsubscribe')
+    except Exception as e:
+        logger.error(f"Error processing unsubscribe via link {email_uuid}: {str(e)}")
+        messages.error(request, 'An error occurred while processing your request.')
+        return redirect('gendmv:unsubscribe')
+
+################### End Email Management Views ##########################
 
 
 

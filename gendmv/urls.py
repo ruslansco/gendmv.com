@@ -42,6 +42,10 @@ urlpatterns = [
     path('notifications/update/', login_required(views.update_notification_status), name='update_notification_status'),
     path('notifications/bulk-update/', login_required(views.bulk_update_notifications), name='bulk_update_notifications'),
     
+    # Email Management
+    path('email/unsubscribe/', views.email_unsubscribe, name='unsubscribe'),
+    path('email/unsubscribe/<uuid:email_uuid>/', views.email_unsubscribe_via_link, name='unsubscribe_via_link'),
+    
     # Mailbox
     path('mailbox/', login_required(views.view_mailbox), name='view_mailbox'),
     

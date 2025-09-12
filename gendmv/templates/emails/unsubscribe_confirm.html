@@ -1,0 +1,162 @@
+{% extends 'components/layouts/base_template.html' %}
+{% load static %}
+
+{% block title %}Confirm Unsubscribe - GenDMV{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-gray-900 dark:to-blue-900 py-12">
+    <div class="container mx-auto px-4">
+        <div class="max-w-md mx-auto bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-orange-600 to-red-600 p-6 text-center">
+                <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.664-.833-2.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-bold text-white">Confirm Unsubscribe</h1>
+                <p class="text-orange-100 mt-2">We're sorry to see you go</p>
+            </div>
+
+            <!-- Content -->
+            <div class="p-6">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="mb-4 p-4 rounded-lg border-l-4 {% if message.tags == 'error' %}bg-red-50 border-red-500 text-red-700{% elif message.tags == 'success' %}bg-green-50 border-green-500 text-green-700{% else %}bg-blue-50 border-blue-500 text-blue-700{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <div class="mb-6">
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">
+                        You're about to unsubscribe from emails sent to:
+                    </p>
+                    
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-4">
+                        <p class="font-semibold text-gray-800 dark:text-gray-200">{{ email.to_email }}</p>
+                        {% if user %}
+                            <p class="text-sm text-gray-600 dark:text-gray-400">{{ user.first_name }} {{ user.last_name }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    
+                    <!-- Unsubscribe Type -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                            What would you like to unsubscribe from?
+                        </label>
+                        <div class="space-y-3">
+                            {% if email.email_type == 'newsletter' or email.email_type == 'promotional' %}
+                                <div class="flex items-center">
+                                    <input 
+                                        type="radio" 
+                                        id="current_type" 
+                                        name="type" 
+                                        value="{{ email.email_type }}"
+                                        checked
+                                        class="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                                    >
+                                    <label for="current_type" class="ml-3 text-sm text-gray-700 dark:text-gray-300">
+                                        Only {{ email.email_type }} emails
+                                    </label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input 
+                                        type="radio" 
+                                        id="marketing" 
+                                        name="type" 
+                                        value="marketing"
+                                        class="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                                    >
+                                    <label for="marketing" class="ml-3 text-sm text-gray-700 dark:text-gray-300">
+                                        All marketing emails and newsletters
+                                    </label>
+                                </div>
+                            {% else %}
+                                <div class="flex items-center">
+                                    <input 
+                                        type="radio" 
+                                        id="current_type" 
+                                        name="type" 
+                                        value="{{ email.email_type }}"
+                                        checked
+                                        class="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                                    >
+                                    <label for="current_type" class="ml-3 text-sm text-gray-700 dark:text-gray-300">
+                                        Only {{ email.email_type }} emails
+                                    </label>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="flex items-center">
+                                <input 
+                                    type="radio" 
+                                    id="all" 
+                                    name="type" 
+                                    value="all"
+                                    class="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                                >
+                                <label for="all" class="ml-3 text-sm text-gray-700 dark:text-gray-300">
+                                    All emails from GenDMV
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reason (Optional) -->
+                    <div>
+                        <label for="reason" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Reason (Optional)
+                        </label>
+                        <textarea 
+                            id="reason" 
+                            name="reason" 
+                            rows="3"
+                            class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white transition-colors"
+                            placeholder="Help us improve by telling us why you're unsubscribing..."
+                        ></textarea>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex space-x-3">
+                        <button 
+                            type="submit"
+                            class="flex-1 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                        >
+                            Confirm Unsubscribe
+                        </button>
+                        
+                        {% if user.is_authenticated %}
+                            <a 
+                                href="{% url 'gendmv:dashboard' %}"
+                                class="flex-1 text-center border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-gray-500 font-semibold py-3 px-6 rounded-lg transition-all duration-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                            >
+                                Cancel
+                            </a>
+                        {% else %}
+                            <a 
+                                href="{% url 'gendmv:index' %}"
+                                class="flex-1 text-center border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-gray-500 font-semibold py-3 px-6 rounded-lg transition-all duration-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                            >
+                                Cancel
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+
+                <!-- Help Section -->
+                <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <p class="text-sm text-gray-500 dark:text-gray-400 text-center">
+                        Need help with your account? 
+                        <a href="{% url 'gendmv:display_contact' %}" class="text-blue-600 hover:text-blue-700 dark:text-blue-400">Contact Support</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
