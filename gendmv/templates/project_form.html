@@ -376,19 +376,23 @@
             projectPlatformSlug: Alpine.store('projectFormStore').projectFormData.project.platform_slug || '',
             projectPlatformItems: Alpine.store('projectFormStore').projectFormData.project_form.project_platforms || {},
 
+            projectTypeName: '',
+            projectType: Alpine.store('projectFormStore').projectFormData.project.type || '',
+            projectTypeItems: Alpine.store('projectFormStore').projectFormData.project_form.project_types || {},
+            selectedProjectTypeDetails: {},
 
-            selectOrganizationType(organizationType) {
-                this.selectedOrganizationTypeDetails = {}; // Clear the selected feature details
-                
-                this.organizationType = organizationType.org_type;
-                this.organizationTypeName = organizationType.name;
+            selectProjectType(projectType) {
+                this.selectedProjectTypeDetails = {}; // Clear the selected feature details
 
-                Alpine.store('projectFormStore').projectFormData.organization.type = this.organizationType;
+                this.projectType = projectType.type;
+                this.projectTypeName = projectType.name;
 
-                this.selectedOrganizationTypeDetails = {
-                    title: organizationType.name,
-                    description: organizationType.description,
-                    ...organizationType,
+                Alpine.store('projectFormStore').projectFormData.project.type = this.projectType;
+
+                this.selectedProjectTypeDetails = {
+                    title: projectType.name,
+                    description: projectType.description,
+                    ...projectType,
                 };
                 
                 //this.$nextTick(() => {
@@ -399,8 +403,8 @@
                 //});
             },
 
-            clearSelectedOrganizationTypeDetails() {
-                this.selectedOrganizationTypeDetails = {};
+            clearSelectedProjectTypeDetails() {
+                this.selectedProjectTypeDetails = {};
                 return
             },
 
@@ -411,7 +415,7 @@
                     const matchedOrganizationType = this.organizationTypeItems.find(item => item.org_type === this.organizationType);
                     if (matchedOrganizationType) {
                         this.organizationTypeName = matchedOrganizationType.name;
-                        this.selectedOrganizationTypeDetails = {
+                        this.selectedProjectTypeDetails = {
                             title: matchedOrganizationType.name,
                             description: matchedOrganizationType.description,
                             ...matchedOrganizationType,
