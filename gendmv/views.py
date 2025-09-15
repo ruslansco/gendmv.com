@@ -1559,16 +1559,18 @@ def _handle_step_1(request, project, submitted_step):
         
         project_goal_slug =  project_data.get('goal_slug', '')
         project_description =  project_data.get('description', '')
-        organization_slug =  organization_data.get('type', '')
-
-        if not project_goal_slug or not project_description or not organization_slug:
+        #organization_slug =  organization_data.get('type', '')
+        project_type_slug = project_data.get('project_type_slug', '')
+        print(project_type_slug)
+        if not project_goal_slug or not project_description or not project_type_slug:
             return JsonResponse({'success': False, 'error': 'Please fill out all required fields and try again.'}, status=400)
 
         form_data = {
             'project_name': project_data.get('project_name', ''),
             'goal': project_goal_slug,
             'description': project_description,
-            'organization_type': organization_slug,
+            #'organization_type': organization_slug,
+            'project_type': project_type_slug,
         }
         form = Step1Form(form_data, instance=project, owner=request.user)
 
@@ -1581,7 +1583,7 @@ def _handle_step_1(request, project, submitted_step):
                 'project_id': str(project.uuid),
                 'current_step': project.current_step,
                 'project_goal': project.goal,
-                #'project_type_slug': project.project_type.slug,
+                'project_type_slug': project.project_type.slug,
                 'project_description': project.description,
                 'completed_steps': project.completed_steps,
             })

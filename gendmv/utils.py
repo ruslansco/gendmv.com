@@ -221,7 +221,7 @@ def get_existing_project_types(projecttypes_obj):
         'featured_image': project_type.featured_image.url if project_type.featured_image else None,
         'icon': project_type.icon,
         'compatible_pages': project_type.compatible_pages,
-        'suggested_features': [str(feature.uuid) for feature in project_type.suggested_features.all()],
+        'suggested_features': [str(feature.name) for feature in project_type.suggested_features.all()],
         'recommended_templates': [str(template.uuid) for template in project_type.recommended_templates.all()],
     } for project_type in projecttypes_obj]
 

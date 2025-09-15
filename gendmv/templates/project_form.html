@@ -281,7 +281,28 @@
             <div class="mx-auto text-center max-w-3xl my-3 sm:my-5 p-2 sm:p-4 mobile-section-header">
                  <p class="text-center text-sm sm:text-base bg-gradient-to-r from-indigo-700 to-cyan-600 bg-clip-text text-transparent dark:from-gray-300 dark:to-gray-300 leading-relaxed px-2"> This brief inquiry helps us understand your unique digital challenges and strategic vision, so we can prepare a personalized consultation tailored to your needs. </p>
             </div>
-
+            <!-- Enhanced Keyboard shortcuts hint with tooltips -->
+            <div class="hidden sm:flex justify-center mt-3 text-xs text-gray-500 dark:text-gray-400">
+                <div class="flex items-center gap-6 bg-gray-50 dark:bg-gray-800/50 rounded-lg px-3 py-1">
+                    <span class="flex items-center gap-1">
+                        <kbd class="px-1.5 py-0.5 me-2 text-xs font-mono bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded">←</kbd>
+                        <span>Previous</span>
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <kbd class="px-1.5 py-0.5 me-2 text-xs font-mono bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded">
+                        <svg class="w-4 h-4 transition-transform duration-300" 
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                            </svg>
+                        </kbd>
+                        <span>Cart</span>
+                    </span>
+                                    <span class="flex items-center gap-1">
+                        <kbd class="px-1.5 py-0.5 me-2 text-xs font-mono bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded">→</kbd>
+                        <span>Next</span>
+                    </span>
+                </div>
+            </div>
         </form>
     </div>
 </div>
@@ -377,23 +398,27 @@
             projectPlatformItems: Alpine.store('projectFormStore').projectFormData.project_form.project_platforms || {},
 
             projectTypeName: '',
-            projectType: Alpine.store('projectFormStore').projectFormData.project.type || '',
+            projectType: Alpine.store('projectFormStore').projectFormData.project.project_type_slug || '',
             projectTypeItems: Alpine.store('projectFormStore').projectFormData.project_form.project_types || {},
             selectedProjectTypeDetails: {},
 
             selectProjectType(projectType) {
                 this.selectedProjectTypeDetails = {}; // Clear the selected feature details
 
-                this.projectType = projectType.type;
+                this.projectType = projectType.slug;
                 this.projectTypeName = projectType.name;
 
-                Alpine.store('projectFormStore').projectFormData.project.type = this.projectType;
+                Alpine.store('projectFormStore').projectFormData.project.project_type_slug = projectType.slug;
 
                 this.selectedProjectTypeDetails = {
                     title: projectType.name,
                     description: projectType.description,
+                    suggested_features: projectType.suggested_features || [],
                     ...projectType,
                 };
+                
+                // Debug log to verify suggested_features are included
+                console.log('Selected Project Type Details:', this.selectedProjectTypeDetails);
                 
                 //this.$nextTick(() => {
                 //    const select = document.getElementById("project_goal_selectable");
@@ -405,21 +430,42 @@
 
             clearSelectedProjectTypeDetails() {
                 this.selectedProjectTypeDetails = {};
+                this.projectType = '';
+                this.projectTypeName = '';
+                Alpine.store('projectFormStore').projectFormData.project.project_type_slug = '';
                 return
             },
 
              init() {
+                // Initialize project type if already selected
+                if (this.projectType && this.projectType !== '') {
+                    const matchedProjectType = this.projectTypeItems.find(item => item.slug === this.projectType);
+                    if (matchedProjectType) {
+                        this.projectTypeName = matchedProjectType.name;
+                        this.selectedProjectTypeDetails = {
+                            title: matchedProjectType.name,
+                            description: matchedProjectType.description,
+                            suggested_features: matchedProjectType.suggested_features || [],
+                            ...matchedProjectType,
+                        };
+                        console.log('Initialized selectedProjectTypeDetails:', this.selectedProjectTypeDetails);
+                    }
+                }
+
                 // if organizationType is True and not null or empty 
                 if (this.organizationType && this.organizationType !== '') {
                     // Find the organization type item that matches the selected organization type
                     const matchedOrganizationType = this.organizationTypeItems.find(item => item.org_type === this.organizationType);
                     if (matchedOrganizationType) {
                         this.organizationTypeName = matchedOrganizationType.name;
-                        this.selectedProjectTypeDetails = {
-                            title: matchedOrganizationType.name,
-                            description: matchedOrganizationType.description,
-                            ...matchedOrganizationType,
-                        };
+                        // Only set selectedProjectTypeDetails if no project type is selected
+                        if (!this.projectType || this.projectType === '') {
+                            this.selectedProjectTypeDetails = {
+                                title: matchedOrganizationType.name,
+                                description: matchedOrganizationType.description,
+                                ...matchedOrganizationType,
+                            };
+                        }
                     }
                 } 
                 // Find the project goal item that matches the selected project goal
@@ -1615,8 +1661,8 @@
                     // Check for required fields in step 1
                     const missingFields = [];
                     
-                    if (!this.projectFormData.organization.type) {
-                        missingFields.push('Organization Type');
+                    if (!this.projectFormData.project.project_type_slug) {
+                        missingFields.push('WebApp Type');
                     }
                     if (!this.projectFormData.project.goal_slug) {
                         missingFields.push('Project Goal');

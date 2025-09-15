@@ -66,7 +66,7 @@
 
 					<!-- Enhanced Feature Categories -->
 					<template x-if="expandedFeaturesList.length === 0">
-						<div class="space-y-4 overflow-auto max-h-[600px] sm:max-h-[700px] px-4">
+						<div class="space-y-3 overflow-auto max-h-[600px] sm:max-h-[700px] px-4">
 							<div class="mb-4">
 								<h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
 									Select Feature Categories
@@ -92,7 +92,7 @@
 											<p x-text="item.description" class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-3"></p>
 											<div class="flex items-center justify-between">
 												<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
-													<span x-text="item.features.length"></span> features available
+													<span x-text="item.features.length"></span> &nbsp;features available
 												</span>
 												<svg class="w-5 h-5 text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
 													<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
@@ -126,7 +126,7 @@
 							</div>
 
 							<!-- Enhanced Features list -->
-							<div class="overflow-auto max-h-[600px] sm:max-h-[700px] space-y-3 px-4">
+							<div class="space-y-3 overflow-auto max-h-[600px] sm:max-h-[700px] px-4">
 								<template x-for="feature in expandedFeaturesList" :key="feature.uuid">
 									<div 
 										@click="toggleFeature(feature)"
@@ -170,7 +170,7 @@
 														</template>
 														<template x-if="feature.price == 0">
 															<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 border border-blue-200 dark:border-blue-800">
-																🎁 <span x-text="feature.price === 0 ? 'Included' : `(${feature.pricing_type})`"></span>
+																🎁 &nbsp;<span x-text="feature.price === 0 ? 'Included' : `(${feature.pricing_type})`"></span>
 															</span>
 														</template>
 													</div>

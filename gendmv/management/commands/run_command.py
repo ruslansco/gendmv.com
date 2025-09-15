@@ -1,20 +1,36 @@
 from django.core.management.base import BaseCommand, CommandError
 from django.core.management import call_command
 
+
 class Command(BaseCommand):
-    help = 'Run specified management commands'
+    help = "Run specified management commands, or a default set if none are provided."
+
+    DEFAULT_COMMANDS = [
+        "create_features",
+        "create_project_types",
+        "create_groups",
+        "create_template_categories",
+        "create_templates",
+        "assign_recommended_templates",
+        "update_domain_pricing",
+    ]
 
     def add_arguments(self, parser):
-        parser.add_argument('commands', nargs='+', help='List of management commands to run')
+        parser.add_argument(
+            "commands",
+            nargs="*",
+            help="List of management commands to run. If none provided, runs default set.",
+        )
 
     def handle(self, *args, **kwargs):
-        commands = kwargs['commands']
+        commands = kwargs.get("commands") or self.DEFAULT_COMMANDS
+
         for command in commands:
             try:
-                self.stdout.write(self.style.NOTICE(f'Executing command: {command}'))
-                call_command(command)  # Calls the management command
-                self.stdout.write(self.style.SUCCESS(f'Successfully executed: {command}'))
+                self.stdout.write(self.style.WARNING(f"Executing command: {command}"))
+                call_command(command)
+                self.stdout.write(self.style.SUCCESS(f"✓ Successfully executed: {command}"))
             except CommandError as e:
-                self.stderr.write(self.style.ERROR(f'Error executing {command}: {str(e)}'))
+                self.stderr.write(self.style.ERROR(f"CommandError executing {command}: {e}"))
             except Exception as e:
-                self.stderr.write(self.style.ERROR(f'Unexpected error executing {command}: {str(e)}'))
+                self.stderr.write(self.style.ERROR(f"Unexpected error executing {command}: {e}"))

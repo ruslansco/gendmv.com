@@ -409,12 +409,15 @@ class NewMessageForm(forms.Form):
     
 ############ Project Forms ############
 class Step1Form(forms.ModelForm):
+    # Use CharField for project_type to accept slug
+    project_type = forms.CharField(max_length=100)
+
     class Meta:
         model = Project
-        fields = ['goal', 'description', 'organization_type']  # No fields in step 1 — assignment is done manually
+        fields = ['goal', 'description', 'project_type']
 
     def __init__(self, *args, **kwargs):
-        self.owner = kwargs.pop('owner', None)  # <-- add this
+        self.owner = kwargs.pop('owner', None)
         super().__init__(*args, **kwargs)
 
     def clean_goal(self):
@@ -432,15 +435,18 @@ class Step1Form(forms.ModelForm):
         if len(description) < 10:
             raise forms.ValidationError("Project description must be at least 10 characters long.")
         return description
-    
-    def clean_organization_type(self):
-        organization_type = self.cleaned_data.get('organization_type')
-        if not organization_type:
-            raise forms.ValidationError("Organization type is required.")
-        if organization_type not in dict(ORG_TYPE_CHOICES).keys():
-            raise forms.ValidationError("Invalid organization type.")
-        return organization_type
-    
+
+    def clean_project_type(self):
+        project_type_slug = self.cleaned_data.get('project_type')
+        if not project_type_slug:
+            raise forms.ValidationError("Project type is required.")
+        # Validate project type exists and return the actual ProjectType instance
+        try:
+            project_type = ProjectType.objects.get(slug=project_type_slug)
+            return project_type
+        except ProjectType.DoesNotExist:
+            raise ValidationError(f'Invalid project type slug: {project_type_slug}')
+
     def generate_project_name(self):
         if not self.owner:
             raise ValueError("User is required to generate project name.")
@@ -449,15 +455,13 @@ class Step1Form(forms.ModelForm):
     
     def save(self, commit=True):
         instance = super().save(commit=False)
-
-        # Automatically generate a project name if it's not provided
-        #if not instance.project_name:
-           #instance.project_name = self.generate_project_name()
-
+        
+        # The project_type field now contains the actual ProjectType instance
+        # from clean_project_type, so we can assign it directly
+        
         if commit:
             instance.save()
         return instance
-    
     
 class Step2Form(forms.ModelForm):
     class Meta:

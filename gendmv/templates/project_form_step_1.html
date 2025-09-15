@@ -41,72 +41,270 @@
 			<div class="relative grid lg:grid-cols-2 min-h-[750px]">
 				<!-- Left Panel - Visual Content - Mobile Responsive -->
 				<div class="relative bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-gray-800 dark:via-gray-900 dark:to-gray-800 p-4 sm:p-6 lg:p-8 flex items-center justify-center order-1 lg:order-1">	
-					<!-- Default State - Mobile Responsive -->
+					<!-- Enhanced Default State with Rich Content -->
 					<template x-if="Object.keys(selectedProjectTypeDetails).length === 0">
-						<div class="text-center max-w-md px-2">
-							<div class="w-16 h-16 sm:w-24 sm:h-24 mx-auto mb-4 sm:mb-6 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl sm:rounded-2xl flex items-center justify-center">
-								<svg class="w-8 h-8 sm:w-12 sm:h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-								</svg>
-							</div>
-							<h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4">
-								GenDMV Strategic Systems
-							</h3>
-							<p class="text-sm sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
-								We craft secure, custom web applications that empower D.C.'s government, nonprofit, and association leaders.
-							</p>
-							<div class="mt-4 sm:mt-8 space-y-2 sm:space-y-3">
-								<div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
-									<div class="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-green-500 rounded-full"></div>
-									Secure & Compliant Solutions
+							<div class="text-center max-w-lg px-2 space-y-6 sm:space-y-8">
+								<!-- Enhanced Animated Icon with Multi-layer Effects -->
+								<div class="relative w-24 h-24 sm:w-32 sm:h-32 mx-auto mb-6 sm:mb-8">
+									<!-- Main Icon Container -->
+									<div class="absolute inset-0 bg-gradient-to-br from-indigo-500 via-purple-600 to-blue-600 rounded-2xl sm:rounded-3xl flex items-center justify-center shadow-2xl animate-pulse">
+										<svg class="w-12 h-12 sm:w-16 sm:h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+										</svg>
+									</div>
+									<!-- Animated Glow Ring -->
+									<div class="absolute inset-0 bg-gradient-to-br from-indigo-400 to-purple-500 rounded-2xl sm:rounded-3xl opacity-30 animate-ping"></div>
+									<!-- Floating Particles -->
+									<div class="absolute -top-3 -right-3 w-5 h-5 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full animate-bounce shadow-lg"></div>
+									<div class="absolute -bottom-2 -left-2 w-4 h-4 bg-gradient-to-br from-pink-400 to-red-500 rounded-full animate-pulse delay-300 shadow-lg"></div>
+									<div class="absolute top-1/2 -right-4 w-3 h-3 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full animate-ping delay-500"></div>
+									<div class="absolute -top-1 left-1/3 w-2 h-2 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-full animate-bounce delay-700"></div>
 								</div>
-								<div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
-									<div class="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-500 rounded-full"></div>
-									Custom Development
+
+								<!-- Enhanced Main Heading -->
+								<div class="space-y-3">
+									<h3 class="text-2xl sm:text-4xl font-bold text-gray-900 dark:text-white leading-tight">
+										<span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
+											AI-Powered Website
+										</span>
+										<br>
+										<span class="text-gray-700 dark:text-gray-200">Generation Platform</span>
+									</h3>
+									
+									<p class="text-base sm:text-xl text-gray-600 dark:text-gray-300 leading-relaxed">
+										Transform your vision into a professional website in just 
+										<span class="font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 rounded-lg">15 minutes</span>
+									</p>
 								</div>
-								<div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
-									<div class="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-purple-500 rounded-full"></div>
-									D.C. Metro Expertise
+
+								<!-- Key Benefits Grid -->
+								<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+									<div class="flex items-start gap-3 p-3 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl border border-green-100 dark:border-green-800">
+										<div class="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center flex-shrink-0">
+											<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+											</svg>
+										</div>
+										<div>
+											<h4 class="text-sm font-bold text-gray-900 dark:text-white">Professional Design</h4>
+											<p class="text-xs text-gray-600 dark:text-gray-400">Modern, responsive layouts</p>
+										</div>
+									</div>
+
+									<div class="flex items-start gap-3 p-3 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl border border-blue-100 dark:border-blue-800">
+										<div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
+											<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+											</svg>
+										</div>
+										<div>
+											<h4 class="text-sm font-bold text-gray-900 dark:text-white">Lightning Fast</h4>
+											<p class="text-xs text-gray-600 dark:text-gray-400">Instant deployment</p>
+										</div>
+									</div>
+
+									<div class="flex items-start gap-3 p-3 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl border border-purple-100 dark:border-purple-800">
+										<div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-600 rounded-lg flex items-center justify-center flex-shrink-0">
+											<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+											</svg>
+										</div>
+										<div>
+											<h4 class="text-sm font-bold text-gray-900 dark:text-white">Custom Features</h4>
+											<p class="text-xs text-gray-600 dark:text-gray-400">Tailored to your needs</p>
+										</div>
+									</div>
+
+									<div class="flex items-start gap-3 p-3 bg-gradient-to-br from-orange-50 to-yellow-50 dark:from-orange-900/20 dark:to-yellow-900/20 rounded-xl border border-orange-100 dark:border-orange-800">
+										<div class="w-8 h-8 bg-gradient-to-br from-orange-500 to-yellow-600 rounded-lg flex items-center justify-center flex-shrink-0">
+											<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+											</svg>
+										</div>
+										<div>
+											<h4 class="text-sm font-bold text-gray-900 dark:text-white">Secure & Reliable</h4>
+											<p class="text-xs text-gray-600 dark:text-gray-400">Enterprise-grade security</p>
+										</div>
+									</div>
 								</div>
-							</div>
-						</div>
+
+								<!-- Suggested Features Preview -->
+								<template x-if="projectTypeItems && Array.isArray(projectTypeItems) && projectTypeItems.length > 0">
+									<div class="bg-gradient-to-br from-indigo-50/50 to-purple-50/50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-xl p-4 border border-indigo-100 dark:border-indigo-800">
+										<div class="text-center mb-4">
+											<h4 class="text-sm font-bold text-gray-900 dark:text-white mb-2">Popular Features Available</h4>
+											<p class="text-xs text-gray-600 dark:text-gray-400">Features included across different website types</p>
+										</div>
+										
+										<!-- Features Grid -->
+										<div class="flex flex-wrap gap-1.5 justify-center">
+											<template x-for="(item, itemIndex) in projectTypeItems.slice(0, 4)" :key="item.slug">
+												<template x-if="item && item.suggested_features && Array.isArray(item.suggested_features) && item.suggested_features.length > 0">
+													<template x-for="(feature, featureIndex) in (item.suggested_features || []).slice(0, 2)" :key="`${item.slug}-${feature}`">
+														<span class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium bg-gradient-to-r from-white to-gray-50 dark:from-gray-700 dark:to-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 shadow-sm hover:shadow-md transition-all duration-200 cursor-default"
+															  x-transition:enter="transition ease-out duration-300"
+															  x-transition:enter-start="opacity-0 scale-90"
+															  x-transition:enter-end="opacity-100 scale-100"
+															  :style="`transition-delay: ${(itemIndex * 2 + featureIndex) * 100}ms`">
+															<div class="w-1.5 h-1.5 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full mr-1.5"></div>
+															<span x-text="feature"></span>
+														</span>
+													</template>
+												</template>
+											</template>
+										</div>
+										
+										<!-- More Features Indicator -->
+										<div class="text-center mt-3 pt-3 border-t border-indigo-200 dark:border-indigo-700">
+											<span class="text-xs text-indigo-600 dark:text-indigo-400 font-medium">+ Many more features available for each website type</span>
+										</div>
+									</div>
+								</template>
+
+								<!-- Call to Action -->
+								<div class="bg-gradient-to-r from-indigo-50 via-purple-50 to-blue-50 dark:from-indigo-900/30 dark:via-purple-900/30 dark:to-blue-900/30 rounded-xl p-4 border border-indigo-100 dark:border-indigo-800">
+									<div class="flex items-center justify-center gap-2 text-indigo-700 dark:text-indigo-300">
+										<svg class="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+										</svg>
+										<span class="text-sm font-bold">Choose your website type to get started</span>
+									</div>
+								</div>
+
+							</div>	
+					
 					</template>
 
 					<!-- Selected Project State - Mobile Responsive -->
 					<template x-if="Object.keys(selectedProjectTypeDetails).length > 0">
 						<div class="w-full h-full relative">
-							<!-- Back to Categories button in top left corner of the panel -->
+							<!-- Enhanced Back Button -->
 							<button
 								@click="clearSelectedProjectTypeDetails()"
 								type="button"
-								class="absolute top-0 left-0 z-20 inline-flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 bg-gradient-to-r from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-700 rounded-lg hover:from-gray-200 hover:to-gray-100 dark:hover:from-gray-700 dark:hover:to-gray-600 transition-all duration-200 shadow-sm hover:shadow-md border border-gray-200 dark:border-gray-600">
-								<svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+								class="absolute top-0 left-0 z-20 group inline-flex items-center gap-2 px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gradient-to-r from-white to-gray-50 dark:from-gray-800 dark:to-gray-700 rounded-xl hover:from-gray-50 hover:to-gray-100 dark:hover:from-gray-700 dark:hover:to-gray-600 transition-all duration-300 shadow-lg hover:shadow-xl border border-gray-200 dark:border-gray-600 hover:scale-105">
+								<svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
 									<path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
 								</svg>
-								<span class="hidden sm:inline">Back</span>
+								<span>Change Type</span>
 							</button>
 							
-							<!-- Content with proper spacing -->
-							<div class="flex items-center justify-center h-full pt-16 sm:pt-20">
-								<div class="text-center max-w-md px-2">
-									<div class="w-16 h-16 sm:w-24 sm:h-24 mx-auto mb-4 sm:mb-6 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl sm:rounded-2xl flex items-center justify-center">
-										<svg class="w-8 h-8 sm:w-12 sm:h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-										</svg>
-									</div>
-									<h3 x-text="selectedProjectTypeDetails.title || 'Project Selected'" 
-										class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4">
-									</h3>
-									<p x-text="selectedProjectTypeDetails.description || 'Great choice! Please fill out the form details to continue.'" 
-									class="text-sm sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
-									</p>
-									<div class="mt-4 sm:mt-8 p-3 sm:p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-										<div class="flex items-center gap-1 sm:gap-2 text-green-700 dark:text-green-400">
-											<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 20 20">
-												<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+							<!-- Enhanced Content with Animation -->
+							<div class="flex items-center justify-center h-full pt-20 sm:pt-24">
+								<div class="text-center max-w-md px-2" 
+									 x-transition:enter="transition ease-out duration-500"
+									 x-transition:enter-start="opacity-0 scale-95 translate-y-4"
+									 x-transition:enter-end="opacity-100 scale-100 translate-y-0">
+									
+									<!-- Enhanced Icon with Dynamic Styling -->
+									<div class="relative w-20 h-20 sm:w-28 sm:h-28 mx-auto mb-6 sm:mb-8">
+										<div class="absolute inset-0 bg-gradient-to-br from-green-400 via-emerald-500 to-teal-600 rounded-2xl sm:rounded-3xl flex items-center justify-center shadow-xl">
+											<svg class="w-10 h-10 sm:w-14 sm:h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
 											</svg>
-											<span class="text-xs sm:text-sm font-medium">Ready to proceed</span>
 										</div>
+										<!-- Animated Ring -->
+										<div class="absolute inset-0 border-4 border-green-300 rounded-2xl sm:rounded-3xl animate-ping opacity-30"></div>
+										<!-- Success Particle Effects -->
+										<div class="absolute -top-2 -right-2 w-4 h-4 bg-yellow-400 rounded-full animate-bounce"></div>
+										<div class="absolute -bottom-1 -left-1 w-3 h-3 bg-pink-400 rounded-full animate-pulse delay-500"></div>
+										<div class="absolute top-1/2 -right-3 w-2 h-2 bg-blue-400 rounded-full animate-ping delay-700"></div>
+									</div>
+
+									<!-- Dynamic Title and Description -->
+									<h3 x-text="selectedProjectTypeDetails.title || 'Website Selected'" 
+										class="text-xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4 sm:mb-6">
+									</h3>
+									
+									<p x-text="selectedProjectTypeDetails.description || 'Perfect choice! Your website will be generated with industry-standard features and modern design.'" 
+									   class="text-sm sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed mb-6 sm:mb-8">
+									</p>
+
+									<!-- Enhanced Feature Preview with Modern Design -->
+									<template x-if="selectedProjectTypeDetails && selectedProjectTypeDetails.suggested_features && Array.isArray(selectedProjectTypeDetails.suggested_features) && selectedProjectTypeDetails.suggested_features.length > 0">
+										<div class="mb-6 sm:mb-8 text-left">
+											<!-- Header with Icon -->
+											<div class="flex items-center gap-2 mb-4">
+												<div class="w-5 h-5 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg flex items-center justify-center">
+													<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+													</svg>
+												</div>
+												<h4 class="text-sm sm:text-base font-bold text-gray-800 dark:text-gray-200">Included Features</h4>
+												<div class="flex-1 h-px bg-gradient-to-r from-gray-200 to-transparent dark:from-gray-600"></div>
+											</div>
+											<!-- Feature Tags Grid -->
+											<div class="bg-gradient-to-br from-green-50/50 to-emerald-50/50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-4 border border-green-100 dark:border-green-800 shadow-sm">
+												<div class="flex flex-wrap gap-1.5 justify-start">
+													<template x-for="(feature, index) in (selectedProjectTypeDetails.suggested_features || []).slice(4)" :key="`additional-${feature}`">
+														<span class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium bg-gradient-to-r from-white to-gray-50 dark:from-gray-700 dark:to-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 shadow-sm hover:shadow-md transition-all duration-200 cursor-default"
+															  x-transition:enter="transition ease-out duration-300"
+															  x-transition:enter-start="opacity-0 scale-90"
+															  x-transition:enter-end="opacity-100 scale-100"
+															  :style="`transition-delay: ${index * 80}ms`">
+															<div class="w-1.5 h-1.5 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full mr-1.5"></div>
+															<span x-text="feature"></span>
+														</span>
+													</template>
+												</div>
+											
+												<!-- Feature Count -->
+												<div class="text-center mt-3 pt-3 border-t border-green-200 dark:border-green-700">
+													<span class="text-xs text-green-600 dark:text-green-400 font-medium" 
+														  x-text="`${(selectedProjectTypeDetails.suggested_features || []).slice(4).length} core features included`">
+													</span>
+												</div>
+											</div>
+										</div>
+									</template>
+
+
+									<!-- Additional Suggested Features -->
+									<template x-if="selectedProjectTypeDetails && selectedProjectTypeDetails.suggested_features && Array.isArray(selectedProjectTypeDetails.suggested_features) && selectedProjectTypeDetails.suggested_features.length > 4">
+										<div class="mb-6 sm:mb-8 text-left">
+											<!-- Header with Icon -->
+											<div class="flex items-center gap-2 mb-4">
+												<div class="w-5 h-5 bg-gradient-to-r from-purple-500 to-pink-600 rounded-lg flex items-center justify-center">
+													<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+													</svg>
+												</div>
+												<h4 class="text-sm sm:text-base font-bold text-gray-800 dark:text-gray-200">Premium Features</h4>
+												<div class="flex-1 h-px bg-gradient-to-r from-gray-200 to-transparent dark:from-gray-600"></div>
+											</div>
+											<!-- Suggested Features Grid -->
+											<div class="bg-gradient-to-br from-purple-50/50 to-pink-50/50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl p-4 border border-purple-100 dark:border-purple-800 shadow-sm">
+												<div class="flex flex-wrap gap-1.5 justify-start">
+													<template x-for="(feature, index) in (selectedProjectTypeDetails.suggested_features || []).slice(0, 4)" :key="`included-${feature}`">
+														<span class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium bg-gradient-to-r from-white to-gray-50 dark:from-gray-700 dark:to-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 shadow-sm hover:shadow-md transition-all duration-200 cursor-default"
+															  x-transition:enter="transition ease-out duration-300"
+															  x-transition:enter-start="opacity-0 scale-90"
+															  x-transition:enter-end="opacity-100 scale-100"
+															  :style="`transition-delay: ${index * 80}ms`">
+															<div class="w-1.5 h-1.5 bg-gradient-to-r from-purple-500 to-pink-600 rounded-full mr-1.5"></div>
+															<span x-text="feature"></span>
+														</span>
+													</template>
+												</div>
+												<!-- Feature Count -->
+												<div class="text-center mt-3 pt-3 border-t border-purple-200 dark:border-purple-700">
+													<span class="text-xs text-purple-600 dark:text-purple-400 font-medium" 
+														  x-text="`${(selectedProjectTypeDetails.suggested_features || []).slice(0, 4).length} premium features suggested`">
+													</span>
+												</div>
+											</div>
+
+										</div>
+									</template>
+
+									<!-- Generation Progress Preview -->
+									<div class="mt-4 sm:mt-6 flex items-center justify-center gap-2">
+										<div class="flex space-x-1">
+											<div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+											<div class="w-2 h-2 bg-green-400 rounded-full animate-pulse delay-200"></div>
+											<div class="w-2 h-2 bg-green-300 rounded-full animate-pulse delay-400"></div>
+										</div>
+										<span class="text-xs text-gray-500 dark:text-gray-400 font-medium">Premium features can be added in Step 3</span>
 									</div>
 								</div>
 							</div>
@@ -122,69 +320,141 @@
 				
 				<!-- Right Panel - Form Content with Enhanced Design -->
 				<div class="p-8 lg:p-10 relative order-2 lg:order-2">
-					<!-- Panel Header with Icon -->
-					<div class="mb-8">
-						<div class="flex items-center space-x-4 mb-4">
-							<div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
-								<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-								</svg>
-							</div>
-							<div>
-								<h2 class="text-2xl font-bold text-gray-900 dark:text-white">
-									🎯 What type of web app do you need?
-								</h2>
-								<p class="text-gray-600 dark:text-gray-400">
-									Choose your web application type.
-								</p>
-							</div>
-						</div>
-						<!-- Progress indicator for this section -->
-						<div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 mb-6">
-							<div class="bg-gradient-to-r from-indigo-500 to-blue-600 h-1.5 rounded-full transition-all duration-500 ease-out"
-								 :style="`width: ${(projectType ? 40 : 0) + (projectGoalSlug ? 30 : 0) + (projectDescription.length > 0 ? 30 : 0)}%`">
-							</div>
-						</div>
-					</div>
 					<!-- Enhanced Project Type Selection -->
 					<template x-if="Object.keys(selectedProjectTypeDetails).length === 0">
-						<div class="space-y-6 max-h-[500px] overflow-y-auto px-4">
-							<template x-for="(item, index) in projectTypeItems" :key="item.slug">
-								<div
-									class="group cursor-pointer p-6 border-2 border-gray-200 dark:border-gray-700 rounded-2xl hover:border-indigo-300 dark:hover:border-indigo-600 hover:shadow-lg transition-all duration-300 transform hover:scale-105"
-									:class="{
-										'border-indigo-500 dark:border-indigo-400 bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 shadow-lg scale-105': projectType === item.slug
-									}"
-									@click="selectProjectType(item)"
-								>
-									<div class="flex items-start gap-4">
-										<!-- Enhanced Icon -->
-										<div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-											<div x-html="item.icon" class="w-7 h-7 text-white"></div>
-										</div>
+						<div class="space-y-8">
+							<!-- Engaging Header Section -->
+							<div class="text-center mb-6 sm:mb-8">
+								<h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2 leading-tight">Choose Your Website Type</h3>
+								<p class="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">Select the option that best describes your project needs</p>
+							</div>
+
+							<!-- Interactive Card Grid -->
+							<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 overflow-auto max-h-[70vh] sm:max-h-[600px] px-2 py-2 sm:px-4 -webkit-overflow-scrolling: touch;"
+								 style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
+								<template x-for="(item, index) in projectTypeItems" :key="item.slug">
+									<div
+										class="group relative cursor-pointer overflow-hidden rounded-xl sm:rounded-2xl border-2 transition-all duration-300 active:scale-95 sm:hover:scale-[1.02] sm:hover:shadow-xl min-h-[200px] sm:min-h-[240px]"
+										:class="{
+											'border-indigo-500 bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 shadow-lg ring-2 ring-indigo-200 dark:ring-indigo-800': projectType === item.slug,
+											'border-gray-200 dark:border-gray-700 sm:hover:border-indigo-300 dark:sm:hover:border-indigo-600': projectType !== item.slug
+										}"
+										@click="selectProjectType(item)"
+									>
+										<!-- Background Pattern -->
+										<div class="absolute inset-0 bg-gradient-to-br from-transparent via-white/5 to-gray-50/10 dark:via-gray-800/5 dark:to-gray-900/10"></div>
 										
-										<!-- Enhanced Content -->
-										<div class="flex-1 min-w-0">
-											<h4 x-text="item.name" class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-200 mb-2"></h4>
-											<p x-text="item.description" class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed"></p>
-											<div class="mt-2 text-xs text-gray-500 dark:text-gray-500" x-text="item.use_case"></div>
+										<!-- Selection Indicator -->
+										<div x-show="projectType === item.slug" 
+											 x-transition:enter="transition ease-out duration-200"
+											 x-transition:enter-start="opacity-0 scale-50 rotate-180"
+											 x-transition:enter-end="opacity-100 scale-100 rotate-0"
+											 class="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 w-7 h-7 sm:w-8 sm:h-8 bg-indigo-500 rounded-full flex items-center justify-center shadow-lg">
+											<svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+											</svg>
 										</div>
-										
-										<!-- Enhanced Selection Indicator -->
-										<div class="flex-shrink-0">
-											<div class="w-6 h-6 rounded-full border-2 transition-all duration-300 flex items-center justify-center"
-												 :class="projectType === item.slug ? 'border-indigo-500 bg-indigo-500 scale-110' : 'border-gray-300 dark:border-gray-600 group-hover:border-indigo-400'">
-												<svg x-show="projectType === item.slug" class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20"
-													 x-transition:enter="transition ease-out duration-200"
-													 x-transition:enter-start="opacity-0 scale-90"
-													 x-transition:enter-end="opacity-100 scale-100">
-													<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-												</svg>
+
+										<!-- Card Content -->
+										<div class="relative p-4 sm:p-6 h-full flex flex-col">
+											<!-- Icon Section -->
+											<div class="flex items-start gap-3 sm:gap-4 mb-3 sm:mb-4">
+												<div class="flex-shrink-0 w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl flex items-center justify-center transition-all duration-300 sm:group-hover:scale-110"
+													 :class="{
+														'bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg': projectType === item.slug,
+														'bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800': projectType !== item.slug
+													 }">
+													<div x-html="item.icon" 
+														 :class="{
+															'text-white': projectType === item.slug,
+															'text-gray-600 dark:text-gray-300': projectType !== item.slug
+														 }"
+														 class="w-6 h-6 sm:w-8 sm:h-8 transition-colors duration-300">
+													</div>
+												</div>
+												
+												<!-- Price Badge -->
+												<div class="ml-auto">
+													<div class="inline-flex items-center px-2 py-1 sm:px-2.5 sm:py-1 rounded-full text-xs font-medium"
+														 :class="{
+															'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300': item.default_plan === 'Pro' || item.default_plan === 'E-Commerce',
+															'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300': item.default_plan === 'Basic' || item.default_plan === 'Starter'
+														 }">
+														<span x-text="item.default_plan"></span>
+													</div>
+												</div>
 											</div>
+
+											<!-- Content Section -->
+											<div class="flex-1">
+												<h4 x-text="item.name" 
+													class="text-base sm:text-lg font-bold mb-2 sm:mb-3 transition-colors duration-200 leading-tight"
+													:class="{
+														'text-indigo-900 dark:text-indigo-100': projectType === item.slug,
+														'text-gray-900 dark:text-white sm:group-hover:text-indigo-600 dark:sm:group-hover:text-indigo-400': projectType !== item.slug
+													}">
+												</h4>
+												
+												<p x-text="item.description" 
+												   class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-2 sm:mb-3 line-clamp-2 sm:line-clamp-3">
+												</p>
+												
+												<div class="text-xs text-gray-500 dark:text-gray-500 italic line-clamp-1 sm:line-clamp-2" 
+													 x-text="item.use_case">
+												</div>
+											</div>
+
+											<!-- Features Preview -->
+											<template x-if="item && item.suggested_features && Array.isArray(item.suggested_features) && item.suggested_features.length > 0">
+												<div class="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-gray-100 dark:border-gray-700">
+													<div class="flex flex-wrap gap-1">
+														<template x-for="feature in (item.suggested_features || []).slice(0, 2)" :key="feature">
+															<span class="inline-flex items-center px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 leading-tight">
+																<span x-text="feature"></span>
+															</span>
+														</template>
+														<template x-if="(item.suggested_features || []).length > 2">
+															<span class="inline-flex items-center px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md text-xs font-medium text-gray-500 dark:text-gray-400">
+																<span x-text="`+${(item.suggested_features || []).length - 2} more`"></span>
+															</span>
+														</template>
+													</div>
+												</div>
+											</template>
+
+											<!-- Hover Effect Overlay -->
+											<div class="absolute inset-0 bg-gradient-to-r from-indigo-500/0 to-purple-500/0 sm:group-hover:from-indigo-500/5 sm:group-hover:to-purple-500/5 transition-all duration-300 rounded-xl sm:rounded-2xl"></div>
 										</div>
 									</div>
+								</template>
+							</div>
+
+							<!-- Fun Footer Message -->
+							<div class="text-center mt-6 sm:mt-8">
+								<div class="inline-flex items-center gap-2 text-xs sm:text-sm text-gray-500 dark:text-gray-400 px-3 py-2">
+									<svg class="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+									</svg>
+									<span class="leading-tight">Don't see what you need? Choose "Other" for custom solutions</span>
 								</div>
-							</template>
+							</div>
+							<!-- Trust Indicators -->
+							<div class="bg-gradient-to-br from-gray-50 to-white dark:from-gray-800 dark:to-gray-900 rounded-xl p-4 border border-gray-100 dark:border-gray-700">
+								<div class="flex items-center justify-center gap-6 text-xs text-gray-500 dark:text-gray-400">
+									<div class="flex items-center gap-2">
+										<div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+										<span class="font-medium">99.9% Uptime</span>
+									</div>
+									<div class="flex items-center gap-2">
+										<div class="w-2 h-2 bg-blue-500 rounded-full animate-pulse delay-200"></div>
+										<span class="font-medium">SSL Secured</span>
+									</div>
+									<div class="flex items-center gap-2">
+										<div class="w-2 h-2 bg-purple-500 rounded-full animate-pulse delay-400"></div>
+										<span class="font-medium">24/7 Support</span>
+									</div>
+								</div>
+							</div>
 						</div>
 					</template>
 					<!-- Enhanced Form Fields -->
@@ -197,7 +467,7 @@
 									<svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
 									</svg>
-									Primary Sector of Your App
+									Website Type Selected
 								</label>
 								<div class="relative">
 									<input 
@@ -224,7 +494,7 @@
 							</div>
 
 							<!-- Project Goal Field with Enhanced Styling -->
-							<div class="group space-y-3">
+							<div class="group space-y-3 mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
 								<label class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
 									<span class="text-red-500 text-xs">*</span>
 									<svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -281,7 +551,7 @@
 							</div>
 
 							<!-- Project Description Field with Enhanced Styling -->
-							<div class="group space-y-3">
+							<div class="group space-y-3 mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
 								<label class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
 									<span class="text-red-500 text-xs">*</span>
 									<svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
