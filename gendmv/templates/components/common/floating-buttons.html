@@ -46,7 +46,23 @@
         </button>
 
         <!-- Chat Window Modal -->
-        <div x-show="isSupportWindowOpen">
+        <div x-show="isSupportWindowOpen"
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-200"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            x-init="$watch('isSupportWindowOpen', value => {
+            if (value) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = '';
+            }
+        })"
+        @wheel.stop 
+        @touchmove.stop
+        class="fixed inset-0 z-50">
             <div class="fixed inset-0 bg-[black]/60 z-[999] h-full w-full overflow-y-auto overflow-x-hidden outline-none">
                 <div class="flex items-start justify-center min-h-screen px-4">
                     <div x-transition x-transition.duration.300 class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-5xl my-8">
@@ -60,7 +76,7 @@
                             </button>
                         </div>
                         <div class="text-white-dark">
-
+                {% include 'live_chat.html' %}
                         </div>
                     </div>
                 </div>

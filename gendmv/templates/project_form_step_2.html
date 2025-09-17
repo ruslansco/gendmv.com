@@ -11,21 +11,23 @@
 	<!-- Enhanced Modern Header with Visual Progress -->
 	<div class="max-w-5xl mx-auto text-center mb-12">
 		<!-- Animated Header Content -->
-		<div class="mb-8">
+		<div class="mb-6 sm:mb-8">
 			<div class="relative">
-				<h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 leading-tight">
+				<h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4 leading-tight px-2 sm:px-0">
 					<span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
 						<span x-text="sectionTitle"></span>
 					</span>
 				</h1>
-				<div class="absolute -top-4 -right-4 w-8 h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full opacity-20 animate-bounce"></div>
-				<div class="absolute -bottom-2 -left-2 w-6 h-6 bg-gradient-to-br from-pink-400 to-red-500 rounded-full opacity-30 animate-pulse"></div>
+				<div class="absolute -top-2 sm:-top-4 -right-2 sm:-right-4 w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full opacity-20 animate-bounce"></div>
+				<div class="absolute -bottom-1 sm:-bottom-2 -left-1 sm:-left-2 w-4 h-4 sm:w-6 sm:h-6 bg-gradient-to-br from-pink-400 to-red-500 rounded-full opacity-30 animate-pulse"></div>
 			</div>
-			<p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed" x-text="sectionSubTitle"></p>
+			<p class="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed px-4 sm:px-0"
+			   x-text="sectionSubTitle">
+			</p>
 		</div>
 	</div>
 
-<!-- Enhanced Modern Form Container with Visual Appeal -->
+	<!-- Enhanced Modern Form Container with Visual Appeal -->
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="relative bg-white dark:bg-gray-900 rounded-3xl shadow-2xl overflow-hidden border border-gray-300 dark:border-white/10">
 			<!-- Decorative Background Elements -->
@@ -418,10 +420,19 @@
 		 x-transition:leave-start="opacity-100"
 		 x-transition:leave-end="opacity-0"
 		 @click.outside="openDomainDropdown = false"
+		 x-init="$watch('openDomainDropdown', value => {
+			if (value) {
+				document.body.style.overflow = 'hidden';
+			} else {
+				document.body.style.overflow = '';
+			}
+		})"
 		 class="fixed inset-0 z-50">				
-		<div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[999] overflow-y-auto">
-			<div class="flex items-center justify-center min-h-screen px-4 py-8" @click.self="openDomainDropdown = false">
-				<div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 w-full max-w-4xl my-8 overflow-hidden">
+		<div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[999] overflow-y-auto" 
+			 @wheel.stop @touchmove.stop>
+			<div class="flex items-start justify-center min-h-screen px-4 py-4" @click.self="openDomainDropdown = false">
+				<div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 w-full max-w-6xl my-4 overflow-hidden max-h-[90vh] flex flex-col"
+					 @wheel.stop @touchmove.stop>
 					
 					<!-- Modal Header -->
 					<div class="relative bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-700 text-white p-6">
@@ -498,47 +509,49 @@
 					</div>
 
 					<!-- Results Section -->
-					<div class="p-6 max-h-96 overflow-y-auto">
-						<template x-if="searchedDomainList.length === 0 && !isLoading">
-							<div class="text-center py-12">
-								<div class="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
-									<svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-3a5 5 0 00-10 0v3m3-3V9a5 5 0 011-3m6 1l2.5 2.5L18 12"></path>
-									</svg>
-								</div>
-								<h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Start Your Domain Search</h3>
-								<p class="text-gray-600 dark:text-gray-400">Enter a domain name above to see available options with different extensions</p>
-							</div>
-						</template>
-
-						<template x-if="isLoading">
-							<div class="text-center py-12">
-								<div class="w-20 h-20 bg-indigo-100 dark:bg-indigo-900/50 rounded-full flex items-center justify-center mx-auto mb-4">
-									<svg class="w-10 h-10 text-indigo-600 dark:text-indigo-400 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-										<circle cx="12" cy="12" r="10"></circle>
-										<path d="m12 6-4 4 4 4"></path>
-									</svg>
-								</div>
-								<h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Searching Domains...</h3>
-								<p class="text-gray-600 dark:text-gray-400">We're checking availability across multiple extensions</p>
-							</div>
-						</template>
-
-						<template x-if="searchedDomainList.length > 0 && !isLoading">
-							<div>
-								<div class="flex items-center justify-between mb-6">
-									<h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-										Available Domains (<span x-text="searchedDomainList.length"></span>)
-									</h3>
-									<div class="text-sm text-gray-500 dark:text-gray-400">
-										Click to select a domain
+					<div class="flex-1 overflow-hidden flex flex-col">
+						<div id="domainResultsContainer" class="flex-1 p-6 overflow-y-auto overscroll-contain" style="max-height: calc(90vh - 200px);">
+							<template x-if="searchedDomainList.length === 0 && !isLoading">
+								<div class="text-center py-12">
+									<div class="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+										<svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-3a5 5 0 00-10 0v3m3-3V9a5 5 0 011-3m6 1l2.5 2.5L18 12"></path>
+										</svg>
 									</div>
+									<h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Start Your Domain Search</h3>
+									<p class="text-gray-600 dark:text-gray-400">Enter a domain name above to see available options with different extensions</p>
 								</div>
+							</template>
+
+							<template x-if="isLoading">
+								<div class="text-center py-12">
+									<div class="w-20 h-20 bg-indigo-100 dark:bg-indigo-900/50 rounded-full flex items-center justify-center mx-auto mb-4">
+										<svg class="w-10 h-10 text-indigo-600 dark:text-indigo-400 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+											<circle cx="12" cy="12" r="10"></circle>
+											<path d="m12 6-4 4 4 4"></path>
+										</svg>
+									</div>
+									<h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Searching Domains...</h3>
+									<p class="text-gray-600 dark:text-gray-400">We're checking availability across multiple extensions</p>
+								</div>
+							</template>
+
+							<template x-if="searchedDomainList.length > 0 && !isLoading">
+								<div>
+									<div class="flex items-center justify-between mb-6">
+										<h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+											Available Domains (<span x-text="searchedDomainList.length"></span>)
+										</h3>
+										<div class="text-sm text-gray-500 dark:text-gray-400">
+											Click to select a domain
+										</div>
+									</div>
 
 								<!-- Domain Cards Grid -->
 								<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-									<template x-for="(item, index) in searchedDomainList" :key="item.domain_name">
+									<template x-for="(item, index) in searchedDomainList" :key="`${item.domain_name}-${index}`">
 										<div 
+											:id="`domain-card-${index}`"
 											class="group relative bg-white dark:bg-gray-800 rounded-xl border-2 transition-all duration-200 cursor-pointer overflow-hidden hover:shadow-lg"
 											:class="{
 												'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20': projectDomain === item.domain_name,
@@ -626,15 +639,40 @@
 									<button 
 										type="button" 
 										@click="loadMoreDomains" 
-										x-show="!isLoading" 
+										x-show="!isLoading && searchedDomainList.length > 0 && !allDomainsLoaded" 
 										:disabled="projectDomain.length < 3"
-										class="px-8 py-3 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed border border-gray-200 dark:border-gray-600"
+										class="px-8 py-3 bg-gradient-to-r from-indigo-100 to-purple-100 dark:from-indigo-900/50 dark:to-purple-900/50 text-indigo-700 dark:text-indigo-300 rounded-xl font-medium hover:from-indigo-200 hover:to-purple-200 dark:hover:from-indigo-800/70 dark:hover:to-purple-800/70 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed border border-indigo-200 dark:border-indigo-700 shadow-sm hover:shadow-md"
 									>
-										Load More Options
+										<div class="flex items-center space-x-2">
+											<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+											</svg>
+											<span>Load More Options</span>
+											<span class="text-xs bg-indigo-200 dark:bg-indigo-800 px-2 py-1 rounded-full" x-text="`${searchedDomainList.length} shown`"></span>
+										</div>
 									</button>
+									
+									<!-- All domains loaded message -->
+									<div x-show="searchedDomainList.length > 0 && allDomainsLoaded && !isLoading" class="flex items-center justify-center space-x-2 text-gray-600 dark:text-gray-400">
+										<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+										</svg>
+										<span class="text-sm font-medium">All available domains shown</span>
+										<span class="text-xs bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded-full" x-text="`${searchedDomainList.length} total`"></span>
+									</div>
+									
+									<!-- Loading state for Load More -->
+									<div x-show="isLoading" class="flex items-center justify-center space-x-2 text-indigo-600 dark:text-indigo-400">
+										<svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+											<circle cx="12" cy="12" r="10"></circle>
+											<path d="m12 6-4 4 4 4"></path>
+										</svg>
+										<span class="text-sm font-medium">Loading more domains...</span>
+									</div>
 								</div>
 							</div>
 						</template>
+					</div>
 					</div>
 
 					<!-- Footer Actions -->
@@ -642,25 +680,33 @@
 						<div class="flex items-center justify-between">
 							<div class="text-sm text-gray-600 dark:text-gray-400">
 								<template x-if="projectDomain">
-									<span>Selected: <strong class="text-gray-900 dark:text-white" x-text="projectDomain"></strong></span>
+									<span class="flex items-center space-x-2">
+										<svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+										</svg>
+										<span>Selected: <strong class="text-green-600 dark:text-green-400" x-text="projectDomain"></strong></span>
+									</span>
 								</template>
 								<template x-if="!projectDomain">
-									<span>No domain selected</span>
+									<span>👆 Select a domain above to continue</span>
 								</template>
 							</div>
 							<div class="flex items-center space-x-3">
 								<button 
-									@click="openDomainDropdown = false"
-									class="px-6 py-2 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200"
-								>
-									Cancel
-								</button>
-								<button 
-									@click="openDomainDropdown = false; updateFormData()"
+									@click="confirmDomainSelection()"
 									:disabled="!projectDomain"
-									class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 text-white rounded-lg transition-colors duration-200 disabled:cursor-not-allowed"
+									class="px-6 py-2 text-white rounded-lg transition-all duration-200"
+									:class="{
+										'bg-indigo-600 hover:bg-indigo-700 transform hover:scale-105 shadow-lg': projectDomain,
+										'bg-gray-400 cursor-not-allowed': !projectDomain
+									}"
 								>
-									Confirm Selection
+									<span class="flex items-center space-x-2">
+										<svg x-show="projectDomain" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+										</svg>
+										<span>Confirm Selection</span>
+									</span>
 								</button>
 							</div>
 						</div>

@@ -45,18 +45,18 @@
 	<!-- Enhanced Modern Header with Visual Progress -->
 	<div class="max-w-5xl mx-auto text-center mb-12">
 		<!-- Animated Header Content -->
-		<div class="mb-8">
+		<div class="mb-6 sm:mb-8">
 			<div class="relative">
-				<h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 leading-tight">
+				<h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4 leading-tight px-2 sm:px-0">
 					<span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
-						<span x-text="sectionTitle || 'Template Selection'"></span>
+						<span x-text="sectionTitle"></span>
 					</span>
 				</h1>
-				<div class="absolute -top-4 -right-4 w-8 h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full opacity-20 animate-bounce"></div>
-				<div class="absolute -bottom-2 -left-2 w-6 h-6 bg-gradient-to-br from-pink-400 to-red-500 rounded-full opacity-30 animate-pulse"></div>
+				<div class="absolute -top-2 sm:-top-4 -right-2 sm:-right-4 w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full opacity-20 animate-bounce"></div>
+				<div class="absolute -bottom-1 sm:-bottom-2 -left-1 sm:-left-2 w-4 h-4 sm:w-6 sm:h-6 bg-gradient-to-br from-pink-400 to-red-500 rounded-full opacity-30 animate-pulse"></div>
 			</div>
-			<p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed"
-			   x-text="sectionSubTitle || 'Choose a beautiful template that fits your vision'">
+			<p class="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed px-4 sm:px-0"
+			   x-text="sectionSubTitle">
 			</p>
 		</div>
 	</div>

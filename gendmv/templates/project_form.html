@@ -420,6 +420,14 @@
                 // Debug log to verify suggested_features are included
                 console.log('Selected Project Type Details:', this.selectedProjectTypeDetails);
                 
+                // Scroll to navbar after selecting project type
+                setTimeout(() => {
+                    const navbar = document.querySelector('.w-full.max-w-7xl.mx-auto.px-4.py-6');
+                    if (navbar) {
+                        navbar.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+                    }
+                }, 100); // Small delay to ensure the DOM updates before scrolling
+                
                 //this.$nextTick(() => {
                 //    const select = document.getElementById("project_goal_selectable");
                 //    if (select) {
@@ -558,6 +566,7 @@
             tldOffset: 0, // Offset for the TLD
             isLoading: false, // Loading state for the search button
             openDomainDropdown: false,
+            allDomainsLoaded: false, // Track if all domains have been loaded
 
             init() {
                 // Handle organization industry initialization
@@ -655,12 +664,20 @@
             handleInputChange() {
                 if (this.searchedDomain != this.previousSearchDomainQuery) {
                     this.searchedDomainList = []; // Clear previous results
+                    this.tldOffset = 0; // Reset offset for new search
+                    this.allDomainsLoaded = false; // Reset the flag for new search
                 }
             },
 
             async searchDomain() {
                 this.isLoading = true;  // Show loading button and hide search button
-                //this.handleInputChange(); // Reset the search results
+                
+                // If this is a new search (not loading more), reset the results
+                if (this.searchedDomain != this.previousSearchDomainQuery) {
+                    this.searchedDomainList = []; // Clear previous results
+                    this.tldOffset = 0; // Reset offset for new search
+                    this.allDomainsLoaded = false; // Reset the flag for new search
+                }
 
                 // If valid, strip the TLD and store the result
                 this.strippedDomain = this.stripTLD(this.searchedDomain.trim());
@@ -694,11 +711,22 @@
                     });
                     if (response.ok) {
                         const results = await response.json();
-                        if (results.domain_results) {
-                            this.searchedDomainList = [...this.searchedDomainList, ...results.domain_results]; // Store domain list from the response
-                            this.tldOffset += 5;
+                        
+                        if (results.domain_results && Array.isArray(results.domain_results) && results.domain_results.length > 0) {
+                            // Accumulate results instead of replacing them
+                            const currentList = [...this.searchedDomainList];
+                            const newDomains = results.domain_results;
+                            this.searchedDomainList = [...currentList, ...newDomains];
+                            this.tldOffset += 4; // Backend processes 4 domains at a time
+                        } else {
+                            // No more domains available
+                            this.allDomainsLoaded = true;
+                            this.$dispatch('notify', {
+                                variant: 'info',
+                                title: `No More Domains`,
+                                message: `We've shown all available domain options for "${this.strippedDomain}".`
+                            });
                         }
-                        this.searchedDomainList = results.domain_results;  // Correct assignment
                     } else {
                         const errorData = await response.json();
                         this.$dispatch('notify', {
@@ -750,13 +778,53 @@
             },
 
             async loadMoreDomains() {
-                //this.tldOffset = 0; // Reset TLD offset for new search
-                await this.searchDomain(); // Load initial domains
+                // Check if all domains are already loaded
+                if (this.allDomainsLoaded) {
+                    this.$dispatch('notify', {
+                        variant: 'info',
+                        title: `No More Domains`,
+                        message: `All available domain options have been loaded.`
+                    });
+                    return;
+                }
+                
+                // Remember the current number of domains before loading more
+                const previousDomainCount = this.searchedDomainList.length;
+                
+                // Load more domains with the current search term
+                await this.searchDomain();
+                
+                // Scroll to the newly loaded domains after a short delay
+                this.$nextTick(() => {
+                    setTimeout(() => {
+                        if (this.searchedDomainList.length > previousDomainCount) {
+                            // Target the first newly loaded domain card
+                            const firstNewCardId = `domain-card-${previousDomainCount}`;
+                            const targetCard = document.getElementById(firstNewCardId);
+                            if (targetCard) {
+                                targetCard.scrollIntoView({ 
+                                    behavior: 'instant', 
+                                    block: 'start',
+                                    inline: 'nearest'
+                                });
+                            }
+                        }
+                    }, 300); // Delay to ensure DOM updates complete
+                });
+                
                 this.$dispatch('notify', {
                     variant: 'info',
-                    title: `More Domains`,
-                    message: `Loading more domains. Please hang tight..`
+                    title: `Loading More Domains`,
+                    message: `Searching for additional domain options...`
                 });
+            },
+
+            // Reset domain search function
+            resetDomainSearch() {
+                this.searchedDomainList = [];
+                this.tldOffset = 0;
+                this.allDomainsLoaded = false;
+                this.isLoading = false;
             },
 
             selectDomain(domain) {
@@ -768,16 +836,36 @@
                     });
                     return;
                 } else {
-                    this.openDomainDropdown = false; // Open domain results div
+                    // Only update the selected domain, don't close the modal
                     this.projectDomain = domain.domain_name;
                     this.searchedDomain = domain.domain_name;
-                    Alpine.store('projectFormStore').projectFormData.project.domain = this.projectDomain; // Update the form store with the selected domain
-                    //this.$dispatch('notify', {
-                    //    variant: 'success',
-                    //    title: `Domain Selected`,
-                    //    message: `You've selected ${domain.domain_name}.`
-                    //});
+                    // No notification here - visual feedback is enough
                 }
+            },
+
+            // New function to confirm domain selection and close modal
+            confirmDomainSelection() {
+                if (!this.projectDomain) {
+                    this.$dispatch('notify', {
+                        variant: 'error',
+                        title: `No Domain Selected`,
+                        message: `Please select a domain before confirming.`
+                    });
+                    return;
+                }
+                
+                // Update the form store and close modal
+                Alpine.store('projectFormStore').projectFormData.project.domain = this.projectDomain;
+                this.openDomainDropdown = false;
+                
+                // Also call the general updateFormData function to sync all form data
+                this.updateFormData();
+                
+                this.$dispatch('notify', {
+                    variant: 'success',
+                    title: `Domain Confirmed`,
+                    message: `${this.projectDomain} has been set as your project domain.`
+                });
             },
         }));
 
@@ -1528,6 +1616,9 @@
             * This store holds the state and data for the project form, including organization types, industries, web platforms, templates, features, and user information.
         */
         Alpine.store('projectFormStore', {
+            // Navigation state
+            targetStep: null, // For tracking sequential navigation
+            
             orgType: JSON.parse('{{ project_form.selectable_org_type_choices|escapejs }}'),
             industry: JSON.parse('{{ project_form.selectable_industry_choices|escapejs }}'),
             webPlatform: JSON.parse('{{ project_form.selectable_webplatform_choices|escapejs }}'),
@@ -1640,7 +1731,7 @@
                     const isStepValid = this.validateStep();
                     if (isStepValid) {
                         // Only proceed if validation passes
-                        this.submitStep();
+                        this.submitStep(newStep); // Pass the target step to ensure sequential navigation
                         this.goToTop();
                         this.scrollToActiveStep();
                     }
@@ -1797,13 +1888,17 @@
                     }
                 }, 10); // Small delay to ensure the DOM updates before scrolling
             },
-            submitStep() {
-                    const step = this.projectFormData.project_form.current_step;
-                    const handler = this.stepHandlers[step] || this.defaultStepSubmit;
-                    console.log(`Submitting step ${step}`);
-                    console.log(`Handler for step ${step}:`, handler);
-                    handler.call(this);
-                },
+            submitStep(targetStep = null) {
+                const step = this.projectFormData.project_form.current_step;
+                const handler = this.stepHandlers[step] || this.defaultStepSubmit;
+                console.log(`Submitting step ${step}`);
+                console.log(`Handler for step ${step}:`, handler);
+                
+                // Store the target step for sequential navigation
+                this.targetStep = targetStep;
+                
+                handler.call(this);
+            },
 
                 stepHandlers: {
                     1: function () { this.submitStepOne(); },
@@ -1858,8 +1953,17 @@
                         // Show step-specific success messages
                         this.showStepSuccessMessage(this.projectFormData.project_form.current_step);
                         
-                        // Move to next step
-                        this.projectFormData.project_form.current_step = data.current_step || this.projectFormData.project_form.current_step + 1;
+                        // Use sequential navigation instead of backend-determined next step
+                        if (this.targetStep) {
+                            // If we have a specific target step (from sequential navigation), use it
+                            this.projectFormData.project_form.current_step = this.targetStep;
+                            this.targetStep = null; // Reset target step
+                        } else {
+                            // Default behavior - move to next step sequentially
+                            this.projectFormData.project_form.current_step = this.projectFormData.project_form.current_step + 1;
+                        }
+                        
+                        console.log(`Moved to step ${this.projectFormData.project_form.current_step}`);
                     } else {
                         console.error('Form submission error:', data.errors);
                         

@@ -88,15 +88,23 @@
 	x-transition:enter="transform transition ease-out duration-500"
 	x-transition:enter-start="opacity-0 translate-y-4 scale-95"
 	x-transition:enter-end="opacity-100 translate-y-0 scale-100">
-	
-	
-	<!-- Modern Header -->
-	<div class="max-w-4xl mx-auto text-center mb-8">
-		<div class="mb-6">
-			<h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">
-				<span x-text="sectionTitle"></span>
-			</h1>
-			<p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto" x-text="sectionSubTitle"></p>
+		
+	<!-- Enhanced Modern Header with Progress -->
+	<div class="max-w-5xl mx-auto text-center mb-12">
+		<!-- Animated Header Content -->
+		<div class="mb-6 sm:mb-8">
+			<div class="relative">
+				<h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4 leading-tight px-2 sm:px-0">
+					<span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
+						<span>Choose Your Website Pages</span>
+					</span>
+				</h1>
+				<div class="absolute -top-2 sm:-top-4 -right-2 sm:-right-4 w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full opacity-20 animate-bounce"></div>
+				<div class="absolute -bottom-1 sm:-bottom-2 -left-1 sm:-left-2 w-4 h-4 sm:w-6 sm:h-6 bg-gradient-to-br from-pink-400 to-red-500 rounded-full opacity-30 animate-pulse"></div>
+			</div>
+			<p class="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed px-4 sm:px-0">
+			   	Select the pages you want included in your website. You can always add more pages later.
+			</p>
 		</div>
 	</div>
 
