@@ -2,7 +2,7 @@ import uuid
 import os
 from django.conf import settings
 from django.core.management.base import BaseCommand
-from ...models import Template
+from ...models import Template, TemplateCategory
 
 class Command(BaseCommand):
     help = 'Populate the Template table with initial data from HTML files in media/HTML.'
@@ -70,6 +70,99 @@ class Command(BaseCommand):
             {"name": "Home Services", "description": "A practical template designed for home improvement and repair services.", "featured_image": "default_images/templates/featured_images/home-services.png", "html_file": "index-service.html"},  # Service theme
         ]
 
+        # WordPress Templates (Free)
+        wordpress_templates_data = [
+            # Business & Corporate
+            {"name": "Business Pro", "description": "Professional business template with modern design and corporate features.", "featured_image": "default_images/templates/featured_images/wordpress/business-pro.png", "html_file": "business-pro", "is_premium": False},
+            {"name": "Corporate Plus", "description": "Clean corporate template perfect for established businesses and consultancies.", "featured_image": "default_images/templates/featured_images/wordpress/corporate-plus.png", "html_file": "corporate-plus", "is_premium": False},
+            {"name": "Agency Hub", "description": "Creative agency template with portfolio showcase and team sections.", "featured_image": "default_images/templates/featured_images/wordpress/agency-hub.png", "html_file": "agency-hub", "is_premium": False},
+            {"name": "Consulting Expert", "description": "Professional consulting template with service listings and contact forms.", "featured_image": "default_images/templates/featured_images/wordpress/consulting-expert.png", "html_file": "consulting-expert", "is_premium": False},
+            
+            # E-commerce & Shop
+            {"name": "Shop Master", "description": "Complete e-commerce template with product catalog and shopping cart.", "featured_image": "default_images/templates/featured_images/wordpress/shop-master.png", "html_file": "shop-master", "is_premium": False},
+            {"name": "Online Store", "description": "Modern online store template with WooCommerce integration.", "featured_image": "default_images/templates/featured_images/wordpress/online-store.png", "html_file": "online-store", "is_premium": False},
+            {"name": "Fashion Boutique", "description": "Elegant fashion store template with image galleries and product showcase.", "featured_image": "default_images/templates/featured_images/wordpress/fashion-boutique.png", "html_file": "fashion-boutique", "is_premium": False},
+            
+            # Blog & News
+            {"name": "Blog Central", "description": "Feature-rich blog template with multiple post formats and widgets.", "featured_image": "default_images/templates/featured_images/wordpress/blog-central.png", "html_file": "blog-central", "is_premium": False},
+            {"name": "News Hub", "description": "Professional news and magazine template with category organization.", "featured_image": "default_images/templates/featured_images/wordpress/news-hub.png", "html_file": "news-hub", "is_premium": False},
+            {"name": "Personal Blog", "description": "Simple and elegant personal blog template with clean typography.", "featured_image": "default_images/templates/featured_images/wordpress/personal-blog.png", "html_file": "personal-blog", "is_premium": False},
+            {"name": "Magazine Pro", "description": "Magazine-style template with featured articles and sidebar widgets.", "featured_image": "default_images/templates/featured_images/wordpress/magazine-pro.png", "html_file": "magazine-pro", "is_premium": False},
+            
+            # Portfolio & Creative
+            {"name": "Portfolio Showcase", "description": "Creative portfolio template for artists, designers, and photographers.", "featured_image": "default_images/templates/featured_images/wordpress/portfolio-showcase.png", "html_file": "portfolio-showcase", "is_premium": False},
+            {"name": "Creative Studio", "description": "Modern template for creative agencies and design studios.", "featured_image": "default_images/templates/featured_images/wordpress/creative-studio.png", "html_file": "creative-studio", "is_premium": False},
+            {"name": "Photography Pro", "description": "Stunning photography template with full-screen image galleries.", "featured_image": "default_images/templates/featured_images/wordpress/photography-pro.png", "html_file": "photography-pro", "is_premium": False},
+            {"name": "Artist Gallery", "description": "Art gallery template with portfolio sections and exhibition displays.", "featured_image": "default_images/templates/featured_images/wordpress/artist-gallery.png", "html_file": "artist-gallery", "is_premium": False},
+            
+            # Restaurant & Food
+            {"name": "Restaurant Deluxe", "description": "Elegant restaurant template with menu showcase and reservation system.", "featured_image": "default_images/templates/featured_images/wordpress/restaurant-deluxe.png", "html_file": "restaurant-deluxe", "is_premium": False},
+            {"name": "Cafe Modern", "description": "Cozy cafe template with menu display and location information.", "featured_image": "default_images/templates/featured_images/wordpress/cafe-modern.png", "html_file": "cafe-modern", "is_premium": False},
+            {"name": "Food Blog", "description": "Recipe and food blog template with ingredient lists and cooking instructions.", "featured_image": "default_images/templates/featured_images/wordpress/food-blog.png", "html_file": "food-blog", "is_premium": False},
+            {"name": "Bakery Fresh", "description": "Sweet bakery template with product showcases and ordering system.", "featured_image": "default_images/templates/featured_images/wordpress/bakery-fresh.png", "html_file": "bakery-fresh", "is_premium": False},
+            
+            # Health & Medical
+            {"name": "Medical Center", "description": "Professional medical template with appointment booking and service listings.", "featured_image": "default_images/templates/featured_images/wordpress/medical-center.png", "html_file": "medical-center", "is_premium": False},
+            {"name": "Dental Care", "description": "Clean dental clinic template with treatment information and contact forms.", "featured_image": "default_images/templates/featured_images/wordpress/dental-care.png", "html_file": "dental-care", "is_premium": False},
+            {"name": "Fitness Gym", "description": "Dynamic fitness template with class schedules and trainer profiles.", "featured_image": "default_images/templates/featured_images/wordpress/fitness-gym.png", "html_file": "fitness-gym", "is_premium": False},
+            {"name": "Wellness Spa", "description": "Relaxing spa template with service menus and booking functionality.", "featured_image": "default_images/templates/featured_images/wordpress/wellness-spa.png", "html_file": "wellness-spa", "is_premium": False},
+            
+            # Education & Learning
+            {"name": "Education Hub", "description": "Comprehensive education template with course listings and student portals.", "featured_image": "default_images/templates/featured_images/wordpress/education-hub.png", "html_file": "education-hub", "is_premium": False},
+            {"name": "Online Course", "description": "E-learning template with course management and progress tracking.", "featured_image": "default_images/templates/featured_images/wordpress/online-course.png", "html_file": "online-course", "is_premium": False},
+            {"name": "University", "description": "Academic institution template with faculty pages and program information.", "featured_image": "default_images/templates/featured_images/wordpress/university.png", "html_file": "university", "is_premium": False},
+            {"name": "School District", "description": "School template with event calendars and administrative information.", "featured_image": "default_images/templates/featured_images/wordpress/school-district.png", "html_file": "school-district", "is_premium": False},
+            
+            # Technology & SaaS
+            {"name": "Tech Startup", "description": "Modern tech startup template with product features and team showcase.", "featured_image": "default_images/templates/featured_images/wordpress/tech-startup.png", "html_file": "tech-startup", "is_premium": False},
+            {"name": "SaaS Product", "description": "Software-as-a-Service template with pricing tiers and feature comparisons.", "featured_image": "default_images/templates/featured_images/wordpress/saas-product.png", "html_file": "saas-product", "is_premium": False},
+            {"name": "App Landing", "description": "Mobile app landing page template with download links and screenshots.", "featured_image": "default_images/templates/featured_images/wordpress/app-landing.png", "html_file": "app-landing", "is_premium": False},
+            {"name": "IT Services", "description": "IT company template with service portfolios and support information.", "featured_image": "default_images/templates/featured_images/wordpress/it-services.png", "html_file": "it-services", "is_premium": False},
+            
+            # Real Estate & Property
+            {"name": "Real Estate Pro", "description": "Property listing template with search filters and agent profiles.", "featured_image": "default_images/templates/featured_images/wordpress/real-estate-pro.png", "html_file": "real-estate-pro", "is_premium": False},
+            {"name": "Property Manager", "description": "Property management template with rental listings and tenant portals.", "featured_image": "default_images/templates/featured_images/wordpress/property-manager.png", "html_file": "property-manager", "is_premium": False},
+            {"name": "Home Builder", "description": "Construction company template with project galleries and service areas.", "featured_image": "default_images/templates/featured_images/wordpress/home-builder.png", "html_file": "home-builder", "is_premium": False},
+            
+            # Non-Profit & Community
+            {"name": "Charity Foundation", "description": "Non-profit template with donation systems and volunteer registration.", "featured_image": "default_images/templates/featured_images/wordpress/charity-foundation.png", "html_file": "charity-foundation", "is_premium": False},
+            {"name": "Community Center", "description": "Community organization template with event listings and member areas.", "featured_image": "default_images/templates/featured_images/wordpress/community-center.png", "html_file": "community-center", "is_premium": False},
+            {"name": "Church Ministry", "description": "Religious organization template with sermon archives and event calendars.", "featured_image": "default_images/templates/featured_images/wordpress/church-ministry.png", "html_file": "church-ministry", "is_premium": False},
+            
+            # Personal & Lifestyle
+            {"name": "Personal Website", "description": "Simple personal website template with about sections and contact information.", "featured_image": "default_images/templates/featured_images/wordpress/personal-website.png", "html_file": "personal-website", "is_premium": False},
+            {"name": "Wedding Planner", "description": "Elegant wedding planning template with gallery and service packages.", "featured_image": "default_images/templates/featured_images/wordpress/wedding-planner.png", "html_file": "wedding-planner", "is_premium": False},
+            {"name": "Travel Blog", "description": "Adventure travel blog template with destination guides and photo galleries.", "featured_image": "default_images/templates/featured_images/wordpress/travel-blog.png", "html_file": "travel-blog", "is_premium": False},
+            {"name": "Lifestyle Blog", "description": "Lifestyle and fashion blog template with social media integration.", "featured_image": "default_images/templates/featured_images/wordpress/lifestyle-blog.png", "html_file": "lifestyle-blog", "is_premium": False},
+            
+            # Professional Services
+            {"name": "Legal Firm", "description": "Law firm template with practice area descriptions and attorney profiles.", "featured_image": "default_images/templates/featured_images/wordpress/legal-firm.png", "html_file": "legal-firm", "is_premium": False},
+            {"name": "Accounting Services", "description": "Financial services template with service descriptions and client testimonials.", "featured_image": "default_images/templates/featured_images/wordpress/accounting-services.png", "html_file": "accounting-services", "is_premium": False},
+            {"name": "Insurance Agency", "description": "Insurance company template with policy information and quote requests.", "featured_image": "default_images/templates/featured_images/wordpress/insurance-agency.png", "html_file": "insurance-agency", "is_premium": False},
+            
+            # Entertainment & Events
+            {"name": "Event Planner", "description": "Event planning template with portfolio galleries and service packages.", "featured_image": "default_images/templates/featured_images/wordpress/event-planner.png", "html_file": "event-planner", "is_premium": False},
+            {"name": "Music Band", "description": "Band and musician template with music players and tour dates.", "featured_image": "default_images/templates/featured_images/wordpress/music-band.png", "html_file": "music-band", "is_premium": False},
+            {"name": "DJ Services", "description": "DJ and entertainment template with music samples and booking forms.", "featured_image": "default_images/templates/featured_images/wordpress/dj-services.png", "html_file": "dj-services", "is_premium": False},
+            
+            # Automotive & Transport
+            {"name": "Auto Dealership", "description": "Car dealership template with vehicle inventory and financing information.", "featured_image": "default_images/templates/featured_images/wordpress/auto-dealership.png", "html_file": "auto-dealership", "is_premium": False},
+            {"name": "Auto Repair", "description": "Auto repair shop template with service menus and appointment booking.", "featured_image": "default_images/templates/featured_images/wordpress/auto-repair.png", "html_file": "auto-repair", "is_premium": False},
+            {"name": "Transportation", "description": "Transportation company template with route information and booking systems.", "featured_image": "default_images/templates/featured_images/wordpress/transportation.png", "html_file": "transportation", "is_premium": False},
+        ]
+
+        # Create static HTML templates
+        print("Creating static HTML templates...")
+        self.create_static_templates(templates_data, available_images)
+        
+        # Create WordPress templates  
+        print("Creating WordPress templates...")
+        self.create_wordpress_templates(wordpress_templates_data)
+
+        self.stdout.write(self.style.SUCCESS("Template table populated successfully!"))
+        
+    def create_static_templates(self, templates_data, available_images):
+        """Create static HTML templates"""
         # Get all available HTML files in the directory
         #html_files = {f: f for f in os.listdir(templates_root) if f.endswith('.html')}
 
@@ -118,5 +211,167 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.SUCCESS(f"{action} template: {template.name} at {template_file_path}"))
             except Exception as e:
                 self.stderr.write(self.style.ERROR(f"Error processing template '{template_data['name']}': {e}"))
-
-        self.stdout.write(self.style.SUCCESS("Template table populated successfully!"))
+                
+    def create_wordpress_templates(self, templates_data):
+        """Create WordPress templates with appropriate category assignments"""
+        
+        # Define category mappings for WordPress templates
+        category_mappings = {
+            # Business & Corporate
+            'business-pro': 'Business',
+            'corporate-plus': 'Business', 
+            'agency-hub': 'Business',
+            'consulting-expert': 'Business',
+            
+            # E-commerce
+            'shop-master': 'E-commerce',
+            'online-store': 'E-commerce',
+            'fashion-boutique': 'E-commerce',
+            
+            # Blog & News
+            'blog-central': 'Blog',
+            'news-hub': 'Blog',
+            'personal-blog': 'Blog',
+            'magazine-pro': 'Blog',
+            
+            # Portfolio & Creative
+            'portfolio-showcase': 'Portfolio',
+            'creative-studio': 'Portfolio',
+            'photography-pro': 'Portfolio',
+            'artist-gallery': 'Portfolio',
+            
+            # Restaurant & Food
+            'restaurant-deluxe': 'Restaurant',
+            'cafe-modern': 'Restaurant',
+            'food-blog': 'Restaurant',
+            'bakery-fresh': 'Restaurant',
+            
+            # Health & Medical
+            'medical-center': 'Health',
+            'dental-care': 'Health',
+            'fitness-gym': 'Health',
+            'wellness-spa': 'Health',
+            
+            # Education
+            'education-hub': 'Education',
+            'online-course': 'Education',
+            'university': 'Education',
+            'school-district': 'Education',
+            
+            # Technology
+            'tech-startup': 'Technology',
+            'saas-product': 'Technology',
+            'app-landing': 'Technology',
+            'it-services': 'Technology',
+            
+            # Real Estate
+            'real-estate-pro': 'Real Estate',
+            'property-manager': 'Real Estate',
+            'home-builder': 'Real Estate',
+            
+            # Non-Profit
+            'charity-foundation': 'Non-Profit',
+            'community-center': 'Non-Profit',
+            'church-ministry': 'Non-Profit',
+            
+            # Personal
+            'personal-website': 'Personal',
+            'wedding-planner': 'Personal',
+            'travel-blog': 'Personal',
+            'lifestyle-blog': 'Personal',
+            
+            # Professional Services
+            'legal-firm': 'Professional Services',
+            'accounting-services': 'Professional Services',
+            'insurance-agency': 'Professional Services',
+            
+            # Entertainment
+            'event-planner': 'Entertainment',
+            'music-band': 'Entertainment',
+            'dj-services': 'Entertainment',
+            
+            # Automotive
+            'auto-dealership': 'Automotive',
+            'auto-repair': 'Automotive',
+            'transportation': 'Automotive',
+        }
+        
+        # Get or create additional categories for WordPress templates
+        additional_categories = [
+            'Health', 'Education', 'Technology', 'Real Estate', 'Non-Profit', 
+            'Personal', 'Professional Services', 'Entertainment', 'Automotive'
+        ]
+        
+        category_objects = {}
+        for cat_name in additional_categories:
+            category, created = TemplateCategory.objects.get_or_create(
+                name=cat_name,
+                defaults={
+                    'description': f'{cat_name} websites and applications',
+                    'is_active': True
+                }
+            )
+            category_objects[cat_name] = category
+            if created:
+                print(f"Created new template category: {cat_name}")
+        
+        # Also get existing categories
+        existing_categories = ['Business', 'Portfolio', 'E-commerce', 'Blog', 'Restaurant']
+        for cat_name in existing_categories:
+            try:
+                category_objects[cat_name] = TemplateCategory.objects.get(name=cat_name)
+            except TemplateCategory.DoesNotExist:
+                category, created = TemplateCategory.objects.get_or_create(
+                    name=cat_name,
+                    defaults={
+                        'description': f'{cat_name} websites and applications',
+                        'is_active': True
+                    }
+                )
+                category_objects[cat_name] = category
+        
+        for template_data in templates_data:
+            template_name = template_data["name"]
+            template_file = template_data["html_file"]
+            
+            # Get the appropriate category
+            category_name = category_mappings.get(template_file, 'Business')  # Default to Business
+            category = category_objects.get(category_name)
+            
+            if not category:
+                print(f"Warning: Category '{category_name}' not found for template '{template_name}'")
+                continue
+                
+            # Check if template already exists
+            if Template.objects.filter(name=template_name, web_platform="wordpress").exists():
+                print(f"WordPress template '{template_name}' already exists, skipping...")
+                continue
+            
+            try:
+                # Create template with correct field names
+                template, created = Template.objects.update_or_create(
+                    name=template_name,
+                    web_platform="wordpress",
+                    defaults={
+                        "description": template_data["description"],
+                        "template_file": f"wordpress-themes/{template_file}",  # Virtual path for WordPress themes
+                        "is_premium": template_data.get("is_premium", False),
+                        "featured_image": template_data["featured_image"],
+                        "demo_url": f"https://wordpress.org/themes/{template_file}/",
+                        "tags": ["wordpress", category_name.lower(), "free", "responsive"],
+                        "template_dependencies": ["WordPress 5.0+"],
+                        "is_active": True,
+                        "version": "1.0",
+                        "preview_mode": "iframe"
+                    }
+                )
+                
+                # Add template to the category's recommended templates
+                if created:
+                    category.recommended_templates.add(template)
+                    category.save()
+                
+                action = "Created" if created else "Updated"
+                print(f"{action} WordPress template: {template_name} in {category_name} category")
+            except Exception as e:
+                self.stderr.write(self.style.ERROR(f"Error creating WordPress template '{template_name}': {e}"))

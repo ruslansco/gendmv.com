@@ -312,9 +312,46 @@ class EditUserForm(forms.ModelForm):
         widget=forms.SelectMultiple(attrs={'id': 'userRole', 'class': 'selectize'})
     )
     
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Store original values for comparison
+        self.original_values = {}
+        if self.instance and self.instance.pk:
+            for field_name in self.fields.keys():
+                if field_name != 'role':
+                    self.original_values[field_name] = getattr(self.instance, field_name, None) or ''
+            self.original_roles = set(self.instance.groups.all())
+        else:
+            self.original_roles = set()
+    
     class Meta:
         model = User
         fields = ['first_name', 'last_name', 'email', 'phone_number', 'username', 'role']
+    
+    def get_changed_fields(self):
+        """Return a list of field names that have been changed"""
+        changed_fields = []
+        
+        if not hasattr(self, 'cleaned_data'):
+            return changed_fields
+            
+        for field_name in self.fields.keys():
+            if field_name == 'role':
+                continue
+                
+            original_value = self.original_values.get(field_name, '')
+            new_value = self.cleaned_data.get(field_name, '') or ''
+            
+            if str(original_value).strip() != str(new_value).strip():
+                changed_fields.append(field_name)
+        
+        # Check role changes
+        if hasattr(self, 'cleaned_data') and 'role' in self.cleaned_data:
+            new_roles = set(self.cleaned_data['role'])
+            if self.original_roles != new_roles:
+                changed_fields.append('role')
+        
+        return changed_fields
     
     def clean_email(self):
         email = self.cleaned_data.get('email', None)
@@ -323,14 +360,20 @@ class EditUserForm(forms.ModelForm):
                 validate_email(email)
             except ValidationError:
                 raise forms.ValidationError(('Invalid email address'))
-            if User.objects.filter(email=email).exists():
+            
+            # Only check for duplicates if the email has actually changed
+            current_email = getattr(self.instance, 'email', None)
+            if email != current_email and User.objects.filter(email=email).exists():
                 raise forms.ValidationError('Error: This email address is not available, please supply a different email address.')
         return email
       
     def clean_username(self):
         username = self.cleaned_data.get('username', None)
-        if username and User.objects.filter(username=username).exists():
-            raise forms.ValidationError('Error: This username is not available, please supply a different username.')
+        if username:
+            # Only check for duplicates if the username has actually changed
+            current_username = getattr(self.instance, 'username', None)
+            if username != current_username and User.objects.filter(username=username).exists():
+                raise forms.ValidationError('Error: This username is not available, please supply a different username.')
         return username
     
     def clean_phone_number(self):
@@ -352,17 +395,43 @@ class EditUserForm(forms.ModelForm):
     
     def save(self, commit=True):
         user = super().save(commit=False)
-        update_fields = [field for field in self.cleaned_data if self.cleaned_data[field]]
+        
+        # Get the list of changed fields
+        changed_fields = []
+        for field_name in self.fields.keys():
+            if field_name == 'role':  # Handle role separately
+                continue
+                
+            original_value = self.original_values.get(field_name, '')
+            new_value = self.cleaned_data.get(field_name, '') or ''
+            
+            if str(original_value).strip() != str(new_value).strip():
+                changed_fields.append(field_name)
 
-        user.full_name = f"{user.first_name} {user.last_name}".strip()
-        update_fields.append('full_name')
+        # Always update full_name if first_name or last_name changed
+        if 'first_name' in changed_fields or 'last_name' in changed_fields:
+            user.full_name = f"{user.first_name} {user.last_name}".strip()
+            if 'full_name' not in changed_fields:
+                changed_fields.append('full_name')
 
-        if 'role' in self.cleaned_data and self.cleaned_data['role']:
-            user.groups.set(self.cleaned_data['role'])
+        # Handle role changes separately (many-to-many field)
+        role_changed = False
+        if 'role' in self.cleaned_data:
+            new_roles = set(self.cleaned_data['role'])
+            if self.original_roles != new_roles:
+                role_changed = True
 
         if commit:
-            with transaction.atomic():
-                user.save(update_fields=update_fields)
+            # Only save if there are actual changes
+            if changed_fields or role_changed:
+                with transaction.atomic():
+                    if changed_fields:
+                        user.save(update_fields=changed_fields)
+                    
+                    # Update roles if they changed
+                    if role_changed:
+                        user.groups.set(self.cleaned_data['role'])
+        
         return user
 
 class UserSocialMediaForm(forms.Form):

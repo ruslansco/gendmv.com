@@ -1,0 +1,1062 @@
+{% load static %}
+{% load custom_filters %}
+<header class="z-40" :class="{ 'dark': $store.app.dark && $store.app.menu === 'collapsible-vertical' }">
+    <div class="shadow-sm">
+        {% if promo_isactive %}
+        <div class="relative flex justify-center px-3 sm:px-5 py-3 text-sm text-center bg-gray-900 overflow-hidden"> <svg class="absolute top-0" xmlns="http://www.w3.org/2000/svg" width="2000" height="120" fill="none"><g clip-path="url(#tpa)"><g filter="url(#tpb)" style="mix-blend-mode:plus-lighter"><path fill="#F0BB33" d="m1288 3-12-43v51l109 102-97-110Z"></path></g><g filter="url(#tpc)" style="mix-blend-mode:plus-lighter"><path fill="#F0BB33" d="m1288 3-12-43v51l109 102-97-110Z"></path></g><g filter="url(#tpd)" style="mix-blend-mode:plus-lighter"><path fill="#F0BB33" d="m1585 3-12-43v51l109 102-97-110Z"></path></g><g filter="url(#tpe)" style="mix-blend-mode:plus-lighter"><path fill="#F0BB33" d="m1585 3-12-43v51l109 102-97-110Z"></path></g><g filter="url(#tpf)"><path fill="url(#tpg)" fill-rule="evenodd" d="m1384-135 461 369-284 58-177-427Z" clip-rule="evenodd"></path></g><g filter="url(#tph)"><path fill="url(#tpi)" d="m1591 129-153-231-236-89 93 290 296 30Z"></path></g><g filter="url(#tpj)" style="mix-blend-mode:plus-lighter"><path fill="url(#tpk)" d="M1659.88-164.919c-.37.479-8.74 13.152-21.31 31.937-12.54 18.923-29.14 44.646-45.9 71.512-33.65 53.332-67.75 112.327-74.06 120.067-1.66 2.012-2.8-.155-1.22-4.25 5.02-13.312 38.03-77.227 70.85-134.39 16.38-28.643 32.66-55.881 45.01-75.767 12.37-19.749 20.61-32.961 21-33.452 6.03-9.117 11.66 15.226 5.65 24.331l-.02.012Z"></path></g><g filter="url(#tpl)"><path fill="url(#tpm)" fill-rule="evenodd" d="m380-135 461 369-284 58-177-427Z" clip-rule="evenodd"></path></g><g filter="url(#tpn)" style="mix-blend-mode:plus-lighter"><path fill="url(#tpo)" d="M734 209 599-37 434-174 599 90l135 119Z"></path></g><g filter="url(#tpp)" style="mix-blend-mode:plus-lighter"><path fill="#F0BB33" d="m702 3-12-43v51l109 102L702 3Z"></path></g><g filter="url(#tpq)" style="mix-blend-mode:plus-lighter"><path fill="#F0BB33" d="m430 3-12-43v51l109 102L430 3Z"></path></g><g filter="url(#tpr)" style="mix-blend-mode:plus-lighter"><path fill="#F0BB33" d="m430 3-12-43v51l109 102L430 3Z"></path></g><g filter="url(#tps)" style="mix-blend-mode:plus-lighter"><path fill="url(#tpt)" d="M1054.32-117.777c-.36.479-8.74 13.152-21.31 31.937-12.54 18.923-29.13 44.646-45.9 71.513-33.647 53.331-67.747 112.326-74.055 120.066-1.656 2.012-2.803-.155-1.217-4.249 5.012-13.313 38.029-77.227 70.843-134.39 16.381-28.644 32.669-55.882 45.009-75.768 12.38-19.749 20.62-32.961 21-33.451 6.03-9.118 11.66 15.225 5.66 24.33l-.03.012Z"></path></g></g><defs><filter id="tpb" width="237" height="281" x="1212" y="-104" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="32"></feGaussianBlur></filter><filter id="tpc" width="237" height="281" x="1212" y="-104" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="32"></feGaussianBlur></filter><filter id="tpd" width="237" height="281" x="1509" y="-104" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="32"></feGaussianBlur></filter><filter id="tpe" width="237" height="281" x="1509" y="-104" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="32"></feGaussianBlur></filter><filter id="tpf" width="645.843" height="611.843" x="1291.58" y="-227.422" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="46.211"></feGaussianBlur></filter><filter id="tph" width="645" height="576" x="1074" y="-319" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="64"></feGaussianBlur></filter><filter id="tpj" width="241.834" height="346.63" x="1468.64" y="-239.271" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="24"></feGaussianBlur></filter><filter id="tpl" width="645.843" height="611.843" x="287.578" y="-227.422" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="46.211"></feGaussianBlur></filter><filter id="tpn" width="556" height="639" x="306" y="-302" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="64"></feGaussianBlur></filter><filter id="tpp" width="237" height="281" x="626" y="-104" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="32"></feGaussianBlur></filter><filter id="tpq" width="237" height="281" x="354" y="-104" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="32"></feGaussianBlur></filter><filter id="tpr" width="237" height="281" x="354" y="-104" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="32"></feGaussianBlur></filter><filter id="tps" width="241.834" height="346.63" x="863.08" y="-192.129" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_2033_700" stdDeviation="24"></feGaussianBlur></filter><linearGradient id="tpg" x1="1277.42" x2="1399.57" y1="-8.014" y2="362.799" gradientUnits="userSpaceOnUse"><stop stop-color="#7E5FFB"></stop><stop offset="1" stop-color="#7E5FFB" stop-opacity=".01"></stop></linearGradient><linearGradient id="tpi" x1="1181" x2="1703" y1="-93" y2="78" gradientUnits="userSpaceOnUse"><stop stop-color="#7E5FFB"></stop><stop offset=".494" stop-color="#7E5FFB" stop-opacity=".12"></stop><stop offset="1" stop-color="#7E5FFB"></stop></linearGradient><linearGradient id="tpk" x1="1571.39" x2="1643.32" y1="-150.075" y2="-1.468" gradientUnits="userSpaceOnUse"><stop stop-color="#F0BB33"></stop><stop offset="1" stop-color="#F0BB33" stop-opacity="0"></stop></linearGradient><linearGradient id="tpm" x1="273.422" x2="395.568" y1="-8.014" y2="362.799" gradientUnits="userSpaceOnUse"><stop stop-color="#7E5FFB"></stop><stop offset="1" stop-color="#7E5FFB" stop-opacity=".01"></stop></linearGradient><linearGradient id="tpo" x1="413" x2="935" y1="-76" y2="95" gradientUnits="userSpaceOnUse"><stop stop-color="#7E5FFB"></stop><stop offset=".494" stop-color="#7E5FFB"></stop><stop offset="1" stop-color="#7E5FFB"></stop></linearGradient><linearGradient id="tpt" x1="965.837" x2="1037.76" y1="-102.933" y2="45.675" gradientUnits="userSpaceOnUse"><stop stop-color="#F0BB33"></stop><stop offset="1" stop-color="#F0BB33"></stop></linearGradient><clipPath id="tpa"><path fill="#fff" d="M0 0h2000v120H0z"></path></clipPath></defs></svg> <a href="https://cruip.com/unlimited-access/" class="text-white font-medium before:absolute before:inset-0" style="outline: none;">✨️ BUNDLE &amp; SALE! Get all templates for $89 (40% OFF) ✨</a></div>
+        {% endif %}
+        {% if not hide_navbar %}
+            <!-- Main Navigation Bar -->
+            <nav class="relative bg-white/80 dark:bg-dark/80 backdrop-blur-lg border-b border-gray-200/50 dark:border-gray-700/50" x-data="sophisticatedNavbar()">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex items-center justify-between h-16">
+                        <!-- Logo and Brand -->
+                        <div class="flex items-center space-x-8">
+                            <div class="flex-shrink-0">
+                                <a href="{% url 'gendmv:index' %}" class="flex items-center space-x-3 group">
+                                    <div class="relative">
+                                        <div class="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M12 2L2 7v10c0 5.55 3.84 9.739 9 9.739s9-4.189 9-9.739V7l-10-5z"/>
+                                            </svg>
+                                        </div>
+                                        <div class="absolute -inset-1 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-lg blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                    </div>
+                                    <span class="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-300 bg-clip-text text-transparent">
+                                        GenDMV
+                                    </span>
+                                </a>
+                            </div>
+
+                            <!-- Desktop Navigation Links -->
+                            <div class="hidden lg:flex items-center space-x-1">
+                                <a href="" 
+                                   class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                    Dashboard
+                                </a>
+                                <a href="" 
+                                   class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                    Projects
+                                </a>
+                                <a href="" 
+                                   class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                    Templates
+                                </a>
+                                <div class="relative" x-data="{ open: false }" @click.away="open = false">
+                                    <button @click="open = !open" 
+                                            class="flex items-center px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                        Resources
+                                        <svg class="ml-1 w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                        </svg>
+                                    </button>
+                                    
+                                    <!-- Resources Dropdown -->
+                                    <div x-show="open" 
+                                         x-transition:enter="transition ease-out duration-200"
+                                         x-transition:enter-start="opacity-0 translate-y-1"
+                                         x-transition:enter-end="opacity-100 translate-y-0"
+                                         x-transition:leave="transition ease-in duration-150"
+                                         x-transition:leave-start="opacity-100 translate-y-0"
+                                         x-transition:leave-end="opacity-0 translate-y-1"
+                                         class="absolute top-full left-0 mt-2 w-56 bg-white dark:bg-dark rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 py-2 z-50">
+                                        <a href="" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                            <svg class="w-5 h-5 mr-3 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/>
+                                            </svg>
+                                            Help Center
+                                        </a>
+                                        <a href="" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                            <svg class="w-5 h-5 mr-3 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                                <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
+                                            </svg>
+                                            Documentation
+                                        </a>
+                                        <a href="" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                            <svg class="w-5 h-5 mr-3 text-purple-500" fill="currentColor" viewBox="0 0 20 20">
+                                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+                                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
+                                            </svg>
+                                            Contact Support
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Side Actions -->
+                        <div class="flex items-center space-x-3">
+                            <!-- Global Search -->
+                            <div class="hidden md:block relative" x-data="{ searchOpen: false }" @click.away="searchOpen = false">
+                                <button @click="searchOpen = true" 
+                                        class="flex items-center space-x-2 px-3 py-2 text-sm text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-all duration-200 min-w-[200px] group">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+                                    </svg>
+                                    <span class="flex-1 text-left">Search projects, templates...</span>
+                                    <kbd class="hidden sm:inline-flex items-center px-2 py-1 text-xs font-mono bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded">⌘K</kbd>
+                                </button>
+                                
+                                <!-- Search Modal would be implemented here -->
+                            </div>
+
+                            <!-- Quick Create Button -->
+                            <div class="relative" x-data="{ createOpen: false }" @click.away="createOpen = false">
+                                <button @click="createOpen = !createOpen" 
+                                        class="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+                                    </svg>
+                                    <span class="hidden sm:inline">Create</span>
+                                </button>
+                                
+                                <!-- Quick Create Dropdown -->
+                                <div x-show="createOpen" 
+                                     x-transition:enter="transition ease-out duration-200"
+                                     x-transition:enter-start="opacity-0 translate-y-1"
+                                     x-transition:enter-end="opacity-100 translate-y-0"
+                                     x-transition:leave="transition ease-in duration-150"
+                                     x-transition:leave-start="opacity-100 translate-y-0"
+                                     x-transition:leave-end="opacity-0 translate-y-1"
+                                     class="absolute top-full right-0 mt-2 w-48 bg-white dark:bg-dark rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 py-2 z-50">
+                                    <a href="" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                        <svg class="w-5 h-5 mr-3 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+                                        </svg>
+                                        New Website
+                                    </a>
+                                    <a href="" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                        <svg class="w-5 h-5 mr-3 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                        </svg>
+                                        Import Project
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Notifications -->
+                            <div class="relative" x-data="enhancedNotifications" @click.away="open = false">
+                                <button @click="toggle()" 
+                                        class="relative p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
+                                    </svg>
+                                    <span x-show="hasUnread" 
+                                          class="absolute -top-1 -right-1 flex items-center justify-center w-5 h-5 text-xs font-medium text-white bg-red-500 rounded-full">
+                                        <span x-text="unreadCount > 9 ? '9+' : unreadCount"></span>
+                                    </span>
+                                </button>
+                                
+                                <!-- Notifications Dropdown -->
+                                <div x-show="open" 
+                                     x-transition:enter="transition ease-out duration-200"
+                                     x-transition:enter-start="opacity-0 translate-y-1"
+                                     x-transition:enter-end="opacity-100 translate-y-0"
+                                     x-transition:leave="transition ease-in duration-150"
+                                     x-transition:leave-start="opacity-100 translate-y-0"
+                                     x-transition:leave-end="opacity-0 translate-y-1"
+                                     class="absolute top-full right-0 mt-2 w-96 bg-white dark:bg-dark rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 z-50 max-h-96 overflow-hidden">
+                                    
+                                    <!-- Header -->
+                                    <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-700">
+                                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Notifications</h3>
+                                        <div class="flex items-center space-x-2">
+                                            <button @click="refreshNotifications()" 
+                                                    :disabled="isRefreshing"
+                                                    class="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors disabled:opacity-50">
+                                                <svg class="w-4 h-4 transition-transform duration-300" :class="{ 'animate-spin': isRefreshing }" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/>
+                                                </svg>
+                                            </button>
+                                            <button x-show="unreadCount > 0" @click="markAllAsRead()" 
+                                                    class="px-2 py-1 text-xs font-medium text-primary hover:text-primary/80 transition-colors">
+                                                Mark all read
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Filter Tabs -->
+                                    <div class="flex border-b border-gray-100 dark:border-gray-700">
+                                        <button @click="activeFilter = 'all'" 
+                                                :class="activeFilter === 'all' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'"
+                                                class="flex-1 py-2 px-4 text-sm font-medium border-b-2 transition-colors">
+                                            All (<span x-text="notifications.length"></span>)
+                                        </button>
+                                        <button @click="activeFilter = 'unread'" 
+                                                :class="activeFilter === 'unread' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'"
+                                                class="flex-1 py-2 px-4 text-sm font-medium border-b-2 transition-colors">
+                                            Unread (<span x-text="unreadCount"></span>)
+                                        </button>
+                                    </div>
+
+                                    <!-- Notifications List -->
+                                    <div class="max-h-80 overflow-y-auto">
+                                        <template x-if="isLoading">
+                                            <div class="flex items-center justify-center py-8">
+                                                <svg class="w-6 h-6 text-gray-400 animate-spin" fill="none" viewBox="0 0 24 24">
+                                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                </svg>
+                                            </div>
+                                        </template>
+
+                                        <template x-if="!isLoading && filteredNotifications.length === 0">
+                                            <div class="flex flex-col items-center justify-center py-8 text-center">
+                                                <svg class="w-12 h-12 text-gray-300 dark:text-gray-600 mb-3" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
+                                                </svg>
+                                                <p class="text-sm text-gray-500 dark:text-gray-400">No notifications</p>
+                                                <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">You're all caught up!</p>
+                                            </div>
+                                        </template>
+
+                                        <div class="divide-y divide-gray-100 dark:divide-gray-700">
+                                            <template x-for="notification in filteredNotifications" :key="notification.uuid">
+                                                <div @click="openNotification(notification)" 
+                                                     :class="notification.status === 'new' ? 'bg-blue-50 dark:bg-blue-900/20' : ''"
+                                                     class="px-4 py-4 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors group">
+                                                    <div class="flex items-start space-x-3">
+                                                        <!-- Notification Icon -->
+                                                        <div :class="getNotificationIconBg(notification.type)" 
+                                                             class="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white">
+                                                            <div x-html="getNotificationIcon(notification.type)"></div>
+                                                        </div>
+                                                        
+                                                        <!-- Content -->
+                                                        <div class="flex-1 min-w-0">
+                                                            <div class="flex items-start justify-between">
+                                                                <div class="flex-1">
+                                                                    <p class="text-sm font-medium text-gray-900 dark:text-white" x-text="notification.title"></p>
+                                                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1 line-clamp-2" x-text="notification.message"></p>
+                                                                    
+                                                                    <!-- Metadata -->
+                                                                    <div class="flex items-center space-x-2 mt-2">
+                                                                        <span :class="getNotificationTypeBadge(notification.type)"
+                                                                              class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium"
+                                                                              x-text="notification.type.charAt(0).toUpperCase() + notification.type.slice(1)"></span>
+                                                                        <span class="text-xs text-gray-500 dark:text-gray-400" x-text="notification.created_date"></span>
+                                                                        <template x-if="getPriority(notification.type) === 'high'">
+                                                                            <span class="inline-flex items-center text-xs text-red-600 dark:text-red-400">
+                                                                                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                                                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                                                                                </svg>
+                                                                                High Priority
+                                                                            </span>
+                                                                        </template>
+                                                                    </div>
+                                                                </div>
+                                                                
+                                                                <!-- Actions -->
+                                                                <div class="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                                    <template x-if="notification.status === 'new'">
+                                                                        <button @click.stop="markAsRead(notification)" 
+                                                                                class="p-1 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded transition-colors"
+                                                                                title="Mark as read">
+                                                                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                                                            </svg>
+                                                                        </button>
+                                                                    </template>
+                                                                    <button @click.stop="archiveNotification(notification)" 
+                                                                            class="p-1 text-gray-400 hover:text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded transition-colors"
+                                                                            title="Archive">
+                                                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                            <path fill-rule="evenodd" d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" clip-rule="evenodd"/>
+                                                                            <path fill-rule="evenodd" d="M4 5a2 2 0 012-2h8a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 3a1 1 0 000 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/>
+                                                                        </svg>
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <!-- Unread Indicator -->
+                                                        <template x-if="notification.status === 'new'">
+                                                            <div class="flex-shrink-0 w-2 h-2 bg-blue-600 rounded-full mt-2"></div>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+
+                                    <!-- Footer -->
+                                    <div class="px-4 py-3 bg-gray-50 dark:bg-gray-800 border-t border-gray-100 dark:border-gray-700">
+                                        <a href="{% url 'gendmv:view_notifications' %}" 
+                                           class="block w-full text-center py-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors">
+                                            View All Notifications
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Theme Toggle -->
+                            <button @click="$store.app.toggleTheme()" 
+                                    class="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                <svg x-show="$store.app.theme === 'light'" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"/>
+                                </svg>
+                                <svg x-show="$store.app.theme === 'dark'" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+                                </svg>
+                            </button>
+
+                            <!-- User Menu -->
+                            {% if user.is_authenticated %}
+                                <div class="relative" x-data="{ userMenuOpen: false }" @click.away="userMenuOpen = false">
+                                    <button @click="userMenuOpen = !userMenuOpen" 
+                                            class="flex items-center space-x-3 p-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                        <div class="relative">
+                                            {% if user.profile_picture %}
+                                                <img class="w-8 h-8 rounded-full object-cover" src="{{ user.profile_picture.url }}" alt="{{ user.get_full_name }}">
+                                            {% else %}
+                                                <div class="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center">
+                                                    <span class="text-white text-sm font-medium">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+                                                </div>
+                                            {% endif %}
+                                            <div class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 border-2 border-white dark:border-dark rounded-full"></div>
+                                        </div>
+                                        <div class="hidden lg:block text-left">
+                                            <p class="text-sm font-medium">{{ user.get_full_name|default:user.username }}</p>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ user.subscription.plan.name|default:"Free Plan" }}</p>
+                                        </div>
+                                        <svg class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': userMenuOpen }" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                        </svg>
+                                    </button>
+                                    
+                                    <!-- User Dropdown -->
+                                    <div x-show="userMenuOpen" 
+                                         x-transition:enter="transition ease-out duration-200"
+                                         x-transition:enter-start="opacity-0 translate-y-1"
+                                         x-transition:enter-end="opacity-100 translate-y-0"
+                                         x-transition:leave="transition ease-in duration-150"
+                                         x-transition:leave-start="opacity-100 translate-y-0"
+                                         x-transition:leave-end="opacity-0 translate-y-1"
+                                         class="absolute top-full right-0 mt-2 w-80 bg-white dark:bg-dark rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 py-2 z-50">
+                                        
+                                        <!-- User Info Header -->
+                                        <div class="px-4 py-4 border-b border-gray-100 dark:border-gray-700">
+                                            <div class="flex items-center space-x-3">
+                                                {% if user.profile_picture %}
+                                                    <img class="w-12 h-12 rounded-full object-cover" src="{{ user.profile_picture.url }}" alt="{{ user.get_full_name }}">
+                                                {% else %}
+                                                    <div class="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center">
+                                                        <span class="text-white text-lg font-medium">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+                                                    </div>
+                                                {% endif %}
+                                                <div class="flex-1 min-w-0">
+                                                    <p class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ user.get_full_name|default:user.username }}</p>
+                                                    <p class="text-sm text-gray-500 dark:text-gray-400 truncate">{{ user.email }}</p>
+                                                    {% if user.subscription %}
+                                                        <div class="flex items-center mt-1">
+                                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gradient-to-r from-primary to-secondary text-white">
+                                                                {{ user.subscription.plan.name|default:"Free Plan" }}
+                                                            </span>
+                                                            {% if user.subscription.plan.name != "Free Plan" %}
+                                                                <span class="ml-2 text-xs text-green-600 dark:text-green-400">
+                                                                    ● Active
+                                                                </span>
+                                                            {% endif %}
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Quick Stats -->
+                                        <div class="px-4 py-3 bg-gray-50 dark:bg-gray-800/50">
+                                            <div class="grid grid-cols-3 gap-4 text-center">
+                                                <div>
+                                                    <p class="text-lg font-semibold text-gray-900 dark:text-white">{{ user.projects.count|default:0 }}</p>
+                                                    <p class="text-xs text-gray-500 dark:text-gray-400">Projects</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-lg font-semibold text-gray-900 dark:text-white">{{ user.feature_usage_count|default:0 }}</p>
+                                                    <p class="text-xs text-gray-500 dark:text-gray-400">Features Used</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-lg font-semibold text-gray-900 dark:text-white">{{ user.subscription.days_remaining|default:"∞" }}</p>
+                                                    <p class="text-xs text-gray-500 dark:text-gray-400">Days Left</p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Menu Items -->
+                                        <div class="py-2">
+                                            <a href="{% url 'gendmv:dashboard' %}" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                                <svg class="w-5 h-5 mr-3 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+                                                </svg>
+                                                Dashboard
+                                            </a>
+                                            
+                                            <a href="{% url 'gendmv:profile' %}" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                                <svg class="w-5 h-5 mr-3 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                                                </svg>
+                                                Profile Settings
+                                            </a>
+                                            
+                                            <a href="{% url 'gendmv:subscription' %}" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                                <svg class="w-5 h-5 mr-3 text-purple-500" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"/>
+                                                    <path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd"/>
+                                                </svg>
+                                                Billing & Subscription
+                                                {% if user.subscription.needs_attention %}
+                                                    <span class="ml-auto flex items-center justify-center w-2 h-2 bg-red-500 rounded-full"></span>
+                                                {% endif %}
+                                            </a>
+                                            
+                                            <a href="{% url 'gendmv:account_settings' %}" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                                <svg class="w-5 h-5 mr-3 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/>
+                                                </svg>
+                                                Account Settings
+                                            </a>
+
+                                            <!-- Divider -->
+                                            <div class="border-t border-gray-100 dark:border-gray-700 my-2"></div>
+                                            
+                                            <a href="{% url 'gendmv:help' %}" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                                <svg class="w-5 h-5 mr-3 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/>
+                                                </svg>
+                                                Help & Support
+                                            </a>
+                                            
+                                            <a href="{% url 'gendmv:keyboard_shortcuts' %}" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                                <svg class="w-5 h-5 mr-3 text-indigo-500" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 010 2h-1v1a1 1 0 01-2 0V4H8a1 1 0 010-2h1V1a1 1 0 012 0v1h1zm-1 10a1 1 0 011 1v1h1a1 1 0 110 2h-1v1a1 1 0 11-2 0v-1h-1a1 1 0 110-2h1v-1a1 1 0 011-1z" clip-rule="evenodd"/>
+                                                </svg>
+                                                Keyboard Shortcuts
+                                                <kbd class="ml-auto text-xs font-mono bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded">⌘K</kbd>
+                                            </a>
+
+                                            <!-- Divider -->
+                                            <div class="border-t border-gray-100 dark:border-gray-700 my-2"></div>
+                                            
+                                            <!-- Upgrade CTA (if on free plan) -->
+                                            {% if user.subscription.plan.name == "Free Plan" or not user.subscription %}
+                                                <div class="px-4 py-3">
+                                                    <div class="bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg p-3 border border-primary/20">
+                                                        <div class="flex items-center space-x-2">
+                                                            <svg class="w-5 h-5 text-primary" fill="currentColor" viewBox="0 0 20 20">
+                                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                                            </svg>
+                                                            <div class="flex-1">
+                                                                <p class="text-sm font-medium text-gray-900 dark:text-white">Unlock Premium</p>
+                                                                <p class="text-xs text-gray-600 dark:text-gray-400">Get unlimited projects & features</p>
+                                                            </div>
+                                                        </div>
+                                                        <a href="{% url 'gendmv:upgrade' %}" 
+                                                           class="block w-full mt-2 px-3 py-2 text-xs font-medium text-center text-white bg-gradient-to-r from-primary to-secondary rounded-lg hover:from-primary/90 hover:to-secondary/90 transition-all duration-200">
+                                                            Upgrade Now
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                            
+                                            <!-- Sign Out -->
+                                            <a href="{% url 'gendmv:logout' %}" class="flex items-center px-4 py-3 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
+                                                <svg class="w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 01-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/>
+                                                </svg>
+                                                Sign Out
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="flex items-center space-x-3">
+                                    <a href="" 
+                                       class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-colors">
+                                        Sign In
+                                    </a>
+                                    <a href="" 
+                                       class="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
+                                        Get Started
+                                    </a>
+                                </div>
+                            {% endif %}
+
+                            <!-- Mobile Menu Button -->
+                            <button @click="mobileMenuOpen = !mobileMenuOpen" 
+                                    class="lg:hidden p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                <svg x-show="!mobileMenuOpen" class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/>
+                                </svg>
+                                <svg x-show="mobileMenuOpen" class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Menu -->
+                    <div x-show="mobileMenuOpen" 
+                         x-transition:enter="transition ease-out duration-200"
+                         x-transition:enter-start="opacity-0 scale-95"
+                         x-transition:enter-end="opacity-100 scale-100"
+                         x-transition:leave="transition ease-in duration-150"
+                         x-transition:leave-start="opacity-100 scale-100"
+                         x-transition:leave-end="opacity-0 scale-95"
+                         class="lg:hidden absolute top-full left-0 right-0 bg-white dark:bg-dark border-b border-gray-200 dark:border-gray-700 shadow-xl z-50">
+                        <div class="px-4 py-6 space-y-4">
+                            <!-- Mobile Navigation Links -->
+                            <a href="{% url 'gendmv:dashboard' %}" 
+                               class="block px-4 py-3 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                Dashboard
+                            </a>
+                            <a href="" 
+                               class="block px-4 py-3 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                Projects
+                            </a>
+                            <a href="" 
+                               class="block px-4 py-3 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                Templates
+                            </a>
+                            
+                            <!-- Mobile User Section -->
+                            {% if user.is_authenticated %}
+                                <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
+                                    <div class="flex items-center space-x-3 px-4 py-3">
+                                        {% if user.profile_picture %}
+                                            <img class="w-10 h-10 rounded-full object-cover" src="{{ user.profile_picture.url }}" alt="{{ user.get_full_name }}">
+                                        {% else %}
+                                            <div class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center">
+                                                <span class="text-white font-medium">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <p class="text-base font-medium text-gray-900 dark:text-white">{{ user.get_full_name|default:user.username }}</p>
+                                            <p class="text-sm text-gray-500 dark:text-gray-400">{{ user.subscription.plan.name|default:"Free Plan" }}</p>
+                                        </div>
+                                    </div>
+                                    <a href="{% url 'gendmv:profile' %}" 
+                                       class="block px-4 py-3 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                        Profile Settings
+                                    </a>
+                                    <a href="{% url 'gendmv:logout' %}" 
+                                       class="block px-4 py-3 text-base font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all duration-200">
+                                        Sign Out
+                                    </a>
+                                </div>
+                            {% else %}
+                                <div class="pt-4 border-t border-gray-200 dark:border-gray-700 space-y-3">
+                                    <a href="" 
+                                       class="block w-full px-4 py-3 text-center text-base font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary border border-gray-300 dark:border-gray-600 rounded-lg transition-all duration-200">
+                                        Sign In
+                                    </a>
+                                    <a href="" 
+                                       class="block w-full px-4 py-3 text-center text-base font-medium text-white bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
+                                        Get Started
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        {% endif %}
+    </div>
+</header>
+{% if user.is_authenticated %}
+<!-- Check if impersonation is active -->
+    {% if request.impersonate_user  %}
+    <div class="z-40">
+        <div class="shadow-sm">
+            <div class="flex items-center justify-between p-3.5 rounded text-white bg-info">
+                <span class="text-white w-6 h-6 ltr:mr-4 rtl:ml-4">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6">
+                        <path d="M19.0001 9.7041V9C19.0001 5.13401 15.8661 2 12.0001 2C8.13407 2 5.00006 5.13401 5.00006 9V9.7041C5.00006 10.5491 4.74995 11.3752 4.28123 12.0783L3.13263 13.8012C2.08349 15.3749 2.88442 17.5139 4.70913 18.0116C9.48258 19.3134 14.5175 19.3134 19.291 18.0116C21.1157 17.5139 21.9166 15.3749 20.8675 13.8012L19.7189 12.0783C19.2502 11.3752 19.0001 10.5491 19.0001 9.7041Z" stroke="currentColor" stroke-width="1.5"></path>
+                        <path d="M7.5 19C8.15503 20.7478 9.92246 22 12 22C14.0775 22 15.845 20.7478 16.5 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                        <path d="M12 6V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                    </svg>
+                </span>
+                <span><strong class="ltr:mr-1 rtl:ml-1">IMPERSONATE MODE IS ACTIVE: {{ request.impersonate_user.get_full_name }}</strong></span>
+                <div class="flex items-center space-x-2">
+                    <a type="button" class="btn btn-sm bg-white text-black" href="?__unimpersonate">Disable</a>
+                    <button type="button" class="ltr:ml-4 rtl:mr-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endif %}
+
+<script>
+document.addEventListener("alpine:init", () => {
+    const userNotifications = JSON.parse('{{ user_notifications|escapejs }}');
+    
+    // Sophisticated Navbar Component
+    Alpine.data("sophisticatedNavbar", () => ({
+        mobileMenuOpen: false,
+        searchQuery: '',
+        
+        init() {
+            // Close mobile menu on window resize
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 1024) {
+                    this.mobileMenuOpen = false;
+                }
+            });
+            
+            // Handle keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                // Command/Ctrl + K for search
+                if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                    e.preventDefault();
+                    this.openGlobalSearch();
+                }
+                
+                // Escape to close mobile menu
+                if (e.key === 'Escape') {
+                    this.mobileMenuOpen = false;
+                }
+            });
+        },
+        
+        openGlobalSearch() {
+            // This would open a modal search interface
+            console.log('Opening global search...');
+            // Implement search modal functionality
+        },
+        
+        handleQuickCreate(type) {
+            switch(type) {
+                case 'website':
+                    window.location.href = '';
+                    break;
+                case 'import':
+                    window.location.href = '';
+                    break;
+                default:
+                    console.log('Unknown create type:', type);
+            }
+        }
+    }));
+        
+    Alpine.data("header", () => ({
+            init() {
+                const selector = document.querySelector('ul.horizontal-menu a[href="' + window
+                    .location.pathname + '"]');
+                if (selector) {
+                    selector.classList.add('active');
+                    const ul = selector.closest('ul.sub-menu');
+                    if (ul) {
+                        let ele = ul.closest('li.menu').querySelectorAll('.nav-link');
+                        if (ele) {
+                            ele = ele[0];
+                            setTimeout(() => {
+                                ele.classList.add('active');
+                            });
+                        }
+                    }
+                }
+            },
+            notifications: userNotifications,
+            messages: [{
+                    id: 1,
+                    image: '<span class="grid place-content-center w-9 h-9 rounded-full bg-success-light dark:bg-success text-success dark:text-success-light"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>',
+                    title: 'Congratulations!',
+                    message: 'Your OS has been updated.',
+                    time: '1hr',
+                },
+                {
+                    id: 2,
+                    image: '<span class="grid place-content-center w-9 h-9 rounded-full bg-info-light dark:bg-info text-info dark:text-info-light"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span>',
+                    title: 'Did you know?',
+                    message: 'You can switch between artboards.',
+                    time: '2hr',
+                },
+                {
+                    id: 3,
+                    image: '<span class="grid place-content-center w-9 h-9 rounded-full bg-danger-light dark:bg-danger text-danger dark:text-danger-light"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>',
+                    title: 'Something went wrong!',
+                    message: 'Send Reposrt',
+                    time: '2days',
+                },
+                {
+                    id: 4,
+                    image: '<span class="grid place-content-center w-9 h-9 rounded-full bg-warning-light dark:bg-warning text-warning dark:text-warning-light"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">    <circle cx="12" cy="12" r="10"></circle>    <line x1="12" y1="8" x2="12" y2="12"></line>    <line x1="12" y1="16" x2="12.01" y2="16"></line></svg></span>',
+                    title: 'Warning',
+                    message: 'Your password strength is low.',
+                    time: '5days',
+                },
+            ],
+
+            languages: [{
+                    id: 1,
+                    key: 'Chinese',
+                    value: 'zh',
+                },
+                {
+                    id: 2,
+                    key: 'Danish',
+                    value: 'da',
+                },
+                {
+                    id: 3,
+                    key: 'English',
+                    value: 'en',
+                },
+                {
+                    id: 4,
+                    key: 'French',
+                    value: 'fr',
+                },
+                {
+                    id: 5,
+                    key: 'German',
+                    value: 'de',
+                },
+                {
+                    id: 6,
+                    key: 'Greek',
+                    value: 'el',
+                },
+                {
+                    id: 7,
+                    key: 'Hungarian',
+                    value: 'hu',
+                },
+                {
+                    id: 8,
+                    key: 'Italian',
+                    value: 'it',
+                },
+                {
+                    id: 9,
+                    key: 'Japanese',
+                    value: 'ja',
+                },
+                {
+                    id: 10,
+                    key: 'Polish',
+                    value: 'pl',
+                },
+                {
+                    id: 11,
+                    key: 'Portuguese',
+                    value: 'pt',
+                },
+                {
+                    id: 12,
+                    key: 'Russian',
+                    value: 'ru',
+                },
+                {
+                    id: 13,
+                    key: 'Spanish',
+                    value: 'es',
+                },
+                {
+                    id: 14,
+                    key: 'Swedish',
+                    value: 'sv',
+                },
+                {
+                    id: 15,
+                    key: 'Turkish',
+                    value: 'tr',
+                },
+                {
+                    id: 16,
+                    key: 'Arabic',
+                    value: 'ae',
+                },
+            ],
+            removeNotification(notification) {
+                console.log(notification);
+                fetch("{% url 'gendmv:update_notification_status' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}' // Include CSRF token if not already included
+                    },
+                    body: JSON.stringify({
+                        uuid: notification.uuid,
+                        status: 'archived'
+                    })
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // If the request is successful, remove the notification from the list
+                        this.notifications = this.notifications.filter((d) => d.uuid !== notification.uuid);
+                        displayAlert('Notification has been deleted successfully.', 'success');
+                    } else {
+                        displayAlert('Failed to delete notification.', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error completing notification:', error);
+                    displayAlert('An error occurred while processing request.', 'error');
+                });
+            },
+            removeMessage(value) {
+                this.messages = this.messages.filter((d) => d.id !== value);
+            },
+            closeEmailAlert() {
+                this.emailAlert = false;
+            }
+        }));
+
+        // Enhanced Notifications Alpine.js Component
+        Alpine.data('enhancedNotifications', () => ({
+            open: false,
+            notifications: [],
+            activeFilter: 'all',
+            isLoading: false,
+            isRefreshing: false,
+            
+            init() {
+                this.loadNotifications();
+                // Auto-refresh every 30 seconds
+                setInterval(() => {
+                    this.refreshNotifications(true);
+                }, 30000);
+            },
+            
+            get filteredNotifications() {
+                if (this.activeFilter === 'unread') {
+                    return this.notifications.filter(n => n.status === 'new');
+                }
+                return this.notifications;
+            },
+            
+            get unreadCount() {
+                return this.notifications.filter(n => n.status === 'new').length;
+            },
+            
+            get hasUnread() {
+                return this.unreadCount > 0;
+            },
+            
+            toggle() {
+                this.open = !this.open;
+                if (this.open) {
+                    this.loadNotifications();
+                }
+            },
+            
+            async loadNotifications() {
+                this.isLoading = true;
+                try {
+                    // Load notifications from the global variable first
+                    if (typeof window.userNotifications !== 'undefined') {
+                        this.notifications = window.userNotifications;
+                    } else {
+                        // Fallback to empty array
+                        this.notifications = [];
+                    }
+                } catch (error) {
+                    console.error('Error loading notifications:', error);
+                    this.notifications = [];
+                } finally {
+                    this.isLoading = false;
+                }
+            },
+            
+            async refreshNotifications(silent = false) {
+                if (!silent) this.isRefreshing = true;
+                try {
+                    await this.loadNotifications();
+                    if (!silent) {
+                        this.showToast('Notifications refreshed', 'success');
+                    }
+                } catch (error) {
+                    console.error('Error refreshing notifications:', error);
+                    if (!silent) {
+                        this.showToast('Error refreshing notifications', 'error');
+                    }
+                } finally {
+                    this.isRefreshing = false;
+                }
+            },
+            
+            async markAsRead(notification) {
+                try {
+                    const response = await fetch('{% url "gendmv:update_notification_status" %}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                        },
+                        body: JSON.stringify({
+                            uuid: notification.uuid,
+                            status: 'read'
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        notification.status = 'read';
+                        this.showToast('Marked as read', 'success');
+                    } else {
+                        this.showToast('Error updating notification', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error marking notification as read:', error);
+                    this.showToast('Error updating notification', 'error');
+                }
+            },
+            
+            async markAllAsRead() {
+                const unreadNotifications = this.notifications.filter(n => n.status === 'new');
+                if (unreadNotifications.length === 0) {
+                    this.showToast('No unread notifications', 'info');
+                    return;
+                }
+                
+                try {
+                    for (const notification of unreadNotifications) {
+                        await this.markAsRead(notification);
+                    }
+                    this.showToast(`Marked ${unreadNotifications.length} notifications as read`, 'success');
+                } catch (error) {
+                    console.error('Error marking all as read:', error);
+                    this.showToast('Error updating notifications', 'error');
+                }
+            },
+            
+            async archiveNotification(notification) {
+                try {
+                    const response = await fetch('{% url "gendmv:update_notification_status" %}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                        },
+                        body: JSON.stringify({
+                            uuid: notification.uuid,
+                            status: 'archived'
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        // Remove from local array
+                        const index = this.notifications.findIndex(n => n.uuid === notification.uuid);
+                        if (index > -1) {
+                            this.notifications.splice(index, 1);
+                        }
+                        this.showToast('Notification archived', 'success');
+                    } else {
+                        this.showToast('Error archiving notification', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error archiving notification:', error);
+                    this.showToast('Error archiving notification', 'error');
+                }
+            },
+            
+            openNotification(notification) {
+                // Mark as read if unread
+                if (notification.status === 'new') {
+                    this.markAsRead(notification);
+                }
+                
+                // If notification has a link, open it
+                if (notification.link) {
+                    window.open(notification.link, '_blank');
+                } else {
+                    // Otherwise, redirect to notifications page
+                    window.location.href = '{% url "gendmv:view_notifications" %}';
+                }
+                
+                this.open = false;
+            },
+            
+            getNotificationIcon(type) {
+                const icons = {
+                    'security': '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>',
+                    'payment': '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"></path><path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd"></path></svg>',
+                    'project': '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>',
+                    'system': '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"></path></svg>',
+                    'chat': '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" clip-rule="evenodd"></path></svg>',
+                    'message': '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path></svg>'
+                };
+                return icons[type] || '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>';
+            },
+            
+            getNotificationIconBg(type) {
+                const backgrounds = {
+                    'security': 'bg-red-500',
+                    'payment': 'bg-green-500',
+                    'project': 'bg-blue-500',
+                    'system': 'bg-yellow-500',
+                    'chat': 'bg-purple-500',
+                    'message': 'bg-indigo-500'
+                };
+                return backgrounds[type] || 'bg-gray-500';
+            },
+            
+            getNotificationTypeBadge(type) {
+                const badges = {
+                    'security': 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+                    'payment': 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+                    'project': 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+                    'system': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+                    'chat': 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
+                    'message': 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400'
+                };
+                return badges[type] || 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400';
+            },
+            
+            getPriority(type) {
+                const highPriority = ['security', 'payment'];
+                return highPriority.includes(type) ? 'high' : 'normal';
+            },
+            
+            showToast(message, type = 'info') {
+                // Create toast notification
+                const toast = document.createElement('div');
+                const bgColor = {
+                    'success': 'bg-green-500',
+                    'error': 'bg-red-500',
+                    'warning': 'bg-yellow-500',
+                    'info': 'bg-blue-500'
+                }[type] || 'bg-blue-500';
+                
+                toast.className = `fixed top-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg transform transition-transform translate-x-full z-50`;
+                toast.textContent = message;
+                
+                document.body.appendChild(toast);
+                
+                // Animate in
+                setTimeout(() => {
+                    toast.classList.remove('translate-x-full');
+                }, 100);
+                
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    toast.classList.add('translate-x-full');
+                    setTimeout(() => {
+                        if (toast.parentNode) {
+                            toast.parentNode.removeChild(toast);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+        }));      
+    });
+    
+    // Initialize notifications data
+    document.addEventListener('DOMContentLoaded', function() {
+        {% if user.is_authenticated %}
+        try {
+            // Set global notifications data from Django context
+            window.userNotifications = {{ all_notifications|safe }};
+        } catch (e) {
+            console.error('Error parsing notifications data:', e);
+            window.userNotifications = [];
+        }
+        {% else %}
+        window.userNotifications = [];
+        {% endif %}
+    });
+</script>

@@ -1,0 +1,306 @@
+{% extends 'components/layouts/default.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} - GenDMV{% endblock %}
+{% block meta_description %}{{ page_description }}{% endblock %}
+
+{% block content_padding %}{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-indigo-900/20">
+    <!-- Hero Section -->
+    <div class="relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10 dark:from-blue-400/5 dark:to-purple-400/5"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="text-center">
+                <div class="inline-flex items-center px-4 py-2 bg-blue-100 dark:bg-blue-900/30 rounded-full text-blue-700 dark:text-blue-300 text-sm font-medium mb-6">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    Powerful Features & Add-ons
+                </div>
+                
+                <h1 class="text-4xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6">
+                    Everything You Need to 
+                    <span class="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                        Build Amazing Web Applications
+                    </span>
+                </h1>
+                
+                <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto mb-12">
+                    From essential features to advanced functionality, discover all the tools and add-ons 
+                    available to make your website perfect for your business needs.
+                </p>
+                
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+                    <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-xl p-6 border border-white/20 dark:border-gray-700/20 shadow-lg">
+                        <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">{{ stats.total_features }}</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Features</div>
+                    </div>
+                    <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-xl p-6 border border-white/20 dark:border-gray-700/20 shadow-lg">
+                        <div class="text-3xl font-bold text-green-600 dark:text-green-400">{{ stats.essential_features }}</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Always Included</div>
+                    </div>
+                    <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-xl p-6 border border-white/20 dark:border-gray-700/20 shadow-lg">
+                        <div class="text-3xl font-bold text-purple-600 dark:text-purple-400">{{ stats.premium_features }}</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Premium Add-ons</div>
+                    </div>
+                    <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-xl p-6 border border-white/20 dark:border-gray-700/20 shadow-lg">
+                        <div class="text-3xl font-bold text-orange-600 dark:text-orange-400">{{ stats.categories_count }}</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Categories</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="max-w-7xl mx-auto my-5 px-4 sm:px-6 lg:px-8 pb-20">
+        <!-- Category Navigation -->
+        <div x-data="{ activeCategory: 'all' }" class="mb-12">
+            <div class="flex flex-wrap justify-center gap-3 mb-8">
+                <button @click="activeCategory = 'all'" 
+                        :class="{ 'bg-blue-600 text-white': activeCategory === 'all', 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700': activeCategory !== 'all' }"
+                        class="px-6 py-3 rounded-xl font-medium transition-all duration-300 border border-gray-200 dark:border-gray-700">
+                    All Features
+                </button>
+                {% for category in categories %}
+                <button @click="activeCategory = '{{ category.slug }}'" 
+                        :class="{ 'bg-blue-600 text-white': activeCategory === '{{ category.slug }}', 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700': activeCategory !== '{{ category.slug }}' }"
+                        class="px-6 py-3 rounded-xl font-medium transition-all duration-300 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center">
+                        <div class="w-5 h-5 mr-2">{{ category.icon|safe }}</div>
+                        <p class="text-sm font-bold hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">{{ category.name }}</p>
+                    </div>
+                </button>
+                {% endfor %}
+            </div>
+
+            <!-- Features by Category -->
+            {% for category, features in features_by_category.items %}
+            <div x-show="activeCategory === 'all' || activeCategory === '{{ category.slug }}'" 
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="opacity-0 transform translate-y-4"
+                 x-transition:enter-end="opacity-100 transform translate-y-0"
+                 class="mb-16">
+                
+                <!-- Category Header -->
+                <div class="text-center mb-12">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-{{ category.name|lower }}-500 to-{{ category.name|lower }}-600 rounded-2xl mb-6">
+                        <div class="w-8 h-8 text-white">{{ category.icon|safe }}</div>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">{{ category.name }} Features</h2>
+                    <p class="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">{{ category.description }}</p>
+                    
+                    {% if category.name == 'Essential' %}
+                    <div class="inline-flex items-center px-4 py-2 bg-green-100 dark:bg-green-900/30 rounded-full text-green-700 dark:text-green-300 text-sm font-medium mt-4">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Always Included - No Extra Cost
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Features Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {% for feature in features %}
+                    <div class="group relative bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-white/20 dark:border-gray-700/20 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 overflow-hidden">
+                        
+                        <!-- Popular Badge -->
+                        {% if feature.is_popular %}
+                        <div class="absolute top-4 right-4 z-10">
+                            <div class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+                                ⭐ Popular
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Beta Badge -->
+                        {% if feature.is_beta %}
+                        <div class="absolute top-4 left-4 z-10">
+                            <div class="bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+                                🚀 Beta
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="p-8">
+                            <!-- Feature Icon -->
+                            {% if feature.icon %}
+                            <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                                <div class="w-6 h-6 text-white">{{ feature.icon|safe }}</div>
+                            </div>
+                            {% else %}
+                            <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                            </div>
+                            {% endif %}
+
+                            <!-- Feature Content -->
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
+                                {{ feature.name }}
+                            </h3>
+                            <p class="text-gray-600 dark:text-gray-300 mb-6 text-sm leading-relaxed">
+                                {{ feature.description }}
+                            </p>
+
+                            <!-- Pricing Info -->
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    {% if feature.pricing_type == 'included' %}
+                                    <span class="inline-flex items-center px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-sm font-medium rounded-full">
+                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                        </svg>
+                                        Included
+                                    </span>
+                                    {% elif feature.pricing_type == 'one-time' %}
+                                    <span class="inline-flex items-center px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-sm font-medium rounded-full">
+                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                        </svg>
+                                        ${{ feature.price }} once
+                                    </span>
+                                    {% elif feature.pricing_type == 'recurring' %}
+                                    <span class="inline-flex items-center px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-sm font-medium rounded-full">
+                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                        </svg>
+                                        ${{ feature.price }}/month
+                                    </span>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Tier Level -->
+                                <div class="flex items-center">
+                                    {% if feature.tier_level == 'basic' %}
+                                    <span class="text-xs text-gray-500 dark:text-gray-400 font-medium">Basic</span>
+                                    {% elif feature.tier_level == 'advanced' %}
+                                    <span class="text-xs text-blue-600 dark:text-blue-400 font-medium">Advanced</span>
+                                    {% elif feature.tier_level == 'premium' %}
+                                    <span class="text-xs text-purple-600 dark:text-purple-400 font-medium">Premium</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Prerequisites (if any) -->
+                            {% if feature.prerequisites.count > 0 %}
+                            <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                                <div class="text-xs text-gray-500 dark:text-gray-400 mb-2">Requires:</div>
+                                <div class="flex flex-wrap gap-1">
+                                    {% for prereq in feature.prerequisites.all %}
+                                    <span class="text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-2 py-1 rounded">
+                                        {{ prereq.name }}
+                                    </span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="bg-gradient-to-r from-blue-600 to-purple-600 py-16">
+        <div class="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">
+                Ready to Build Your Perfect Website?
+            </h2>
+            <p class="text-xl text-blue-100 mb-8">
+                Start with our essential features and add premium functionality as you grow.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{% url 'gendmv:create_project_start' %}" 
+                   class="bg-white text-blue-600 hover:bg-blue-50 px-8 py-4 rounded-xl font-semibold transition-all duration-300 hover:shadow-lg hover:scale-105">
+                    Start Building Now
+                </a>
+                <a href="{% url 'gendmv:view_projects' %}" 
+                   class="bg-transparent border-2 border-white text-white hover:bg-white hover:text-blue-600 px-8 py-4 rounded-xl font-semibold transition-all duration-300">
+                    View My Projects
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pricing Summary -->
+    <div class="bg-white dark:bg-gray-900 py-16">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">Transparent Pricing</h2>
+                <p class="text-lg text-gray-600 dark:text-gray-300">Choose exactly what you need, pay only for what you use</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center p-8 bg-gray-50 dark:bg-gray-800 rounded-2xl">
+                    <div class="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">{{ pricing_stats.included_features }} Features</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">Always included in every project</p>
+                    <div class="text-3xl font-bold text-green-600 dark:text-green-400">Free</div>
+                </div>
+                
+                <div class="text-center p-8 bg-gray-50 dark:bg-gray-800 rounded-2xl">
+                    <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">{{ pricing_stats.one_time_features }} Add-ons</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">One-time purchase, yours forever</p>
+                    <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">$25-100</div>
+                </div>
+                
+                <div class="text-center p-8 bg-gray-50 dark:bg-gray-800 rounded-2xl">
+                    <div class="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">{{ pricing_stats.recurring_features }} Services</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">Monthly subscription services</p>
+                    <div class="text-3xl font-bold text-purple-600 dark:text-purple-400">$5-20/mo</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Add smooth scrolling and animations
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate feature cards on scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    // Observe all feature cards
+    document.querySelectorAll('.group').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+    });
+});
+</script>
+{% endblock %}

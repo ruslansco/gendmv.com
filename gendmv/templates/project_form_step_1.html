@@ -8,25 +8,6 @@
 	x-transition:enter="transform transition ease-out duration-500"
 	x-transition:enter-start="opacity-0 translate-y-4 scale-95"
 	x-transition:enter-end="opacity-100 translate-y-0 scale-100">
-	
-	<!-- Enhanced Modern Header with Visual Progress -->
-	<div class="max-w-5xl mx-auto text-center mb-8 sm:mb-12 px-4 sm:px-6">
-		<!-- Animated Header Content -->
-		<div class="mb-6 sm:mb-8">
-			<div class="relative">
-				<h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4 leading-tight px-2 sm:px-0">
-					<span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
-						<span x-text="sectionTitle || 'General Information'"></span>
-					</span>
-				</h1>
-				<div class="absolute -top-2 sm:-top-4 -right-2 sm:-right-4 w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full opacity-20 animate-bounce"></div>
-				<div class="absolute -bottom-1 sm:-bottom-2 -left-1 sm:-left-2 w-4 h-4 sm:w-6 sm:h-6 bg-gradient-to-br from-pink-400 to-red-500 rounded-full opacity-30 animate-pulse"></div>
-			</div>
-			<p class="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed px-4 sm:px-0"
-			   x-text="sectionSubTitle || 'Tell us about your organization and project goals'">
-			</p>
-		</div>
-	</div>
 
 	<!-- Enhanced Modern Form Container with Visual Appeal -->
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -36,9 +17,9 @@
 			<div class="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-blue-100/40 to-transparent dark:from-blue-900/20 rounded-full -translate-y-48 translate-x-48"></div>
 			<div class="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-purple-100/40 to-transparent dark:from-purple-900/20 rounded-full translate-y-48 -translate-x-48"></div>
 			
-			<div class="relative grid lg:grid-cols-2 min-h-[750px]">
-				<!-- Left Panel - Visual Content - Mobile Responsive -->
-				<div class="relative bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-gray-800 dark:via-gray-900 dark:to-gray-800 p-4 sm:p-6 lg:p-8 flex items-center justify-center order-1 lg:order-1">	
+			<div class="relative lg:grid lg:grid-cols-2 lg:min-h-[750px]">
+				<!-- Left Panel - Visual Content - Hidden on Mobile -->
+				<div class="relative bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-gray-800 dark:via-gray-900 dark:to-gray-800 p-4 sm:p-6 lg:p-8 flex items-center justify-center order-1 lg:order-1 hidden lg:flex">	
 					<!-- Enhanced Default State with Rich Content -->
 					<template x-if="Object.keys(selectedProjectTypeDetails).length === 0">
 							<div class="text-center max-w-lg px-2 space-y-6 sm:space-y-8">
@@ -63,15 +44,14 @@
 								<div class="space-y-3">
 									<h3 class="text-2xl sm:text-4xl font-bold text-gray-900 dark:text-white leading-tight">
 										<span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
-											AI-Powered
+											Let's Build Your App
 										</span>
-										<br>
-										<span class="text-gray-700 dark:text-gray-200">Generation Platform</span>
 									</h3>
 									
 									<p class="text-base sm:text-xl text-gray-600 dark:text-gray-300 leading-relaxed">
 										Transform your vision into a professional app in just 
-										<span class="font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2 rounded-lg">24 hours</span>
+										<br>
+										<span class="font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2 rounded-lg">5 minutes</span>
 									</p>
 								</div>
 
@@ -131,7 +111,7 @@
 									<div class="bg-gradient-to-br from-indigo-50/50 to-purple-50/50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-xl p-4 border border-indigo-100 dark:border-indigo-800">
 										<div class="text-center mb-4">
 											<h4 class="text-sm font-bold text-gray-900 dark:text-white mb-2">Popular Features Available</h4>
-											<p class="text-xs text-gray-600 dark:text-gray-400">Features included across different website types</p>
+											<p class="text-xs text-gray-600 dark:text-gray-400">Free features included across different website types</p>
 										</div>
 										
 										<!-- Features Grid -->
@@ -316,8 +296,41 @@
 					</div>
 				</div>
 				
-				<!-- Right Panel - Form Content with Enhanced Design -->
-				<div class="p-8 lg:p-10 relative order-2 lg:order-2">
+				<!-- Right Panel - Form Content with Enhanced Design - Full Width on Mobile -->
+				<div class="p-6 sm:p-8 lg:p-10 relative order-1 lg:order-2 w-full">
+					<!-- Mobile-Only Compact Header -->
+					<div class="lg:hidden mb-6 text-center">
+						<!-- Default state header -->
+						<template x-if="Object.keys(selectedProjectTypeDetails).length === 0">
+							<div>
+								<div class="flex items-center justify-center gap-2 mb-3">
+									<div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+										<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+										</svg>
+									</div>
+									<h3 class="text-lg font-bold text-gray-900 dark:text-white">AI-Powered Website Builder</h3>
+								</div>
+								<p class="text-sm text-gray-600 dark:text-gray-400">Professional websites generated in 24 hours</p>
+							</div>
+						</template>
+						
+						<!-- Selected project type header -->
+						<template x-if="Object.keys(selectedProjectTypeDetails).length > 0">
+							<div>
+								<div class="flex items-center justify-center gap-2 mb-3">
+									<div class="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center">
+										<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+										</svg>
+									</div>
+									<h3 class="text-lg font-bold text-gray-900 dark:text-white">Project Details</h3>
+								</div>
+								<p class="text-sm text-gray-600 dark:text-gray-400">Tell us about your <span x-text="selectedProjectTypeDetails.title || 'project'"></span></p>
+							</div>
+						</template>
+					</div>
+
 					<!-- Enhanced Project Type Selection -->
 					<template x-if="Object.keys(selectedProjectTypeDetails).length === 0">
 						<div class="space-y-8">
@@ -328,15 +341,16 @@
 							</div>
 
 							<!-- Interactive Card Grid -->
-							<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 overflow-auto max-h-[65vh] sm:max-h-[578px] px-2 py-2 sm:px-4 -webkit-overflow-scrolling: touch;"
+							<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 overflow-auto max-h-[60vh] sm:max-h-[550px] px-2 py-2 sm:px-4 -webkit-overflow-scrolling: touch;"
 								 style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
 								<template x-for="(item, index) in projectTypeItems" :key="item.slug">
 									<div
-										class="group relative cursor-pointer overflow-hidden rounded-xl sm:rounded-2xl border-2 transition-all duration-300 active:scale-95 sm:hover:scale-[1.02] sm:hover:shadow-xl min-h-[200px] sm:min-h-[240px]"
+										class="group relative cursor-pointer overflow-hidden rounded-xl sm:rounded-2xl border-2 transition-all duration-300 active:scale-95 sm:hover:scale-[1.02] sm:hover:shadow-xl min-h-[200px] sm:min-h-[240px]  animate__animated animate__flash animate__repeat-1"
 										:class="{
 											'border-indigo-500 bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 shadow-lg ring-2 ring-indigo-200 dark:ring-indigo-800': projectType === item.slug,
 											'border-gray-200 dark:border-gray-700 sm:hover:border-indigo-300 dark:sm:hover:border-indigo-600': projectType !== item.slug
 										}"
+										:style="`animation-delay: ${index * 0.1}s;`"
 										@click="selectProjectType(item)"
 									>
 										<!-- Background Pattern -->
@@ -457,7 +471,18 @@
 					</template>
 					<!-- Enhanced Form Fields -->
 					<template x-if="Object.keys(selectedProjectTypeDetails).length > 0">
-						<div class="space-y-8">
+						<div class="space-y-8 lg:pt-0">
+							<!-- Mobile-Only Back Button -->
+							<button
+								@click="clearSelectedProjectTypeDetails()"
+								type="button"
+								class="absolute top-0 left-0 z-20 group inline-flex items-center gap-2 px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gradient-to-r from-white to-gray-50 dark:from-gray-800 dark:to-gray-700 rounded-xl hover:from-gray-50 hover:to-gray-100 dark:hover:from-gray-700 dark:hover:to-gray-600 transition-all duration-300 shadow-lg hover:shadow-xl border border-gray-200 dark:border-gray-600 hover:scale-105 lg:hidden">
+								<svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+								</svg>
+								<span>Back</span>
+							</button>
+
 							<!-- Project Type Field with Enhanced Styling -->
 							<div class="group space-y-3">
 								<label class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">

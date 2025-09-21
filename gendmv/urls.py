@@ -16,6 +16,7 @@ urlpatterns = [
     path('redirect/', views.GoogleLoginRedirectApi.as_view(), name='redirect-raw'), 
 
     # Authentication
+    path('auth/signin/header/', views.header_signin, name='header_signin'),
     path('auth/signup/', views.auth_signup, name='auth_signup'),
     path('auth/signin/', views.auth_signin, name='auth_signin'),
     path('auth/signout/', login_required(views.auth_signout), name='auth_signout'),
@@ -26,8 +27,11 @@ urlpatterns = [
 
     # Public Pages   
     path('support/', login_required(views.display_support), name='display_support'),
-    path('about/', login_required(views.display_about), name='display_about'),
+    #path('about/', login_required(views.display_about), name='display_about'),
     path('contact/', login_required(views.display_contact), name='display_contact'),
+    path('features/', views.view_features, name='view_features'),
+    path('pricing/', views.view_pricing, name='view_pricing'),
+    path('templates/', views.view_templates, name='view_templates'),
 
     # User Profile
     path('users/me/', login_required(views.view_profile), name='view_profile'),

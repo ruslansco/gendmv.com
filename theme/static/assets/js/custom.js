@@ -21,6 +21,9 @@
 
         // set rtl layout
         Alpine.store("app").setRTLLayout();
+        
+        // set menu layout based on user authentication status
+        Alpine.store("app").setMenuByUserAuth();
     });
 
     // set current year in footer
@@ -173,6 +176,56 @@
 
             setRTLLayout() {
                 document.querySelector("html").setAttribute("dir", this.rtlClass || $themeConfig.rtlClass);
+            },
+
+            // set menu layout based on user authentication status
+            setMenuByUserAuth() {
+                // Check if user is authenticated from backend
+                const isUserAuthenticated = this.checkUserAuthentication();
+                
+                // Check if device is mobile (screen width < 1024px)
+                const isMobile = window.innerWidth < 1024;
+                
+                if (isUserAuthenticated) {
+                    this.toggleMenu('collapsible-vertical');
+                } else {
+                    this.toggleMenu('vertical');
+                    // Only open sidebar for non-authenticated users on desktop
+                    if (!isMobile) {
+                        this.toggleSidebar(); // open sidebar for unauthenticated users on desktop only
+                    }
+                }
+            },
+
+            // check user authentication status from backend
+            checkUserAuthentication() {
+                // Method 1: Check for meta tag set by Django template (most reliable)
+                const userAuthMeta = document.querySelector('meta[name="user-authenticated"]');
+                if (userAuthMeta) {
+                    return userAuthMeta.getAttribute('content') === 'true';
+                }
+                
+                // Method 2: Check Alpine.js store data (if available)
+                try {
+                    const captchaElement = document.querySelector('[x-data*="captcha"]');
+                    if (captchaElement && typeof Alpine !== 'undefined') {
+                        const captchaData = Alpine.$data(captchaElement);
+                        if (captchaData && captchaData.isSignedIn) {
+                            return captchaData.isSignedIn === 'True' || captchaData.isSignedIn === true;
+                        }
+                    }
+                } catch (e) {
+                    console.log('Alpine data not available yet:', e);
+                }
+                
+                // Method 3: Check for data attribute on body element  
+                const bodyUserAuth = document.body.getAttribute('data-user-authenticated');
+                if (bodyUserAuth) {
+                    return bodyUserAuth === 'true';
+                }
+                
+                // Default to false if no authentication indicators found
+                return false;
             },
 
             // animation

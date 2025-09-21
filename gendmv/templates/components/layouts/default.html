@@ -7,6 +7,7 @@
     <meta http-equiv='X-UA-Compatible' content='IE=edge' />
     <title>GenDMV - Web Design and Development Agency based in Washington DC</title>
     <meta name='viewport' content='width=device-width, initial-scale=1' />
+    <meta name="user-authenticated" content="{% if user.is_authenticated %}true{% else %}false{% endif %}" />
     <link rel="icon" type="image/svg" href="{% static 'assets/favicon.png' %}" />
 
     <!-- Google tag (gtag.js) -->
@@ -64,19 +65,16 @@
     {% include 'components/common/notifications.html' %}
 
     <div class="main-container text-black dark:text-white-dark min-h-screen" :class="[$store.app.navbar]">
-        {% include 'components/common/sidebar_new.html' %}
+        {% include 'components/common/sidebar.html' %}
         <div class="main-content">
             {% include 'components/common/header.html' %}
             <div class="animate__animated {% block content_padding %}p-4 sm:p-6 lg:p-8{% endblock %}" x-transition:enter="animate__animated animate__slideInLeft">   
                 
-                <!-- Breadcrumbs Section - Only show if breadcrumbs block is overridden -->
-                {% block breadcrumbs %}
-                    <!-- Default: no breadcrumbs on home page -->
-                {% endblock %}
-                
                 {% block content %}
-
                 {% endblock %}
+                {% if user.is_authenticated and not request.user.is_email_verified %}
+                    {% include 'components/common/email_verification.html' %}
+                {% endif %}
             </div>
             {% include 'components/common/footer.html' %}
         </div>
@@ -104,6 +102,7 @@
 <script>  
 document.addEventListener("alpine:init", () => {
     Alpine.data('captcha', () => ({
+        isSignedIn: '{{ user.is_authenticated }}',
         isLocalHost: '{{ is_localhost }}',
         isProduction: '{{ is_production }}',
         
@@ -170,6 +169,13 @@ document.addEventListener("alpine:init", () => {
             document.body.scrollTop = 0;
             document.documentElement.scrollTop = 0;
         },
+    }));
+    Alpine.data("emailConfirmationAlert", () => ({
+        emailAlertContainer: true,
+
+        closeEmailAlert() {
+            this.emailAlertContainer = false;
+        }
     }));
 });
 </script>

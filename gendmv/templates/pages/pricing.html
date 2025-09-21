@@ -1,0 +1,390 @@
+{% extends 'components/layouts/default.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} - GenDMV{% endblock %}
+{% block meta_description %}{{ page_description }}{% endblock %}
+{% block content_padding %}{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-indigo-900/20">
+    
+    <!-- Hero Section -->
+    <div class="relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10 dark:from-blue-400/5 dark:to-purple-400/5"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="text-center">
+                <div class="inline-flex items-center px-4 py-2 bg-green-100 dark:bg-green-900/30 rounded-full text-green-700 dark:text-green-300 text-sm font-medium mb-6">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                    </svg>
+                    Simple, Transparent Pricing
+                </div>
+                
+                <h1 class="text-4xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6">
+                    Choose Your Perfect 
+                    <span class="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                        Website Plan
+                    </span>
+                </h1>
+                
+                <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto mb-8">
+                    Start free, scale as you grow. No hidden fees, no setup costs, cancel anytime.
+                </p>
+                
+                <!-- Billing Toggle -->
+                <div x-data="{ billingCycle: 'monthly' }" class="flex items-center justify-center mb-12">
+                    <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-xl p-2 border border-white/20 dark:border-gray-700/20 shadow-lg">
+                        <div class="flex items-center">
+                            <button @click="billingCycle = 'monthly'" 
+                                    :class="{ 'bg-blue-600 text-white': billingCycle === 'monthly', 'text-gray-700 dark:text-gray-300': billingCycle !== 'monthly' }"
+                                    class="px-6 py-3 rounded-lg font-bold transition-all duration-300">
+                                Monthly
+                            </button>
+                            <button @click="billingCycle = 'annually'" 
+                                    :class="{ 'bg-blue-600 text-white': billingCycle === 'annually', 'text-gray-700 dark:text-gray-300': billingCycle !== 'annually' }"
+                                    class="px-6 py-3 rounded-lg font-bold transition-all duration-300 relative">
+                                Annual
+                                <span class="absolute -top-2 -right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full">
+                                    Save 20%
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pricing Plans -->
+    <div class="max-w-7xl mx-auto my-5 px-4 sm:px-6 lg:px-8 pb-20">
+        <div x-data="{ billingCycle: 'monthly' }" class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+            {% for plan in subscription_plans %}
+            <div class="{% if plan.popular %}transform scale-105 z-10{% endif %} relative">
+                {% if plan.popular %}
+                <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 z-20">
+                    <div class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg">
+                        ⭐ Most Popular
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border-2 {% if plan.popular %}border-purple-500/50{% else %}border-white/20 dark:border-gray-700/20{% endif %} shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden">
+                    
+                    <!-- Plan Header -->
+                    <div class="p-8 text-center {% if plan.popular %}bg-gradient-to-br from-purple-500/10 to-pink-500/10{% else %}bg-gradient-to-br from-{{ plan.color }}-500/10 to-{{ plan.color }}-600/10{% endif %}">
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">{{ plan.name }}</h3>
+                        <p class="text-gray-600 dark:text-gray-300 mb-6 text-sm">{{ plan.description }}</p>
+                        
+                        <!-- Price Display -->
+                        <div class="mb-6">
+                            <div x-show="billingCycle === 'monthly'">
+                                <div class="text-5xl font-bold text-gray-900 dark:text-white mb-2">
+                                    ${{ plan.price }}
+                                    <span class="text-lg text-gray-500 dark:text-gray-400 font-normal">/month</span>
+                                </div>
+                                <div class="text-sm text-gray-500 dark:text-gray-400">Billed monthly</div>
+                            </div>
+                            <div x-show="billingCycle === 'annually'">
+                                <div class="text-5xl font-bold text-gray-900 dark:text-white mb-2">
+                                    ${{ plan.annual.monthly_equivalent }}
+                                    <span class="text-lg text-gray-500 dark:text-gray-400 font-normal">/month</span>
+                                </div>
+                                <div class="text-sm text-gray-500 dark:text-gray-400">
+                                    Billed annually (${{ plan.annual.annual_price }}/year)
+                                </div>
+                                <div class="text-sm text-green-600 dark:text-green-400 font-medium">
+                                    Save ${{ plan.annual.total_savings }}/year
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- CTA Button -->
+                        <a href="{% url 'gendmv:create_project_start' %}" 
+                           class="inline-block w-full {% if plan.popular %}bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700{% else %}bg-gradient-to-r from-{{ plan.color }}-600 to-{{ plan.color }}-700 hover:from-{{ plan.color }}-700 hover:to-{{ plan.color }}-800{% endif %} text-white px-8 py-4 rounded-xl font-semibold transition-all duration-300 hover:shadow-lg hover:scale-105">
+                            {% if current_user_plan == plan.name %}
+                                Current Plan
+                            {% else %}
+                                Start {{ plan.name }} Plan
+                            {% endif %}
+                        </a>
+                        
+                        {% if current_user_plan and current_user_plan != plan.name %}
+                        <div class="mt-3">
+                            <a href="#" class="text-sm text-gray-600 dark:text-gray-400 hover:text-{{ plan.color }}-600 dark:hover:text-{{ plan.color }}-400 transition-colors">
+                                {% if plan.name == 'Starter' %}Downgrade{% else %}Upgrade{% endif %} to {{ plan.name }}
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Features List -->
+                    <div class="p-8">
+                        <div class="mb-6">
+                            <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-4 uppercase tracking-wide">What's Included</h4>
+                            <ul class="space-y-3">
+                                {% for feature in plan.features %}
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-green-500 mr-3 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span class="text-gray-700 dark:text-gray-300 text-sm">{{ feature }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        
+                        {% if plan.limitations %}
+                        <div class="mb-6">
+                            <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-4 uppercase tracking-wide">Limitations</h4>
+                            <ul class="space-y-2">
+                                {% for limitation in plan.limitations %}
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-gray-400 mr-3 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                    <span class="text-gray-500 dark:text-gray-400 text-sm">{{ limitation }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="pt-6 border-t border-gray-200 dark:border-gray-700">
+                            <div class="text-xs text-gray-500 dark:text-gray-400 mb-2">Perfect for:</div>
+                            <div class="text-sm text-gray-700 dark:text-gray-300 font-medium">{{ plan.recommended_for }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Enterprise Plan -->
+        <div class="bg-gradient-to-r from-gray-900 to-gray-800 dark:from-gray-800 dark:to-gray-900 rounded-2xl p-12 text-center text-white mb-16">
+            <div class="max-w-4xl mx-auto">
+                <h3 class="text-3xl font-bold mb-4">Enterprise Solutions</h3>
+                <p class="text-xl text-gray-300 mb-8">{{ enterprise_info.description }}</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    {% for feature in enterprise_info.features %}
+                    <div class="flex items-center text-left">
+                        <svg class="w-5 h-5 text-green-400 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span>{{ feature }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="{% url 'gendmv:display_contact' %}" 
+                       class="bg-white text-gray-900 hover:bg-gray-100 px-8 py-4 rounded-xl font-semibold transition-all duration-300 hover:shadow-lg">
+                        Contact Sales
+                    </a>
+                    <a href="mailto:enterprise@gendmv.com" 
+                       class="bg-transparent border-2 border-white text-white hover:bg-white hover:text-gray-900 px-8 py-4 rounded-xl font-semibold transition-all duration-300">
+                        Email Us
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Comparison Table -->
+        <div class="mb-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">Compare All Plans</h2>
+                <p class="text-lg text-gray-600 dark:text-gray-300">Detailed breakdown of what's included in each plan</p>
+            </div>
+            
+            <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-2xl border border-white/20 dark:border-gray-700/20 shadow-lg overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50 dark:bg-gray-700/50">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900 dark:text-white">Features</th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold text-blue-600 dark:text-blue-400">Starter</th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold text-purple-600 dark:text-purple-400">Pro</th>
+                                <th class="px-6 py-4 text-center text-sm font-semibold text-green-600 dark:text-green-400">E-Commerce</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                            {% for feature in comparison_features %}
+                            <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-700/20 transition-colors">
+                                <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white">{{ feature.name }}</td>
+                                <td class="px-6 py-4 text-sm text-center text-gray-700 dark:text-gray-300">{{ feature.starter }}</td>
+                                <td class="px-6 py-4 text-sm text-center text-gray-700 dark:text-gray-300">{{ feature.pro }}</td>
+                                <td class="px-6 py-4 text-sm text-center text-gray-700 dark:text-gray-300">{{ feature.ecommerce }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Popular Add-ons -->
+        {% if popular_addons %}
+        <div class="mb-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">Popular Add-ons</h2>
+                <p class="text-lg text-gray-600 dark:text-gray-300">Enhance your website with these popular features</p>
+            </div>
+            
+            {% for category, features in popular_addons.items %}
+            <div class="mb-12">
+                <div class="flex items-center mb-6">
+                    <div class="w-10 h-10 bg-gradient-to-br from-{{ category.name|lower }}-500 to-{{ category.name|lower }}-600 rounded-xl flex items-center justify-center mr-4">
+                        <div class="w-5 h-5 text-white">{{ category.icon|safe }}</div>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ category.name }} Add-ons</h3>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {% for feature in features %}
+                    <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-xl border border-white/20 dark:border-gray-700/20 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 p-6">
+                        <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">{{ feature.name }}</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-300 mb-4 line-clamp-3">{{ feature.description }}</p>
+                        
+                        <div class="flex items-center justify-between">
+                            {% if feature.pricing_type == 'one-time' %}
+                            <span class="text-lg font-bold text-blue-600 dark:text-blue-400">${{ feature.price }} once</span>
+                            {% elif feature.pricing_type == 'recurring' %}
+                            <span class="text-lg font-bold text-purple-600 dark:text-purple-400">${{ feature.price }}/month</span>
+                            {% else %}
+                            <span class="text-lg font-bold text-green-600 dark:text-green-400">Included</span>
+                            {% endif %}
+                            
+                            <button class="text-sm bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-lg transition-colors">
+                                Learn More
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- FAQ Section -->
+        <div class="mb-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">Frequently Asked Questions</h2>
+                <p class="text-lg text-gray-600 dark:text-gray-300">Everything you need to know about our pricing</p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto">
+                <div x-data="{ openFaq: null }" class="space-y-4">
+                    <!-- FAQ Items -->
+                    <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-xl border border-white/20 dark:border-gray-700/20 shadow-lg overflow-hidden">
+                        <button @click="openFaq = openFaq === 1 ? null : 1" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50/50 dark:hover:bg-gray-700/20 transition-colors">
+                            <span class="text-lg font-semibold text-gray-900 dark:text-white">Can I change my plan anytime?</span>
+                            <svg :class="{ 'rotate-180': openFaq === 1 }" class="w-5 h-5 text-gray-500 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div x-show="openFaq === 1" x-collapse class="px-6 pb-4">
+                            <p class="text-gray-600 dark:text-gray-300">Yes! You can upgrade or downgrade your plan at any time. Changes take effect immediately, and we'll prorate the billing accordingly.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-xl border border-white/20 dark:border-gray-700/20 shadow-lg overflow-hidden">
+                        <button @click="openFaq = openFaq === 2 ? null : 2" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50/50 dark:hover:bg-gray-700/20 transition-colors">
+                            <span class="text-lg font-semibold text-gray-900 dark:text-white">Is there a free trial?</span>
+                            <svg :class="{ 'rotate-180': openFaq === 2 }" class="w-5 h-5 text-gray-500 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div x-show="openFaq === 2" x-collapse class="px-6 pb-4">
+                            <p class="text-gray-600 dark:text-gray-300">We offer a 14-day free trial for all new users. No credit card required - just sign up and start building your website today!</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-xl border border-white/20 dark:border-gray-700/20 shadow-lg overflow-hidden">
+                        <button @click="openFaq = openFaq === 3 ? null : 3" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50/50 dark:hover:bg-gray-700/20 transition-colors">
+                            <span class="text-lg font-semibold text-gray-900 dark:text-white">What payment methods do you accept?</span>
+                            <svg :class="{ 'rotate-180': openFaq === 3 }" class="w-5 h-5 text-gray-500 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div x-show="openFaq === 3" x-collapse class="px-6 pb-4">
+                            <p class="text-gray-600 dark:text-gray-300">We accept all major credit cards (Visa, MasterCard, American Express), PayPal, and bank transfers for enterprise customers.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-xl border border-white/20 dark:border-gray-700/20 shadow-lg overflow-hidden">
+                        <button @click="openFaq = openFaq === 4 ? null : 4" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50/50 dark:hover:bg-gray-700/20 transition-colors">
+                            <span class="text-lg font-semibold text-gray-900 dark:text-white">Can I cancel anytime?</span>
+                            <svg :class="{ 'rotate-180': openFaq === 4 }" class="w-5 h-5 text-gray-500 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div x-show="openFaq === 4" x-collapse class="px-6 pb-4">
+                            <p class="text-gray-600 dark:text-gray-300">Absolutely! You can cancel your subscription at any time with no penalties. Your websites will remain active until the end of your current billing period.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm rounded-xl border border-white/20 dark:border-gray-700/20 shadow-lg overflow-hidden">
+                        <button @click="openFaq = openFaq === 5 ? null : 5" class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50/50 dark:hover:bg-gray-700/20 transition-colors">
+                            <span class="text-lg font-semibold text-gray-900 dark:text-white">Do you offer refunds?</span>
+                            <svg :class="{ 'rotate-180': openFaq === 5 }" class="w-5 h-5 text-gray-500 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div x-show="openFaq === 5" x-collapse class="px-6 pb-4">
+                            <p class="text-gray-600 dark:text-gray-300">We offer a 30-day money-back guarantee. If you're not satisfied with our service, we'll provide a full refund within the first 30 days.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="text-center">
+            <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-12 text-white">
+                <h2 class="text-3xl md:text-4xl font-bold mb-6">Ready to Get Started?</h2>
+                <p class="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+                    Join thousands of businesses that trust GenDMV to power their online presence.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="{% url 'gendmv:create_project_start' %}" 
+                       class="bg-white text-blue-600 hover:bg-blue-50 px-8 py-4 rounded-xl font-semibold transition-all duration-300 hover:shadow-lg hover:scale-105">
+                        Start Free Trial
+                    </a>
+                    <a href="{% url 'gendmv:display_contact' %}" 
+                       class="bg-transparent border-2 border-white text-white hover:bg-white hover:text-blue-600 px-8 py-4 rounded-xl font-semibold transition-all duration-300">
+                        Talk to Sales
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Add smooth scrolling and animations
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate pricing cards on scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    // Observe all pricing cards
+    document.querySelectorAll('.bg-white\\/70').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+    });
+});
+</script>
+{% endblock %}

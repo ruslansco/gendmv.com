@@ -77,6 +77,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 #Custom Context Processor
+                'gendmv.context_processors.header_form_context_processor',
                 'gendmv.context_processors.notifications_context_processor',
                 'gendmv.context_processors.google_analytics_context_processor',
                 'gendmv.context_processors.breadcrumb_context',

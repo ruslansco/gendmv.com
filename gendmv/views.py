@@ -876,28 +876,8 @@ def switch_mode(request, chat_uuid):
 def index(request):
     """Landing page for non-authenticated users, redirect authenticated users to dashboard"""
     if request.method == 'POST':
-        form = HeaderSignInForm(request.POST)
-        if form.is_valid():
-            email = form.cleaned_data.get('email')
-            password = form.cleaned_data.get('password')
-            try:
-                user = User.objects.get(email=email)
-                user = authenticate(request, username=user.username, password=password)
-                if user is not None:
-                    login(request, user)
-                    user_signed_in.send(sender=None, email=user.email)
-                    messages.success(request, "Successfully signed in")
-                    return redirect('gendmv:dashboard')  # Redirect to dashboard after login
-                else:
-                    messages.error(request, "Unable to sign in. Please check your email and password and try again.")
-                    return redirect('gendmv:auth_signin')
-            except User.DoesNotExist:
-                messages.error(request, "Unable to sign in. Please check your email and password and try again.")
-                return redirect('gendmv:auth_signin')
-        else:
-            for error in form.errors.values():
-                messages.error(request, error)
-            return redirect('gendmv:auth_signin')
+        # Redirect POST requests to the dedicated header_signin endpoint
+        return header_signin(request)
     else:
         # Check if user is authenticated
         #if request.user.is_authenticated:
@@ -905,12 +885,68 @@ def index(request):
 
         # For development environment, allow access to landing page
         #if 'localhost' in request.get_host() or '127.0.0.1' in request.get_host():
-        #    form = HeaderSignInForm()
-        #    return render(request, 'home.html', {'header_sign_in_form': form})
+        #    return render(request, 'home.html')
         #else:
         #    return render(request, 'pages/coming-soon.html')
-        form = HeaderSignInForm()
-        return render(request, 'home.html', {'header_sign_in_form': form, 'hide_sidebar': True})
+        return render(request, 'home.html', {'hide_sidebar': True})
+
+@require_POST
+def header_signin(request):
+    """Handle sign-in from header modal across all pages"""
+    if request.user.is_authenticated:
+        return JsonResponse({
+            'success': False,
+            'error': 'You are already signed in',
+            'redirect_url': reverse('gendmv:dashboard')
+        })
+    
+    form = HeaderSignInForm(request.POST)
+    
+    if form.is_valid():
+        email = form.cleaned_data.get('email')
+        password = form.cleaned_data.get('password')
+        
+        try:
+            user = User.objects.get(email=email)
+            user = authenticate(request, username=user.username, password=password)
+            
+            if user is not None:
+                if user.is_active:
+                    login(request, user)
+                    user_signed_in.send(sender=None, email=user.email)
+                    
+                    return JsonResponse({
+                        'success': True,
+                        'message': 'Successfully signed in!',
+                        'redirect_url': reverse('gendmv:dashboard')
+                    })
+                else:
+                    return JsonResponse({
+                        'success': False,
+                        'error': 'Your account is not active. Please verify your email address.'
+                    })
+            else:
+                return JsonResponse({
+                    'success': False,
+                    'error': 'Invalid email or password. Please try again.'
+                })
+                
+        except User.DoesNotExist:
+            return JsonResponse({
+                'success': False,
+                'error': 'Invalid email or password. Please try again.'
+            })
+    else:
+        # Return form errors
+        errors = []
+        for field, field_errors in form.errors.items():
+            for error in field_errors:
+                errors.append(f"{field.title()}: {error}")
+        
+        return JsonResponse({
+            'success': False,
+            'error': 'Please correct the following errors: ' + ', '.join(errors)
+        })
 
 def dashboard(request):
     """Dashboard for authenticated users with comprehensive project and account overview"""
@@ -1004,6 +1040,354 @@ def display_contact(request):
 
 def display_about(request):
     return render(request, 'pages/about.html')
+
+def view_features(request):
+    """Display all features organized by category"""
+    from .models import ProjectFeatureCategory, ProjectFeature
+    
+    # Get all categories with their features
+    categories = ProjectFeatureCategory.objects.prefetch_related(
+        'projectfeature_set'
+    ).order_by('order')
+    
+    # Organize features by category for better template rendering
+    features_by_category = {}
+    total_features = 0
+    essential_features = 0
+    premium_features = 0
+    
+    for category in categories:
+        features = category.projectfeature_set.filter(is_active=True).order_by('order')
+        features_by_category[category] = features
+        
+        # Count features for stats
+        feature_count = features.count()
+        total_features += feature_count
+        
+        if category.name == 'Essential':
+            essential_features = feature_count
+        else:
+            premium_features += feature_count
+    
+    # Calculate pricing stats
+    pricing_stats = {
+        'one_time_features': ProjectFeature.objects.filter(
+            pricing_type='one-time', is_active=True
+        ).count(),
+        'recurring_features': ProjectFeature.objects.filter(
+            pricing_type='recurring', is_active=True
+        ).count(),
+        'included_features': ProjectFeature.objects.filter(
+            pricing_type='included', is_active=True
+        ).count(),
+    }
+    
+    context = {
+        'categories': categories,
+        'features_by_category': features_by_category,
+        'stats': {
+            'total_features': total_features,
+            'essential_features': essential_features,
+            'premium_features': premium_features,
+            'categories_count': categories.count(),
+        },
+        'pricing_stats': pricing_stats,
+        'page_title': 'Features & Add-ons',
+        'page_description': 'Discover all the powerful features available for your website project.',
+    }
+    
+    return render(request, 'pages/features.html', context)
+
+def view_pricing(request):
+    """Display pricing plans and subscription options"""
+    from decimal import Decimal
+    from .models import ProjectFeature, ProjectFeatureCategory, UserSubscription
+    
+    # Define base subscription plans with their features and limits
+    subscription_plans = [
+        {
+            'name': 'Starter',
+            'price': 9,
+            'billing_cycle': 'monthly',
+            'description': 'Perfect for personal websites and small businesses just getting started',
+            'features': [
+                '1 Website Project',
+                '5GB Storage',
+                '10GB Bandwidth',
+                '1,000 API Calls/month',
+                '100 Emails/month',
+                'Basic Templates',
+                'Mobile-Responsive Design',
+                'SSL Certificate',
+                'Contact Forms',
+                'Social Media Links',
+                'Basic Analytics',
+                'Email Support'
+            ],
+            'limitations': [
+                'No custom domain',
+                'Basic templates only',
+                'Limited customization'
+            ],
+            'popular': False,
+            'recommended_for': 'Personal websites, portfolios, small local businesses',
+            'color': 'blue'
+        },
+        {
+            'name': 'Pro',
+            'price': 19,
+            'billing_cycle': 'monthly',
+            'description': 'Ideal for growing businesses that need more features and flexibility',
+            'features': [
+                '5 Website Projects',
+                '25GB Storage',
+                '50GB Bandwidth',
+                '10,000 API Calls/month',
+                '1,000 Emails/month',
+                '3 Custom Domains',
+                'Premium Templates',
+                'Advanced Customization',
+                'SEO Tools',
+                'Blog Integration',
+                'Advanced Analytics',
+                'Priority Support',
+                'Custom Branding',
+                'Video Backgrounds',
+                'Photo Galleries'
+            ],
+            'limitations': [
+                'Limited e-commerce features'
+            ],
+            'popular': True,
+            'recommended_for': 'Professional services, consultants, creative professionals',
+            'color': 'purple'
+        },
+        {
+            'name': 'E-Commerce',
+            'price': 49,
+            'billing_cycle': 'monthly',
+            'description': 'Complete solution for online stores and businesses selling products',
+            'features': [
+                '25 Website Projects',
+                '100GB Storage',
+                '200GB Bandwidth',
+                '100,000 API Calls/month',
+                '10,000 Emails/month',
+                '10 Custom Domains',
+                'Everything in Pro',
+                'Online Store Setup',
+                'Payment Processing',
+                'Product Catalog',
+                'Shopping Cart',
+                'Inventory Management',
+                'Order Processing',
+                'Customer Reviews',
+                'Discount Coupons',
+                'Advanced Security',
+                'Dedicated Support'
+            ],
+            'limitations': [],
+            'popular': False,
+            'recommended_for': 'Online stores, restaurants, retail businesses',
+            'color': 'green'
+        }
+    ]
+    
+    # Get popular add-on features by category
+    popular_addons = {}
+    categories = ProjectFeatureCategory.objects.all().order_by('order')
+    
+    for category in categories:
+        # Get popular features from this category
+        category_features = ProjectFeature.objects.filter(
+            category=category,
+            is_active=True,
+            pricing_type__in=['one-time', 'recurring']
+        ).order_by('order')[:4]  # Top 4 features per category
+        
+        if category_features.exists():
+            popular_addons[category] = category_features
+    
+    # Calculate potential savings for annual billing
+    annual_savings = {}
+    for plan in subscription_plans:
+        monthly_price = plan['price']
+        annual_price = monthly_price * 10  # 2 months free
+        monthly_equivalent = annual_price / 12
+        savings = monthly_price - monthly_equivalent
+        annual_savings[plan['name']] = {
+            'monthly_price': monthly_price,
+            'annual_price': annual_price,
+            'monthly_equivalent': round(monthly_equivalent, 2),
+            'savings_per_month': round(savings, 2),
+            'total_annual_savings': round(savings * 12, 2)
+        }
+        
+        # Add annual pricing info directly to the plan
+        plan['annual'] = {
+            'monthly_equivalent': round(monthly_equivalent, 2),
+            'annual_price': annual_price,
+            'total_savings': round(savings * 12, 2)
+        }
+    
+    # Feature comparison data
+    comparison_features = [
+        {'name': 'Website Projects', 'starter': '1', 'pro': '5', 'ecommerce': '25'},
+        {'name': 'Storage', 'starter': '5GB', 'pro': '25GB', 'ecommerce': '100GB'},
+        {'name': 'Bandwidth', 'starter': '10GB', 'pro': '50GB', 'ecommerce': '200GB'},
+        {'name': 'Custom Domains', 'starter': '0', 'pro': '3', 'ecommerce': '10'},
+        {'name': 'Email Marketing', 'starter': '100/month', 'pro': '1,000/month', 'ecommerce': '10,000/month'},
+        {'name': 'API Calls', 'starter': '1,000/month', 'pro': '10,000/month', 'ecommerce': '100,000/month'},
+        {'name': 'Templates', 'starter': 'Basic', 'pro': 'Premium', 'ecommerce': 'All Templates'},
+        {'name': 'E-commerce Features', 'starter': '❌', 'pro': 'Limited', 'ecommerce': '✅ Full Suite'},
+        {'name': 'Support', 'starter': 'Email', 'pro': 'Priority', 'ecommerce': 'Dedicated'},
+    ]
+    
+    # Enterprise contact information
+    enterprise_info = {
+        'description': 'Need something bigger? We offer custom enterprise solutions.',
+        'features': [
+            'Unlimited websites and resources',
+            'Custom development and integrations',
+            'Dedicated account manager',
+            'SLA guarantees',
+            'Priority support with phone access',
+            'Custom training and onboarding',
+            'Advanced security and compliance',
+            'Custom reporting and analytics'
+        ],
+        'contact_info': 'Contact our sales team for a custom quote tailored to your needs.'
+    }
+    
+    context = {
+        'subscription_plans': subscription_plans,
+        'popular_addons': popular_addons,
+        'annual_savings': annual_savings,
+        'comparison_features': comparison_features,
+        'enterprise_info': enterprise_info,
+        'page_title': 'Pricing Plans',
+        'page_description': 'Choose the perfect plan for your business. Transparent pricing with no hidden fees.',
+        'current_user_plan': None
+    }
+    
+    # Add current user plan if authenticated
+    if request.user.is_authenticated:
+        subscription = request.user.subscriptions.filter(is_active=True).first()
+        if subscription:
+            context['current_user_plan'] = subscription.subscription_plan
+    
+    return render(request, 'pages/pricing.html', context)
+
+def view_templates(request):
+    """Display all available templates organized by category"""
+    from .models import Template, TemplateCategory
+    from . import utils
+    
+    # Get all active templates and categories
+    templates = Template.objects.filter(is_active=True).select_related().order_by('name')
+    categories = TemplateCategory.objects.filter(is_active=True).prefetch_related(
+        'recommended_templates'
+    ).order_by('order', 'name')
+    
+    # Organize templates by category
+    templates_by_category = {}
+    uncategorized_templates = []
+    
+    # Get templates organized by categories via their recommended_templates
+    for category in categories:
+        category_templates = category.recommended_templates.filter(is_active=True)
+        if category_templates.exists():
+            templates_by_category[category] = category_templates
+    
+    # Get templates that aren't in any category's recommended_templates
+    categorized_template_ids = set()
+    for category in categories:
+        categorized_template_ids.update(
+            category.recommended_templates.filter(is_active=True).values_list('id', flat=True)
+        )
+    
+    uncategorized_templates = templates.exclude(id__in=categorized_template_ids)
+    
+    # Create a catch-all "Other Templates" category if there are uncategorized templates
+    if uncategorized_templates:
+        other_category = type('OtherCategory', (), {
+            'name': 'Other Templates',
+            'slug': 'other',
+            'description': 'Additional templates for various business needs',
+            'complexity': 'Beginner',
+        })
+        templates_by_category[other_category] = uncategorized_templates
+    
+    # Calculate template statistics
+    total_templates = templates.count()
+    premium_templates = templates.filter(is_premium=True).count()
+    free_templates = total_templates - premium_templates
+    categories_count = categories.count()
+    
+    # Get popular templates (can be based on usage, ratings, or manual selection)
+    popular_templates = templates.filter(
+        name__in=['Business', 'Portfolio', 'Restaurant', 'Healthcare', 'SaaS', 'E-commerce']
+    )[:6]  # Get first 6 popular templates
+    
+    # Template categories for filtering
+    template_categories_data = []
+    for category in categories:
+        template_categories_data.append({
+            'slug': category.slug,
+            'name': category.name,
+            'description': category.description,
+            'complexity': category.complexity,
+            'template_count': category.recommended_templates.filter(is_active=True).count(),
+            'keywords': category.keywords if hasattr(category, 'keywords') else [],
+            'target_audience': category.target_audience if hasattr(category, 'target_audience') else []
+        })
+    
+    # Featured templates showcase (mix of popular and diverse categories)
+    featured_templates = []
+    featured_categories = ['Business', 'Portfolio', 'Restaurant', 'Healthcare', 'Technology', 'Creative']
+    for cat_name in featured_categories:
+        template = templates.filter(name__icontains=cat_name).first()
+        if template:
+            featured_templates.append(template)
+    
+    # If we don't have enough featured templates, fill with other premium ones
+    if len(featured_templates) < 6:
+        additional = templates.filter(is_premium=True).exclude(
+            id__in=[t.id for t in featured_templates]
+        )[:6-len(featured_templates)]
+        featured_templates.extend(additional)
+    
+    # Template types/platforms
+    web_platforms = set(templates.values_list('web_platform', flat=True))
+    
+    # Tags for filtering
+    all_tags = set()
+    for template in templates:
+        if template.tags:
+            all_tags.update(template.tags)
+    popular_tags = sorted(list(all_tags))[:20]  # Top 20 tags
+    
+    context = {
+        'templates': templates,
+        'templates_by_category': templates_by_category,
+        'categories': categories,
+        'template_categories_data': template_categories_data,
+        'featured_templates': featured_templates,
+        'popular_templates': popular_templates,
+        'uncategorized_templates': uncategorized_templates,
+        'web_platforms': list(web_platforms),
+        'popular_tags': popular_tags,
+        'stats': {
+            'total_templates': total_templates,
+            'premium_templates': premium_templates,
+            'free_templates': free_templates,
+            'categories_count': categories_count,
+        },
+        'page_title': 'Website Templates',
+        'page_description': 'Choose from hundreds of professional website templates designed for every business.',
+    }
+    
+    return render(request, 'pages/templates.html', context)
 
 def view_mailbox(request):
     """Display user's mailbox with emails and support tickets"""
@@ -2529,11 +2913,37 @@ def update_user_profile(request):
     if request.method == 'POST':
         user_form = EditUserForm(request.POST, instance=request.user)
         if user_form.is_valid():
+            # Get changed fields before saving
+            changed_fields = user_form.get_changed_fields()
+            
+            # Save the form
             user_form.save()
-            messages.success(request, 'User details have been updated successfully.')
+            
+            # Provide specific feedback
+            if changed_fields:
+                # Convert field names to human-readable format
+                field_names = []
+                for field in changed_fields:
+                    if field == 'first_name':
+                        field_names.append('First Name')
+                    elif field == 'last_name':
+                        field_names.append('Last Name')
+                    elif field == 'phone_number':
+                        field_names.append('Phone Number')
+                    else:
+                        field_names.append(field.replace('_', ' ').title())
+                
+                if len(field_names) == 1:
+                    messages.success(request, f'{field_names[0]} has been updated successfully.')
+                else:
+                    field_list = ', '.join(field_names[:-1]) + f' and {field_names[-1]}'
+                    messages.success(request, f'{field_list} have been updated successfully.')
+            else:
+                messages.info(request, 'No changes were made to your profile.')
+            
             return redirect('gendmv:view_profile')
         else:
-            messages.error(request, 'Failed to update user profile.')
+            messages.error(request, 'Failed to update user profile. Please check the form for errors.')
     else:
         user_form = EditUserForm(instance=request.user)
     return render(request, 'pages/profile.html', {'user_form': user_form})

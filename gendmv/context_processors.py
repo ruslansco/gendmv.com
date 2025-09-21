@@ -2,10 +2,17 @@ from django.conf import settings
 from django.template.loader import render_to_string
 from .models import Notification, Chat
 from .utils import generate_notifications_history, get_user_chat_history
+from .forms import HeaderSignInForm
 from django.core import serializers
 from django.contrib.sites.shortcuts import get_current_site
 from django.urls import resolve, reverse, NoReverseMatch
 import json
+
+def header_form_context_processor(request):
+    """Make HeaderSignInForm globally available in all templates"""
+    return {
+        'header_sign_in_form': HeaderSignInForm()
+    }
 
 def notifications_context_processor(request):
     if request.user.is_authenticated:

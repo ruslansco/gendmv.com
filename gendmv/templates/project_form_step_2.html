@@ -8,24 +8,6 @@
 	x-transition:enter="transform transition ease-out duration-500 translate-x-full"
 	x-transition:enter-start="opacity-0 translate-x-full"
 	x-transition:enter-end="opacity-100 translate-x-0">
-	<!-- Enhanced Modern Header with Visual Progress -->
-	<div class="max-w-5xl mx-auto text-center mb-12">
-		<!-- Animated Header Content -->
-		<div class="mb-6 sm:mb-8">
-			<div class="relative">
-				<h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4 leading-tight px-2 sm:px-0">
-					<span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
-						<span x-text="sectionTitle"></span>
-					</span>
-				</h1>
-				<div class="absolute -top-2 sm:-top-4 -right-2 sm:-right-4 w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full opacity-20 animate-bounce"></div>
-				<div class="absolute -bottom-1 sm:-bottom-2 -left-1 sm:-left-2 w-4 h-4 sm:w-6 sm:h-6 bg-gradient-to-br from-pink-400 to-red-500 rounded-full opacity-30 animate-pulse"></div>
-			</div>
-			<p class="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed px-4 sm:px-0"
-			   x-text="sectionSubTitle">
-			</p>
-		</div>
-	</div>
 
 	<!-- Enhanced Modern Form Container with Visual Appeal -->
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -39,27 +21,25 @@
 				<!-- Left Panel - Organization Details with Enhanced Design -->
 				<div class="p-8 lg:p-10 border-r border-gray-200 dark:border-gray-700 relative">
 					<!-- Panel Header with Icon -->
-					<div class="mb-8">
-						<div class="flex items-center space-x-4 mb-4">
-							<div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
-								<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-								</svg>
-							</div>
-							<div>
-								<h2 class="text-2xl font-bold text-gray-900 dark:text-white">
-									Organization Information
-								</h2>
-								<p class="text-gray-600 dark:text-gray-400">
-									Tell us about your organization and industry.
-								</p>
-							</div>
+					<div class="flex items-center space-x-3 sm:space-x-4 mb-3 sm:mb-4">
+						<div class="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg">
+							<svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+							</svg>
 						</div>
-						<!-- Progress indicator for this section -->
-						<div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 mb-6">
-							<div class="bg-gradient-to-r from-blue-500 to-indigo-600 h-1.5 rounded-full transition-all duration-500 ease-out"
-								 :style="`width: ${(organizationName.length > 0 ? 33 : 0) + (organizationIndustrySlug ? 33 : 0) + (organizationURL.length > 0 ? 34 : 0)}%`">
-							</div>
+						<div>
+							<h2 class="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">
+								Organization Information
+							</h2>
+							<p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">
+								Tell us about your organization and industry.
+							</p>
+						</div>
+					</div>
+					<!-- Progress indicator for this section -->
+					<div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 mb-6">
+						<div class="bg-gradient-to-r from-blue-500 to-indigo-600 h-1.5 rounded-full transition-all duration-500 ease-out"
+								:style="`width: ${(organizationName.length > 0 ? 33 : 0) + (organizationIndustrySlug ? 33 : 0) + (organizationURL.length > 0 ? 34 : 0)}%`">
 						</div>
 					</div>
 

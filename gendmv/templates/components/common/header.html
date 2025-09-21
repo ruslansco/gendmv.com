@@ -20,45 +20,168 @@
                 <div class="sm:flex-1 ltr:sm:ml-0 ltr:ml-auto sm:rtl:mr-0 rtl:mr-auto flex items-center space-x-1.5 lg:space-x-1.5 rtl:space-x-reverse dark:text-[#d0d2d6]">
                     <div class="sm:ltr:mr-auto sm:rtl:ml-auto">
                         <div class="ltr:mr-2 rtl:ml-2 sm:block">
-                            <ul class="flex items-center space-x-2 rtl:space-x-reverse dark:text-[#d0d2d6]"> 
-                                <ul class="horizontal-menu hidden shadow-none lg:col-span-3 lg:flex font-semibold px-3 lg:space-x-1.5 xl:space-x-1.5 rtl:space-x-reverse text-black dark:text-white-dark">
-                                <!-- Streamlined navigation - details in sidebar -->
-                                <li class="menu nav-item relative">
-                                    <a href="{% url 'gendmv:create_project_start' %}" 
-                                       class="nav-link bg-primary text-white px-4 py-2 rounded-lg font-semibold hover:bg-primary/90 transition duration-300">
-                                        <div class="flex items-center">
-                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0 mr-2">
-                                                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 3C10.8954 3 10 3.89543 10 5V10H5C3.89543 10 3 10.8954 3 12C3 13.1046 3.89543 14 5 14H10V19C10 20.1046 10.8954 21 12 21C13.1046 21 14 20.1046 14 19V14H19C20.1046 14 21 13.1046 21 12C21 10.8954 20.1046 10 19 10H14V5C14 3.89543 13.1046 3 12 3Z" fill="currentColor"/>
-                                            </svg>
-                                            <span>Start Project</span>
-                                        </div>
+                            <div class="horizontal-menu hidden shadow-none lg:col-span-3 lg:flex font-semibold px-3 lg:space-x-1.5 xl:space-x-1.5 rtl:space-x-reverse text-black dark:text-white-dark">
+                                <!-- Logo and Brand -->
+                                <div class="flex items-center space-x-8">
+                                    <div class="flex-shrink-0">
+                                        <a href="{% url 'gendmv:index' %}" class="flex items-center space-x-3 group">
+                                            <span class="text-xl font-bold bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent group-hover:from-secondary group-hover:to-primary transition-all duration-300">
+                                                GevDMV
+                                            </span>
+                                            <span class="sm:inline-block px-2 py-0.5 text-xs font-medium bg-gradient-to-r from-primary/10 to-secondary/10 text-primary border border-primary/20 rounded-full">
+                                                AI-Powered
+                                            </span>
+                                        </a>
+                                    </div>
+                                </div>
+                                <!-- Desktop Navigation Links -->
+                                {% if not user.is_authenticated %}
+                                <div class="hidden lg:flex items-left space-x-1">
+                                    <a href="{% url 'gendmv:view_features' %}" 
+                                        class="px-4 py-2 text-sm font-bold hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                        Features
                                     </a>
-                                </li>
-                                </ul>   
-                            </ul>
+                                    <a href="{% url 'gendmv:view_pricing' %}" 
+                                        class="px-4 py-2 text-sm font-bold hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                        Pricing
+                                    </a>
+                                    <a href="{% url 'gendmv:view_templates' %}" 
+                                        class="px-4 py-2 text-sm font-bold hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                        Templates
+                                    </a>
+                                    <a href="" 
+                                        class="px-4 py-2 text-sm font-bold hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                        About
+                                    </a>
+                                    <div class="relative" x-data="{ open: false }" @click.away="open = false">
+                                        <button @click="open = !open" 
+                                                class="flex items-center px-4 py-2 text-sm font-bold hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                            Resources
+                                            <svg class="ml-1 w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                            </svg>
+                                        </button>
+                                        
+                                        <!-- Resources Dropdown -->
+                                        <div x-show="open" 
+                                                x-transition:enter="transition ease-out duration-200"
+                                                x-transition:enter-start="opacity-0 translate-y-1"
+                                                x-transition:enter-end="opacity-100 translate-y-0"
+                                                x-transition:leave="transition ease-in duration-150"
+                                                x-transition:leave-start="opacity-100 translate-y-0"
+                                                x-transition:leave-end="opacity-0 translate-y-1"
+                                                class="absolute top-full left-0 mt-2 w-56 bg-white dark:bg-dark rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 py-2 z-50">
+                                            <a href="#blog" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                                <svg class="w-5 h-5 mr-3 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M2 5a2 2 0 012-2h8a2 2 0 012 2v10a2 2 0 002 2H4a2 2 0 01-2-2V5zm3 1h6v4H5V6zm6 6H5v2h6v-2z" clip-rule="evenodd"/>
+                                                </svg>
+                                                Blog & Tutorials
+                                            </a>
+                                            <a href="#documentation" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                                <svg class="w-5 h-5 mr-3 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
+                                                </svg>
+                                                Documentation
+                                            </a>
+                                            <a href="#api" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                                <svg class="w-5 h-5 mr-3 text-indigo-500" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                                </svg>
+                                                API Documentation
+                                            </a>
+                                            <div class="border-t border-gray-200 dark:border-gray-700 my-2"></div>
+                                            <a href="#help" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                                <svg class="w-5 h-5 mr-3 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/>
+                                                </svg>
+                                                Help Center
+                                            </a>
+                                            <a href="#contact" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                                <svg class="w-5 h-5 mr-3 text-purple-500" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+                                                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
+                                                </svg>
+                                                Contact Sales
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                <!-- Desktop Navigation Links for Authenticated Users -->
+                                {% if user.is_authenticated %}
+                                <div class="hidden lg:flex items-left space-x-1">
+                                    <a href="{% url 'gendmv:dashboard' %}" 
+                                        class="px-4 py-2 text-sm font-semibold hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                        Dashboard
+                                    </a>
+                                    <a href="{% url 'gendmv:view_projects' %}" 
+                                        class="px-4 py-2 text-sm font-semibold hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                        Projects
+                                    </a>
+                                    <a href="#templates" 
+                                        class="px-4 py-2 text-sm font-semibold hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                        Templates
+                                    </a>
+                                    <a href="" 
+                                        class="px-4 py-2 text-sm font-semibold hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                        Billing
+                                    </a>
+                                    <div class="relative" x-data="{ open: false }" @click.away="open = false">
+                                        <button @click="open = !open" 
+                                                class="flex items-center px-4 py-2 text-sm font-semibold hover:text-primary dark:hover:text-primary hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+                                            Support
+                                            <svg class="ml-1 w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                            </svg>
+                                        </button>
+                                        
+                                        <!-- Support Dropdown -->
+                                        <div x-show="open" 
+                                                x-transition:enter="transition ease-out duration-200"
+                                                x-transition:enter-start="opacity-0 translate-y-1"
+                                                x-transition:enter-end="opacity-100 translate-y-0"
+                                                x-transition:leave="transition ease-in duration-150"
+                                                x-transition:leave-start="opacity-100 translate-y-0"
+                                                x-transition:leave-end="opacity-0 translate-y-1"
+                                                class="absolute top-full left-0 mt-2 w-56 bg-white dark:bg-dark rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 py-2 z-50">
+                                            <a href="#help" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                                <svg class="w-5 h-5 mr-3 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/>
+                                                </svg>
+                                                Help Center
+                                            </a>
+                                            <a href="#documentation" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                                <svg class="w-5 h-5 mr-3 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
+                                                </svg>
+                                                Documentation
+                                            </a>
+                                            <a href="#api" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                                <svg class="w-5 h-5 mr-3 text-indigo-500" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                                </svg>
+                                                API Documentation
+                                            </a>
+                                            <div class="border-t border-gray-200 dark:border-gray-700 my-2"></div>
+                                            <a href="#contact" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                                                <svg class="w-5 h-5 mr-3 text-purple-500" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+                                                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
+                                                </svg>
+                                                Contact Support
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
                         </div>
                     </div>
-                    
                 <div>
+               
 
                 <div x-data="header" class="sm:flex-1 ltr:sm:ml-0 ltr:ml-auto sm:rtl:mr-0 rtl:mr-auto flex items-center space-x-1.5 lg:space-x-2 rtl:space-x-reverse dark:text-[#d0d2d6]">
-                    <div>
-                        <a 
-                          href="https://www.x.com/devdmv_com" 
-                          target="_blank" 
-                          class="group flex items-center justify-center h-9 w-9 rounded-full hover:bg-white-light/90 dark:hover:bg-dark/60 transition duration-300"
-                        >
-                          <svg 
-                            xmlns="http://www.w3.org/2000/svg" 
-                            fill="currentColor" 
-                            class="h-5 w-5 text-gray-600 group-hover:text-primary dark:text-gray-300 dark:group-hover:text-amber-500 transition duration-300" 
-                            viewBox="0 0 16 16"
-                          >
-                            <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/>
-                          </svg>
-                        </a>
-                      </div>
-                
+                <!-- Theme Switcher -->
                 <button 
                     aria-label="switch theme" 
                     class="group relative block h-9 w-9 p-2 rounded-full before:absolute before:inset-0 before:rounded-full before:border before:border-gray-200 dark:before:border-gray-700 before:bg-gradient-to-b before:transition-transform before:duration-300 hover:before:scale-105 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60 active:before:scale-95 active:duration-75" 
@@ -655,8 +778,17 @@
 
                                     <!-- Enhanced Form Section -->
                                     <div class="p-6">
-                                        <form id="signin-form" method="POST" action="{% url 'gendmv:index' %}" class="space-y-5" x-data="captcha">
+                                        <form id="signin-form" method="POST" action="{% url 'gendmv:header_signin' %}" class="space-y-5" x-data="headerSignInForm" @submit="submitForm">
                                             {% csrf_token %}
+                                            
+                                            <!-- Error/Success Messages -->
+                                            <div x-show="error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                                                <span x-text="error"></span>
+                                            </div>
+                                            
+                                            <div x-show="success" class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
+                                                <span x-text="success"></span>
+                                            </div>
                                             
                                             <!-- Email Field -->
                                             <div>
@@ -688,26 +820,25 @@
                                                 </div>
                                             </div>
 
-                                            <!-- Captcha -->
-                                             <div x-data="captcha" class="mt-4">
-                                                <div x-show="showCaptcha" class="flex cursor-pointer justify-center items-center">
-                                                    <div class="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
-                                                        <div class="g-recaptcha" data-sitekey="{{google_captcha_site_key}}" data-callback="markCaptchaVerified"></div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
                                             <!-- Enhanced Submit Button -->
                                             <button id="signinButton" 
                                                 type="submit" 
+                                                :disabled="isSubmitting"
+                                                :class="{ 'opacity-75 cursor-not-allowed': isSubmitting }"
                                                 class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-semibold rounded-lg text-white bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
                                             >
                                                 <span class="absolute left-0 inset-y-0 flex items-center pl-4">
-                                                    <svg class="h-4 w-4 text-white/70 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <!-- Loading spinner -->
+                                                    <svg x-show="isSubmitting" class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                    </svg>
+                                                    <!-- Normal icon -->
+                                                    <svg x-show="!isSubmitting" class="h-4 w-4 text-white/70 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                                                     </svg>
                                                 </span>
-                                                Sign In
+                                                <span x-text="isSubmitting ? 'Signing In...' : 'Sign In'"></span>
                                             </button>
                                         </form>
 
@@ -1191,6 +1322,53 @@ document.addEventListener("alpine:init", () => {
                 }, 3000);
             }
         }));      
+        
+        // Header Sign-In Form Component
+        Alpine.data("headerSignInForm", () => ({
+            isSubmitting: false,
+            error: '',
+            success: '',
+            
+            async submitForm(event) {
+                event.preventDefault();
+                
+                if (this.isSubmitting) return;
+                
+                this.isSubmitting = true;
+                this.error = '';
+                this.success = '';
+                
+                const form = event.target;
+                const formData = new FormData(form);
+                
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.success = data.message;
+                        // Show success message briefly before redirect
+                        setTimeout(() => {
+                            window.location.href = data.redirect_url;
+                        }, 1000);
+                    } else {
+                        this.error = data.error;
+                    }
+                } catch (error) {
+                    console.error('Sign-in error:', error);
+                    this.error = 'An unexpected error occurred. Please try again.';
+                } finally {
+                    this.isSubmitting = false;
+                }
+            }
+        }));
     });
     
     // Initialize notifications data
